@@ -598,6 +598,12 @@ type = "string"
 name = "run"
 type = "string"
 
+# the kernel topic branch that carries the step, when one does: its claim is done only on the proven list
+[[tables.steps.fields]]
+name = "topic"
+type = "string"
+
+# for a topic step the proven-list entry (proven/N); else the image, kernel or dtb hash
 [[tables.steps.fields]]
 name = "proven_on"
 type = "string"
