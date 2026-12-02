@@ -7,6 +7,7 @@ said AS (
     UNION ALL SELECT 'research', id, about, date, coalesce(brief, CASE WHEN strpos(found, '. ') > 0 THEN left(found, strpos(found, '. ')) ELSE found END), concat_ws(' ', id, brief, question, found) FROM research
     UNION ALL SELECT 'work', id, about, opened, title, concat_ws(' ', id, title, note, waits) FROM backlog
     UNION ALL SELECT 'log', id, about, entry_date, title, concat_ws(' ', id, title, done, considered, rejected) FROM session_log
+    UNION ALL SELECT 'turn', id, about, CAST(substr("at", 1, 10) AS DATE), left(text, 80), concat_ws(' ', id, text) FROM turns
     UNION ALL SELECT 'summary', about, about, date, says, concat_ws(' ', about, says) FROM summaries
     UNION ALL SELECT 'source', id, NULL, NULL, title, concat_ws(' ', id, title, url, takes) FROM sources
     UNION ALL SELECT 'upstream', id, about, last_update, title, concat_ws(' ', id, upstream, title, form, domain, tags, note, waits, forwarded, bug) FROM upstream_items
