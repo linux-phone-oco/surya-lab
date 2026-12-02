@@ -17,6 +17,7 @@ rec AS (
            coalesce(brief, CASE WHEN strpos(decision, '. ') > 0 THEN left(decision, strpos(decision, '. ')) ELSE decision END) FROM decisions
       WHERE id NOT IN (SELECT supersedes FROM decisions WHERE supersedes IS NOT NULL)
     UNION ALL SELECT 'log', id, about, entry_date, title || ' - ' || done, title FROM session_log
+    UNION ALL SELECT 'turn', id, about, CAST(substr("at", 1, 10) AS DATE), left(text, 200), left(text, 80) FROM turns
 ),
 hit AS (SELECT a FROM (SELECT about AS a FROM rec UNION SELECT about FROM backlog UNION SELECT about FROM summaries), s
         WHERE a IS NOT NULL AND (a = s.w OR a LIKE s.w || '-%')),
