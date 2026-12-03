@@ -455,6 +455,134 @@ to = ["upstreams"]
 [[rules.references]]
 field = "upstream_items.supersedes"
 to = ["upstream_items"]
+# What a thing is and what it answers (one-research: seven kinds of thing, eleven questions each owes). kinds and
+# thing_questions are this release's rows, laid with it (data/kinds.json, data/thing_questions.json): one list,
+# owned here. A thing is a row; its answer to one question is a row naming either its own words (says) or another
+# row of the base (to: a thing, a decision, a turn, a research... - the base says which in its own rule for
+# thing_answers.to). How the answer is known (how) and the day it was seen go beside it.
+[tables.kinds]
+key = ["id"]
+
+[[tables.kinds.fields]]
+name = "id"
+type = "string"
+required = true
+pattern = "^[a-z0-9]+(-[a-z0-9]+)*$"
+
+[[tables.kinds.fields]]
+name = "title"
+type = "string"
+required = true
+
+[[tables.kinds.fields]]
+name = "what"
+type = "string"
+required = true
+
+[tables.thing_questions]
+key = ["id"]
+
+[[tables.thing_questions.fields]]
+name = "id"
+type = "string"
+required = true
+pattern = "^q-[a-z]+$"
+
+[[tables.thing_questions.fields]]
+name = "seq"
+type = "integer"
+required = true
+
+[[tables.thing_questions.fields]]
+name = "ask"
+type = "string"
+required = true
+
+[[tables.thing_questions.fields]]
+name = "means"
+type = "string"
+required = true
+
+[[tables.thing_questions.fields]]
+name = "answered_by"
+type = "string"
+required = true
+enum = ["words", "row"]
+
+[tables.things]
+key = ["id"]
+
+[[tables.things.fields]]
+name = "id"
+type = "string"
+required = true
+pattern = "^[a-z0-9]+(-[a-z0-9]+)*$"
+
+[[tables.things.fields]]
+name = "title"
+type = "string"
+required = true
+
+[[tables.things.fields]]
+name = "kind"
+type = "string"
+required = true
+
+[[tables.things.fields]]
+name = "level"
+type = "string"
+enum = ["kind", "variant", "one"]
+
+[[tables.things.fields]]
+name = "about"
+type = "string"
+
+[tables.thing_answers]
+key = ["thing", "question"]
+
+[[tables.thing_answers.fields]]
+name = "thing"
+type = "string"
+required = true
+
+[[tables.thing_answers.fields]]
+name = "question"
+type = "string"
+required = true
+
+[[tables.thing_answers.fields]]
+name = "says"
+type = "string"
+
+[[tables.thing_answers.fields]]
+name = "to"
+type = "string"
+
+[[tables.thing_answers.fields]]
+name = "how"
+type = "string"
+enum = ["declared", "read", "observed", "typed"]
+
+[[tables.thing_answers.fields]]
+name = "observed"
+type = "date"
+
+[[tables.thing_answers.fields]]
+name = "by"
+type = "string"
+
+[[rules.references]]
+field = "things.kind"
+to = ["kinds"]
+
+[[rules.references]]
+field = "thing_answers.thing"
+to = ["things"]
+
+[[rules.references]]
+field = "thing_answers.question"
+to = ["thing_questions"]
+
 # idealkb:end
 
 # What this base is about, besides its work items: the device itself, then its parts. Each record names one
