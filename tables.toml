@@ -537,6 +537,11 @@ enum = ["kind", "variant", "one"]
 name = "about"
 type = "string"
 
+[[tables.things.fields]]
+name = "abbr"
+type = "string"
+pattern = "^[a-z0-9]+$"
+
 [tables.thing_answers]
 key = ["thing", "question"]
 
