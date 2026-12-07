@@ -1,6 +1,6 @@
 -- A place knowledge can flow to - a project, a list, a tracker, a wiki, a standard, a person or team, another
 -- knowledge base's instance (an upstream of that id is replaced). Record it once; upstream-item heads work to it.
--- --id        string        a-short-name
+-- --id        string        the purpose's name: two to four words in dashes, at most 24 characters - the one name its session, branch and brief carry (made from the title when not given)
 -- --kind      string        code-project, list, tracker, wiki, standard, person-team, kb-instance or distro
 -- --name      string        what it is called
 -- --address   string        its URL, list address or contact

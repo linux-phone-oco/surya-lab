@@ -1,7 +1,7 @@
 -- What was learned, and from where (a research of that id is replaced). Its finding is the row; its own
 -- material - notes, excerpts, measurements - goes in a dated folder the row names, read only when needed.
 -- Research redone is a new row that supersedes the old: the old stays, reachable, and leaves about's answer.
--- --id          string        a-short-name
+-- --id          string        the purpose's name: two to four words in dashes, at most 24 characters - the one name its session, branch and brief carry (made from the title when not given)
 -- --brief       string        what was found, in one line of at most 200 characters: what answers show
 -- --question    string        what was asked
 -- --found       string        what was found, condensed
