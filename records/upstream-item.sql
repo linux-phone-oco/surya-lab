@@ -1,7 +1,7 @@
 -- Something headed to an upstream: a patch, information, a correction, a question or a finding, linked to the
 -- work here it comes from (an item of that id is replaced). A patch or a long message is a file: --file auto
 -- makes upstream/UPSTREAM/ID/ to put it in. Move it on with upstream-state.
--- --id                string        a-short-name (made from the title when not given)
+-- --id                string        the purpose's name: two to four words in dashes, at most 24 characters - the one name its session, branch and brief carry (made from the title when not given)
 -- --upstream          string        where it goes (an upstreams id; the upstream record makes one)
 -- --title             string        what it is, in one line
 -- --form              string        patch, information, correction, question or finding
