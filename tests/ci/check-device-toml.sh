@@ -1,5 +1,4 @@
 #!/bin/sh
-# SPDX-License-Identifier: MIT OR Apache-2.0
 # Proof of bin/check-device-toml.sh against a stand-in release (file://): the newest release is the one used; a
 # [kernels] device.toml is refused by an older reader naming the key and release, passes the newer; a release whose
 # asset is not attached yet is skipped for the one before; a wrong sha256 is refused.

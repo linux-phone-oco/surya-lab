@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! The steps' bodies: each reaches the phone only through lpoco (phone() on the runner, `lpoco lab` for the
 //! host's side) and returns a Result that stops the run. Nothing here reads like the procedure; main does.
 
