@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 //! What the phone's answers must say: pure functions on text, tested without a phone.
 
 /// What the read-probe script prints, as key=value lines.
