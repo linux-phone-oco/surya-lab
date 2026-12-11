@@ -20,9 +20,91 @@
 -- --file        string?       its folder, hardware/ID/ (notes, photos)
 -- --note        string?       what else is known
 -- --checked-on  date = today  the day its facts were last checked
-SELECT CASE WHEN $fit = 'confirmed' AND $fit_ref IS NULL THEN error('a fit is confirmed by evidence: give --fit-ref (a run id, a log, a link); until then it is claimed') END;
-SELECT CASE WHEN $sources IS NOT NULL AND EXISTS (SELECT 1 FROM unnest(string_split($sources, ',')) AS t(x) WHERE trim(t.x) NOT IN (SELECT id FROM sources))
-    THEN error('sources names no source of this base: ' || (SELECT string_agg(trim(t.x), ', ') FROM unnest(string_split($sources, ',')) AS t(x) WHERE trim(t.x) NOT IN (SELECT id FROM sources)) || ' (tad r source records one)') END;
-DELETE FROM hardware WHERE id = $id;
-INSERT INTO hardware (id, kind, name, status, fit, fit_ref, spec, wiring, serves, about, general, qty, price, price_on, sources, file, note, checked_on)
-VALUES ($id, $kind, $name, $status, $fit, $fit_ref, $spec, $wiring, $serves, $about, $general, $qty, $price, $price_on, $sources, $file, $note, $checked_on);
+SELECT
+  CASE
+    WHEN $fit = 'confirmed'
+    AND $fit_ref IS NULL THEN error(
+      'a fit is confirmed by evidence: give --fit-ref (a run id, a log, a link); until then it is claimed'
+    )
+  END;
+
+SELECT
+  CASE
+    WHEN $sources IS NOT NULL
+    AND EXISTS (
+      SELECT
+        1
+      FROM
+        unnest(string_split($sources, ',')) AS t (x)
+      WHERE
+        trim(t.x) NOT IN (
+          SELECT
+            id
+          FROM
+            sources
+        )
+    ) THEN error(
+      'sources names no source of this base: '
+      || (
+        SELECT
+          string_agg(trim(t.x), ', ')
+        FROM
+          unnest(string_split($sources, ',')) AS t (x)
+        WHERE
+          trim(t.x) NOT IN (
+            SELECT
+              id
+            FROM
+              sources
+          )
+      )
+      || ' (tad r source records one)'
+    )
+  END;
+
+DELETE FROM hardware
+WHERE
+  id = $id;
+
+INSERT INTO
+  hardware (
+    id,
+    kind,
+    name,
+    status,
+    fit,
+    fit_ref,
+    spec,
+    wiring,
+    serves,
+    about,
+    general,
+    qty,
+    price,
+    price_on,
+    sources,
+    file,
+    note,
+    checked_on
+  )
+VALUES
+  (
+    $id,
+    $kind,
+    $name,
+    $status,
+    $fit,
+    $fit_ref,
+    $spec,
+    $wiring,
+    $serves,
+    $about,
+    $general,
+    $qty,
+    $price,
+    $price_on,
+    $sources,
+    $file,
+    $note,
+    $checked_on
+  );
