@@ -4,8 +4,42 @@
 -- --about  string        the subject (tad q about lists them, and which are due)
 -- --says   string        how it stands, in at most 1500 characters, naming the records that carry it
 -- --date   date = today  when
-DELETE FROM summaries WHERE about = $about;
-INSERT INTO summaries (about, date, says, condenses)
-SELECT $about, $date, $says, string_agg(id, ', ' ORDER BY id) FROM (
-    SELECT id FROM decisions WHERE about = $about UNION SELECT id FROM research WHERE about = $about
-    UNION SELECT id FROM session_log WHERE about = $about);
+DELETE FROM summaries
+WHERE
+  about = $about;
+
+INSERT INTO
+  summaries (about, date, says, condenses)
+SELECT
+  $about,
+  $date,
+  $says,
+  string_agg(
+    id,
+    ', '
+    ORDER BY
+      id
+  )
+FROM
+  (
+    SELECT
+      id
+    FROM
+      decisions
+    WHERE
+      about = $about
+    UNION
+    SELECT
+      id
+    FROM
+      research
+    WHERE
+      about = $about
+    UNION
+    SELECT
+      id
+    FROM
+      session_log
+    WHERE
+      about = $about
+  );

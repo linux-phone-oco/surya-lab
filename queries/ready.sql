@@ -12,26 +12,165 @@
 -- --for    string?          keeper (needs phone), builder (needs build) or research (needs research); every lane when not given
 -- --about  string?          only the work about this subject (a word before a dash names a family)
 -- --show   string = all     ready, skipped or all
-WITH w AS (
-    SELECT b.id,
-        concat_ws('; ',
-            CASE WHEN b.waits IS NOT NULL THEN 'waits: ' || b.waits END,
-            CASE WHEN b.witness IS NOT NULL AND NOT coalesce(try_cast(b.go_until AS TIMESTAMPTZ) > now(), false) THEN 'needs a witness (no go open: a person says go, then ikb backlog-go)' END,
-            (SELECT 'blocked by ' || string_agg(trim(t.x) || CASE WHEN NOT EXISTS (SELECT 1 FROM backlog d WHERE d.id = trim(t.x)) THEN ' (not in this base)' ELSE ' (' || (SELECT status FROM backlog d WHERE d.id = trim(t.x)) || ')' END, ', ')
-               FROM unnest(string_split(b.blocked_by, ',')) AS t(x)
-              WHERE trim(t.x) <> '' AND NOT EXISTS (SELECT 1 FROM backlog d WHERE d.id = trim(t.x) AND d.status = 'done')),
-            (SELECT 'hardware ' || string_agg(trim(t.x) || ' (' || coalesce((SELECT h.status || coalesce(', fit ' || h.fit, '') FROM hardware h WHERE h.id = trim(t.x)), 'not in this base') || ')', ', ')
-               FROM unnest(string_split(b.hardware, ',')) AS t(x)
-              WHERE trim(t.x) <> '' AND NOT EXISTS (SELECT 1 FROM hardware h WHERE h.id = trim(t.x) AND h.status = 'owned' AND coalesce(h.fit, '') <> 'refuted'))
-        ) AS why
-    FROM backlog b)
-SELECT b.id, CASE WHEN w.why = '' THEN 'ready' ELSE 'skipped' END AS stands, w.why, b.witness,
-       CASE WHEN b.witness IS NOT NULL AND try_cast(b.go_until AS TIMESTAMPTZ) > now() THEN b.go_until END AS go_until,
-       b.status, b.rank, coalesce(b.proof, '') AS proof, coalesce(b.about, '') AS about, b.title, b.note,
-       CASE WHEN b.rank IS NULL THEN 'unranked: give it a rank (ikb backlog --rank N), it comes first until then' END AS finding
-FROM backlog b JOIN w USING (id)
-WHERE b.status NOT IN ('done', 'dropped')
-  AND ($for IS NULL OR b.needs = CASE $for WHEN 'keeper' THEN 'phone' WHEN 'builder' THEN 'build' WHEN 'research' THEN 'research' ELSE $for END)
-  AND ($about IS NULL OR b.about = $about OR b.about LIKE $about || '-%' OR b.id = $about)
-  AND ($show = 'all' OR ($show = 'ready' AND w.why = '') OR ($show = 'skipped' AND w.why <> ''))
-ORDER BY w.why <> '', b.status <> 'in-progress', b.rank IS NOT NULL, b.rank, b.proof IS NULL, b.opened, b.id;
+WITH
+  w AS (
+    SELECT
+      b.id,
+      concat_ws(
+        '; ',
+        CASE
+          WHEN b.waits IS NOT NULL THEN 'waits: '
+          || b.waits
+        END,
+        CASE
+          WHEN b.witness IS NOT NULL
+          AND NOT coalesce(
+            try_cast (b.go_until AS TIMESTAMPTZ) > now(),
+            false
+          ) THEN 'needs a witness (no go open: a person says go, then ikb backlog-go)'
+        END,
+        (
+          SELECT
+            'blocked by '
+            || string_agg(
+              trim(t.x)
+              || CASE
+                WHEN NOT EXISTS (
+                  SELECT
+                    1
+                  FROM
+                    backlog d
+                  WHERE
+                    d.id = trim(t.x)
+                ) THEN ' (not in this base)'
+                ELSE ' ('
+                || (
+                  SELECT
+                    status
+                  FROM
+                    backlog d
+                  WHERE
+                    d.id = trim(t.x)
+                )
+                || ')'
+              END,
+              ', '
+            )
+          FROM
+            unnest(string_split(b.blocked_by, ',')) AS t (x)
+          WHERE
+            trim(t.x) <> ''
+            AND NOT EXISTS (
+              SELECT
+                1
+              FROM
+                backlog d
+              WHERE
+                d.id = trim(t.x)
+                AND d.status = 'done'
+            )
+        ),
+        (
+          SELECT
+            'hardware '
+            || string_agg(
+              trim(t.x)
+              || ' ('
+              || coalesce(
+                (
+                  SELECT
+                    h.status
+                    || coalesce(
+                      ', fit '
+                      || h.fit, ''
+                    )
+                  FROM
+                    hardware h
+                  WHERE
+                    h.id = trim(t.x)
+                ),
+                'not in this base'
+              )
+              || ')',
+              ', '
+            )
+          FROM
+            unnest(string_split(b.hardware, ',')) AS t (x)
+          WHERE
+            trim(t.x) <> ''
+            AND NOT EXISTS (
+              SELECT
+                1
+              FROM
+                hardware h
+              WHERE
+                h.id = trim(t.x)
+                AND h.status = 'owned'
+                AND coalesce(h.fit, '') <> 'refuted'
+            )
+        )
+      ) AS why
+    FROM
+      backlog b
+  )
+SELECT
+  b.id,
+  CASE
+    WHEN w.why = '' THEN 'ready'
+    ELSE 'skipped'
+  END AS stands,
+  w.why,
+  b.witness,
+  CASE
+    WHEN b.witness IS NOT NULL
+    AND try_cast (b.go_until AS TIMESTAMPTZ) > now() THEN b.go_until
+  END AS go_until,
+  b.status,
+  b.rank,
+  coalesce(b.proof, '') AS proof,
+  coalesce(b.about, '') AS about,
+  b.title,
+  b.note,
+  CASE
+    WHEN b.rank IS NULL THEN 'unranked: give it a rank (ikb backlog --rank N), it comes first until then'
+  END AS finding
+FROM
+  backlog b
+  JOIN w USING (id)
+WHERE
+  b.status NOT IN ('done', 'dropped')
+  AND (
+    $for IS NULL
+    OR b.needs = CASE $for
+      WHEN 'keeper' THEN 'phone'
+      WHEN 'builder' THEN 'build'
+      WHEN 'research' THEN 'research'
+      ELSE $for
+    END
+  )
+  AND (
+    $about IS NULL
+    OR b.about = $about
+    OR b.about LIKE $about
+    || '-%'
+    OR b.id = $about
+  )
+  AND (
+    $show = 'all'
+    OR (
+      $show = 'ready'
+      AND w.why = ''
+    )
+    OR (
+      $show = 'skipped'
+      AND w.why <> ''
+    )
+  )
+ORDER BY
+  w.why <> '',
+  b.status <> 'in-progress',
+  b.rank IS NOT NULL,
+  b.rank,
+  b.proof IS NULL,
+  b.opened,
+  b.id;

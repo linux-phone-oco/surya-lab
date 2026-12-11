@@ -13,13 +13,98 @@
 -- --scope       string?       who it binds or touches: bases, roles, tools, people
 -- --tracked-by  string?       the backlog item that carries it out (its id; tad q decided reads where it stands)
 -- --date        date = today  when
-DELETE FROM decisions WHERE id = $id;
-INSERT INTO decisions (id, date, brief, decision, why, rejected, about, research, supersedes, amends, scope, tracked_by)
-SELECT $id, $date, $brief, $decision, $why, $rejected, $about, $research, $supersedes, $amends, $scope, $tracked_by
-WHERE CASE WHEN length($brief) > 200 THEN error('the brief is ' || length($brief) || ' characters; at most 200') ELSE true END
-  AND CASE WHEN $supersedes IS NOT NULL AND ($supersedes = $id OR NOT EXISTS (SELECT 1 FROM decisions WHERE id = $supersedes))
-      THEN error('supersedes ' || $supersedes || ' is no other decision of this base (tad q find --text finds one)') ELSE true END
-  AND CASE WHEN $amends IS NOT NULL AND ($amends = $id OR NOT EXISTS (SELECT 1 FROM decisions WHERE id = $amends))
-      THEN error('amends ' || $amends || ' is no other decision of this base (tad q find --text finds one)') ELSE true END
-  AND CASE WHEN $tracked_by IS NOT NULL AND NOT EXISTS (SELECT 1 FROM backlog WHERE id = $tracked_by)
-      THEN error('tracked-by ' || $tracked_by || ' is no backlog item of this base (tad q next lists them)') ELSE true END;
+DELETE FROM decisions
+WHERE
+  id = $id;
+
+INSERT INTO
+  decisions (
+    id,
+    date,
+    brief,
+    decision,
+    why,
+    rejected,
+    about,
+    research,
+    supersedes,
+    amends,
+    scope,
+    tracked_by
+  )
+SELECT
+  $id,
+  $date,
+  $brief,
+  $decision,
+  $why,
+  $rejected,
+  $about,
+  $research,
+  $supersedes,
+  $amends,
+  $scope,
+  $tracked_by
+WHERE
+  CASE
+    WHEN length($brief) > 200 THEN error(
+      'the brief is '
+      || length($brief)
+      || ' characters; at most 200'
+    )
+    ELSE true
+  END
+  AND CASE
+    WHEN $supersedes IS NOT NULL
+    AND (
+      $supersedes = $id
+      OR NOT EXISTS (
+        SELECT
+          1
+        FROM
+          decisions
+        WHERE
+          id = $supersedes
+      )
+    ) THEN error(
+      'supersedes '
+      || $supersedes
+      || ' is no other decision of this base (tad q find --text finds one)'
+    )
+    ELSE true
+  END
+  AND CASE
+    WHEN $amends IS NOT NULL
+    AND (
+      $amends = $id
+      OR NOT EXISTS (
+        SELECT
+          1
+        FROM
+          decisions
+        WHERE
+          id = $amends
+      )
+    ) THEN error(
+      'amends '
+      || $amends
+      || ' is no other decision of this base (tad q find --text finds one)'
+    )
+    ELSE true
+  END
+  AND CASE
+    WHEN $tracked_by IS NOT NULL
+    AND NOT EXISTS (
+      SELECT
+        1
+      FROM
+        backlog
+      WHERE
+        id = $tracked_by
+    ) THEN error(
+      'tracked-by '
+      || $tracked_by
+      || ' is no backlog item of this base (tad q next lists them)'
+    )
+    ELSE true
+  END;

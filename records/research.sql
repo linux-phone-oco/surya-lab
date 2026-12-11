@@ -10,7 +10,38 @@
 -- --material    string?       its folder, research/SUBJECT/YYYY-MM-DD/
 -- --supersedes  string?       the research it is a later version of (its id)
 -- --date        date = today  when
-DELETE FROM research WHERE id = $id;
-INSERT INTO research (id, date, brief, question, found, sources, about, material, supersedes)
-SELECT $id, $date, $brief, $question, $found, $sources, $about, $material, $supersedes
-WHERE CASE WHEN length($brief) > 200 THEN error('the brief is ' || length($brief) || ' characters; at most 200') ELSE true END;
+DELETE FROM research
+WHERE
+  id = $id;
+
+INSERT INTO
+  research (
+    id,
+    date,
+    brief,
+    question,
+    found,
+    sources,
+    about,
+    material,
+    supersedes
+  )
+SELECT
+  $id,
+  $date,
+  $brief,
+  $question,
+  $found,
+  $sources,
+  $about,
+  $material,
+  $supersedes
+WHERE
+  CASE
+    WHEN length($brief) > 200 THEN error(
+      'the brief is '
+      || length($brief)
+      || ' characters; at most 200'
+    )
+    ELSE true
+  END;
