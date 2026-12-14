@@ -8,6 +8,29 @@
 -- --measured      string?       what the health suite measured: pass, fail or skip
 -- --measured-run  string?       the test_runs id of that measurement
 -- --updated       date = today  when
-DELETE FROM parts WHERE component = $component;
-INSERT INTO parts (component, status, evidence, notes, updated, judged, measured, measured_run)
-VALUES ($component, $status, $evidence, $notes, $updated, $judged, $measured, $measured_run);
+DELETE FROM parts
+WHERE
+  component = $component;
+
+INSERT INTO
+  parts (
+    component,
+    status,
+    evidence,
+    notes,
+    updated,
+    judged,
+    measured,
+    measured_run
+  )
+VALUES
+  (
+    $component,
+    $status,
+    $evidence,
+    $notes,
+    $updated,
+    $judged,
+    $measured,
+    $measured_run
+  );

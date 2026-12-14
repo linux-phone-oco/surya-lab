@@ -4,5 +4,11 @@
 -- --codename  string   the codename
 -- --soc       string   its system on a chip
 -- --notes     string?  what is known of the device as a whole
-DELETE FROM devices WHERE id = $id;
-INSERT INTO devices (id, name, codename, soc, notes) VALUES ($id, $name, $codename, $soc, $notes);
+DELETE FROM devices
+WHERE
+  id = $id;
+
+INSERT INTO
+  devices (id, name, codename, soc, notes)
+VALUES
+  ($id, $name, $codename, $soc, $notes);
