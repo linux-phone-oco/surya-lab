@@ -5,7 +5,7 @@
 Principles of linux-phone-oco, cited and never restated ([`tad q principles`](https://github.com/linux-phone-oco/docs) in docs): [as-good-as-android](https://github.com/linux-phone-oco/docs/blob/main/docs/concepts.md#as-good-as-android), [measured-not-claimed](https://github.com/linux-phone-oco/docs/blob/main/docs/concepts.md#measured-not-claimed), [mainline-first](https://github.com/linux-phone-oco/docs/blob/main/docs/concepts.md#mainline-first), [no-manual-steps](https://github.com/linux-phone-oco/docs/blob/main/docs/concepts.md#no-manual-steps), [rust-with-argenv](https://github.com/linux-phone-oco/docs/blob/main/docs/concepts.md#rust-with-argenv).
 
 The device lab for the Xiaomi POCO X3 NFC (surya, Huaxing panel): flashing, provisioning, test kernels, tests.
-Everything runs on the lab machine, never in an agent's own sandbox. **The lane is paused and the phone runs the old
+Everything runs on the lab machine, never in an agent's own sandbox. **The phone is not in use and runs the old
 system** (Nura v26.06 with Sxmo); what is below about flashing and provisioning is that system's. What replaces it is a bare
 Debian from osfact, without a shell: docs' research `surya-on-debian`, and `tad q next` here.
 
