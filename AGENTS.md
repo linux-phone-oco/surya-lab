@@ -6,8 +6,8 @@ Principles of linux-phone-oco, cited and never restated ([`tad q principles`](ht
 
 The device lab for the Xiaomi POCO X3 NFC (surya, Huaxing panel): flashing, provisioning, test kernels, tests.
 Everything runs on the lab machine, never in an agent's own sandbox. **The lane is paused and the phone runs the old
-system** (Nura v26.06 with Sxmo); what is below about flashing and provisioning is that system's. The one it moves to is
-bare, from osfact, without a shell: docs' research `surya-beside-walleye`, and `tad q next` here.
+system** (Nura v26.06 with Sxmo); what is below about flashing and provisioning is that system's. What replaces it is a bare
+Debian from osfact, without a shell: docs' research `surya-on-debian`, and `tad q next` here.
 
 - **Talking to the phone**: always through lpoco lab (linux-phone-oco/lab-tools), which reads this lab's
   `device.toml` - `lpoco lab phone sh` / `lpoco lab phone root` with the commands as a script on standard

@@ -37,11 +37,11 @@ working. That was on the image the phone still runs: Nura v26.06 with the Sxmo s
 provisioning. Cameras, fingerprint and deep sleep do not work here, and GPS has not been tried. Each part with its
 run and date: `tad q phone-stands`, and `data/`'s `parts` and `steps`.
 
-The lane is paused (2026-12-22). When it resumes, surya moves to the way
-[google-walleye-lab](https://github.com/linux-phone-oco/google-walleye-lab) is organized: a bare system without a shell,
-made by lab-tools' `osfact` from `device.toml` and declared parts, and a kernel assembled from topics. **None of that
-is here yet**: this lab has no `parts/`, no `kernel/topics.toml` and no `[[composition]]`. How far it is and the steps in
-order: research row `surya-beside-walleye` in [linux-phone-oco/docs](https://github.com/linux-phone-oco/docs); the queue:
+The lane is paused (2026-12-22). When it resumes, that system is replaced, not kept beside a new one, by one
+organized the way [google-walleye-lab](https://github.com/linux-phone-oco/google-walleye-lab) is: a bare Debian without
+a shell, made by lab-tools' `osfact` from `device.toml` and declared parts, and a kernel assembled from topics. **None of
+that is here yet**: this lab has no `parts/`, no `kernel/topics.toml` and no `[[composition]]`. What is carried,
+replaced and dropped, and the steps in order: research row `surya-on-debian` in [linux-phone-oco/docs](https://github.com/linux-phone-oco/docs); the queue:
 `tad q next`.
 
 ## The base
