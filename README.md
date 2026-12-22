@@ -37,7 +37,7 @@ working. That was on the image the phone still runs: Nura v26.06 with the Sxmo s
 provisioning. Cameras, fingerprint and deep sleep do not work here, and GPS has not been tried. Each part with its
 run and date: `tad q phone-stands`, and `data/`'s `parts` and `steps`.
 
-The lane is paused (2026-12-22). When it resumes, that system is replaced, not kept beside a new one, by one
+What needs neither osfact nor the phone may go now; the rest waits for osfact's new shape (2026-12-22). Then that system is replaced, not kept beside a new one, by one
 organized the way [google-walleye-lab](https://github.com/linux-phone-oco/google-walleye-lab) is: a bare Debian without
 a shell, made by lab-tools' `osfact` from `device.toml` and declared parts, and a kernel assembled from topics. **None of
 that is here yet**: this lab has no `parts/`, no `kernel/topics.toml` and no `[[composition]]`. What is carried,
