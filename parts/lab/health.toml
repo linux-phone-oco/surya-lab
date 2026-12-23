@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/osfact-v0.54.0/osfact/schema/part.schema.json
+# Its schema is osfact's part.schema.json at the version device.toml pins. The #:schema line that names it comes back when rhizoid moves such lines with the pin (docs device-toml-schema-line-moved-by-rhizoid).
 # NOT IN THE COMPOSITION (device.toml says why): ready for the day a root is built with lpoco-health. The lab's part of
 # the phone's health: surya's own checks (tests/health/) and health.env, device.toml's [health] and [hear] as
 # lab-tools' `suite put` writes them. Copies, as osfact takes a part's file as text only; procedures/pack-root.rs holds
