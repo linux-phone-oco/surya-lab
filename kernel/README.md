@@ -1,5 +1,18 @@
 # kernel - what surya's kernel is made of
 
-`surya.config`: its configuration. Decided (docs 2026-11-23-structure-kernel-topics-and-integration): the test
-kernel becomes `int/surya`, assembled from `topics.toml` here - the base and the list of topic branches of
-linux-phone-oco/linux - in place of the hand-picked `test/surya-calls`.
+`topics.toml`: the base and the topic branches of linux-phone-oco/linux it is assembled from, with
+`rhizoid assemble running --lists kernel/topics.toml --repo ~/Projects/linux-phone-oco/linux` (docs decision
+2026-11-23-structure-kernel-topics-and-integration). `surya.config`: its configuration.
+
+List `running` is the kernel run 20261119-174310 was measured on: with `--reproduces 29d92793b` its tree is equal
+(2026-12-23, tag `int/surya/running/fd78d17954a8/1`). It takes the place of the hand-picked `test/surya-calls`.
+The base is sm7150-mainline's own tree, which surya boots by and mainline does not have.
+
+| topic | commits of the line it replaces | what it is for |
+|---|---|---|
+| `topic/surya-wcd9375-sound` | cadeb5a68, 7089300651, 12102e524, 413fc07dd, c93385cd9 | microphones and headphone: device tree |
+| `topic/sm7150-lpass-lpi-swr-data` | 35f292752 | the microphones' pins: upstream candidate |
+| `topic/tas2562-i2s-slot-and-volume` | c2815377c, 2e6c6521d | the speaker amplifiers: upstream candidates |
+| `topic/surya-voice-calls` | 29d92793b | call sound, by pulpoff; stands on `topic/surya-wcd9375-sound` |
+
+The PMIC watchdog series (`topic/pmic-wdt-wake-in-suspend`) is not in it: the running kernel does not carry it.

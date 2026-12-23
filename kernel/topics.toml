@@ -1,0 +1,33 @@
+#:schema https://raw.githubusercontent.com/git-rhizoid/rhizoid/v0.4.0/schema/rhizoid.lists.schema.json
+# Surya's kernels: lists for `rhizoid assemble` (docs decision 2026-11-23-structure-kernel-topics-and-integration).
+# Each list is a base and topic branches of linux-phone-oco/linux, merged in this order into a tag int/surya/LIST/BASE/N.
+
+name = "surya"
+tag = "int/{name}/{list}/{base}/{n}"
+branches = ["topic/ITEM", "backport/ITEM/BASE", "archive/ITEM"]
+
+# The kernel run 20261119-174310 was measured on, 29d92793b (7.1.0-sm7150-calls+), made of topics instead of nine commits
+# in a line: its tree is the same (`--reproduces 29d92793b`). The base is the tip that sm7150-mainline's branch named v7.2
+# had when it was cut; its Makefile says 7.1.0. It is no topic of ours: mainline lacks that tree, and surya boots by it.
+[lists.running]
+base = "fd78d17954a8"
+
+[[lists.running.entries]]
+branch = "topic/surya-wcd9375-sound"
+for = "the WCD9375 codec wired up on surya (microphones, headphone), the LPASS SoundWire controllers and clocks, its reset over sleep, capture through the TX SoundWire port: device tree"
+state = "trying"
+
+[[lists.running.entries]]
+branch = "topic/sm7150-lpass-lpi-swr-data"
+for = "the SoundWire data pins' functions of the SM7150 LPASS pin controller: the microphones (upstream candidate)"
+state = "trying"
+
+[[lists.running.entries]]
+branch = "topic/tas2562-i2s-slot-and-volume"
+for = "the speaker amplifiers: the RX slot length in I2S mode (the right speaker) and the digital volume (upstream candidates)"
+state = "trying"
+
+[[lists.running.entries]]
+branch = "topic/surya-voice-calls"
+for = "sound in calls, both ways: q6voice, by pulpoff from sdm845-mainline; stands on topic/surya-wcd9375-sound, whose device tree it extends"
+state = "trying"

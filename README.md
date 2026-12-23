@@ -14,7 +14,7 @@ project map: linux-phone-oco/docs MAP.md
 |---|---|
 | `device.toml` | the phone as facts: transports, partitions, kernel, health |
 | `procedures/` | what a keeper runs on the phone, as one command |
-| `kernel/` | the config of the kernel the phone runs; its list of topics, `topics.toml`, is not made yet (item surya-kernel-split-into-topics) |
+| `kernel/` | the kernel the phone runs: its topics (`topics.toml`) and its config |
 | `patches/` | patches waiting for their home (kernel ones move to topic branches); nothing new goes here |
 | `dt/` | device-tree audits, no phone needed |
 | `lab/` | services and configs the lab installs on the phone |
@@ -40,7 +40,7 @@ run and date: `tad q phone-stands`, and `data/`'s `parts` and `steps`.
 What needs neither osfact nor the phone may go now; the rest waits for osfact's new shape (2026-12-22). Then that system is replaced, not kept beside a new one, by one
 organized the way [google-walleye-lab](https://github.com/linux-phone-oco/google-walleye-lab) is: a bare Debian without
 a shell, made by lab-tools' `osfact` from `device.toml` and declared parts, and a kernel assembled from topics. **None of
-that is here yet**: this lab has no `parts/`, no `kernel/topics.toml` and no `[[composition]]`. What is carried,
+that is here yet**: this lab has no `parts/` and no `[[composition]]`. What is carried,
 replaced and dropped, and the steps in order: research row `surya-on-debian` in [linux-phone-oco/docs](https://github.com/linux-phone-oco/docs); the queue:
 `tad q next`.
 
