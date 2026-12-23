@@ -1,7 +1,8 @@
 # rootfs - surya's own files, each at the path it has on the phone
 
 One folder per part, and in it the tree laid over a bare Debian trixie root: `rootfs/sound/usr/lib/...` becomes `/usr/lib/...`.
-osfact's part of the same name will carry them (item surya-osfact-parts). `debian/check.sh` lays them in a real arm64
+osfact's part of the same name in `parts/` carries them (item surya-osfact-parts): `way-back` so far, its text a copy
+that `procedures/pack-root.rs` holds equal (osfact takes a part's file as text only). `debian/check.sh` lays them in a real arm64
 trixie root and checks each unit and file there. None of them has run on the phone in this form yet.
 
 | part | what it brings | units to enable | Debian packages it stands on |

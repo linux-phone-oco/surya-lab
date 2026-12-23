@@ -4,7 +4,7 @@
 # run time stay outside the repository: ~/.config/devlab/xiaomi-surya/ and ~/.local/state/devlab/xiaomi-surya/
 # The phone runs the old system (Nura, below in [images]) until a bare Debian replaces it (docs research surya-on-debian);
 # it is not provisioned again, so what only that system took is gone from here (item surya-device-toml-as-walleye).
-# What osfact reads ([boot], [install], [[composition]]) comes in its new shape, with surya-osfact-parts.
+# osfact reads [device], [layer] and [[composition]] (below); its [install] for surya is not written yet.
 [device]
 codename = "xiaomi-surya"
 arch = "aarch64"   # SM7150, a 64-bit ARM SoC
@@ -275,3 +275,34 @@ bootloader_wait = 60
 pstore_now = "/sys/fs/pstore"
 pstore_kept = "/var/lib/systemd/pstore"
 back_wait = 240          # walleye's, until surya's first run
+
+# The first Debian root (item surya-osfact-parts): the parts under parts/, built by osfact. A TRIAL, not the root for the
+# phone: that one carries the health check from its start, and `lab/health` (written, parts/lab/health.toml) joins when
+# lpoco-health's release carries its arm64 .deb and device.toml can name it ([package_files]: docs items
+# lpoco-health-release-carries-arm64-debs and osfact-takes-a-package-the-lab-keeps-to-itself). No part has run on the
+# phone, so none names a run. Sound, modem, calls and sensors come one part each, as rootfs/README.md and debian/README.md say.
+[[composition]]
+distribution = "debian"
+
+[[composition.part]]
+name = "core"
+
+[[composition.part]]
+name = "way-back"
+
+[[composition.part]]
+name = "lab/usb-access"
+
+# The root packed on the lab machine (procedures/pack-root.rs). THE PIN of the osfact that packs it, and why, stands here:
+# no bot moves it (no rhizoid edge names it). It is moved by hand to a named release, all three values together: the next
+# one (about 0.55) brings [[boot.start]], which 0.54.0 refuses, and surya takes it on purpose for its small image; the one
+# after osfact's landing 4 moves commands (`osfact install` becomes its own tool), so nothing may reach it by itself.
+# (procedures/steps/Cargo.toml's osfact tag is another thing: the library the small image's lease is kept with.)
+# The distribution is osfact's reference Debian, as that release's tag holds it.
+[procedures.surya-pack-root]
+osfact = "0.54.0"
+osfact_sha256 = "5b9c76d0ecc33d1f6d00644c11a437535b0f23377550fdcbad2594bd0edaf789"   # asset osfact-x86_64 of osfact-v0.54.0, its own .sha256
+distribution_sha256 = "c5f6bbf1def3c3bbc0a6fec25b1442a1963a8e1d8069655dc480518acc929ef2"   # osfact/distributions/debian/distribution.toml at that tag
+out = "~/.local/share/devlab/xiaomi-surya/root"
+# written into each kept folder as NOTE
+note = "A TRIAL root, NOT for the phone: core, way-back and lab/usb-access, no health check. The root for the phone carries the health check from its start (item surya-osfact-parts)."

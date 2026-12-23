@@ -3689,10 +3689,12 @@ Status
 : open
 
 Note
-: The declaring half of step 7 of docs' research surya-on-debian. First core, lab/usb-access, lab/health: enough for the first boot; then firmware, sound, modem, calls, sensors, one part each, as rootfs/README.md and debian/README.md say. AGREED WITH OSFACT'S BUILDER, 2026-12-23: [[network]] interface usb0, address 172.16.44.1/24 (osfact writes networkd's file and keeps wait-online off). The lab machine's address from dnsmasq in the part, range 172.16.44.2,172.16.44.2,255.255.255.0: walleye's lab/usb-access carries its own 172.16.43 range, so the shared part must take the device's value, or surya's says its own. services_off = ["qbootctl"]; the boot-image hook is our empty file, mode 0644 (osfact verify --root checks text and, soon, mode). Four packages from forky by name: tqftpserv, rmtfs, iio-sensor-proxy, libssc2; wireless-regdb joins the packages. WHEN osfact-networkmanager-leaves-the-set-interface is released, rootfs/modem's 50-surya-usb0.conf goes: osfact then writes that line itself.
+: The declaring half of step 7 of docs' research surya-on-debian. First core, lab/usb-access, lab/health: enough for the first boot; then firmware, sound, modem, calls, sensors, one part each, as rootfs/README.md and debian/README.md say. START FROM docs research/osfact-debian-root-starts-in-a-virtual-machine/2026-12-23/parts: trial parts that carry our files as they were and compose; a root of them started. AGREED WITH OSFACT'S BUILDER: [[network]] usb0 172.16.44.1/24; dnsmasq in the part, range 172.16.44.2,172.16.44.2,255.255.255.0, and dhcp-leasefile=/run/dnsmasq.leases (the shared lab/usb-access carries walleye's range: it takes the device's value, or surya's says its own). services_off = ["qbootctl", "NetworkManager-wait-online"]; NOT the package qrtr-tools (research surya-modem-units-read). The boot-image hook is our empty file, 0644. Four packages from forky by name: tqftpserv, rmtfs, iio-sensor-proxy, libssc2; wireless-regdb joins. WHEN osfact-networkmanager-leaves-the-set-interface is released, rootfs/modem's 50-surya-usb0.conf goes.
+
+2026-12-23, DECLARED AND A TRIAL ROOT PACKED (procedures/pack-root.rs, osfact 0.54.0): parts core, way-back, lab/usb-access in the composition; parts/lab/health.toml written and held equal, out of the composition. The trial is NOT for the phone: it has no health check. LEFT, when docs lpoco-health-release-carries-arm64-debs and osfact-takes-a-package-the-lab-keeps-to-itself are there: take that osfact release on purpose (device.toml [procedures.surya-pack-root]), name the .deb by [package_files] with may_be_passed_on = true, add the runner to lab/health (needs health/suite, lab-tools' parts/ as --commons), health into the composition, pack twice, start in the virtual machine again, and only then a root for the phone. After that the parts sound, modem, calls, sensors.
 
 Waits
-: osfact's landings: 3 (a root made alone), 6 (services_off), the USB piece ([[network]])
+: osfact's landings: 6 (services_off), the USB piece ([[network]]), the host keys, and osfact-takes-a-package-the-lab-keeps-to-itself for the parts with our own packages
 
 Blocked by
 : surya-device-toml-as-walleye,surya-debian-packages-and-files
@@ -3981,13 +3983,13 @@ Status
 : open
 
 Note
-: What it holds: procedures/small-image.md; how it comes back: procedures/first-start-from-memory.md. No phone. It is the first half of step 9, apart from the Debian root, so it need not wait for surya-bare-root-packed.
+: What it holds: procedures/small-image.md; how it comes back: procedures/first-start-from-memory.md. DONE without the phone: ramdisk and boot image packed twice equal (procedures/pack-small-image.rs) with the released petter and restart2 in them, named -petter-not-started; the petter's contract held in emulated machines (research surya-petter-emulated); the start program tested with stand-ins (procedures/start-from-memory.rs). LEFT, IN THIS ORDER (orchestration, 2026-12-23), since today's readers refuse the key: (1) lab-tools' release with [[boot.start]] on the lab host; (2) rhizoid's bump of lpoco-attended's manifest pin and its release; (3) here: the lpoco-attended tag in procedures/steps/Cargo.toml, and surya's held osfact pin moved on purpose from 0.54.0 to that release - device.toml with the key would be refused by 0.54.0 - but NOT past the one after osfact's landing 4, which moves commands; (4) the table: after = "qcom-wdt", run = ["/bin/lpoco-lease-petter", the values of device.toml], on_exit = "restart"; (5) pack: the name loses its mark, image_sha256 is set; (6) the emulated start: the petter started by init, the window, on_exit when it is killed; (7) the dry run. Then the author, with the phone in fastboot. Not proven by lab-tools: the sysrq fall-back of on_exit.
 
 Waits
-: osfact's landing 3 (a boot image without a root), and the petter under a shared name
+: lab-tools' release with [[boot.start]] (docs init-starts-a-program; osfact about 0.55, lpoco about 0.63), then rhizoid's bump of lpoco-attended
 
 Blocked by
-: surya-kernel-split-into-topics
+: surya-kernel-split-into-topics,surya-start-reads-the-petters-word
 
 About
 : surya-bare-root-first-boot
@@ -4023,6 +4025,25 @@ Status
 
 Note
 : sign seen by patrol (drift round 2026-12-23): AGENTS.md:3 '**Owner**: `surya-coordinator`' - none of the day's 25 landings carries that name (16 lane-coordinator--surya--owner, 5 steward, 1 orchestrator, 3 unknown on pin bumps), so who-lands counts every landing as another role's; AGENTS.md:43 'land with `land` (or `landit`)' names a retired route (route-check: landit - instead: a commit and land; the line dates from 2026-11-17). Walleye closed the same sign on 2026-12-22 (walleye-agents-owner-line-names-the-old-title). Next step: the owner line names the title the coordinator signs with; drop landit.
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+
+<a id="surya-start-reads-the-petters-word"></a>
+### The start program reads whether a watchdog guards the start from the petter's own log line, not from who has the device open
+
+Status
+: done
+
+Note
+: Done 2026-12-23: the start program reads the petter's last GUARDED or UNGUARDED line from the image's dmesg (procedures/steps/src/petter.rs), and from the old system's pstore after a restart; the handle counting is gone. Tested: unit tests of the two lines (word for word from lab-tools a9110915) and of other lines holding the word; rehearsals guarded, unguarded, unguarded then guarded, neither line, log not read, another driver, a start that never answered, an older oops record, a guarded image lost before its window; the pstore script run by sh on folders made for it; the lines written to /dev/kmsg and read back through the shell on the ramdisk under QEMU (ignored test). NOT tested: the released petter's own lines (not released), any phone, the old system's own pstore layout.
+
+About
+: surya-bare-root-first-boot
 
 Opened
 : 2026-12-23

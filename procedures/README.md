@@ -10,6 +10,11 @@
 `start-from-memory.rs`: by a person with the phone at its fastboot screen: our small image started from memory twice,
 the old system seen back each time; nothing is written: `rust-script --force procedures/start-from-memory.rs`.
 
+`pack-root.rs`: on the lab machine, no phone: the Debian root packed by the pinned osfact (built twice, equal), asked
+against its composition and kept with its sums in `~/.local/share/devlab/xiaomi-surya/root/VERSION/`, VERSION the start
+of the image's sha256: `rust-script --force procedures/pack-root.rs`; `--stage parts` builds nothing (CI). Today's is a
+trial, not for the phone (device.toml says why).
+
 `way-back-to-the-kept-image.md`: the reflash of the system surya had before Debian, by a person at the lab machine.
 
 `read-off-before-the-wipe.rs`: by a person with the phone on USB, everything only the phone holds read off it; it only

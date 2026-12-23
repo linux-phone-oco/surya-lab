@@ -1750,29 +1750,6 @@ About
 : surya-kernel-split-into-topics
 
 
-<a id="surya-debian-how-it-stands"></a>
-### surya-debian-how-it-stands
-
-Date
-: 2026-12-23
-
-Brief
-: Surya's move to Debian: everything free of osfact is done and landed; the read-off waits for the author and the phone, the rest for osfact's landing 3
-
-Question
-: Where does surya's move to Debian stand, what waits on whom, and what must never be done?
-
-Found
-: WHERE IT STANDS, 2026-12-23. No phone was touched. Done and on main: device.toml cleaned; the kernel as four topics, tree equal to 29d92793b, built, not booted (surya-kernel-topics-equal, surya-kernel-topics-built); firmware and sensor daemon as Debian packages and our files by part, checked in an arm64 trixie root of 2026-12-18 (surya-debian-pieces-fit; debian/, rootfs/); what the root must show at its first start (debian/first-start.md); the read-off before the wipe as one command, rehearsed with stand-ins (surya-read-off-before-the-wipe).
-KEPT ON THE LAB MACHINE, ~/.local/share/devlab/xiaomi-surya/: way-back (the kept image, U-Boot), packages, kernel. Each with SHA256SUMS. The firmware package and the kept image go to no public place.
-WAITS: the author, for a disk to copy way-back to, and for the read-off with the phone on USB. osfact: its landing 3 (a root made alone) for the start in a virtual machine, landing 6 for keeping qbootctl and the boot-image hook off; until then a root has qbootctl on. orchestration: the sound checks without a session.
-NEXT HERE, needing nobody: surya-tables-from-idealkb (proposed to walleye's coordinator that surya goes first; no answer read yet). The modem part for Debian is surya's by agreement with walleye's lane, in osfact's new shape, so it waits too.
-NEVER: a 180 degree sensor rule beside firmware 971dfbf (it turns twice); mobile.model= on the kernel command line (qcom-phone-utils then writes the boot partition); surya-audio/image/ as a way back (written since its download).
-
-About
-: surya-debian-packages-and-files
-
-
 <a id="surya-fastboot-serial-read"></a>
 ### surya-fastboot-serial-read
 
@@ -1841,3 +1818,123 @@ Not known: that the bootloader takes an unsigned image from memory or from boot;
 
 About
 : surya-bare-root-first-boot
+
+
+<a id="surya-small-image-emulated"></a>
+### surya-small-image-emulated
+
+Date
+: 2026-12-23
+
+Brief
+: The small ramdisk starts on an emulated arm64 machine: kernel 7.1.0-sm7150-calls+ loads its six .zst modules and makes the ECM and ACM gadget; no watchdog, USB or device tree there
+
+Question
+: Does surya's small ramdisk start with the kept kernel before any phone sees it, and does its busybox insmod read .zst modules?
+
+Found
+: Yes to both. On QEMU virt: init runs, qcom_wdt, libcomposite, u_serial, usb_f_acm, u_ether, usb_f_ecm load, acm.usb0 and ecm.usb0 are made with our gadget strings, no storage mounted; NO UDC there, so usb0 does not come up and telnetd cannot bind, yet init says telnetd and ready. busybox 1.37.0 of lab-tools' pinned nixpkgs loads a .ko.zst as it is. Not shown: the bootloader, our device tree, the watchdog, USB, any petter.
+
+About
+: surya-bare-root-first-boot
+
+Material
+: research/surya-bare-root-first-boot/2026-12-23-emulated/
+
+
+<a id="surya-start-shell-emulated"></a>
+### surya-start-shell-emulated
+
+Date
+: 2026-12-23
+
+Brief
+: The start program's real shell and lease work on surya's ramdisk under QEMU; this kernel has no watchdog attributes in sysfs
+
+Question
+: Do osfact's shell and lease keeper work with the small image's init, and what can the run read of the watchdog?
+
+Found
+: Yes: osfact 0.48.0 device::Live and lease::Keeper speak with the image's telnetd (busybox 1.37.0, kernel 7.1.0-sm7150-calls+), and the deadline in /run/surya/lease was renewed. CONFIG_WATCHDOG_SYSFS is not set, so watchdog0 has no identity, timeout or state files: the run reads the driver from the device link and whether a process holds /dev/watchdog0. Not shown: a real watchdog, the petter, USB.
+
+About
+: surya-bare-root-first-boot
+
+Material
+: research/surya-bare-root-first-boot/2026-12-23-start-shell/
+
+
+<a id="surya-debian-how-it-stands"></a>
+### surya-debian-how-it-stands
+
+Date
+: 2026-12-23
+
+Brief
+: Surya's move to Debian: small image and its start program are ready but for lab-tools' petter, restart tool and init feature; the root waits for osfact; our system has never started on the phone
+
+Question
+: Where does surya's move to Debian stand, what waits on whom, and what must never be done?
+
+Found
+: WHERE IT STANDS, 2026-12-23, 06:30. Our own system has never started on the phone.
+DONE: device.toml cleaned; the kernel as four topics, built (surya-kernel-topics-built); Debian packages and files by part, checked in an arm64 trixie root of 2026-12-18 (debian/, rootfs/); everything only the phone holds read off it, all sums equal (read-off/2026-12-23); its fastboot serial, fcbd04b4 with product surya (surya-fastboot-serial-read); the small image packed WITHOUT the petter (#527) and the program that starts it from memory twice (#528), tested with stand-ins and an emulated machine.
+KEPT ON THE LAB MACHINE, ~/.local/share/devlab/xiaomi-surya/: way-back, packages, kernel, read-off (private), small-image. One disk holds them all.
+WAITS:
+- the first start from memory: lab-tools' lease-petter-shared, reboot-to-a-word-shared, init-starts-a-program. Then: the petter's line into the image, image_sha256 in device.toml, the dry run, then the author with the phone in fastboot: procedures/start-from-memory.rs, about 10 minutes.
+- the Debian root in a virtual machine: osfact's landings 3, 6 and the USB piece; what it must show is debian/first-start.md, what surya's parts say is on surya-osfact-parts.
+- the author's disk or stick, 8 GB, for way-back and read-off: before the first start of the root and the wipe.
+- orchestration: sound checks without a session.
+AGREED: walleye's lane makes USB access, surya the Debian modem part; four packages from forky by name; surya's own address 172.16.44.1, never the old system's 172.16.42.1; if the bootloader refuses, only boot is written, on the author's go.
+NOT KNOWN: whether the bootloader starts our image; whether USB comes up by our init (ECM); whether the petter restarts surya; whether the old system reaches the bootloader by command.
+NEVER: a 180 degree sensor rule beside firmware 971dfbf; mobile.model= on the command line; surya-audio/image/ as a way back; the nopetter image on the phone; opening a watchdog whose driver is not qcom_wdt (opening arms it; the PMIC one left a restart loop in November).
+
+About
+: surya-debian-packages-and-files
+
+
+<a id="surya-modem-units-read"></a>
+### surya-modem-units-read
+
+Date
+: 2026-12-23
+
+Brief
+: qrtr-tools stays out of surya's root: the kernel has the name service built in and qrtr-ns only sleeps beside it; rmtfs and tqftpserv only read the phone's partitions
+
+Question
+: Which of Debian's modem and network units does surya's root need, and do any write to the phone's partitions?
+
+Found
+: Read 2026-12-23 after osfact's builder started a Debian root with surya's files in a virtual machine (docs research debian-root-first-start-in-a-virtual-machine).
+qrtr-ns: the kernel has the QRTR name service built in (net/qrtr/ns.c; CONFIG_QRTR=y in ours and in walleye's). Beside it Debian's qrtr-ns (1.1) goes dormant: it finds the port taken, says so and sleeps (qrtr commit 7bd5cf3, 2020); walleye's runs 42 and 44 saw it alive to the end. Its authors dropped it as superseded (3edda0e, 2025-11-21). So it does nothing on surya, and the package is left out: rmtfs, tqftpserv and their units do not name it, and the old system, whose modem worked, had qrtr-libs alone. Whoever wants qrtr-lookup adds the package.
+CORRECTED the same day: this row first said it could not start beside the kernel's and would fail on the phone; that was read off the kernel alone. In the virtual machine it failed because Debian's cloud kernel has no QRTR (CONFIG_QRTR is not set; its log: address family not supported), and tqftpserv most likely for the same reason: that machine says nothing about the modem's services.
+rmtfs 1.3-1: only rmtfs.service is enabled (-r -P -s: reads the modem's partitions, writes nothing to them), started by a udev rule when its memory device appears; rmtfs-dir.service, which serves copies from a folder, stays off.
+tqftpserv 1.3-1: tqftpserv-populate-readwrite mounts persist once, read-only, and copies rfs/msm/mpss from it. The phone's persist is clean (dumpe2fs on the read-off), so even its journal is not replayed: nothing is written.
+dnsmasq Requires and is ordered after network-online.target; with NetworkManager in the root that means NetworkManager-wait-online, so the cable's address would wait for Wi-Fi. No other unit of these packages asks for that target: it is kept off.
+Not known: any of this on the phone; how long the address takes there.
+
+About
+: surya-debian-packages-and-files
+
+
+<a id="surya-petter-emulated"></a>
+### surya-petter-emulated
+
+Date
+: 2026-12-23
+
+Brief
+: On emulated machines the released petter held what was tried of its contract, guarded and not; killed while holding, the emulated imx2 watchdog ends the machine
+
+Question
+: Does lpoco-lease-petter v0.1.0 keep its contract in our ramdisk and with a watchdog, and does the watchdog end the machine when the petter dies?
+
+Found
+: Unguarded (our kernel, QEMU virt): the UNGUARDED line read by petter.rs, a lease not read (renewed in the 180 s run), restart at the window (125 s, 181 s for 180). Guarded (Debian 6.12 on imx8mp-evk, imx2-wdt): GUARDED with three fields, held past the window, lapse after let go, a too-far deadline refused, the hard limit, a wrong driver arms nothing, and a killed petter is followed by the watchdog's reset. Each refused lease was said twice (from the source: without --root both lease places are one file). restart2 restarts the machine. Not tried: a watchdog taken late, --root, a lease that is no file, a line missing an option. No phone is shown.
+
+About
+: surya-bare-root-first-boot
+
+Material
+: research/surya-bare-root-first-boot/2026-12-23-petter/

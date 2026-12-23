@@ -1,0 +1,12 @@
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/osfact-v0.54.0/osfact/schema/part.schema.json
+# The text is rootfs/way-back's, held equal to it by procedures/pack-root.rs (osfact takes a part's file as text only, never from a file).
+for = "a stalled resume ends in a restart"
+
+[[file]]
+path = "usr/lib/sysctl.d/90-lpoco-way-back.conf"
+mode = 0o644
+content = '''
+# A stalled resume ends in a panic and a reboot, not minutes of silence (decision 2026-11-18-resume-stall-way).
+kernel.panic_on_rcu_stall = 1
+kernel.panic = 5
+'''

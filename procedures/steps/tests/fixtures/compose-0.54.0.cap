@@ -1,0 +1,136 @@
+{
+  "device": "xiaomi-surya",
+  "distribution": {
+    "name": "debian",
+    "release": "trixie",
+    "format": "deb",
+    "init": "systemd"
+  },
+  "kernel_tag": "29d92793b81fd563a875ab6d36c27cf0b852155f",
+  "parts": [
+    {
+      "name": "core",
+      "origin": "device",
+      "proven": null,
+      "packages": [],
+      "services": [],
+      "files": [],
+      "health": []
+    },
+    {
+      "name": "lab/usb-access",
+      "origin": "device",
+      "proven": null,
+      "packages": [
+        {
+          "neutral": "dnsmasq",
+          "names": [
+            "dnsmasq"
+          ]
+        }
+      ],
+      "services": [
+        {
+          "neutral": "dnsmasq",
+          "name": "dnsmasq",
+          "init_package": null
+        }
+      ],
+      "files": [
+        "etc/dnsmasq.conf",
+        "root/.ssh/authorized_keys",
+        "etc/systemd/network/50-usb0.network"
+      ],
+      "health": []
+    },
+    {
+      "name": "way-back",
+      "origin": "device",
+      "proven": null,
+      "packages": [],
+      "services": [],
+      "files": [
+        "usr/lib/sysctl.d/90-lpoco-way-back.conf"
+      ],
+      "health": []
+    }
+  ],
+  "packages": [
+    "systemd-sysv",
+    "openssh-server",
+    "e2fsprogs",
+    "dnsmasq"
+  ],
+  "services": [
+    {
+      "name": "dnsmasq",
+      "wiring": {
+        "kind": "preset",
+        "file": "etc/systemd/system-preset/50-osfact.preset",
+        "line": "enable dnsmasq.service"
+      }
+    },
+    {
+      "name": "systemd-networkd",
+      "wiring": {
+        "kind": "preset",
+        "file": "etc/systemd/system-preset/50-osfact.preset",
+        "line": "enable systemd-networkd.service"
+      }
+    }
+  ],
+  "services_off": [
+    "systemd-networkd-wait-online"
+  ],
+  "files": [
+    {
+      "path": "etc/dnsmasq.conf",
+      "mode": "644",
+      "content": "# usb0 only, DHCP only: one lease for the lab machine\ninterface=usb0\nbind-dynamic\nport=0\n# no router and no DNS server offered: this cable is not the lab machine's way out\ndhcp-option=3\ndhcp-option=6\ndhcp-range=172.16.44.2,172.16.44.2,255.255.255.0,12h\ndhcp-leasefile=/run/dnsmasq.leases\n"
+    },
+    {
+      "path": "root/.ssh/authorized_keys",
+      "mode": "600",
+      "content": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINPiXRHWCoyiWqvqwgiUL38eTR9ZdmLCfkrdI0t8/NfC surya-test-image-key (replaceable)\n"
+    },
+    {
+      "path": "usr/lib/sysctl.d/90-lpoco-way-back.conf",
+      "mode": "644",
+      "content": "# A stalled resume ends in a panic and a reboot, not minutes of silence (decision 2026-11-18-resume-stall-way).\nkernel.panic_on_rcu_stall = 1\nkernel.panic = 5\n"
+    },
+    {
+      "path": "etc/systemd/network/50-usb0.network",
+      "mode": "644",
+      "content": "[Match]\nName=usb0\n\n[Link]\nRequiredForOnline=no\n\n[Network]\nAddress=172.16.44.1/24\nConfigureWithoutCarrier=yes\n"
+    },
+    {
+      "path": "etc/systemd/system/sshd-keygen.service.d/50-osfact.conf",
+      "mode": "644",
+      "content": "[Unit]\nConditionFirstBoot=\nConditionPathExists=!/etc/ssh/ssh_host_ecdsa_key\nConditionPathExists=!/etc/ssh/ssh_host_ecdsa_key.pub\nConditionPathExists=!/etc/ssh/ssh_host_ed25519_key\nConditionPathExists=!/etc/ssh/ssh_host_ed25519_key.pub\nConditionPathExists=!/etc/ssh/ssh_host_rsa_key\nConditionPathExists=!/etc/ssh/ssh_host_rsa_key.pub\n"
+    },
+    {
+      "path": "etc/systemd/system-preset/50-osfact.preset",
+      "mode": "644",
+      "content": "enable dnsmasq.service\nenable systemd-networkd.service\n"
+    },
+    {
+      "path": "usr/share/osfact/composition",
+      "mode": "644",
+      "content": "kernel 29d92793b81fd563a875ab6d36c27cf0b852155f\npart core unproven\npart lab/usb-access unproven\npart way-back unproven\n"
+    }
+  ],
+  "ramdisk": {
+    "modules": [],
+    "files": [],
+    "links": []
+  },
+  "kernel": {
+    "topics": [],
+    "config": [
+      "kernel/surya.config"
+    ],
+    "overlays": []
+  },
+  "health": [],
+  "firmware_from_partitions": []
+}
