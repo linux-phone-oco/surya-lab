@@ -221,12 +221,16 @@ hard_limit = 900
 lease_ahead = 120
 reach = 90
 period = 30
-hold_until = 240          # the second start is held to this uptime, past the window
+hold_until = 240          # the start is held to this uptime, past the window
 lapse_wait = 150          # after the last renewal the image restarts within reach; this is the bound
 # unguarded the petter never reads the lease: the image ends at its window, at most this much later
 window_slack = 30
 restart = "sync; echo b > /proc/sysrq-trigger"   # no driver shutdown, as the petter's own restart
-to_bootloader = "systemctl reboot --reboot-argument=bootloader"   # NOT KNOWN YET on surya: else the run ends on (b)
+# The way from the old system to fastboot: the released restart2 (its name and sum: [procedures.surya-pack-small-image])
+# put here, in the old system's tmpfs, then `restart2 --command bootloader` after its root is read-only. NOT KNOWN YET on
+# surya: `systemctl reboot --reboot-argument=bootloader` restarted into the old system (research surya-word-misses-abl);
+# where this one misses too, the run ends on (b).
+restart2_to = "/run/surya-restart2"
 bootloader_wait = 60
 # where the old system has the words of the boot before it, and where its systemd-pstore archives older ones
 pstore_now = "/sys/fs/pstore"

@@ -4,11 +4,12 @@
 
 use crate::ending::{Ending, Letter, Tale};
 use crate::from_memory::{
-    conditions, end_of_run, first_start, getvar_answer, second_start, to_bootloader, Answer, Facts,
-    Lease, Rig,
+    conditions, end_of_run, getvar_answer, start_and_let_go, Answer, Facts, Lease, Rig,
 };
+
 use crate::keep::Folder;
 use crate::reach::{base, declared_path, home, run, Lab, Phone, Said};
+use crate::to_fastboot::bring_to_fastboot;
 use lpoco_attended::{dev, proc};
 use osfact::device::Live;
 use osfact::install::{Connection, Device};
@@ -55,7 +56,14 @@ impl Facts {
             lapse_wait: secs("lapse_wait"),
             window_slack: secs("window_slack"),
             restart: proc("restart").text(),
-            to_bootloader: proc("to_bootloader").text(),
+            restart2: tool_path(
+                &dev("procedures.surya-pack-small-image.tools_dir").text(),
+                &dev("device.codename").text(),
+                &dev("procedures.surya-pack-small-image.restart2").text(),
+            ),
+            restart2_sha256: dev("procedures.surya-pack-small-image.restart2_sha256").text(),
+            restart2_to: proc("restart2_to").text(),
+
             bootloader_wait: secs("bootloader_wait"),
             back_wait: secs("back_wait"),
             pstore_now: proc("pstore_now").text(),
@@ -65,6 +73,21 @@ impl Facts {
             keeper: proc("keeper").text(),
         }
     }
+}
+
+/// The released tool in the folder device.toml declares (a link out of git in a lab's clone), else in the folder
+/// that link points to, so that a clone without the link finds it too (visit.rs does the same for the images).
+fn tool_path(tools_dir: &str, codename: &str, name: &str) -> PathBuf {
+    let linked = base().join(tools_dir).join(name);
+    if linked.is_file() {
+        return linked;
+    }
+    home()
+        .unwrap_or_default()
+        .join(".local/share/devlab")
+        .join(codename)
+        .join("tools")
+        .join(name)
 }
 
 /// The started image's address: the net the image was packed for.
@@ -421,6 +444,9 @@ impl Rig for Bench {
     fn image(&self) -> Option<Vec<u8>> {
         std::fs::read(&self.facts.image).ok()
     }
+    fn tool(&self) -> Option<Vec<u8>> {
+        std::fs::read(&self.facts.restart2).ok()
+    }
     fn stamp(&self) -> String {
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -470,14 +496,20 @@ impl Start {
         }
     }
 
-    pub fn the_image_is_built_and_declared(&self) -> impl FnOnce() -> Result<(), String> {
+    pub fn the_image_and_the_tool_are_the_declared_ones(
+        &self,
+    ) -> impl FnOnce() -> Result<(), String> {
         let s = self.clone();
         move || {
             let facts = &s.bench.facts;
             s.not_met(
                 facts
                     .check()
-                    .and_then(|()| facts.image_is_declared(|| std::fs::read(&facts.image).ok())),
+                    .and_then(|()| facts.image_is_declared(|| std::fs::read(&facts.image).ok()))
+                    .and_then(|()| {
+                        let tool = std::fs::read(&facts.restart2).ok();
+                        facts.tool_is_declared(tool.as_deref()).map(drop)
+                    }),
             )
         }
     }
@@ -487,27 +519,23 @@ impl Start {
         move || s.not_met(lab_machine_is_ready())
     }
 
+    /// The lease held: surya at its fastboot screen, or sent there from its old system with restart2.
+    pub fn surya_is_brought_to_fastboot(&self) -> impl FnOnce() -> Result<(), String> {
+        let s = self.clone();
+        move || s.phase(bring_to_fastboot)
+    }
+
     /// Before anything is started, by reading only: the lease, the phone and its battery.
     pub fn the_phone_may_be_started(&self) -> impl FnOnce() -> Result<(), String> {
         let s = self.clone();
         move || s.phase(conditions)
     }
 
-    pub fn start_once_and_read(&self) -> impl FnOnce() -> Result<(), String> {
-        let s = self.clone();
-        move || s.phase(|rig, facts, tale| first_start(rig, facts, tale).map(drop))
-    }
-
-    pub fn back_to_the_bootloader(&self) -> impl FnOnce() -> Result<(), String> {
-        let s = self.clone();
-        move || s.phase(to_bootloader)
-    }
-
-    pub fn start_again_and_let_the_lease_go(&self) -> impl FnOnce() -> Result<(), String> {
+    pub fn start_and_let_the_lease_go(&self) -> impl FnOnce() -> Result<(), String> {
         let s = self.clone();
         move || {
             s.phase(|rig, facts, tale| {
-                let passed = second_start(rig, facts, tale)?;
+                let passed = start_and_let_go(rig, facts, tale)?;
                 tale.found.push(Ending::new(Letter::A, passed));
                 Ok(())
             })

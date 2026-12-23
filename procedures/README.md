@@ -7,8 +7,9 @@ Every program here is one whole run; their steps are in the one crate `steps/`, 
 `pack-small-image.rs`: on the lab machine, no phone: the small image packed twice from the kept kernel:
 `rust-script --force procedures/pack-small-image.rs`.
 
-`start-from-memory.rs`: by a keeper, under the phone's lease, with the phone at its fastboot screen: our small image started from memory twice,
-the old system seen back each time; nothing is written and no person is asked; each ending has a letter: `rust-script --force procedures/start-from-memory.rs`.
+`start-from-memory.rs`: by a keeper, under the phone's lease, with the phone at its fastboot screen or on its old system (from there
+it is sent to fastboot by `restart2`): our small image started from memory once, held past its window by a lease, the lease let go,
+the old system seen back; nothing is written and no person is asked; each ending has a letter: `rust-script --force procedures/start-from-memory.rs`.
 
 `pack-root.rs`: on the lab machine, no phone: the Debian root packed by the pinned osfact (built twice, equal), asked
 against its composition and kept with its sums in `~/.local/share/devlab/xiaomi-surya/root/VERSION/`, VERSION the start

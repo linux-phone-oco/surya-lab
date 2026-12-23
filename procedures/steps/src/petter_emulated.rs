@@ -6,9 +6,10 @@
 
 use super::*;
 use crate::ending::{Letter, Tale};
-use crate::from_memory::{first_start, second_start, Answer, Facts, Lease, Rig, Verdict};
+use crate::from_memory::{start_and_let_go, Answer, Facts, Lease, Rig};
 use crate::petter::{last_word, Word};
 use crate::reach::{declared_path, Said};
+use crate::to_fastboot::DRY_RUN_SAID;
 
 struct Machine {
     image: Image,
@@ -151,6 +152,12 @@ fn unguarded(window: u64) {
 #[ignore = "needs an emulated machine"]
 fn restart2_restarts_the_machine() {
     let m = Machine::reach(90);
+    let dry = m
+        .image
+        .shell("/bin/restart2 --command bootloader --dry-run", 10)
+        .unwrap();
+    println!("@@dry\n{dry}@@end");
+    assert!(dry.lines().any(|l| l.trim() == DRY_RUN_SAID), "{dry}");
     // the shell ends with the machine: only the sending is waited for
     let _ = m.image.shell("sync; /bin/restart2 --command bootloader", 5);
     let after = m.restarted_within(60);
@@ -332,7 +339,10 @@ fn facts_of_this_base() -> Facts {
         lapse_wait: secs("lapse_wait"),
         window_slack: secs("window_slack"),
         restart: s(&p["restart"]),
-        to_bootloader: s(&p["to_bootloader"]),
+        restart2: Default::default(),
+        restart2_sha256: s(&pack["restart2_sha256"]),
+        restart2_to: s(&p["restart2_to"]),
+
         bootloader_wait: secs("bootloader_wait"),
         back_wait: secs("back_wait"),
         pstore_now: s(&p["pstore_now"]),
@@ -441,6 +451,9 @@ impl Rig for Emulated {
     fn image(&self) -> Option<Vec<u8>> {
         std::fs::read(&self.facts.image).ok()
     }
+    fn tool(&self) -> Option<Vec<u8>> {
+        None
+    }
     fn stamp(&self) -> String {
         format!("emulated-{}", self.boots_asked.get())
     }
@@ -448,7 +461,7 @@ impl Rig for Emulated {
 
 #[test]
 #[ignore = "needs an emulated machine booting the packed image"]
-fn the_start_programs_two_starts_on_the_packed_image() {
+fn the_start_program_on_the_packed_image() {
     let facts = facts_of_this_base();
     facts.check().unwrap();
     let rig = Emulated {
@@ -459,21 +472,9 @@ fn the_start_programs_two_starts_on_the_packed_image() {
         kept: Default::default(),
     };
     let mut tale = Tale::default();
-    let verdict = first_start(&rig, &facts, &mut tale).unwrap();
-    println!("FIRST: {}", verdict.text());
-    assert!(
-        matches!(
-            &verdict,
-            Verdict::Started {
-                guard: Ok(Word::Unguarded { .. }),
-                ..
-            }
-        ),
-        "{verdict:?}"
-    );
-    let second = second_start(&rig, &facts, &mut tale);
-    println!("SECOND: {second:?}");
-    let ended = second.unwrap_err();
+    let ran = start_and_let_go(&rig, &facts, &mut tale);
+    println!("THE START: {ran:?}");
+    let ended = ran.unwrap_err();
     assert_eq!(ended.letter, Letter::C, "{}", ended.why);
     assert!(
         ended.why.contains("the lease was not tried"),
@@ -481,11 +482,13 @@ fn the_start_programs_two_starts_on_the_packed_image() {
         ended.why
     );
     for (name, text) in rig.kept.borrow().iter() {
-        if name.ends_with("-verdict.txt") || name.ends_with("-init-began.txt") {
+        if name == "verdict.txt" || name == "init-began.txt" {
             println!("kept {name}: {text}");
+        } else {
+            println!("kept {name}: {} bytes", text.len());
         }
     }
-    assert_eq!(rig.machine.boots(), 3);
+    assert_eq!(rig.machine.boots(), 2);
 }
 
 /// on_exit = "restart": the petter the init started is killed.

@@ -1,0 +1,2 @@
+
+@now /sys/fs/pstore/*
