@@ -2446,3 +2446,22 @@ About
 
 Material
 : research/surya-bare-root-default/2026-12-23/
+
+
+<a id="surya-root-1-rehearsed"></a>
+### surya-root-1-rehearsed
+
+Date
+: 2026-12-23
+
+Brief
+: Root 1 (set 2b73dc6f4951) is packed and rehearsed: the run works whole; in the VM it ends (n) only by what the machine lacks, and its check ran before the clock was set, saying so
+
+Question
+: Is root 1 (health check by its timer, clock, storage counters) packed, and does the run with it work before it goes to the phone?
+
+Found
+: PACKED 2026-12-23 by procedures/pack-root.rs, built twice equal: set 2b73dc6f4951 (~/.local/share/devlab/xiaomi-surya/root/), image-set.json 2b73dc6f495125a1462027ece31114216875485c3ee64a09c89e7508f792ed08, root.tar.gz 08f53e9ddf8bc94e73384aaf470d1af58646aa8c07e37a2da961d45e3b5e3235, boot.img the unchanged boot-surya-root.img d1b32c25e960de0612efffe6ae7ed54f79a1c5b54b8633a257e87fe0448e9bd9; kernel unchanged. REHEARSED once in the virtual machine (research surya-root-start-rehearsed's scripts): entered, clock moved by the lab machine's, the timer ran the check, its report kept, the counters asked, restarted, the old system (stand-in) back. Ends (n): health lines of hardware the machine lacks, no block device there (storage-untouched and written say so), and lpoco-health.service failed by those. There the hand-over came after 120 s of uptime, so the timer ran the check before the clock was set: that report is stamped by the floor and its line clock-measured says so. On the phone the root is read at about 40 s, before the timer (inferred from the first run's 24 s to systemd up).
+
+About
+: surya-bare-root-first-boot

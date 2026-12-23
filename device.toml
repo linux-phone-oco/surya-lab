@@ -259,8 +259,8 @@ back_wait = 240          # walleye's, until surya's first run
 image = "~/.local/share/devlab/xiaomi-surya/small-image/boot-surya-root.img"
 image_sha256 = "d1b32c25e960de0612efffe6ae7ed54f79a1c5b54b8633a257e87fe0448e9bd9"
 # the pack of procedures/pack-root.rs that is pushed (its folder) and its root.tar.gz
-set = "~/.local/share/devlab/xiaomi-surya/root/0efddbdceda9"
-root_sha256 = "7f90ec9c029238921a55cfebbe93d1a99e5a7b8483e5fb9170c648c8c01348e2"
+set = "~/.local/share/devlab/xiaomi-surya/root/2b73dc6f4951"
+root_sha256 = "08f53e9ddf8bc94e73384aaf470d1af58646aa8c07e37a2da961d45e3b5e3235"
 log_port = 9002          # the port the image's shell sends its kernel log on
 
 # The packages that are files of the lab, named by sha256 (osfact reads them; debian/pack-kernel.sh makes the kernel's, research
