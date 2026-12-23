@@ -5,6 +5,13 @@ The plan for the first half of step 9 (item `surya-bare-root-first-boot`): surya
 walleye has proven is taken over, so that a person holds a key only when nothing else is left. Written 2026-12-23 from the
 records of both phones. Nothing here has run on surya.
 
+## Which phone is spoken to
+
+Before anything is started or written, the bootloader itself is asked for both, by the serial: `product` must be `surya` and `serialno`
+`fcbd04b4` (`[fastboot]` in device.toml). The serial finds the phone when two are plugged in; the product shows that the serial in the
+file is the right phone's. `lpoco lab fastboot boot` checks the serial alone today (docs' item `fastboot-asks-the-product`), so the start
+asks the product itself until then.
+
 ## The layers, in the order they act
 
 | # | What brings the phone back | When | Shown on walleye | On surya |

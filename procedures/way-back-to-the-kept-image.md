@@ -29,27 +29,30 @@ of `~/Projects/surya-audio/image-fresh-stock/` and of the U-Boot images in `~/Pr
    ```
 
 2. Phone off, on USB, held in its bootloader: volume down and power together until it says FASTBOOT.
-3. Read its serial. It must be surya's: the lab can hold a second phone in fastboot. Surya's is not recorded yet
-   (likely `dc21014b`, item `surya-fastboot-serial`), so unplug every other phone first.
+3. Ask it who it is. Surya answers `product: surya` and `serialno: fcbd04b4`. If either differs, stop: it is another phone.
 
    ```bash
-   fastboot devices
-   ```
-
-4. Write U-Boot, then the image, with that serial in place of `SERIAL`. No other partition is written.
-
-   ```bash
-   fastboot -s SERIAL flash boot u-boot-sm7150-xiaomi-surya-huaxing.img
+   fastboot -s fcbd04b4 getvar product
    ```
 
    ```bash
-   fastboot -s SERIAL flash userdata 20261030-1151-nura-v26.06-sxmo-de-sway-qcom-sm7150.img
+   fastboot -s fcbd04b4 getvar serialno
+   ```
+
+4. Write U-Boot, then the image. No other partition is written.
+
+   ```bash
+   fastboot -s fcbd04b4 flash boot u-boot-sm7150-xiaomi-surya-huaxing.img
+   ```
+
+   ```bash
+   fastboot -s fcbd04b4 flash userdata 20261030-1151-nura-v26.06-sxmo-de-sway-qcom-sm7150.img
    ```
 
 5. Restart it.
 
    ```bash
-   fastboot -s SERIAL reboot
+   fastboot -s fcbd04b4 reboot
    ```
 
 The first start is slow, because it grows the system to fill the storage: that is not a hang.
