@@ -51,6 +51,7 @@ impl Facts {
             answer_wait: secs("answer_wait"),
             hold_until: secs("hold_until"),
             lapse_wait: secs("lapse_wait"),
+            window_slack: secs("window_slack"),
             restart: proc("restart").text(),
             to_bootloader: proc("to_bootloader").text(),
             bootloader_wait: secs("bootloader_wait"),
@@ -138,7 +139,7 @@ impl Image {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::from_memory::{identity, watchdog_command, watchdog_finding, WHO};
+    use crate::from_memory::{identity, watchdog_command, Watchdog, WHO};
 
     #[test]
     fn only_serials_in_fastboot_are_listed() {
@@ -194,7 +195,11 @@ mod tests {
             .shell(&watchdog_command("/dev/watchdog0"), 10)
             .unwrap();
         println!("@@watchdog\n{none}@@end");
-        assert!(watchdog_finding(&none, "qcom_wdt").is_some(), "{none}");
+        let read = Watchdog::read(&none, "qcom_wdt");
+        assert!(
+            matches!(read, Watchdog::NotHeld { holders: 0, .. }),
+            "{none}"
+        );
         // renewed after the first write: further ahead than the first deadline was
         assert!(deadline > before.uptime + 90 + 20, "{deadline} {before:?}");
         let said = image.let_go();

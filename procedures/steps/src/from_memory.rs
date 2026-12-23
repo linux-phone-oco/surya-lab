@@ -11,6 +11,8 @@ use std::path::PathBuf;
 const WRITE_S: u64 = 10;
 /// Seconds one command in the image's shell may take.
 const SHELL_S: u64 = 10;
+/// How far before its window an end may be measured and still be the window's: the petter never ends a boot sooner.
+const EARLY_S: u64 = 5;
 
 /// The lease and the bounds of the image's petter: one set of values, tied to each other by [`Lease::check`].
 #[derive(Debug, Clone)]
@@ -77,6 +79,8 @@ pub struct Facts {
     pub hold_until: u64,
     /// how long after the last renewal the image may still answer
     pub lapse_wait: u64,
+    /// how far past its window an image with no watchdog held may still end
+    pub window_slack: u64,
     pub restart: String,
     pub to_bootloader: String,
     pub bootloader_wait: u64,
@@ -94,6 +98,12 @@ impl Facts {
         }
         if self.lapse_wait <= self.lease.reach {
             return Err("lapse_wait is more than reach".into());
+        }
+        if self.window_slack == 0 || self.lease.window + self.window_slack >= self.lease.hard_limit
+        {
+            return Err(
+                "window_slack is more than nothing and ends short of the hard limit".into(),
+            );
         }
         Ok(())
     }
@@ -243,8 +253,8 @@ pub enum Verdict {
     Started {
         answered_after: u64,
         uptime: u64,
-        /// a finding of its own: the start worked, without its last way back
-        no_watchdog: Option<String>,
+        /// its finding, where it is not held, stands on its own: the start worked, without its last way back
+        watchdog: Watchdog,
     },
     Refused(String),
     NotSeen(String),
@@ -256,12 +266,12 @@ impl Verdict {
             Verdict::Started {
                 answered_after,
                 uptime,
-                no_watchdog,
+                watchdog,
             } => {
                 let started = format!(
                     "started from memory: the image answered {answered_after} s after `fastboot boot` returned, {uptime} s after its kernel began"
                 );
-                match no_watchdog {
+                match watchdog.finding() {
                     Some(finding) => format!("{started}\nFINDING: {finding}"),
                     None => started,
                 }
@@ -382,6 +392,8 @@ enum Came {
     Up {
         answered_after: u64,
         is: Identity,
+        /// the lab machine's clock when the image said its uptime
+        read_at: u64,
         /// the line written into its kernel log, to know this start's words again
         mark: String,
     },
@@ -419,6 +431,7 @@ fn come_up(rig: &dyn Rig, facts: &Facts, file: &str) -> Result<Came, String> {
     let answered_after = rig.seconds() - left;
     Ok(match who(rig) {
         Ok(is) if is.name == facts.name && is.release == facts.release => {
+            let read_at = rig.seconds();
             let mark = format!("surya-run {}", rig.stamp());
             if let Err(why) = rig.shell(&format!("echo '{mark}' > /dev/kmsg"), SHELL_S) {
                 rig.say(&format!(
@@ -428,6 +441,7 @@ fn come_up(rig: &dyn Rig, facts: &Facts, file: &str) -> Result<Came, String> {
             Came::Up {
                 answered_after,
                 is,
+                read_at,
                 mark,
             }
         }
@@ -448,27 +462,65 @@ pub fn watchdog_command(node: &str) -> String {
     )
 }
 
-/// The watchdog's finding: none when the declared driver's watchdog is held open.
-pub fn watchdog_finding(said: &str, driver: &str) -> Option<String> {
-    let field = |key: &str| {
-        said.lines()
-            .find_map(|l| l.trim().strip_prefix(key))
-            .map(str::to_string)
-    };
-    let has = field("@driver=").unwrap_or_default();
-    let holders: u32 = field("@holders=").and_then(|n| n.parse().ok()).unwrap_or(0);
-    (has != driver || holders == 0).then(|| {
-        format!(
-            "no watchdog held (watchdog0's driver: {has:?}, not necessarily {driver:?}; processes holding it: {holders}): \
-             the start worked, but without its last way back"
-        )
-    })
+/// Whether the declared driver's watchdog is held, as the image says it.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Watchdog {
+    Held,
+    NotHeld {
+        driver: String,
+        holders: u32,
+    },
+    /// the reading failed: nothing is guessed from it
+    NotKnown(String),
 }
 
-fn no_watchdog(rig: &dyn Rig, facts: &Facts) -> Option<String> {
+impl Watchdog {
+    /// What [`watchdog_command`] said. The last such line counts: the shell's echo of the command comes first.
+    pub fn read(said: &str, want: &str) -> Watchdog {
+        let field = |key: &str| {
+            said.lines()
+                .rev()
+                .find_map(|l| l.trim().strip_prefix(key))
+                .map(str::to_string)
+        };
+        let holders = field("@holders=").and_then(|n| n.parse::<u32>().ok());
+        match (field("@driver="), holders) {
+            (Some(driver), Some(holders)) if driver == want && holders > 0 => Watchdog::Held,
+            (Some(driver), Some(holders)) => Watchdog::NotHeld { driver, holders },
+            _ => Watchdog::NotKnown(format!("the shell did not say both lines: {said:?}")),
+        }
+    }
+
+    /// The driver and holders seen, where none is held.
+    fn seen(&self) -> String {
+        match self {
+            Watchdog::NotHeld { driver, holders } => {
+                format!("watchdog0's driver: {driver:?}; processes holding it: {holders}")
+            }
+            Watchdog::Held => "held".into(),
+            Watchdog::NotKnown(why) => why.clone(),
+        }
+    }
+
+    /// The finding of its own on a start that worked: none when the watchdog is held.
+    pub fn finding(&self) -> Option<String> {
+        match self {
+            Watchdog::Held => None,
+            Watchdog::NotHeld { .. } => Some(format!(
+                "no watchdog held ({}): the start worked, but without its last way back",
+                self.seen()
+            )),
+            Watchdog::NotKnown(why) => Some(format!(
+                "whether a watchdog is held is not known: it could not be read ({why})"
+            )),
+        }
+    }
+}
+
+fn watchdog(rig: &dyn Rig, facts: &Facts) -> Watchdog {
     match rig.shell(&watchdog_command(&facts.watchdog), SHELL_S) {
-        Ok(said) => watchdog_finding(&said, &facts.watchdog_driver),
-        Err(why) => Some(format!("the watchdog was not read: {why}")),
+        Ok(said) => Watchdog::read(&said, &facts.watchdog_driver),
+        Err(why) => Watchdog::NotKnown(why),
     }
 }
 
@@ -497,13 +549,14 @@ pub fn first_start(rig: &dyn Rig, facts: &Facts) -> Result<Verdict, String> {
             answered_after,
             is,
             mark,
+            ..
         } => {
             rig.say(&format!("  the image answers: {} {}", is.name, is.release));
             // from here on nothing may leave the image running unheeded: what fails is said, and the start ended
             if let Err(why) = rig.hold() {
                 rig.say(&format!("  the lease is not kept: {why}"));
             }
-            let no_watchdog = no_watchdog(rig, facts);
+            let watchdog = watchdog(rig, facts);
             for (name, command) in readings(&facts.label) {
                 let read = rig
                     .shell(&command, SHELL_S)
@@ -515,7 +568,7 @@ pub fn first_start(rig: &dyn Rig, facts: &Facts) -> Result<Verdict, String> {
             let verdict = Verdict::Started {
                 answered_after,
                 uptime: is.uptime,
-                no_watchdog,
+                watchdog,
             };
             (verdict, Some(mark))
         }
@@ -540,7 +593,7 @@ pub fn first_start(rig: &dyn Rig, facts: &Facts) -> Result<Verdict, String> {
 }
 
 /// Hold the image past its window, let the lease go, and see the image restart by itself.
-fn held_and_let_go(rig: &dyn Rig, facts: &Facts) -> Result<(), String> {
+fn held_and_let_go(rig: &dyn Rig, facts: &Facts, watchdog: &Watchdog) -> Result<(), String> {
     rig.hold()?;
     let mut seen = 0;
     let mut unanswered = 0;
@@ -552,16 +605,25 @@ fn held_and_let_go(rig: &dyn Rig, facts: &Facts) -> Result<(), String> {
                 unanswered = 0;
             }
             Err(_) if unanswered < 2 => unanswered += 1,
-            // the petter restarted a boot whose lease it did not have: a renewal refused or lost, not the phone
             Err(why) => {
-                return Err(format!(
-                    "the lease lapsed while it was being renewed: the image stopped answering after uptime {seen} s, \
-                     though held to {} s. A renewal was refused (more than lease_ahead {} s ahead) or did not arrive; \
-                     the phone itself is not at fault. {} ({why})",
-                    facts.hold_until,
-                    facts.lease.lease_ahead,
-                    rig.let_go()
-                ))
+                let gone = format!(
+                    "the image stopped answering after uptime {seen} s, though held to {} s",
+                    facts.hold_until
+                );
+                let cause = match watchdog {
+                    Watchdog::NotKnown(unread) => format!(
+                        "{gone}. Whether a watchdog is held is not known ({unread}), so neither is the cause: with none held \
+                         the petter never reads the lease and the boot ends at its window; with one held a renewal was \
+                         refused or lost"
+                    ),
+                    // the petter restarted a boot whose lease it did not have: a renewal refused or lost, not the phone
+                    _ => format!(
+                        "the lease lapsed while it was being renewed: {gone}. A renewal was refused (more than lease_ahead \
+                         {} s ahead) or did not arrive; the phone itself is not at fault",
+                        facts.lease.lease_ahead
+                    ),
+                };
+                return Err(format!("{cause}. {} ({why})", rig.let_go()));
             }
         }
     }
@@ -603,40 +665,118 @@ fn held_and_let_go(rig: &dyn Rig, facts: &Facts) -> Result<(), String> {
     Ok(())
 }
 
+/// What the second start came to.
+enum Second {
+    /// the lease held the image past its window and letting it go restarted it
+    Passed(String),
+    /// no watchdog held and the image ended by its own window: as it must, and no pass of the lease
+    NotTried(String),
+    Failed(String),
+}
+
+/// With no watchdog held the petter never reads the lease: nothing is renewed, and the image ends at its window.
+/// `read` is the image's uptime and the lab machine's clock when it was read.
+fn ended_by_its_window(rig: &dyn Rig, facts: &Facts, read: (u64, u64), seen: &Watchdog) -> Second {
+    let window = facts.lease.window;
+    let latest = window + facts.window_slack;
+    // the image's uptime now, by what it last said and the time since
+    let uptime = |(said, at): (u64, u64)| said + (rig.seconds() - at);
+    let mut last = read;
+    let (mut quiet, mut quiet_at) = (0, 0);
+    // three probes without an answer, each a pause apart, are waited for past the latest end
+    let bound = latest.saturating_sub(uptime(last)) + 30;
+    let gone = waited(rig, bound, 5, || {
+        let asked_at = uptime(last);
+        if let Ok(is) = who(rig) {
+            last = (is.uptime, rig.seconds());
+            quiet = 0;
+            return false;
+        }
+        if quiet == 0 {
+            quiet_at = asked_at;
+        }
+        quiet += 1;
+        quiet >= 3
+    });
+    let saw = seen.seen();
+    if !gone || quiet_at > latest {
+        return Second::Failed(format!(
+            "a fault of the petter: no watchdog held ({saw}), and the image did not end at its {window} s window: it still \
+             answered past uptime {latest} s. It was told to restart"
+        ));
+    }
+    if quiet_at + EARLY_S < window {
+        return Second::Failed(format!(
+            "no watchdog held ({saw}), and the image stopped answering at uptime {quiet_at} s, sooner than its {window} s \
+             window: not shown to be the window"
+        ));
+    }
+    Second::NotTried(format!(
+        "no watchdog held: the image ended by its own window, as it must; the lease was not tried ({saw}). Not a pass of \
+         the lease: the next step is the watchdog's name or module"
+    ))
+}
+
+/// The second start's course, by whether a watchdog is held, read before anything is judged.
+fn tried(rig: &dyn Rig, facts: &Facts, read: (u64, u64)) -> Second {
+    let watchdog = watchdog(rig, facts);
+    if let Watchdog::NotHeld { .. } = watchdog {
+        return ended_by_its_window(rig, facts, read, &watchdog);
+    }
+    match held_and_let_go(rig, facts, &watchdog) {
+        Ok(()) => {
+            let held = "the lease held the image, and letting it go restarted it";
+            Second::Passed(match watchdog {
+                Watchdog::NotKnown(why) => format!(
+                    "{held}. Whether a watchdog is held is not known: it could not be read ({why})"
+                ),
+                _ => held.into(),
+            })
+        }
+        Err(why) => Second::Failed(why),
+    }
+}
+
 /// The second start, with the lease let go on purpose. It passes only when the old system then came back by itself:
 /// a hung image stops answering too.
 pub fn second_start(rig: &dyn Rig, facts: &Facts) -> Result<(), String> {
     let (outcome, mark) = match come_up(rig, facts, "second-boot.txt")? {
         Came::Refused(words) => return Err(Verdict::Refused(words).text()),
         Came::Returned => return Err(Verdict::NotSeen(CAME_BACK.into()).text()),
-        Came::NotSeen(why) => (Err(Verdict::NotSeen(why).text()), None),
-        Came::Up { mark, .. } => (held_and_let_go(rig, facts), Some(mark)),
+        Came::NotSeen(why) => (Second::Failed(Verdict::NotSeen(why).text()), None),
+        Came::Up {
+            mark, is, read_at, ..
+        } => (tried(rig, facts, (is.uptime, read_at)), Some(mark)),
     };
-    if let Err(why) = &outcome {
-        rig.say(&format!("  {why}"));
+    let (Second::Passed(said) | Second::NotTried(said) | Second::Failed(said)) = &outcome;
+    rig.say(&format!("  {said}"));
+    if let Second::Failed(_) = outcome {
         // whatever failed, the image is not left running
         restart(rig, facts);
     }
-    let asked = old_system_back(rig, facts).map_err(|back| match &outcome {
-        Ok(()) => back,
-        Err(why) => format!("{why}\n{back}"),
-    })?;
+    let asked = old_system_back(rig, facts).map_err(|back| format!("{said}\n{back}"))?;
     let outcome = match outcome {
-        Ok(()) if asked => Err(
+        Second::Failed(why) if asked => Second::Failed(format!(
+            "{why}\nthe old system came only after you were asked: the phone did not come back by itself"
+        )),
+        // nothing can be said of how it ended, but what was found before stays said
+        Second::NotTried(why) if asked => Second::Failed(format!(
+            "{why}\nbut the old system came only after you were asked: that the phone came back by itself is not shown"
+        )),
+        Second::Passed(_) if asked => Second::Failed(
             "the image stopped answering, but the old system came only after you were asked: it did not restart by itself"
-                .to_string(),
+                .into(),
         ),
         other => other,
     };
-    let told = match &outcome {
-        Ok(()) => "the lease held the image, and letting it go restarted it",
-        Err(why) => why,
-    };
-    rig.say(&format!("  {told}"));
+    let (Second::Passed(told) | Second::NotTried(told) | Second::Failed(told)) = &outcome;
     rig.keep("second-verdict.txt", told)?;
     let words = last_words(rig, facts, "second-last-words.txt", mark.as_deref())?;
     rig.say(&format!("  {words}"));
-    outcome.map_err(|why| format!("{why}\n{words}"))
+    match outcome {
+        Second::Passed(_) => Ok(()),
+        Second::NotTried(why) | Second::Failed(why) => Err(format!("{why}\n{words}")),
+    }
 }
 
 #[cfg(test)]

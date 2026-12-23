@@ -54,6 +54,7 @@ address, not only for the USB device.
 
 **It starts from memory.** The image answers, says its kernel, and restarts. Then the same again with the lease let go on purpose, to
 see layer 2 on surya. Only then the Debian root, still from memory.
+With no watchdog held the petter does not read the lease: the image ends at its window, and the lease is not tried.
 
 **It refuses.** The bootloader's own words are kept. Writing comes first then, but **not the wipe**: only `boot` is written, with the same small
 image. `userdata` keeps the old system, and writing U-Boot back to `boot` brings it back

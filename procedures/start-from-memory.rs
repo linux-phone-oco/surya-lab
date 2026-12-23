@@ -24,6 +24,8 @@ with device.toml's serial is spoken to, and only if its bootloader names itself 
   Between: the old system sends the phone back to fastboot (at most 60 s).
   Second start: the image is held past its 180 s window by a lease, then the lease is let go: it must restart by
   itself. The old system is awaited again. In all about 10 minutes when everything answers.
+  If the image holds no watchdog, the second start renews nothing and waits for it to end at its window: that
+  stops the run and is no pass of the lease.
   You are asked for a key only when one of these bounds has run out. The image restarts by itself at most 900 s
   after it began, whatever happens to this program.
 ";

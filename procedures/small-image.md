@@ -60,6 +60,7 @@ As agreed (docs' item `lease-petter-shared`), its values those of device.toml `[
 
 It reads the driver from sysfs before it opens the watchdog (opening arms it). Another name: nothing is opened, it says so, and the start
 still ends by its window. `qcom_wdt` is our kernel module's name, not yet read on the phone.
+With no watchdog held (another driver, no driver link, no device) it does not read the lease at all: the boot ends at `--window`.
 
 ## What the run reads
 
