@@ -26,6 +26,10 @@ fn main() {
         image.pack_twice(),
     );
     step(
+        "the packed ramdisk holds what the image's name says",
+        image.the_ramdisk_holds_what_its_name_says(),
+    );
+    step(
         "the header is what [boot] declares",
         image.the_header_is_what_boot_declares(),
     );

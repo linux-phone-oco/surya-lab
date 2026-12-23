@@ -1,22 +1,136 @@
 //! What the small image's ramdisk holds, as text: the module list the init loads and the archive's spec. Decisions
 //! only; the files are made by lab-tools (`lpoco bringup`) in small_image.rs.
 
+use crate::cpio::file;
+use crate::keep::sha256_hex;
+
 /// The released tools in the ramdisk's /bin, by the names they are run by.
 pub const PETTER: &str = "lpoco-lease-petter";
 pub const RESTART2: &str = "restart2";
 
 /// The mark of an image that cannot restart itself, so it is never started on the phone: the petter lies in it, and
-/// `lpoco bringup initramfs init` has no line that starts it yet.
+/// its init has no line that starts it (`[[boot.start]]`, lpoco 0.63).
 pub const NOT_STARTABLE: &str = "-petter-not-started";
 
 /// The image's name: the declared one, marked while its init starts no petter.
-pub fn image_name(declared: &str) -> String {
-    format!("{declared}{NOT_STARTABLE}")
+pub fn image_name(declared: &str, starts_the_petter: bool) -> String {
+    if starts_the_petter {
+        declared.into()
+    } else {
+        format!("{declared}{NOT_STARTABLE}")
+    }
 }
 
 /// Whether an image's file name says that it cannot restart itself.
 pub fn cannot_be_started(name: &str) -> bool {
     name.contains(NOT_STARTABLE)
+}
+
+/// The petter's line, from the one set of values the start program holds the image to
+/// (`[procedures.surya-start-from-memory]`).
+pub fn petter_line(device: &toml::Value) -> Result<Vec<String>, String> {
+    let values = &device["procedures"]["surya-start-from-memory"];
+    let value = |key: &str| {
+        values
+            .get(key)
+            .and_then(|v| {
+                v.as_str()
+                    .map(str::to_string)
+                    .or_else(|| v.as_integer().map(|n| n.to_string()))
+            })
+            .ok_or_else(|| format!("device.toml says no {key} for the petter's line"))
+    };
+    let mut line = vec![format!("/bin/{PETTER}")];
+    for (option, key) in [
+        ("--window", "window"),
+        ("--hard-limit", "hard_limit"),
+        ("--lease-ahead", "lease_ahead"),
+        ("--lease", "lease"),
+        ("--watchdog", "watchdog"),
+        ("--watchdog-driver", "watchdog_driver"),
+    ] {
+        line.push(option.into());
+        line.push(value(key)?);
+    }
+    Ok(line)
+}
+
+/// Whether device.toml's `[[boot.start]]` starts the petter. An entry that runs it otherwise than the one set of
+/// values says, not after the watchdog's module, or without the restart when it ends, is refused.
+pub fn declares_the_start(device: &toml::Value) -> Result<bool, String> {
+    let program = format!("/bin/{PETTER}");
+    let entries = device
+        .get("boot")
+        .and_then(|b| b.get("start"))
+        .and_then(|s| s.as_array());
+    let words = |entry: &toml::Value| -> Vec<String> {
+        entry
+            .get("run")
+            .and_then(|r| r.as_array())
+            .into_iter()
+            .flatten()
+            .filter_map(|w| w.as_str().map(str::to_string))
+            .collect()
+    };
+    let Some(entry) = entries
+        .into_iter()
+        .flatten()
+        .find(|e| words(e).first() == Some(&program))
+    else {
+        return Ok(false);
+    };
+    let line = petter_line(device)?;
+    let said = |key: &str| entry.get(key).and_then(|v| v.as_str());
+    if words(entry) != line {
+        return Err(format!(
+            "[[boot.start]] runs the petter as {:?}, device.toml's values make {line:?}",
+            words(entry)
+        ));
+    }
+    if said("after") != Some("qcom-wdt") || said("on_exit") != Some("restart") {
+        return Err(
+            "the petter's [[boot.start]] is after = \"qcom-wdt\", on_exit = \"restart\"".into(),
+        );
+    }
+    Ok(true)
+}
+
+/// The packed ramdisk holds what its name says: the released tools by their sha256, and the init that starts the
+/// petter by exactly that line and restarts when it ends, or an init that says nothing of it.
+pub fn holds_what_its_name_says(
+    archive: &[u8],
+    line: &[String],
+    starts_the_petter: bool,
+    tools: [(&str, &str); 2],
+) -> Result<(), String> {
+    for (name, sha256) in tools {
+        let held = file(archive, &format!("bin/{name}"))?
+            .ok_or_else(|| format!("the ramdisk holds no /bin/{name}"))?;
+        if sha256_hex(held) != sha256 {
+            return Err(format!(
+                "/bin/{name} in the ramdisk has not the sha256 device.toml declares"
+            ));
+        }
+    }
+    let init = file(archive, "init")?.ok_or("the ramdisk holds no /init")?;
+    let init = String::from_utf8_lossy(init);
+    let run = format!("( {}; ", line.join(" "));
+    let whole = [
+        format!(" runs /bin/{PETTER}\n"),
+        run,
+        "ended ($?): self-reboot now".into(),
+    ];
+    match starts_the_petter {
+        true => whole.iter().try_for_each(|part| {
+            init.contains(part.as_str()).then_some(()).ok_or_else(|| {
+                format!("the packed /init lacks {part:?}: its petter is not started as declared")
+            })
+        }),
+        false if init.contains(PETTER) => {
+            Err("the packed /init speaks of the petter, though none is declared to start".into())
+        }
+        false => Ok(()),
+    }
 }
 
 /// A module of the kernel's `modules.tgz`, by its path under `kernel/`, without the `.ko.zst`.
@@ -98,7 +212,7 @@ pub fn spec(modules: &[Module]) -> String {
             "file /etc/udhcpd.conf udhcpd.conf 644 0 0",
             "file /etc/image-name image-name 644 0 0",
             "file /modules.list modules.list 644 0 0",
-            // in the image, but no line of the generated init starts the petter yet
+            // the init starts the petter where device.toml's [[boot.start]] says so
             "file /bin/lpoco-lease-petter lpoco-lease-petter 755 0 0",
             "file /bin/restart2 restart2 755 0 0",
         ]
@@ -148,9 +262,107 @@ mod tests {
 
     #[test]
     fn an_image_whose_init_does_not_start_the_petter_says_so_in_its_name() {
-        assert_eq!(image_name("surya-small"), "surya-small-petter-not-started");
+        assert_eq!(
+            image_name("surya-small", false),
+            "surya-small-petter-not-started"
+        );
+        assert_eq!(image_name("surya-small", true), "surya-small");
         assert!(cannot_be_started("boot-surya-small-petter-not-started.img"));
         assert!(!cannot_be_started("boot-surya-small.img"));
+    }
+
+    fn device(start: &str) -> toml::Value {
+        let text = format!(
+            "[procedures.surya-start-from-memory]\nwindow = 180\nhard_limit = 900\nlease_ahead = 120\n\
+             lease = \"/run/surya/lease\"\nwatchdog = \"/dev/watchdog0\"\nwatchdog_driver = \"qcom_wdt\"\n{start}"
+        );
+        toml::from_str(&text).unwrap()
+    }
+
+    // the table as orchestration gave it for surya (docs item init-starts-a-program; lpoco 0.63)
+    const START: &str = r#"
+[[boot.start]]
+after = "qcom-wdt"
+run = ["/bin/lpoco-lease-petter", "--window", "180", "--hard-limit", "900", "--lease-ahead", "120", "--lease", "/run/surya/lease", "--watchdog", "/dev/watchdog0", "--watchdog-driver", "qcom_wdt"]
+on_exit = "restart"
+"#;
+
+    #[test]
+    fn the_start_is_declared_only_by_the_one_set_of_values() {
+        assert_eq!(declares_the_start(&device("")), Ok(false));
+        assert_eq!(declares_the_start(&device(START)), Ok(true));
+        for wrong in [
+            START.replace("\"180\"", "\"200\""),
+            START.replace(
+                "\"--watchdog-driver\", \"qcom_wdt\"",
+                "\"--watchdog-driver\", \"qcom-wdt\"",
+            ),
+            START.replace("after = \"qcom-wdt\"\n", ""),
+            START.replace("\"restart\"", "\"nothing\""),
+        ] {
+            assert!(declares_the_start(&device(&wrong)).is_err(), "{wrong}");
+        }
+    }
+
+    /// The init lab-tools' own generator writes for this entry, captured: research surya-petter-started.
+    const INIT: &str = include_str!(
+        "../../../research/surya-bare-root-first-boot/2026-12-23-petter-started/init-as-packed.txt"
+    );
+    const UNSTARTED_INIT: &str = "#!/bin/busybox sh\nsay \"ready\"\n";
+
+    fn archive(init: &str, petter: &str) -> Vec<u8> {
+        let mut out = Vec::new();
+        for (name, data) in [
+            ("init", init.as_bytes()),
+            ("bin/lpoco-lease-petter", petter.as_bytes()),
+            ("bin/restart2", b"restart2".as_slice()),
+        ] {
+            let header = format!(
+                "070701{}{:08x}{}{:08x}{}",
+                "00000000".repeat(5),
+                0,
+                "",
+                0,
+                ""
+            );
+            // newc: 13 fields of 8 hex digits after the magic; the file's size is the 7th, the name's the 12th
+            let mut fields = [0usize; 13];
+            fields[6] = data.len();
+            fields[11] = name.len() + 1;
+            let mut entry = String::from(&header[..6]);
+            for field in fields {
+                entry.push_str(&format!("{field:08x}"));
+            }
+            let mut bytes = entry.into_bytes();
+            bytes.extend(name.as_bytes());
+            bytes.push(0);
+            bytes.resize(bytes.len().next_multiple_of(4), 0);
+            bytes.extend(data);
+            bytes.resize(bytes.len().next_multiple_of(4), 0);
+            out.extend(bytes);
+        }
+        out
+    }
+
+    #[test]
+    fn an_image_is_startable_only_with_the_line_and_both_tools_in_it() {
+        let line = petter_line(&device("")).unwrap();
+        let (petter, restart2) = (sha256_hex(b"petter"), sha256_hex(b"restart2"));
+        let tools = [(PETTER, petter.as_str()), (RESTART2, restart2.as_str())];
+        let held = |init: &str, petter: &str, starts| {
+            holds_what_its_name_says(&archive(init, petter), &line, starts, tools)
+        };
+        held(INIT, "petter", true).unwrap();
+        held(UNSTARTED_INIT, "petter", false).unwrap();
+        assert!(held(UNSTARTED_INIT, "petter", true).is_err());
+        assert!(held(INIT, "petter", false).is_err());
+        assert!(held(INIT, "another", true).is_err());
+        assert!(held(
+            &INIT.replace("--window 180", "--window 1800"),
+            "petter",
+            true
+        )
+        .is_err());
     }
 
     #[test]

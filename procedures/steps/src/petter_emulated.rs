@@ -5,7 +5,9 @@
 //! `SURYA_PETTER_AT=127.0.0.1:PORT SURYA_PETTER_LOG=SERIAL_LOG cargo test NAME -- --ignored --nocapture`
 
 use super::*;
+use crate::from_memory::{first_start, second_start, Facts, Lease, Rig, Verdict};
 use crate::petter::{last_word, Word};
+use crate::reach::{declared_path, Said};
 
 struct Machine {
     image: Image,
@@ -289,4 +291,206 @@ fn guarded_the_petter_killed_the_watchdog_ends_the_machine() {
         m.said_before_the_restart()
     );
     assert!(after.is_some(), "the watchdog did not end the machine");
+}
+
+// ------ the petter started by the init, from the packed image (research surya-petter-started) ------
+
+// captured: research/surya-bare-root-first-boot/2026-12-23-boot-answers/README.md
+const LEFT: &str = include_str!(
+    "../../../research/surya-bare-root-first-boot/2026-12-23-boot-answers/walleye-boot-left-fastboot.txt"
+);
+const KERNEL_BEGINS: &str = "Booting Linux on physical CPU";
+
+/// This base's own values, as the start program reads them.
+fn facts_of_this_base() -> Facts {
+    let text = std::fs::read_to_string(crate::reach::base().join("device.toml")).unwrap();
+    let file: toml::Value = toml::from_str(&text).unwrap();
+    let s = |v: &toml::Value| v.as_str().unwrap().to_string();
+    let p = &file["procedures"]["surya-start-from-memory"];
+    let pack = &file["procedures"]["surya-pack-small-image"];
+    let secs = |key: &str| u64::try_from(p[key].as_integer().unwrap()).unwrap();
+    Facts {
+        serial: s(&file["fastboot"]["serial"]),
+        product: s(&p["product"]),
+        compatible: s(&file["procedures"]["surya-read-off"]["compatible"]),
+        image: declared_path(&s(&p["image"])).unwrap(),
+        image_sha256: Some(s(&p["image_sha256"])),
+        name: s(&pack["name"]),
+        release: s(&pack["release"]),
+        label: s(&file["boot"]["gadget"]["label"]),
+        lease: Lease {
+            window: secs("window"),
+            hard_limit: secs("hard_limit"),
+            lease_ahead: secs("lease_ahead"),
+            reach: secs("reach"),
+            period: secs("period"),
+        },
+        watchdog_driver: s(&p["watchdog_driver"]),
+        answer_wait: secs("answer_wait"),
+        hold_until: secs("hold_until"),
+        lapse_wait: secs("lapse_wait"),
+        window_slack: secs("window_slack"),
+        restart: s(&p["restart"]),
+        to_bootloader: s(&p["to_bootloader"]),
+        bootloader_wait: secs("bootloader_wait"),
+        back_wait: secs("back_wait"),
+        pstore_now: s(&p["pstore_now"]),
+        pstore_kept: s(&p["pstore_kept"]),
+    }
+}
+
+/// The start program's rig on an emulated machine: the image's shell and lease are the real ones; the bootloader and
+/// the old system are stand-ins that go by the serial line - a `fastboot boot` is the machine's next boot, and the
+/// old system is "back" once the boot after it has begun.
+struct Emulated {
+    machine: Machine,
+    facts: Facts,
+    boots_asked: std::cell::Cell<usize>,
+    start: Instant,
+    kept: std::cell::RefCell<Vec<(String, String)>>,
+}
+
+impl Rig for Emulated {
+    fn seconds(&self) -> u64 {
+        self.start.elapsed().as_secs()
+    }
+    fn pause(&self, seconds: u64) {
+        std::thread::sleep(Duration::from_secs(seconds));
+    }
+    fn say(&self, line: &str) {
+        println!("{line}");
+    }
+    fn keep(&self, name: &str, text: &str) -> Result<(), String> {
+        self.kept.borrow_mut().push((name.into(), text.into()));
+        Ok(())
+    }
+    fn serials(&self) -> Result<Vec<String>, String> {
+        Ok(vec![self.facts.serial.clone()])
+    }
+    fn getvar(&self, name: &str) -> Result<String, String> {
+        match name {
+            "product" => Ok(self.facts.product.clone()),
+            "serialno" => Ok(self.facts.serial.clone()),
+            _ => Err(format!("no variable {name}")),
+        }
+    }
+    fn boot(&self) -> Result<String, String> {
+        self.boots_asked.set(self.boots_asked.get() + 1);
+        Ok(LEFT.into())
+    }
+    /// The emulated controller never probes, so the init waits its 60 s before the network: longer than a phone.
+    fn answers(&self, _wait: u64) -> Result<(), String> {
+        let start = Instant::now();
+        while self.machine.boots() < self.boots_asked.get()
+            || self.machine.image.answers(5).is_err()
+            || self.machine.uptime().is_none()
+        {
+            if start.elapsed() > Duration::from_secs(150) {
+                return Err("no shell".into());
+            }
+            std::thread::sleep(Duration::from_secs(3));
+        }
+        Ok(())
+    }
+    fn shell(&self, command: &str, wait: u64) -> Result<String, String> {
+        self.machine.image.shell(command, wait)
+    }
+    fn hold(&self) -> Result<(), String> {
+        self.machine.image.hold()
+    }
+    fn let_go(&self) -> String {
+        self.machine.image.let_go()
+    }
+    fn old(&self, script: &str) -> Result<Said, String> {
+        if self.machine.boots() <= self.boots_asked.get() {
+            std::thread::sleep(Duration::from_secs(1));
+            return Err("not back".into());
+        }
+        let out = if script.contains("compatible") {
+            format!("{}\n", self.facts.compatible)
+        } else {
+            let serial = self.machine.serial();
+            let of_that_boot = serial.split(KERNEL_BEGINS).nth(self.boots_asked.get());
+            format!(
+                "\n@now /sys/fs/pstore/console-ramoops-0\n{}\n",
+                of_that_boot.unwrap_or_default()
+            )
+        };
+        Ok(Said {
+            ok: true,
+            out,
+            err: String::new(),
+        })
+    }
+    fn ask_person(&self, what: &str) -> Result<(), String> {
+        panic!("a bound ran out: {what}");
+    }
+    fn image(&self) -> Option<Vec<u8>> {
+        std::fs::read(&self.facts.image).ok()
+    }
+    fn stamp(&self) -> String {
+        format!("emulated-{}", self.boots_asked.get())
+    }
+}
+
+#[test]
+#[ignore = "needs an emulated machine booting the packed image"]
+fn the_start_programs_two_starts_on_the_packed_image() {
+    let facts = facts_of_this_base();
+    facts.check().unwrap();
+    let rig = Emulated {
+        machine: Machine::reach(u32::try_from(facts.lease.reach).unwrap()),
+        facts: facts.clone(),
+        boots_asked: Default::default(),
+        start: Instant::now(),
+        kept: Default::default(),
+    };
+    let verdict = first_start(&rig, &facts).unwrap();
+    println!("FIRST: {}", verdict.text());
+    assert!(
+        matches!(
+            &verdict,
+            Verdict::Started {
+                guard: Ok(Word::Unguarded { .. }),
+                ..
+            }
+        ),
+        "{verdict:?}"
+    );
+    let second = second_start(&rig, &facts);
+    println!("SECOND: {second:?}");
+    let why = second.unwrap_err();
+    assert!(why.contains("the lease was not tried"), "{why}");
+    for (name, text) in rig.kept.borrow().iter() {
+        if name.ends_with("-verdict.txt") || name.ends_with("-init-began.txt") {
+            println!("kept {name}: {text}");
+        }
+    }
+    assert_eq!(rig.machine.boots(), 3);
+}
+
+/// on_exit = "restart": the petter the init started is killed.
+#[test]
+#[ignore = "needs an emulated machine booting the packed image"]
+fn the_petter_killed_the_init_says_so_and_restarts() {
+    let m = Machine::reach(90);
+    let word = m.word();
+    println!("the last word: {word:?}");
+    assert!(matches!(word, Some(Ok(Word::Unguarded { .. }))), "{word:?}");
+    println!("killed at uptime {:?}", m.uptime());
+    let _ = m.image.shell("kill -9 $(pidof lpoco-lease-petter)", 5);
+    let after = m.restarted_within(60);
+    let serial = m.serial();
+    let ended: Vec<&str> = serial
+        .lines()
+        .filter(|l| l.contains("ended (") || l.contains("sysrq") || l.contains("reboot"))
+        .collect();
+    println!(
+        "restarted {after:?} s after the kill:\n{}",
+        ended.join("\n")
+    );
+    assert!(after.is_some());
+    assert!(ended
+        .iter()
+        .any(|l| l.contains("lpoco-lease-petter ended (")));
 }

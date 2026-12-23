@@ -1,0 +1,9 @@
+[    0.000000] Booting Linux on physical CPU 0x0000000000 [0x414fd0b1]
+[    1.365424] surya-small: up, kernel 7.1.0-sm7150-calls+
+[    1.425360] surya-small: starting /bin/lpoco-lease-petter
+[    1.502835] lpoco-lease-petter: UNGUARDED: no watchdog at /dev/watchdog0: there is no such device - no watchdog guards the boot and the lease is not read: it ends at the window unless a watchdog is taken first; asked again every beat
+[   61.546234] lpoco-lease-petter: UNGUARDED: no watchdog at /dev/watchdog0: there is no such device - no watchdog guards the boot and the lease is not read: it ends at the window unless a watchdog is taken first; asked again every beat
+[   62.861496] surya-small: NO UDC after 60 s: the USB controller did not probe
+[   83.325001] surya-small: usb0 did not come up
+[   83.348141] surya-small: telnetd on 172.16.44.1:23
+[   83.355813] surya-small: ready

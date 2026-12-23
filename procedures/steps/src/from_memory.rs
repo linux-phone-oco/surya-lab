@@ -12,6 +12,9 @@ use std::path::PathBuf;
 const WRITE_S: u64 = 10;
 /// Seconds one command in the image's shell may take.
 const SHELL_S: u64 = 10;
+/// How long past a bound the three unanswered probes of an ended image may take: a command to it is waited for
+/// [`SHELL_S`], opening its shell again a few seconds, and once more the command.
+const SILENCE_S: u64 = 90;
 /// How far before its window an end may be measured and still be the window's: the petter never ends a boot sooner.
 const EARLY_S: u64 = 5;
 
@@ -123,7 +126,9 @@ impl Facts {
                 "{path}: its init does not start the petter, so it cannot restart itself and is not started"
             ));
         }
-        let bytes = read().ok_or_else(|| format!("{path} cannot be read"))?;
+        let bytes = read().ok_or_else(|| {
+            format!("{path} cannot be read: it is packed on this machine by procedures/pack-small-image.rs")
+        })?;
         if sha256_hex(&bytes) != *sha256 {
             return Err(format!("{path} has not the sha256 device.toml declares"));
         }
@@ -167,7 +172,8 @@ pub fn phone_is_this(rig: &dyn Rig, facts: &Facts) -> Result<(), String> {
     let serials = rig.serials()?;
     if !serials.contains(&facts.serial) {
         return Err(format!(
-            "{} is not in fastboot (in it: {}): nothing is started",
+            "{} is not in fastboot (in it: {}): nothing is started. To bring surya there: switch it off, then hold \
+             volume down and power until the screen says FASTBOOT, and keep it on the cable",
             facts.serial,
             if serials.is_empty() {
                 "none".into()
@@ -184,6 +190,25 @@ pub fn phone_is_this(rig: &dyn Rig, facts: &Facts) -> Result<(), String> {
                 format!("the bootloader says {name} {said:?}, not {want:?}: nothing is started")
             })
         })
+}
+
+/// A phone whose bootloader says its battery is too low is not started: it could go out half way. A bootloader
+/// that does not say is said so, and the run goes on.
+pub fn battery_allows(rig: &dyn Rig) -> Result<(), String> {
+    match rig.getvar("battery-soc-ok") {
+        Ok(said) if said == "no" => Err(
+            "the bootloader says the battery is too low (battery-soc-ok: no): charge the phone first"
+                .into(),
+        ),
+        Ok(said) => {
+            rig.say(&format!("  the bootloader says battery-soc-ok: {said}"));
+            Ok(())
+        }
+        Err(_) => {
+            rig.say("  the bootloader does not say how full the battery is: have it charged");
+            Ok(())
+        }
+    }
 }
 
 /// What `lpoco lab fastboot boot now` said (lab-tools devlab/src/fastboot.rs, `boot`).
@@ -245,6 +270,19 @@ pub fn identity(said: &str) -> Result<Identity, String> {
 
 fn who(rig: &dyn Rig) -> Result<Identity, String> {
     identity(&rig.shell(WHO, SHELL_S)?)
+}
+
+/// The image of the boot whose uptime was last `since`: an uptime gone back is another boot, and the one asked
+/// after has ended.
+fn same_boot(rig: &dyn Rig, since: u64) -> Result<Identity, String> {
+    let is = who(rig)?;
+    if is.uptime + EARLY_S < since {
+        return Err(format!(
+            "the image restarted: its uptime went back from {since} s to {} s",
+            is.uptime
+        ));
+    }
+    Ok(is)
 }
 
 /// The verdict of one start. Only an image that answered with its own name and release has started: a phone that
@@ -639,7 +677,7 @@ fn held_and_let_go(
     while seen < facts.hold_until {
         rig.pause(facts.lease.period.min(10));
         let asked_at = last.0 + (rig.seconds() - last.1);
-        match who(rig) {
+        match same_boot(rig, last.0) {
             Ok(is) => {
                 seen = is.uptime;
                 last = (is.uptime, rig.seconds());
@@ -691,17 +729,19 @@ fn held_and_let_go(
     // the last write is at most a period old and reaches `reach` ahead: no lapse can come sooner than this
     let earliest = facts.lease.reach - facts.lease.period;
     let (mut quiet, mut quiet_from) = (0, 0);
-    let gone = waited(rig, facts.lapse_wait, 5, || {
-        if who(rig).is_ok() {
+    let gone = waited(rig, facts.lapse_wait + SILENCE_S, 5, || {
+        let asked_from = rig.seconds() - let_go;
+        if same_boot(rig, seen).is_ok() {
             quiet = 0;
             return false;
         }
         if quiet == 0 {
-            quiet_from = rig.seconds() - let_go;
+            quiet_from = asked_from;
         }
         quiet += 1;
         quiet >= 3
     });
+    let gone = gone && quiet_from <= facts.lapse_wait;
     if !gone {
         return Err(format!(
             "the lease was let go and the image still answered {} s later: it does not restart by itself. It was told to restart",
@@ -740,11 +780,11 @@ fn ended_by_its_window(rig: &dyn Rig, facts: &Facts, read: (u64, u64), why: &str
     let (mut quiet, mut quiet_at) = (0, 0);
     // a watchdog the petter takes on a later beat
     let mut later = None;
-    // three probes without an answer, each a pause apart, are waited for past the latest end
-    let bound = latest.saturating_sub(uptime(last)) + 30;
+    // the three unanswered probes are waited for past the latest end
+    let bound = latest.saturating_sub(uptime(last)) + SILENCE_S;
     let gone = waited(rig, bound, 5, || {
         let asked_at = uptime(last);
-        if let Ok(is) = who(rig) {
+        if let Ok(is) = same_boot(rig, last.0) {
             last = (is.uptime, rig.seconds());
             quiet = 0;
             let guard = read_guard(rig);

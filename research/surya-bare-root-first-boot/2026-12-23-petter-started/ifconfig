@@ -1,0 +1,8 @@
+#!/bin/busybox sh
+# a test stand-in for the phone's USB network, never part of an image: the emulated card takes the gadget's
+# name, and answers get a route back through the container's forwarder
+if [ "$1" = usb0 ] && /bin/busybox ip link show eth0 >/dev/null 2>&1; then /bin/busybox ip link set eth0 name usb0; fi
+/bin/busybox ifconfig "$@"
+status=$?
+[ "$1" = usb0 ] && [ -n "$3" ] && /bin/busybox route add default gw 172.16.44.2 2>/dev/null
+exit $status

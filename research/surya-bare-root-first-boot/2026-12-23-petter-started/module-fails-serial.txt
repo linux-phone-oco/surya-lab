@@ -1,0 +1,7 @@
+[    0.000000] Booting Linux on physical CPU 0x0000000000 [0x414fd0b1]
+[    1.385194] surya-small: up, kernel 7.1.0-sm7150-calls+
+insmod: can't insert '/lib/modules/qcom-wdt.ko.zst': invalid module format
+[    1.425473] surya-small: insmod /lib/modules/qcom-wdt.ko.zst failed
+[    1.525762] surya-small: module qcom-wdt was not loaded from /modules.list: starting all the same
+[    1.528216] surya-small: starting /bin/lpoco-lease-petter
+[    1.590352] lpoco-lease-petter: UNGUARDED: no watchdog at /dev/watchdog0: there is no such device - no watchdog guards the boot and the lease is not read: it ends at the window unless a watchdog is taken first; asked again every beat

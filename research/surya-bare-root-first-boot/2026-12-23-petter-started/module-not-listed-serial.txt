@@ -1,0 +1,5 @@
+[    0.000000] Booting Linux on physical CPU 0x0000000000 [0x414fd0b1]
+[    1.770280] surya-small: up, kernel 7.1.0-sm7150-calls+
+[    1.852089] surya-small: module qcom-wdt was not loaded from /modules.list: starting all the same
+[    1.855834] surya-small: starting /bin/lpoco-lease-petter
+[    1.923835] lpoco-lease-petter: UNGUARDED: no watchdog at /dev/watchdog0: there is no such device - no watchdog guards the boot and the lease is not read: it ends at the window unless a watchdog is taken first; asked again every beat
