@@ -166,3 +166,17 @@ calls4_dtb = "../../surya-audio/obj-calls4/arch/arm64/boot/dts/qcom/sm7150-xiaom
 calls4_dtb_sha256 = "2dfa06062b14d0719790ccf3d7e594eeb602de073b9502eca9531f418aa28338"
 calls4_modules = "../../surya-audio/scratch-calls4/modules.tgz"
 calls4_modules_sha256 = "245512bf460e6ebf54b4a04095313827f04c6c22b7f6e909ac9cbb09bc0ab707"
+
+# The read-off before the wipe (procedures/read-off-before-the-wipe.rs, item surya-read-off-before-the-wipe): where the
+# old system keeps what only the phone holds, as docs' research surya-on-debian lists it. Lists are words apart.
+[procedures.surya-read-off]
+compatible = "xiaomi,surya"       # linux-phone-oco/linux arch/arm64/boot/dts/qcom/sm7150-xiaomi-surya-huaxing.dts
+fastboot_product = "surya"        # the codename without its maker; not yet read from this phone's bootloader
+own_number = "/etc/devlab/private/own-number"   # research surya-on-debian
+connections = "/etc/NetworkManager/system-connections /var/lib/iwd /etc/wpa_supplicant"
+host_keys = "/etc/ssh"
+sensor_registry = "/var/lib/hexagonrpcd-sensors"   # research surya-on-debian
+health_reports = "/var/lib/lpoco-health /var/lib/devlab"   # lab-tools health/src/main.rs, and devlab/src/suite.rs for the older place
+journal = "/var/log/journal /run/log/journal"
+crash_logs = "/sys/fs/pstore /var/lib/systemd/pstore /var/lib/systemd/coredump"
+partitions = "persist modemst1 modemst2 fsg fsc dtbo vbmeta boot recovery"   # recovery: the item's note (the e/OS recovery)
