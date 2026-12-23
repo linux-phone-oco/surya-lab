@@ -5,7 +5,7 @@ root itself says. Written 2026-12-23, before any start. The machine is qemu's, w
 what Debian adds, not surya's kernel, firmware or drivers.
 
 The root: trixie as of `snapshot.debian.org` 20261218T000000Z, the day osfact's trial roots were built from (docs research
-`osfact-debian-root-built-without-docker`); from testing only `tqftpserv` 1.3-1, `iio-sensor-proxy` 3.9-1, `libssc2` 0.4.4-2.1 and
+`osfact-debian-root-built-without-docker`); from testing (`forky`) only `tqftpserv` 1.3-1, `iio-sensor-proxy` 3.9-1, `libssc2` 0.4.4-2.1 and
 `rmtfs` 1.3-1. Surya's packages and files as [README.md](README.md) and [../rootfs/README.md](../rootfs/README.md) say.
 
 ## Before it starts, read from the image
