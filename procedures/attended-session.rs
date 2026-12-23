@@ -17,12 +17,12 @@
 //!
 //! ```cargo
 //! [dependencies]
-//! lpoco-attended = { git = "https://github.com/linux-phone-oco/lab-tools", tag = "lpoco-attended-v0.44.3" }
 //! surya-steps = { path = "steps" }
 //! ```
 
-use lpoco_attended::prelude::*;
-use lpoco_attended::steps::{boot_once, wait_for_phone};
+// the runner comes through the steps crate: its release is written once, in steps/Cargo.toml
+use surya_steps::lpoco_attended::prelude::*;
+use surya_steps::lpoco_attended::steps::{boot_once, wait_for_phone};
 use surya_steps::session::*;
 
 /// A step that needs the session's facts, which a step closure cannot read from the manifest itself.
