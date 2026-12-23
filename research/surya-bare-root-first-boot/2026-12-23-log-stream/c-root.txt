@@ -1,0 +1,43 @@
+-- failed
+-- mounts
+/proc proc proc
+/sys sys sysfs
+/dev dev devtmpfs
+/dev/pts devpts devpts
+/sys/kernel/config none configfs
+/sys/fs/pstore none pstore
+/ tmpfs tmpfs
+/sys/kernel/security securityfs securityfs
+/dev/shm tmpfs tmpfs
+/run tmpfs tmpfs
+/sys/fs/cgroup cgroup2 cgroup2
+/sys/fs/bpf bpf bpf
+/proc/sys/fs/binfmt_misc systemd-1 autofs
+/run/lock tmpfs tmpfs
+/dev/hugepages hugetlbfs hugetlbfs
+/dev/mqueue mqueue mqueue
+/sys/kernel/debug debugfs debugfs
+/tmp tmpfs tmpfs
+/sys/kernel/tracing tracefs tracefs
+/run/credentials/systemd-journald.service tmpfs tmpfs
+/sys/fs/fuse/connections fusectl fusectl
+/run/credentials/systemd-networkd.service tmpfs tmpfs
+/run/credentials/getty@tty5.service tmpfs tmpfs
+/run/credentials/getty@tty3.service tmpfs tmpfs
+/run/credentials/serial-getty@ttyAMA0.service tmpfs tmpfs
+/run/credentials/getty@tty2.service tmpfs tmpfs
+/run/credentials/getty@tty1.service tmpfs tmpfs
+/run/credentials/getty@tty6.service tmpfs tmpfs
+/run/credentials/getty@tty4.service tmpfs tmpfs
+-- swaps
+Filename				Type		Size		Used		Priority
+-- cmdline
+console=ttyAMA0 clk_ignore_unused panic=5 sysctl.kernel.panic_on_rcu_stall=1 ignore_loglevel printk.devkmsg=on systemd.journald.forward_to_kmsg=1
+-- procs
+     77      76 0::/init.scope              /bin/lpoco-lease-petter --window 880 --hard-limit 900 --lease-ahead 120 --lease /run/surya/lease --watchdog /dev/watchdog0 --watchdog-driver qcom_wdt --root /mm
+    118       1 0::/init.scope              nc -l -p 9002
+-- petter
+[   23.057383] lpoco-lease-petter: entered the root: the lease's place is there now, and in the ramdisk while it is there
+[   63.123855] lpoco-lease-petter: UNGUARDED: no watchdog at /dev/watchdog0: there is no such device - no watchdog guards the boot and the lease is not read: it ends at the window unless a watchdog is taken first; asked again every beat
+[  123.192488] lpoco-lease-petter: UNGUARDED: no watchdog at /dev/watchdog0: there is no such device - no watchdog guards the boot and the lease is not read: it ends at the window unless a watchdog is taken first; asked again every beat
+-- lease dir

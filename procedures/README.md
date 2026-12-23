@@ -4,7 +4,11 @@ Every program here is one whole run; their steps are in the one crate `steps/`, 
 
 `first-start-from-memory.md`, `small-image.md`: the plan of the first start of our own, and what its image holds.
 
-`pack-small-image.rs`: on the lab machine, no phone: the small image packed twice from the kept kernel:
+`first-root-from-memory.md`: the course and the letters of the run that enters the Debian root; its program is not
+written yet.
+
+`pack-small-image.rs`: on the lab machine, no phone: the two small images (the second enters a pushed root), each
+packed twice from the kept kernel; one kept with its declared sum is left alone:
 `rust-script --force procedures/pack-small-image.rs`.
 
 `start-from-memory.rs`: by a keeper, under the phone's lease, with the phone at its fastboot screen or on its old system (from there

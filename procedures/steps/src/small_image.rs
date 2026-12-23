@@ -1,13 +1,17 @@
-//! The steps of `procedures/pack-small-image.rs`: surya's small image packed on the lab machine, twice, from the
-//! kept kernel and lab-tools' `lpoco bringup`. No phone is asked anything. Values come from device.toml.
+//! The steps of `procedures/pack-small-image.rs`: surya's two small images packed on the lab machine, each twice,
+//! from the kept kernel and lab-tools' `lpoco bringup`. No phone is asked anything. Values come from device.toml.
+//!
+//! The first is the start from memory's own; the second (`root_name`) is the one a pushed root is entered from, the
+//! same but for its name and its petter told where that root is mounted. An image that is kept with the sha256 its
+//! start declares is neither packed again nor written over.
 
 use crate::keep::sha256_hex;
 use crate::ramdisk::{
-    declares_the_start, holds_what_its_name_says, image_name, modules_list, petter_line, spec,
-    Module, PETTER, RESTART2,
+    declares_the_start, device_for_the_root, holds_what_its_name_says, image_name, modules_list,
+    petter_line, root_line, spec, Module, PETTER, RESTART2,
 };
 use crate::reach::{base, declared_path, manifest, run};
-use lpoco_attended::proc;
+use lpoco_attended::{dev, proc};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::rc::Rc;
@@ -40,9 +44,25 @@ impl Kept {
     }
 }
 
-/// What device.toml says of the image; read at the top of main, where a dry run finds a missing key.
-struct Facts {
+/// One of the two images.
+struct Image {
     name: String,
+    /// where the pushed root is mounted, for the image that enters one
+    root: Option<String>,
+    /// the petter's line its init must run
+    line: Vec<String>,
+    /// the sha256 the program that starts it declares (`none` until the image is packed)
+    declared: Option<String>,
+}
+
+fn declared_sum(table: &str) -> Option<String> {
+    let said = dev(&format!("procedures.{table}.image_sha256")).text();
+    (said != "none").then_some(said)
+}
+
+/// What device.toml says of the images; read at the top of main, where a dry run finds a missing key.
+struct Facts {
+    images: [Image; 2],
     kernel_dir: String,
     kernel: Kept,
     dtb: Kept,
@@ -54,8 +74,7 @@ struct Facts {
     tools_dir: String,
     petter: Kept,
     restart2: Kept,
-    /// the petter's line, and whether device.toml's [[boot.start]] runs exactly it
-    line: Vec<String>,
+    /// whether device.toml's [[boot.start]] runs the petter as its values say
     starts: Result<bool, String>,
 }
 
@@ -64,8 +83,23 @@ pub struct SmallImage(Rc<Facts>);
 
 impl SmallImage {
     pub fn from_device() -> SmallImage {
+        let line = petter_line(&manifest()).unwrap_or_default();
+        let mount = proc("root_mount").text();
         SmallImage(Rc::new(Facts {
-            name: proc("name").text(),
+            images: [
+                Image {
+                    name: proc("name").text(),
+                    root: None,
+                    line: line.clone(),
+                    declared: declared_sum("surya-start-from-memory"),
+                },
+                Image {
+                    name: proc("root_name").text(),
+                    line: root_line(&line, &mount),
+                    root: Some(mount),
+                    declared: declared_sum("surya-start-root-from-memory"),
+                },
+            ],
             kernel_dir: proc("kernel_dir").text(),
             kernel: Kept::declared("kernel"),
             dtb: Kept::declared("dtb"),
@@ -77,7 +111,6 @@ impl SmallImage {
             tools_dir: proc("tools_dir").text(),
             petter: Kept::declared("petter"),
             restart2: Kept::declared("restart2"),
-            line: petter_line(&manifest()).unwrap_or_default(),
             starts: declares_the_start(&manifest()),
         }))
     }
@@ -91,22 +124,42 @@ impl SmallImage {
         self.0.starts.clone()
     }
 
-    fn image_file(&self) -> Result<String, String> {
+    fn image_file(&self, image: &Image) -> Result<String, String> {
         Ok(format!(
             "boot-{}.img",
-            image_name(&self.0.name, self.starts()?)
+            image_name(&image.name, self.starts()?)
         ))
     }
 
-    fn ramdisk_file(&self) -> Result<String, String> {
+    fn ramdisk_file(&self, image: &Image) -> Result<String, String> {
         Ok(format!(
             "ramdisk-{}.gz",
-            image_name(&self.0.name, self.starts()?)
+            image_name(&image.name, self.starts()?)
         ))
     }
-    /// The two folders the image is packed into, one after the other.
-    fn packings(&self) -> Result<[PathBuf; 2], String> {
-        let work = self.out()?.join(".packing");
+
+    /// Kept already, with the sum its start declares.
+    fn is_kept(&self, image: &Image) -> Result<bool, String> {
+        let file = self.out()?.join(self.image_file(image)?);
+        Ok(image
+            .declared
+            .as_ref()
+            .is_some_and(|sum| std::fs::read(&file).is_ok_and(|b| sha256_hex(&b) == *sum)))
+    }
+
+    fn to_pack(&self) -> Result<Vec<&Image>, String> {
+        let mut out = Vec::new();
+        for image in &self.0.images {
+            if !self.is_kept(image)? {
+                out.push(image);
+            }
+        }
+        Ok(out)
+    }
+
+    /// The two folders an image is packed into, one after the other.
+    fn packings(&self, image: &Image) -> Result<[PathBuf; 2], String> {
+        let work = self.out()?.join(".packing").join(&image.name);
         Ok([work.join("a"), work.join("b")])
     }
 
@@ -137,14 +190,28 @@ impl SmallImage {
         }
     }
 
-    /// Ramdisk and boot image, packed from nothing into each of two folders.
+    /// Ramdisk and boot image of each image that is not kept, packed from nothing into each of two folders.
     pub fn pack_twice(&self) -> impl FnOnce() -> Result<(), String> {
         let v = self.clone();
         move || {
+            for image in &v.0.images {
+                if v.is_kept(image)? {
+                    println!(
+                        "  {} is kept with its declared sha256: not packed again",
+                        v.image_file(image)?
+                    );
+                }
+            }
+            let images = v.to_pack()?;
+            if images.is_empty() {
+                return Ok(());
+            }
             let busybox = v.busybox()?;
-            v.packings()?.iter().try_for_each(|dir| {
-                v.lay_the_ramdisk_files(dir, &busybox)?;
-                v.pack(dir)
+            images.iter().try_for_each(|image| {
+                v.packings(image)?.iter().try_for_each(|dir| {
+                    v.lay_the_ramdisk_files(image, dir, &busybox)?;
+                    v.pack(image, dir)
+                })
             })
         }
     }
@@ -160,7 +227,12 @@ impl SmallImage {
             .ok_or_else(|| format!("lpoco said no store path for {name}:\n{said}"))
     }
 
-    fn lay_the_ramdisk_files(&self, dir: &Path, busybox: &Path) -> Result<(), String> {
+    fn lay_the_ramdisk_files(
+        &self,
+        image: &Image,
+        dir: &Path,
+        busybox: &Path,
+    ) -> Result<(), String> {
         let f = &self.0;
         let modules = Module::list(&f.load)?;
         let root = dir.join("root");
@@ -173,13 +245,7 @@ impl SmallImage {
             std::fs::copy(tool.read(&self.tools()?)?, root.join(name))
                 .map_err(|e| format!("{name}: {e}"))?;
         }
-        lpoco(&[
-            "bringup",
-            "initramfs",
-            "init",
-            "--out",
-            utf8(&root.join("init"))?,
-        ])?;
+        self.write_the_init(image, dir, &root.join("init"))?;
         let files = dir.join("files");
         lpoco(&["bringup", "initramfs", "files", "--out", utf8(&files)?])?;
         std::fs::copy(files.join("udhcpd.conf"), root.join("udhcpd.conf"))
@@ -187,10 +253,26 @@ impl SmallImage {
         self.unpack_modules(&modules, &root)?;
         put(
             &root.join("image-name"),
-            &(image_name(&f.name, self.starts()?) + "\n"),
+            &(image_name(&image.name, self.starts()?) + "\n"),
         )?;
         put(&root.join("modules.list"), &modules_list(&modules))?;
         put(&root.join("spec"), &spec(&modules))
+    }
+
+    /// lab-tools' init, from device.toml; for the image that enters a root, from a copy of it that differs in the
+    /// petter's line alone.
+    fn write_the_init(&self, image: &Image, dir: &Path, init: &Path) -> Result<(), String> {
+        let mut args = vec!["bringup", "initramfs", "init", "--out", utf8(init)?];
+        let device = dir.join("device.toml");
+        if let Some(mount) = &image.root {
+            let changed = device_for_the_root(&manifest(), mount)?;
+            put(
+                &device,
+                &toml::to_string(&changed).map_err(|e| format!("device.toml: {e}"))?,
+            )?;
+            args.extend(["--device", utf8(&device)?]);
+        }
+        lpoco(&args).map(drop)
     }
 
     fn unpack_modules(&self, modules: &[Module], root: &Path) -> Result<(), String> {
@@ -216,10 +298,10 @@ impl SmallImage {
         Ok(())
     }
 
-    fn pack(&self, dir: &Path) -> Result<(), String> {
+    fn pack(&self, image: &Image, dir: &Path) -> Result<(), String> {
         let f = &self.0;
         let kernel_dir = declared_path(&f.kernel_dir)?;
-        let ramdisk = dir.join(self.ramdisk_file()?);
+        let ramdisk = dir.join(self.ramdisk_file(image)?);
         let net = f.net.to_string();
         lpoco(&[
             "bringup",
@@ -243,7 +325,7 @@ impl SmallImage {
             "--ramdisk",
             utf8(&ramdisk)?,
             "--out",
-            utf8(&dir.join(self.image_file()?))?,
+            utf8(&dir.join(self.image_file(image)?))?,
         ])
         .map(drop)
     }
@@ -252,72 +334,107 @@ impl SmallImage {
     pub fn the_ramdisk_holds_what_its_name_says(&self) -> impl FnOnce() -> Result<(), String> {
         let v = self.clone();
         move || {
-            let [a, _] = v.packings()?;
-            let ramdisk = a.join(v.ramdisk_file()?);
-            let unpacked = Command::new("gzip")
-                .arg("-dc")
-                .arg(&ramdisk)
-                .output()
-                .map_err(|e| format!("gzip: {e}"))?;
-            if !unpacked.status.success() {
-                return Err(format!("gzip could not unpack {}", ramdisk.display()));
-            }
-            let f = &v.0;
-            holds_what_its_name_says(
-                &unpacked.stdout,
-                &f.line,
-                v.starts()?,
-                [(PETTER, &f.petter.sha256), (RESTART2, &f.restart2.sha256)],
-            )
+            v.to_pack()?.iter().try_for_each(|image| {
+                let [a, _] = v.packings(image)?;
+                let ramdisk = a.join(v.ramdisk_file(image)?);
+                let unpacked = Command::new("gzip")
+                    .arg("-dc")
+                    .arg(&ramdisk)
+                    .output()
+                    .map_err(|e| format!("gzip: {e}"))?;
+                if !unpacked.status.success() {
+                    return Err(format!("gzip could not unpack {}", ramdisk.display()));
+                }
+                let f = &v.0;
+                holds_what_its_name_says(
+                    &unpacked.stdout,
+                    &image.line,
+                    v.starts()?,
+                    [(PETTER, &f.petter.sha256), (RESTART2, &f.restart2.sha256)],
+                )
+            })
         }
     }
 
     pub fn the_header_is_what_boot_declares(&self) -> impl FnOnce() -> Result<(), String> {
         let v = self.clone();
         move || {
-            let [a, _] = v.packings()?;
-            let said = lpoco(&["bringup", "image", "check", utf8(&a.join(v.image_file()?))?])?;
-            println!("{said}");
-            Ok(())
+            v.to_pack()?.iter().try_for_each(|image| {
+                let [a, _] = v.packings(image)?;
+                let file = a.join(v.image_file(image)?);
+                let said = lpoco(&["bringup", "image", "check", utf8(&file)?])?;
+                println!("{said}");
+                Ok(())
+            })
         }
     }
 
     pub fn both_packings_are_the_same_bytes(&self) -> impl FnOnce() -> Result<(), String> {
         let v = self.clone();
         move || {
-            let [a, b] = v.packings()?;
-            [v.ramdisk_file()?, v.image_file()?]
-                .iter()
-                .try_for_each(|name| same_bytes(&a.join(name), &b.join(name)))
+            v.to_pack()?.iter().try_for_each(|image| {
+                let [a, b] = v.packings(image)?;
+                [v.ramdisk_file(image)?, v.image_file(image)?]
+                    .iter()
+                    .try_for_each(|name| same_bytes(&a.join(name), &b.join(name)))
+            })
         }
     }
 
-    /// The ramdisk and the image beside their sha256, out of any repository; the packing folders removed.
+    /// The ramdisk and the image beside their sha256, out of any repository; the packing folders removed. An image
+    /// whose bytes are not the declared ones is kept nowhere: nothing is written over what is there.
     pub fn keep_them_with_their_sums(&self) -> impl FnOnce() -> Result<(), String> {
         let v = self.clone();
         move || {
             let out = v.out()?;
-            let [a, _] = v.packings()?;
-            let mut sums = String::new();
-            for name in [v.image_file()?, v.ramdisk_file()?] {
-                let bytes = std::fs::read(a.join(&name)).map_err(|e| format!("{name}: {e}"))?;
-                sums.push_str(&format!("{}  {name}\n", sha256_hex(&bytes)));
-                std::fs::write(out.join(&name), bytes).map_err(|e| format!("{name}: {e}"))?;
-            }
-            put(&out.join("SHA256SUMS"), &sums)?;
-            std::fs::remove_dir_all(out.join(".packing")).map_err(|e| format!("{e}"))?;
-            println!(
-                "  in {}:\n{sums}  {}",
-                out.display(),
-                if v.starts()? {
-                    "Its init starts the petter: enter the image's sha256 as [procedures.surya-start-from-memory] image_sha256."
-                } else {
-                    "NOT to be started on the phone: the petter is in it, but its init does not start it."
+            let mut files: Vec<(String, Vec<u8>)> = Vec::new();
+            for image in v.to_pack()? {
+                let [a, _] = v.packings(image)?;
+                for name in [v.image_file(image)?, v.ramdisk_file(image)?] {
+                    let bytes = std::fs::read(a.join(&name)).map_err(|e| format!("{name}: {e}"))?;
+                    let boot = name.ends_with(".img");
+                    if let (true, Some(declared)) = (boot, &image.declared) {
+                        if sha256_hex(&bytes) != *declared {
+                            return Err(format!(
+                                "{name} was packed with sha256 {}, not the declared {declared}: nothing is written. \
+                                 Where it is meant to change, set that image_sha256 to \"none\" first",
+                                sha256_hex(&bytes)
+                            ));
+                        }
+                    }
+                    files.push((name, bytes));
                 }
-            );
+            }
+            let sums = out.join("SHA256SUMS");
+            let mut told = std::fs::read_to_string(&sums).unwrap_or_default();
+            for (name, bytes) in &files {
+                std::fs::write(out.join(name), bytes).map_err(|e| format!("{name}: {e}"))?;
+                told = with_sum(&told, name, &sha256_hex(bytes));
+            }
+            put(&sums, &told)?;
+            let packing = out.join(".packing");
+            if packing.exists() {
+                std::fs::remove_dir_all(&packing).map_err(|e| format!("{e}"))?;
+            }
+            println!("  in {}:\n{told}", out.display());
+            if !v.starts()? {
+                println!("  NOT to be started on the phone: the petter is in them, but their init does not start it.");
+            }
             Ok(())
         }
     }
+}
+
+/// A `sha256sum` list with `name`'s line set to `sum`, the others as they were.
+fn with_sum(list: &str, name: &str, sum: &str) -> String {
+    let end = format!("  {name}");
+    let mut lines: Vec<String> = list
+        .lines()
+        .filter(|l| !l.ends_with(&end))
+        .map(String::from)
+        .collect();
+    lines.push(format!("{sum}{end}"));
+    lines.into_iter().map(|l| l + "\n").collect()
 }
 
 fn same_bytes(a: &Path, b: &Path) -> Result<(), String> {
@@ -357,13 +474,51 @@ fn lpoco(args: &[&str]) -> Result<String, String> {
 mod tests {
     use super::*;
 
+    /// The small image that has started on the phone (research surya-first-from-ram; the go of item
+    /// surya-small-image-started names it). It is neither packed again nor renamed.
+    const STARTED: &str = "1bff0dfc5597e2d62d39883601a109bbfc80c396dce6f992dcf74b17b7aed7ca";
+
+    #[test]
+    fn the_small_image_that_has_started_is_still_the_declared_one() {
+        let file = manifest();
+        let declared = &file["procedures"]["surya-start-from-memory"];
+        assert_eq!(declared["image_sha256"].as_str(), Some(STARTED));
+        assert_eq!(
+            declared["image"].as_str(),
+            Some("~/.local/share/devlab/xiaomi-surya/small-image/boot-surya-small.img")
+        );
+        assert_eq!(
+            file["procedures"]["surya-pack-small-image"]["name"].as_str(),
+            Some("surya-small")
+        );
+    }
+
+    #[test]
+    fn a_packed_image_changes_its_own_lines_of_the_sums_and_no_others() {
+        let list = "aa  boot-surya-small.img\nbb  ramdisk-surya-small.gz\n";
+        let with = with_sum(list, "boot-surya-root.img", "cc");
+        assert_eq!(with, format!("{list}cc  boot-surya-root.img\n"));
+        assert_eq!(
+            with_sum(&with, "boot-surya-root.img", "dd"),
+            format!("{list}dd  boot-surya-root.img\n")
+        );
+    }
+
+    #[test]
+    fn no_image_is_started_as_the_old_system_or_writes_the_boot_partition() {
+        // qcom-phone-utils' kernel hook writes the boot partition where the command line names the model
+        let cmdline = manifest()["boot"]["cmdline"].as_str().unwrap().to_string();
+        assert!(!cmdline.contains("mobile.model="), "{cmdline}");
+    }
+
     #[test]
     fn this_bases_device_toml_holds_what_the_packing_reads() {
-        let text = std::fs::read_to_string(base().join("device.toml")).unwrap();
-        let file: toml::Value = toml::from_str(&text).unwrap();
+        let file = manifest();
         let p = &file["procedures"]["surya-pack-small-image"];
         for key in [
             "name",
+            "root_name",
+            "root_mount",
             "kernel_dir",
             "kernel",
             "kernel_sha256",
@@ -383,6 +538,7 @@ mod tests {
         ] {
             assert!(p[key].as_str().is_some(), "{key}");
         }
+        assert_ne!(p["name"].as_str(), p["root_name"].as_str());
         Module::list(p["load"].as_str().unwrap()).unwrap();
         // never the old system's address, so that a phone that fell back cannot answer as the image
         assert_eq!(p["net"].as_integer(), Some(44));
