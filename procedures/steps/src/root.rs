@@ -411,8 +411,8 @@ fn said(cmd: Command) -> Result<String, String> {
 mod tests {
     use super::*;
 
-    /// `osfact 0.54.0 compose --format json` of this lab's device.toml and parts/, 2026-12-23.
-    const COMPOSED: &str = include_str!("../tests/fixtures/compose-0.54.0.cap");
+    /// What the pinned osfact's `compose --format json` said of this lab's device.toml and parts/; renewed with the pin.
+    const COMPOSED: &str = include_str!("../tests/fixtures/compose.cap");
     const WAY_BACK: &str =
         include_str!("../../../rootfs/way-back/usr/lib/sysctl.d/90-lpoco-way-back.conf");
 

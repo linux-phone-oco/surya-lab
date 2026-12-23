@@ -1,4 +1,4 @@
-# Its schema is osfact's part.schema.json at the version device.toml pins. The #:schema line that names it comes back when rhizoid moves such lines with the pin (docs device-toml-schema-line-moved-by-rhizoid).
+# Its schema is osfact's part.schema.json at the version device.toml pins. The #:schema line that names it comes back when rhizoid moves such lines with the pin (git-rhizoid edge-moves-schema-copies).
 # The lab's own, never a distribution's: the cable's address, one DHCP lease for the lab machine and root's way in by the
 # lab's test-image key of surya's own (private half: ~/lab-material/surya/ on the lab machine, mode 600, never in git).
 # Sources: docs research osfact-debian-root-starts-in-a-virtual-machine (a lease file on disk gave a lab machine with a new
