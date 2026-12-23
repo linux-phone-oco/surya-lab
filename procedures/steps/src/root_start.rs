@@ -60,6 +60,8 @@ pub struct Installed {
 pub trait RootRig {
     fn seconds(&self) -> u64;
     fn pause(&self, seconds: u64);
+    /// The lab machine's time of day, seconds since 1970: the only clock a root in memory can be given.
+    fn time_of_day(&self) -> u64;
     fn say(&self, line: &str);
     fn keep(&self, name: &str, text: &str);
     fn held(&self) -> Held;
@@ -258,6 +260,7 @@ pub fn leased(facts: &RootFacts, script: &str) -> String {
 /// What the root is asked (debian/first-start.md, and the run's own lines). Each answer is one line; the last says
 /// the question was whole.
 pub fn questions() -> String {
+    let written = written_question(BLOCK_CLASS);
     format!(
         "echo \"@state=$(timeout {SETTLE_S} systemctl is-system-running --wait)\"\n\
          echo \"@failed=$(systemctl --failed --no-legend --plain | cut -d' ' -f1 | tr '\\n' ' ')\"\n\
@@ -269,8 +272,35 @@ pub fn questions() -> String {
          echo \"@passwords=$(cut -d: -f1,2 /etc/shadow | grep -v ':[*!]' | cut -d: -f1 | tr '\\n' ' ')\"\n\
          echo \"@petter=$(dmesg | grep 'lpoco-lease-petter: .*GUARDED: ' | tail -n 1)\"\n\
          echo \"@up=$(cut -d. -f1 /proc/uptime)\"\n\
+         {written}\n\
          echo @whole\n"
     )
+}
+
+/// Asked of `class`, the root's /sys/class/block: the block devices that show a sector written or discarded since the
+/// kernel began (/sys/block/*/stat, fields 7 and 14), each `NAME:written/discarded`; `unread` where there is no block
+/// device to read it from.
+fn written_question(class: &str) -> String {
+    format!(
+        "echo \"@written=$(cd {class} || {{ echo unread; exit; }}; n=0; for b in *; do case $b in ram*|loop*|zram*|'*') continue;; esac; n=1; w= d=; read -r _ _ _ _ _ _ w _ _ _ _ _ _ d _ < $b/stat; [ \"$w.$d\" = 0.0 ] || printf '%s ' \"$b:${{w:-?}}/${{d:-?}}\"; done; [ $n = 1 ] || echo unread)\""
+    )
+}
+
+const BLOCK_CLASS: &str = "/sys/class/block";
+
+/// What the answer to [`written_question`] says against the run: a block device written to, or no answer.
+fn written_wrong(said: &str) -> Option<String> {
+    let value = said
+        .lines()
+        .find_map(|l| l.trim().strip_prefix("@written="))
+        .map(str::trim);
+    match value {
+        Some("") => None,
+        is => Some(format!(
+            "block devices with sectors written or discarded (name:written/discarded): {}. No further run until it is explained",
+            is.unwrap_or("not said")
+        )),
+    }
 }
 
 /// What is not as it should be in the root's answers: nothing, one line each. None: the answers are not whole.
@@ -295,6 +325,7 @@ pub fn judge(said: &str) -> Option<Vec<String>> {
         expect("@panic=", "5 1", "kernel.panic and panic_on_rcu_stall");
         expect("@keys=", "3", "ssh host keys");
         expect("@passwords=", "", "accounts with a password");
+        wrong.extend(written_wrong(said));
         if value("@cmdline=").is_none_or(|c| c.contains("mobile.model=")) {
             wrong.push(
                 "the command line is not said, or names the model to the boot partition's hook"
@@ -368,9 +399,34 @@ pub fn started_and_entered(
     Err(tale.end_on(letter, why))
 }
 
-/// The root is asked its lines over ssh, the lease renewed before the question.
+/// Seconds the root's clock may differ from the lab machine's once it was given it: a question's bound, and as much
+/// again.
+const CLOCK_SLACK_S: u64 = 2 * QUESTION_S;
+
+/// The root in memory has no clock of its own: the phone's RTC reads 1970, systemd starts it at its build's own date,
+/// and there is nowhere to keep an offset (research surya-root-from-memory; item surya-root-clock). So it is given the
+/// lab machine's, before anything is read or stamped, and says it back.
+pub fn set_clock(time_of_day: u64) -> String {
+    format!("date -u -s @{time_of_day} > /dev/null\necho \"@clock=$(date -u +%s)\"\n")
+}
+
+/// What the answer to [`set_clock`] says against the run.
+fn clock_wrong(said: &str, time_of_day: u64) -> Option<String> {
+    let is = said.lines().find_map(|l| l.trim().strip_prefix("@clock="));
+    match is.and_then(|s| s.trim().parse::<u64>().ok()) {
+        Some(is) if is.abs_diff(time_of_day) <= CLOCK_SLACK_S => None,
+        _ => Some(format!(
+            "the root's clock was not set to the lab machine's {time_of_day}: {}",
+            is.unwrap_or("not said")
+        )),
+    }
+}
+
+/// The root is given the time, then asked its lines over ssh, the lease renewed before the question.
 pub fn read(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Result<(), String> {
-    let said = match rig.ask(&leased(facts, &questions())) {
+    let time_of_day = rig.time_of_day();
+    let asked = format!("{}{}", set_clock(time_of_day), questions());
+    let said = match rig.ask(&leased(facts, &asked)) {
         Ok(said) => said,
         Err(why) => {
             return Err(tale.end_on(
@@ -389,8 +445,11 @@ pub fn read(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Result
                 said.err.trim()
             ),
         )),
-        Some(wrong) if wrong.is_empty() => Ok(()),
-        Some(wrong) => {
+        Some(mut wrong) => {
+            wrong.extend(clock_wrong(&said.out, time_of_day));
+            if wrong.is_empty() {
+                return Ok(());
+            }
             tale.end_on(Letter::N, wrong.join("\n"));
             // the run goes on: the root is restarted as after a good one
             Ok(())
@@ -479,6 +538,21 @@ pub fn health(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Resu
 
 /// The root restarts by command; the old system must come back.
 pub fn restarted(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Result<(), String> {
+    // the last word on the storage, when everything of the run has run; the restart follows whatever it says
+    match rig.ask(&leased(facts, &written_question(BLOCK_CLASS))) {
+        Ok(said) => {
+            rig.keep("written.txt", &said.out);
+            if let Some(why) = written_wrong(&said.out) {
+                tale.end_on(Letter::N, why);
+            }
+        }
+        Err(why) => {
+            tale.end_on(
+                Letter::M,
+                format!("the root did not say what was written: {why}"),
+            );
+        }
+    }
     // the link goes with the restart: its answer says nothing. The lease just written lapses `reach` after this, so
     // only a kernel of the old system that began sooner was the restart's own
     let asked_at = rig.seconds();

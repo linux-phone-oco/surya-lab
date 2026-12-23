@@ -284,6 +284,13 @@ impl RootRig for Real {
         self.bench.pause(seconds);
     }
 
+    fn time_of_day(&self) -> u64 {
+        // a lab machine set before 1970 gives 0, which the root's answer then does not match
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.as_secs())
+    }
+
     fn say(&self, line: &str) {
         self.bench.say(line);
     }

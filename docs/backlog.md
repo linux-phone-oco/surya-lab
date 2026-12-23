@@ -4489,10 +4489,10 @@ Rank
 ### storage-untouched says only what is mounted or swapped now
 
 Status
-: open
+: in-progress
 
 Note
-: Review of 2026-12-23: a raw write to a partition, or a mount and unmount, passes it; and an awk that fails leaves both values empty, which passes. Next: also 0 sectors written in /sys/block/sd*/stat (field 7), fail where awk fails, a test of the swap case; the root packed again. Also from that review: the nice refusal has no test of its own, and the lpoco-health library fixture is not held to the version device.toml names.
+: Done in the tree: storage-untouched reads every block device's written and discarded sectors, ro and iostats, and fails where it cannot read; the swap, write, discard cases tested; part no-storage sets every block device read-only (a udev rule; no barrier: the kernel only warns of a write through it), held by a test on the built root; the start program reads the counters with the root and again before the restart, (n) by the device's name; the library fixture is held to the release device.toml names. Left: shown on the phone with the next root; the nice refusal has no test of its own.
 
 Opened
 : 2026-12-23
@@ -4536,10 +4536,10 @@ Rank
 ### surya's Debian root knows the time, so its health reports carry the right date
 
 Status
-: open
+: in-progress
 
 Note
-: First start (research surya-root-from-memory): the root's clock was 2026-04-13T19:38 (systemd's built-in epoch); the RTC reads 1970 and there is no network. Every report stamp is wrong, and runs are filed by date. Not decided how: the old system's way is to be read first.
+: In memory the root has nowhere to keep an offset (RTC reads 1970, systemd starts at its build's date): the start program gives it the lab machine's time over ssh before anything is read or stamped, and judges what it says back. The old system (keeper, 2026-12-23): systemd's kept timesync/clock, then swclock-offset-boot's RTC + offset file, then timesyncd. After the wipe, without a lab machine: the RTC counts over a restart, so an offset file on userdata written at shutdown plus systemd-timesyncd; Debian has no swclock-offset package (packages.debian.org, 2026-12-23), so that is a unit of ours, written with the root on userdata. Proof left: a report stamped with the right date on the phone.
 
 About
 : surya-bare-root-first-boot

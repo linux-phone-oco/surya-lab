@@ -43,6 +43,10 @@ const DISK_PACKAGES: [&str; 19] = [
     "tqftpserv",
 ];
 
+/// Sets every block device read-only as it appears (part no-storage). Its place in the root, and the line that does it.
+const READ_ONLY_RULE: &str = "etc/udev/rules.d/60-surya-storage-read-only.rules";
+const SET_READ_ONLY: &str = r#"ACTION!="remove", SUBSYSTEM=="block", KERNEL!="ram*|loop*|zram*", RUN+="/usr/sbin/blockdev --setro $devnode""#;
+
 const PMIC_WATCHDOG: &str = "pm8916_wdt";
 
 fn at(path: &Path, why: impl std::fmt::Display) -> String {
@@ -176,6 +180,20 @@ fn generator(tree: &Path) -> Result<Vec<String>, String> {
     }
 }
 
+/// The rule that sets block devices read-only is there, its line whole, and the program it runs is in the root.
+fn read_only(tree: &Path) -> Result<Vec<String>, String> {
+    let rule = tree.join(READ_ONLY_RULE);
+    if !(rule.is_file() && read_text(&rule)?.lines().any(|l| l == SET_READ_ONLY)) {
+        return Ok(vec![format!(
+            "{READ_ONLY_RULE} does not set every block device read-only"
+        )]);
+    }
+    if !tree.join("usr/sbin/blockdev").is_file() {
+        return Ok(vec![format!("{READ_ONLY_RULE}: the root has no blockdev")]);
+    }
+    Ok(Vec::new())
+}
+
 /// `packages`: osfact's list of what the root has installed, `package NAME VERSION` a line.
 fn packages(list: &str) -> Result<Vec<String>, String> {
     let installed: Vec<&str> = list
@@ -235,6 +253,7 @@ fn findings(tree: &Path, list: &str) -> Result<Vec<String>, String> {
     let mut found = fstab_lines(&read_text(&tree.join("etc/fstab"))?);
     found.extend(units(tree)?);
     found.extend(generator(tree)?);
+    found.extend(read_only(tree)?);
     found.extend(packages(list)?);
     found.extend(blacklisted(tree)?);
     found.extend(writes_boot_word(tree)?);
@@ -283,7 +302,27 @@ mod tests {
             "etc/modprobe.d/surya-no-pmic-watchdog.conf",
             include_str!("../../../rootfs/kernel/etc/modprobe.d/surya-no-pmic-watchdog.conf"),
         );
+        put(
+            &tree,
+            READ_ONLY_RULE,
+            include_str!(
+                "../../../rootfs/no-storage/etc/udev/rules.d/60-surya-storage-read-only.rules"
+            ),
+        );
+        put(&tree, "usr/sbin/blockdev", "");
         tree
+    }
+
+    #[test]
+    fn a_root_that_leaves_block_devices_writable_is_said() {
+        let tree = clean("writable");
+        std::fs::remove_file(tree.join("usr/sbin/blockdev")).unwrap();
+        assert!(findings(&tree, PACKAGES).unwrap()[0].contains("no blockdev"));
+        // the rule commented out is no rule
+        put(&tree, "usr/sbin/blockdev", "");
+        put(&tree, READ_ONLY_RULE, &format!("# {SET_READ_ONLY}\n"));
+        assert!(findings(&tree, PACKAGES).unwrap()[0].contains("does not set"));
+        std::fs::remove_dir_all(tree).unwrap();
     }
 
     #[test]

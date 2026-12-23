@@ -31,8 +31,98 @@ fn facts() -> RootFacts {
 fn good_answers() -> String {
     format!(
         "@state=running\n@failed=\n@dev=\n@swaps=0\n@cmdline=panic=5\n@panic=5 1\n@keys=3\n@passwords=\n\
-         @petter={GUARDED}\n@up=40\n@whole\n"
+         @petter={GUARDED}\n@up=40\n@written=\n@clock={NOW}\n@whole\n"
     )
+}
+
+/// The question itself, run by `sh` over a folder in the shape of /sys/class/block.
+#[test]
+fn the_written_question_names_what_was_written_and_says_when_nothing_was_read() {
+    let class = std::env::temp_dir().join(format!("surya-written-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&class);
+    std::fs::create_dir_all(&class).unwrap();
+    let answer = || {
+        let out = std::process::Command::new("sh")
+            .args(["-c", &written_question(class.to_str().unwrap())])
+            .output()
+            .unwrap();
+        String::from_utf8(out.stdout).unwrap().trim().to_string()
+    };
+    assert_eq!(answer(), "@written=unread");
+    let device = |name: &str, stat: &str| {
+        std::fs::create_dir_all(class.join(name)).unwrap();
+        std::fs::write(class.join(name).join("stat"), stat).unwrap();
+    };
+    // the memory's own disks are not the phone's
+    device("ram0", "0 0 0 0 0 0 8 0 0 0 0 0 0 0\n");
+    assert_eq!(answer(), "@written=unread");
+    device("sda", "120 0 9600 40 0 0 0 0 0 60 40 0 0 0 0 0 0\n");
+    assert_eq!(answer(), "@written=");
+    device("sda7", "1 0 8 4 1 0 8 0 0 0 4 0 0 0 0 0 0\n");
+    device("sdb", "1 0 8 4 0 0 0 0 0 0 4 0 0 16 0 0 0\n");
+    device("sdc", "");
+    assert_eq!(answer(), "@written=sda7:8/0 sdb:0/16 sdc:?/?");
+    std::fs::remove_dir_all(class).unwrap();
+}
+
+/// The stand-in lab machine's time of day.
+const NOW: u64 = 1_798_000_000;
+
+#[test]
+fn the_root_is_given_the_lab_machines_time_before_it_is_asked() {
+    assert!(set_clock(NOW).starts_with("date -u -s @1798000000 "));
+    // sent, and before the first thing the root is asked
+    let (_, stand) = run(good());
+    let asked = stand.asked.borrow();
+    let first = &asked[0];
+    let set = first.find(&set_clock(NOW)).expect("the clock is set");
+    assert!(set < first.find("@state=").unwrap(), "{first}");
+    let epoch = good_answers().replace(&format!("@clock={NOW}"), "@clock=1776108000");
+    let (letter, stand) = run(Course {
+        answers: Ok(epoch),
+        ..good()
+    });
+    assert_eq!(letter, Letter::N);
+    assert!(stand
+        .kept
+        .borrow()
+        .iter()
+        .any(|k| k.contains("clock was not set")));
+    let unsaid = good_answers().replace(&format!("@clock={NOW}\n"), "");
+    assert_eq!(
+        ends_on(Course {
+            answers: Ok(unsaid),
+            ..good()
+        }),
+        Letter::N
+    );
+}
+
+#[test]
+fn a_block_device_written_to_is_named_and_ends_the_run_on_n() {
+    let wrote = good_answers().replace("@written=", "@written=sda7:8/0 ");
+    assert!(judge(&wrote).unwrap()[0].contains("sda7:8/0"));
+    // written only after the root was read: the health check, say
+    let (letter, stand) = run(Course {
+        written: "@written=sde:1/0 \n",
+        ..good()
+    });
+    assert_eq!(letter, Letter::N);
+    assert!(stand.calls.borrow().contains(&"reboot"));
+    // the outcome itself names the device
+    assert!(stand
+        .kept
+        .borrow()
+        .iter()
+        .any(|k| k.starts_with("outcome.txt: ") && k.contains("sde:1/0")));
+    // no answer is not a clean one
+    assert_eq!(
+        ends_on(Course {
+            written: "",
+            ..good()
+        }),
+        Letter::N
+    );
 }
 
 /// The root's composition once it carries the health check: the captured one and that part's line.
@@ -163,6 +253,8 @@ struct Course {
     /// seconds the old system takes to be seen after the restart was asked, and its uptime then
     back_after: u64,
     old_uptime: Result<u64, &'static str>,
+    /// what the root answers to the last question on the storage
+    written: &'static str,
 }
 
 fn good() -> Course {
@@ -179,6 +271,7 @@ fn good() -> Course {
         health: "0",
         back_after: 60,
         old_uptime: Ok(20),
+        written: "@written=\n",
     }
 }
 
@@ -188,6 +281,8 @@ struct Stand {
     waited: std::cell::Cell<u64>,
     calls: RefCell<Vec<&'static str>>,
     kept: RefCell<Vec<String>>,
+    /// every script asked of the root, as it was sent
+    asked: RefCell<Vec<String>>,
 }
 
 impl Stand {
@@ -202,6 +297,9 @@ impl RootRig for Stand {
     }
     fn pause(&self, seconds: u64) {
         self.waited.set(self.waited.get() + seconds);
+    }
+    fn time_of_day(&self) -> u64 {
+        NOW
     }
     fn say(&self, _: &str) {}
     fn keep(&self, name: &str, text: &str) {
@@ -252,6 +350,10 @@ impl RootRig for Stand {
         if script.contains("lpoco-health latest") {
             return Ok(said(REPORT.into()));
         }
+        self.asked.borrow_mut().push(script.to_string());
+        if script.contains("@written=") && !script.contains("@whole") {
+            return Ok(said(self.course.written.into()));
+        }
         self.call(if script.contains("reboot") {
             "reboot"
         } else {
@@ -286,6 +388,7 @@ fn run(course: Course) -> (Letter, Stand) {
         waited: Default::default(),
         calls: RefCell::default(),
         kept: RefCell::default(),
+        asked: RefCell::default(),
     };
     let facts = (stand.course.facts)();
     let mut tale = RootTale::default();
