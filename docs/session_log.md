@@ -3211,3 +3211,21 @@ Considered
 
 About
 : surya-bare-root-first-boot
+
+---
+
+
+<a id="2026-12-23-surya-root-packed"></a>
+### surya's root: no storage, packed with its images, entered from memory in a VM
+
+Entry date
+: 2026-12-23
+
+Done
+: Part no-storage and the pm8916_wdt blacklist; storage check on the built root; pack-root.rs on osfact pack with image-install 0.1.0 pinned and [install] declared; packed, kept c6120bb17c78, entered from tmpfs in qemu (research surya-root-enters-ram). Nothing on the phone.
+
+Rejected
+: Naming the kept folder by rootfs.img's sum: a changed boot image over the same root would have been dropped and the old one planned (review finding).
+
+About
+: surya-bare-root-packed

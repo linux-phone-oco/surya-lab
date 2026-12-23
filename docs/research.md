@@ -2158,3 +2158,25 @@ About
 
 Supersedes
 : surya-word-misses-abl
+
+
+<a id="surya-root-enters-ram"></a>
+### surya-root-enters-ram
+
+Date
+: 2026-12-23
+
+Brief
+: surya's packed root, unpacked into tmpfs and entered by switch_root in a VM, runs with no failed unit and touches no disk; 97 MB pushed, 265 MB unpacked (a trial, not for the phone)
+
+Question
+: Does surya's root.tar.gz, entered from memory as the phone would take it, come up and mount or swap nothing of a disk?
+
+Found
+: Pack c6120bb17c78 (root.tar.gz 9043e789, 96968972 bytes, rootfs d9377c01, boot the small image 1bff0dfc), packed twice equal in two separate runs. In qemu with Debian's cloud kernel: running, no failed unit, the [install.root] check status 0, no findmnt source under /dev, /proc/swaps empty, GPT generator masked, pm8916_wdt blacklisted, keys differ between two starts. debian/first-start.md marked line by line. Not shown: the phone, the push, the switch_root from the image's shell (no hand-over in the generated init), the petter across it.
+
+About
+: surya-bare-root-packed
+
+Material
+: research/surya-bare-root-packed/2026-12-23-ram/
