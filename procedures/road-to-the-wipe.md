@@ -33,9 +33,16 @@ restart, and none of them needs a word from the author. The state of each point 
 | 12 | Debian written to a named partition and read back | `surya-write-read-back` | whole on a virtual machine's disks laid out as surya's, wrong names and sizes refused | lab-tools (docs `osfact-writes-a-phone-without-slots`), tried by surya |
 | 13 | Debian starts by itself, and goes to the bootloader when it does not come up | `surya-starts-from-boot` | in a virtual machine: a good root, a failing one, a hanging one; on the phone, our image reaches fastboot by the word | a surya builder, then a keeper |
 | 14 | The way back rehearsed as far as it goes without a write | `surya-way-back-rehearsed` | its dry run lists exactly two writes; sizes and sums read; whole on a virtual machine's disks | a surya builder, then a keeper |
+| 15 | The kernel's proven list: each topic with the check that covers it | `surya-kernel-proven` | `kernel/topics.toml` has the list, and the kernel to be written is assembled from it | a surya builder |
+| 16 | The recovery partition looked at as a second start | `surya-recovery-second` | what is on it, its size, and what is known of the bootloader's way into it, by reading only | a keeper |
 
 Points 12 to 14 need nothing from 7 to 11 and go beside them. If 10 or 11 turns out to need a write to the modem's
 partitions, that is asked by itself and holds up no other point.
+
+**What is written at the end is the newest proven composition** (the author's word of 2026-12-23, docs decision
+`2026-12-23-the-default-is-the-newest-proven-composition`): it starts with the parts of the first Debian run and grows by
+one change per run from memory, each part naming in `device.toml` the run that proved it. A change that did not pass is not
+in it. After the wipe every later one goes the same way.
 
 ## Then the one question
 

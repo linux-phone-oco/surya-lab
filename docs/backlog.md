@@ -3692,7 +3692,7 @@ Waits kind
 : direction
 
 Blocked by
-: surya-bare-root-to-baseline,surya-read-off-before-the-wipe,surya-stock-image-second-copy,surya-health-scheduled,surya-root-clock,surya-pieces-on-debian,surya-root-hour,surya-storage-check-wider,surya-old-as-reference,surya-write-read-back,surya-starts-from-boot,surya-way-back-rehearsed
+: surya-bare-root-to-baseline,surya-read-off-before-the-wipe,surya-stock-image-second-copy,surya-health-scheduled,surya-root-clock,surya-pieces-on-debian,surya-root-hour,surya-storage-check-wider,surya-old-as-reference,surya-write-read-back,surya-starts-from-boot,surya-way-back-rehearsed,surya-kernel-proven,surya-recovery-second
 
 Opened
 : 2026-12-22
@@ -4772,6 +4772,53 @@ Status
 
 Note
 : procedures/way-back-to-the-kept-image.md has never been run in its present form. As far as it goes without a write: the files' sums on the lab machine; the copy fetched from the Pixel 2 and unpacked, its sums equal; in fastboot, by reading: product, unlocked, the size of boot and userdata against the files, max-download-size against how the image is split; the page made one program (nobody types a flash command by hand) whose dry run lists exactly two writes, boot and userdata, by surya's serial; the same two writes and a read-back done whole on a virtual machine's disks, and the old image seen starting from them as far as the machine allows. Proof: that dry run and those reads.
+
+About
+: surya-bare-root-default
+
+Opened
+: 2026-12-23
+
+Needs
+: phone
+
+Rank
+: 20
+
+
+<a id="surya-kernel-proven"></a>
+### The kernel's proven list: the topics a health check covers on Debian, each with its run
+
+Status
+: open
+
+Note
+: From the author's word of direction of 2026-12-23 (docs decision 2026-12-23-the-default-is-the-newest-proven-composition). kernel/topics.toml has one list, `running`, its four topics all `trying`. A second list `proven` names the topics a health check covers, each with the check and the run that passed on surya's DEBIAN. After the first Debian run that list is only the base: the four topics are sound and calls, and no check of theirs has run on Debian. They join with surya-part-sound (codec, SoundWire pins, amplifiers) and, with the SIM back, voice calls. Until then say of each: passed on the old system in run 20261119-174310, not yet on Debian. The kernel written at the wipe is assembled from `proven`; a topic without a check either gets one or stays out. Look at google-walleye-lab's list for the form.
+
+Blocked by
+: surya-part-sound
+
+About
+: surya-bare-root-default
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Rank
+: 20
+
+
+<a id="surya-recovery-second"></a>
+### The recovery partition looked at as a second start for a phone with one boot partition
+
+Status
+: open
+
+Note
+: surya has one boot partition; recovery could hold a second start. Known from the read-off of 2026-12-23, on the lab machine: recovery is 134217728 bytes, the same size as boot, and begins with an Android boot image (page size 4096, kernel at 0x8000, a stock command line). So something Android's is on it and our image would fit. To read, by reading only (asked of the keeper of surya-old-as-reference): which recovery it is, and whether misc holds a command. NOT KNOWN: whether the bootloader starts recovery by itself when boot fails; stock bootloaders of this kind go to fastboot instead (inferred, not measured), and enter recovery by keys, by misc's command or by the restart reason `recovery` (mode-recovery = 1 is in our device tree; restart2 can send the word, which has reached the bootloader for `bootloader`). What follows for surya-starts-from-boot: fastboot is the fall back we have proven; recovery would add a start without the lab machine. Writing it is a write to the phone: only with the wipe's own go, and what is on it now is kept in the read-off.
 
 About
 : surya-bare-root-default
