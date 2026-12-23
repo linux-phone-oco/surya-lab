@@ -1,11 +1,12 @@
 #!/usr/bin/env -S rust-script --force
-//! surya's small image started from memory (procedures/first-start-from-memory.md), twice, by a person at the lab
-//! machine with the phone on USB at its fastboot screen. Nothing is written to the phone.
-//!   rust-script --force procedures/start-from-memory.rs
+//! surya's small image started from memory (procedures/first-start-from-memory.md), twice, by a keeper with the phone
+//! on USB at its fastboot screen. Nothing is written to the phone and no person is asked anything.
+//!   lpoco lab keeper take surya-keeper && rust-script --force procedures/start-from-memory.rs
 //! `--force` builds it anew: rust-script 0.36 does not see a change in steps/ and would run an older build.
 //! `--dry-run` walks every step and touches nothing. What is read goes to
 //! ~/.local/share/devlab/xiaomi-surya/start-from-memory/DATE/ (mode 700, files 600), never into a repository.
-//! The values: device.toml [procedures.surya-start-from-memory]; the steps: procedures/steps (from_memory.rs).
+//! The values: device.toml [procedures.surya-start-from-memory] and [health]; the steps: procedures/steps
+//! (from_memory.rs); the letters a run ends on: procedures/steps (ending.rs).
 //!
 //! ```cargo
 //! [dependencies]
@@ -19,44 +20,67 @@ const WHAT_WILL_HAPPEN: &str = "\
 surya, its own small image started from memory, twice. The phone is on USB at its fastboot screen. Nothing is
 written to the phone: no boot partition, no userdata. Another phone may sit in fastboot beside it: only the one
 with device.toml's serial is spoken to, and only if its bootloader names itself surya.
+  Before anything: the run holds the phone's lease, and the battery is at or above [health] battery_floor_mv.
   First start: the image answers on 172.16.44.1 (at most 60 s), is read, and is restarted by command. Then the
-  old system is awaited on 172.16.42.1 (at most 240 s) and the last start's words are read from it.
+  old system is awaited on 172.16.42.1 and the last start's words are read from it.
   Between: the old system sends the phone back to fastboot (at most 60 s).
   Second start: the image is held past its 180 s window by a lease, then the lease is let go: it must restart by
   itself. The old system is awaited again. In all about 10 minutes when everything answers.
   If the image's petter says no watchdog guards the start, the second start renews nothing and waits for the
-  image to end at its window: that stops the run and is no pass of the lease.
-  You are asked for a key only when one of these bounds has run out. The image restarts by itself at most 900 s
-  after it began, whatever happens to this program.
+  image to end at its window.
+  No person is asked anything. However the run ends, the last lines and outcome.txt give its letter, what was
+  seen and where the phone is left. No image lives past 900 s; the longest wait after a start is 1140 s.
 ";
 
 fn main() {
     let _run = procedure("surya start from memory", "xiaomi-surya");
     println!("{WHAT_WILL_HAPPEN}");
     let start = Start::from_device();
-    step(
-        "the image is built and is the declared one",
-        start.the_image_is_built_and_declared(),
+    run_group(
+        group(
+            "surya's start from memory",
+            [
+                Step::new(
+                    Kind::Do,
+                    "the image is built and is the declared one",
+                    start.the_image_is_built_and_declared(),
+                ),
+                Step::new(
+                    Kind::Do,
+                    "the lab machine has the programs",
+                    start.the_lab_machine_is_ready(),
+                ),
+                Step::new(
+                    Kind::Do,
+                    "the lease is held, the phone in fastboot is surya, its battery is enough",
+                    start.the_phone_may_be_started(),
+                ),
+                Step::new(
+                    Kind::Do,
+                    "start it once from memory, read it, end it, see the old system back",
+                    start.start_once_and_read(),
+                ),
+                Step::new(
+                    Kind::Do,
+                    "send the phone back to fastboot",
+                    start.back_to_the_bootloader(),
+                ),
+                Step::new(
+                    Kind::Do,
+                    "start it again and let the lease go",
+                    start.start_again_and_let_the_lease_go(),
+                ),
+                Step::new(
+                    Kind::Do,
+                    "leave surya on its old system and write the outcome",
+                    start.the_phone_is_left_and_the_outcome_written(),
+                ),
+            ],
+        )
+        .way_back(Step::new(
+            Kind::Do,
+            "leave surya on its old system and write the outcome",
+            start.the_same_after_a_stop(),
+        )),
     );
-    step(
-        "the lab machine has the programs",
-        start.the_lab_machine_is_ready(),
-    );
-    step(
-        "the phone in fastboot is surya, by product and serial",
-        start.the_phone_in_fastboot_is_this_one(),
-    );
-    step(
-        "start it once from memory, read it, end it, see the old system back",
-        start.start_once_and_read(),
-    );
-    step(
-        "send the phone back to fastboot",
-        start.back_to_the_bootloader(),
-    );
-    step(
-        "start it again and let the lease go",
-        start.start_again_and_let_the_lease_go(),
-    );
-    step("the report", start.the_report());
 }

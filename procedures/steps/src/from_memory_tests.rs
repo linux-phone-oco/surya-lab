@@ -58,6 +58,8 @@ fn facts() -> Facts {
         back_wait: 240,
         pstore_now: "/sys/fs/pstore".into(),
         pstore_kept: "/var/lib/systemd/pstore".into(),
+        battery_floor: 3700,
+        keeper: "surya-keeper".into(),
     }
 }
 
@@ -77,7 +79,6 @@ enum Petter {
 #[derive(Clone, Copy, PartialEq)]
 enum Back {
     Itself,
-    AfterThePerson,
     Never,
 }
 
@@ -86,7 +87,8 @@ enum Back {
 struct Course {
     serials: Vec<&'static str>,
     product: &'static str,
-    refuses: bool,
+    /// the bootloader refuses this start and every later one, counted from 1; none when 0
+    refuses_from: u32,
     image_answers: bool,
     answers_as: &'static str,
     /// the petter takes no renewal: it was further ahead than lease_ahead
@@ -118,13 +120,22 @@ struct Course {
     gone_at: Option<&'static str>,
     /// how many of the first answers of a fresh shell are lost
     first_words_lost: u32,
+    voltage: Option<&'static str>,
+    voltage_after_a_start: Option<&'static str>,
+    /// what `lpoco lab keeper status` says
+    lease: &'static str,
+    reboot_fails: bool,
+    /// the lab machine cannot see the old system
+    lab_blind: bool,
+    /// `fastboot boot` fails on the way to the phone, which stays in fastboot
+    transfer_fails: bool,
 }
 
 fn accepted() -> Course {
     Course {
         serials: vec![SURYA],
         product: "surya",
-        refuses: false,
+        refuses_from: 0,
         image_answers: true,
         answers_as: "surya-small",
         refuses_the_lease: false,
@@ -140,10 +151,16 @@ fn accepted() -> Course {
         old_oops: false,
         comes_again: false,
         battery: Some("yes"),
+        voltage: Some("4200"),
+        voltage_after_a_start: None,
         serialno: Some(SURYA),
         product_unknown: false,
         gone_at: None,
         first_words_lost: 0,
+        lease: "kept by surya-keeper, renewed 0 min ago",
+        reboot_fails: false,
+        lab_blind: false,
+        transfer_fails: false,
     }
 }
 
@@ -166,7 +183,7 @@ struct State {
     last_up: u64,
     came_again: bool,
     holds: u32,
-    asked: Vec<String>,
+    reboots: u32,
     kept: Vec<(String, String)>,
 }
 
@@ -189,7 +206,7 @@ impl Stand {
                 last_up: 0,
                 came_again: false,
                 holds: 0,
-                asked: vec![],
+                reboots: 0,
                 marks: String::new(),
                 kept: vec![],
             }),
@@ -255,12 +272,12 @@ impl Stand {
         }
     }
 
-    fn asked(&self) -> Vec<String> {
-        self.state.borrow().asked.clone()
-    }
-
     fn booted(&self) -> u32 {
         self.state.borrow().booted
+    }
+
+    fn on_its_old_system(&self) -> bool {
+        matches!(self.state.borrow().phone, Phone::Old)
     }
 
     /// The kernel log at this uptime: the captured one of the ramdisk and the petter's lines.
@@ -315,6 +332,10 @@ impl Rig for Stand {
             "product" => (!self.course.product_unknown).then_some(self.course.product),
             "serialno" => self.course.serialno,
             "battery-soc-ok" => self.course.battery,
+            "battery-voltage" => match self.course.voltage_after_a_start {
+                Some(later) if self.booted() > 0 => Some(later),
+                _ => self.course.voltage,
+            },
             other => return Err(format!("no variable {other}")),
         };
         match value {
@@ -323,7 +344,14 @@ impl Rig for Stand {
         }
     }
     fn boot(&self) -> Result<String, String> {
-        if self.course.refuses {
+        let nth = self.state.borrow().booted + 1;
+        if self.course.transfer_fails {
+            return Ok(
+                "did not start (fastboot said: FAILED (Write to device failed (No such device)))"
+                    .into(),
+            );
+        }
+        if self.course.refuses_from != 0 && nth >= self.course.refuses_from {
             return Ok(REFUSED.into());
         }
         if self.course.comes_back_to_fastboot {
@@ -337,6 +365,7 @@ impl Rig for Stand {
         );
         s.booted += 1;
         s.image_ran = true;
+        s.came_again = false;
         s.phone = Phone::Image {
             since: s.clock,
             deadline: 0,
@@ -454,45 +483,86 @@ impl Rig for Stand {
             err: String::new(),
         })
     }
-    fn ask_person(&self, what: &str) -> Result<(), String> {
+    fn reboot(&self) -> Result<String, String> {
+        self.pass(1);
         let mut s = self.state.borrow_mut();
-        s.asked.push(what.into());
-        if what.contains("volume down") {
-            s.phone = Phone::Fastboot;
-        } else if self.course.old == Back::AfterThePerson {
-            s.phone = Phone::Old;
+        s.reboots += 1;
+        if self.course.reboot_fails {
+            return Err("fastboot reboot said: FAILED".into());
+        }
+        assert!(
+            matches!(s.phone, Phone::Fastboot),
+            "restarted outside fastboot"
+        );
+        s.came_again = true;
+        s.phone = Phone::Restarting {
+            old_at: s.clock + 40,
+        };
+        Ok("fcbd04b4 reboots to its active slot".into())
+    }
+    fn lease_status(&self) -> Result<String, String> {
+        Ok(format!("{}\n", self.course.lease))
+    }
+    fn time(&self) -> String {
+        format!("{} s", self.seconds())
+    }
+    fn can_see_old(&self) -> Result<(), String> {
+        if self.course.lab_blind {
+            return Err("sshpass is not on the path".into());
         }
         Ok(())
     }
 }
 
-fn first(course: Course) -> (Stand, Result<Verdict, String>) {
+fn first(course: Course) -> (Stand, Result<Verdict, Ending>) {
     let stand = Stand::new(course);
-    let verdict = first_start(&stand, &facts());
+    let verdict = first_start(&stand, &facts(), &mut Tale::default());
     (stand, verdict)
 }
 
-/// Both starts, as the entry file runs them.
-fn both(course: Course) -> (Stand, Result<(), String>) {
+fn second(stand: &Stand) -> Result<String, Ending> {
+    second_start(stand, &facts(), &mut Tale::default())
+}
+
+/// The report's words of a first start, seen or not.
+fn told(verdict: Result<Verdict, Ending>) -> String {
+    match verdict {
+        Ok(verdict) => verdict.text(),
+        Err(ended) => ended.why,
+    }
+}
+
+/// The whole run, its parts in the entry file's order, and its end.
+fn whole(course: Course) -> (Stand, Ending) {
     let stand = Stand::new(course);
     let f = facts();
-    let done = phone_is_this(&stand, &f)
-        .and_then(|()| match first_start(&stand, &f)? {
-            Verdict::Started { .. } => Ok(()),
-            other => Err(other.text()),
-        })
-        .and_then(|()| to_bootloader(&stand, &f))
-        .and_then(|()| phone_is_this(&stand, &f))
-        .and_then(|()| second_start(&stand, &f));
-    (stand, done)
+    let mut tale = Tale::default();
+    let done = conditions(&stand, &f, &mut tale)
+        .and_then(|()| first_start(&stand, &f, &mut tale).map(drop))
+        .and_then(|()| to_bootloader(&stand, &f, &mut tale))
+        .and_then(|()| second_start(&stand, &f, &mut tale));
+    tale.found
+        .push(done.map_or_else(|ended| ended, |passed| Ending::new(Letter::A, passed)));
+    let end = end_of_run(&stand, &f, &mut tale);
+    assert!(
+        stand
+            .state
+            .borrow()
+            .kept
+            .iter()
+            .any(|(name, text)| name == "outcome.txt" && *text == end.text()),
+        "the outcome is not in the run's folder"
+    );
+    (stand, end)
 }
 
 #[test]
-fn accepted_both_starts_pass_and_nobody_is_asked() {
-    let (stand, done) = both(accepted());
-    done.unwrap();
+fn accepted_both_starts_pass_and_the_run_ends_on_a() {
+    let (stand, end) = whole(accepted());
+    assert_eq!(end.letter, Letter::A, "{}", end.why);
     assert_eq!(stand.booted(), 2);
-    assert!(stand.asked().is_empty(), "{:?}", stand.asked());
+    assert_eq!(stand.state.borrow().reboots, 0);
+    assert!(stand.on_its_old_system());
     let (_, verdict) = first(accepted());
     assert!(matches!(
         verdict,
@@ -504,24 +574,39 @@ fn accepted_both_starts_pass_and_nobody_is_asked() {
 }
 
 #[test]
-fn a_battery_the_bootloader_calls_too_low_starts_nothing() {
-    for said in ["no", " No "] {
-        let low = Stand::new(Course {
-            battery: Some(said),
-            ..accepted()
-        });
-        assert!(battery_allows(&low).unwrap_err().contains("charge"));
-    }
-    // only that "no" stops: an unknown variable, an empty or an odd answer do not
-    for battery in [None, Some(""), Some("yes"), Some("3.9V")] {
+fn the_battery_is_judged_by_the_floor_and_by_the_bootloaders_no() {
+    let judged = |battery, voltage| {
         let stand = Stand::new(Course {
             battery,
+            voltage,
             ..accepted()
         });
-        battery_allows(&stand).unwrap();
+        battery_allows(&stand, 3700)
+    };
+    for soc in ["no", " No "] {
+        assert!(judged(Some(soc), Some("4300"))
+            .unwrap_err()
+            .contains("too low"));
     }
+    for voltage in ["3699", "3699mV", " 100 "] {
+        assert!(judged(Some("yes"), Some(voltage)).is_err(), "{voltage}");
+    }
+    // at the floor or above it, and what does not say a voltage, stops nothing
+    for voltage in [
+        Some("3700"),
+        Some("4344"),
+        Some("3892mV"),
+        Some("3.9V"),
+        Some(""),
+        None,
+    ] {
+        for soc in [None, Some(""), Some("yes")] {
+            judged(soc, voltage).unwrap();
+        }
+    }
+    let read = judged(None, None).unwrap();
+    assert!(read.contains("battery-voltage not measured"), "{read}");
 }
-
 #[test]
 fn the_serial_the_bootloader_says_stops_the_run_only_when_it_is_another_ones() {
     for serialno in [Some("FCBD04B4"), Some(" fcbd04b4 "), Some(""), None] {
@@ -559,13 +644,13 @@ fn the_product_must_be_said_and_be_surya() {
 
 #[test]
 fn a_phone_that_stops_answering_is_not_taken_for_a_bootloader_that_says_nothing() {
-    for name in ["product", "serialno", "battery-soc-ok"] {
+    for name in ["product", "serialno", "battery-soc-ok", "battery-voltage"] {
         let stand = Stand::new(Course {
             gone_at: Some(name),
             ..accepted()
         });
         let why = phone_is_this(&stand, &facts())
-            .and_then(|()| battery_allows(&stand))
+            .and_then(|()| battery_allows(&stand, 3700).map(drop))
             .unwrap_err();
         assert!(why.contains("the phone did not answer"), "{name}: {why}");
     }
@@ -600,7 +685,7 @@ fn one_lost_answer_of_a_fresh_shell_is_no_unseen_start() {
         first_words_lost: 3,
         ..accepted()
     });
-    assert!(matches!(verdict, Ok(Verdict::NotSeen(_))), "{verdict:?}");
+    assert_eq!(verdict.unwrap_err().letter, Letter::E);
 }
 
 /// Seen on the emulated machine, which boots the same image again: the new boot answered before three probes of the
@@ -612,79 +697,38 @@ fn a_new_boot_of_the_image_at_the_same_address_is_not_the_boot_that_ended() {
         comes_again: true,
         ..accepted()
     });
-    let why = second_start(&unguarded, &facts()).unwrap_err();
+    let why = second(&unguarded).unwrap_err().why;
     assert!(why.contains("the image ended by its own window"), "{why}");
     let guarded = Stand::new(Course {
         comes_again: true,
         ..accepted()
     });
-    second_start(&guarded, &facts()).unwrap();
+    second(&guarded).unwrap();
 }
 
 #[test]
 fn a_second_phone_in_fastboot_is_left_alone() {
-    let (stand, done) = both(Course {
+    let (_, end) = whole(Course {
         serials: vec![WALLEYE, SURYA],
         ..accepted()
     });
-    done.unwrap();
-    assert!(stand.asked().is_empty());
-}
-
-#[test]
-fn another_product_or_no_such_serial_starts_nothing() {
-    for course in [
-        Course {
-            product: "walleye",
-            ..accepted()
-        },
-        Course {
-            serials: vec![WALLEYE],
-            ..accepted()
-        },
-        Course {
-            serials: vec![],
-            ..accepted()
-        },
-    ] {
-        let (stand, done) = both(course);
-        let why = done.unwrap_err();
-        assert!(why.contains("nothing is started"), "{why}");
-        assert_eq!(stand.booted(), 0);
-    }
-}
-
-#[test]
-fn a_refusal_says_the_bootloaders_words_and_the_plan() {
-    let (stand, verdict) = first(Course {
-        refuses: true,
-        ..accepted()
-    });
-    let verdict = verdict.unwrap();
-    let Verdict::Refused(words) = &verdict else {
-        panic!("{verdict:?}");
-    };
-    assert!(
-        words.contains("Failed to load/authenticate boot image: Load Error"),
-        "{words}"
-    );
-    assert!(verdict.text().contains("This program writes nothing"));
-    assert!(stand.asked().is_empty());
+    assert_eq!(end.letter, Letter::A, "{}", end.why);
 }
 
 #[test]
 fn an_image_that_does_not_answer_is_not_seen_and_the_phone_still_comes_back() {
-    let (stand, verdict) = first(Course {
+    let (_, verdict) = first(Course {
         image_answers: false,
         ..accepted()
     });
-    let text = verdict.unwrap().text();
+    let ended = verdict.unwrap_err();
+    assert_eq!(ended.letter, Letter::E);
+    let text = ended.why;
     assert!(
         text.starts_with("started but not seen: no answer"),
         "{text}"
     );
     assert!(text.contains("its kernel and init ran"), "{text}");
-    assert!(stand.asked().is_empty(), "the window ends it by itself");
 }
 
 #[test]
@@ -693,45 +737,49 @@ fn another_image_answering_is_never_read_as_a_start() {
         answers_as: "postmarketOS",
         ..accepted()
     });
-    assert!(matches!(verdict, Ok(Verdict::NotSeen(_))), "{verdict:?}");
+    assert_eq!(verdict.unwrap_err().letter, Letter::E);
 }
 
 #[test]
 fn a_refused_renewal_is_a_lapsed_lease_and_not_the_phones_fault() {
-    let (stand, done) = both(Course {
+    let (_, end) = whole(Course {
         refuses_the_lease: true,
         ..accepted()
     });
-    let why = done.unwrap_err();
+    assert_eq!(end.letter, Letter::I);
+    let why = end.why;
     assert!(
         why.contains("the lease lapsed while it was being renewed"),
         "{why}"
     );
     assert!(why.contains("not a fault of the phone"), "{why}");
-    assert!(stand.asked().is_empty(), "{:?}", stand.asked());
 }
 
 #[test]
 fn an_image_that_stays_after_its_lease_is_said_and_told_to_restart() {
-    let (stand, done) = both(Course {
+    let (_, end) = whole(Course {
         stays: true,
         ..accepted()
     });
-    let why = done.unwrap_err();
-    assert!(why.contains("does not restart by itself"), "{why}");
-    assert!(stand.asked().is_empty());
+    assert_eq!(end.letter, Letter::H);
+    assert!(
+        end.why.contains("does not restart by itself"),
+        "{}",
+        end.why
+    );
 }
 
 #[test]
 fn coming_back_to_fastboot_is_no_refusal_and_plans_no_write() {
-    let (stand, verdict) = first(Course {
+    let (stand, end) = whole(Course {
         comes_back_to_fastboot: true,
         ..accepted()
     });
-    let verdict = verdict.unwrap();
-    assert!(matches!(verdict, Verdict::NotSeen(_)), "{verdict:?}");
-    assert!(!verdict.text().contains("only `boot` is written"));
-    assert!(stand.asked().is_empty());
+    assert_eq!(end.letter, Letter::E);
+    assert!(!end.why.contains("only `boot` is written"), "{}", end.why);
+    // it was at its fastboot screen: it is sent to its old system
+    assert_eq!(stand.state.borrow().reboots, 1);
+    assert!(stand.on_its_old_system(), "{}", end.why);
 }
 
 #[test]
@@ -754,19 +802,10 @@ fn the_second_start_checks_the_image_and_the_phone_itself() {
         ),
     ] {
         let stand = Stand::new(course);
-        assert!(second_start(&stand, &facts).is_err());
+        let ended = second_start(&stand, &facts, &mut Tale::default()).unwrap_err();
+        assert_eq!(ended.letter, Letter::G);
         assert_eq!(stand.booted(), 0);
     }
-}
-
-#[test]
-fn a_hung_image_that_needs_the_key_does_not_pass_as_a_lapse() {
-    let stand = Stand::new(Course {
-        old: Back::AfterThePerson,
-        ..accepted()
-    });
-    let why = second_start(&stand, &facts()).unwrap_err();
-    assert!(why.contains("did not restart by itself"), "{why}");
 }
 
 #[test]
@@ -775,8 +814,13 @@ fn an_image_gone_sooner_than_its_lease_can_lapse_is_not_the_leases_doing() {
         dies_at_once: true,
         ..accepted()
     });
-    let why = second_start(&stand, &facts()).unwrap_err();
-    assert!(why.contains("sooner than the lease can lapse"), "{why}");
+    let ended = second(&stand).unwrap_err();
+    assert_eq!(ended.letter, Letter::I);
+    assert!(
+        ended.why.contains("sooner than the lease can lapse"),
+        "{}",
+        ended.why
+    );
 }
 
 #[test]
@@ -791,33 +835,24 @@ fn the_kept_words_are_known_by_this_starts_mark() {
     assert!(words.contains("surya-run 1"));
 }
 
-#[test]
-fn the_person_is_asked_only_when_the_bound_has_run_out() {
-    let (stand, verdict) = first(Course {
-        old: Back::AfterThePerson,
-        ..accepted()
-    });
-    assert!(
-        matches!(verdict, Ok(Verdict::Started { .. })),
-        "{verdict:?}"
-    );
-    assert_eq!(stand.asked().len(), 1);
-    assert!(stand.asked()[0].contains("power key"));
-    assert!(stand.seconds() >= facts().back_wait);
-}
+// ------ every letter, through the whole run and its end ------
 
 #[test]
-fn an_old_system_that_never_comes_back_ends_the_run_with_the_verdict_kept() {
-    let (stand, verdict) = first(Course {
+fn an_old_system_that_never_comes_back_is_f_and_nothing_more_is_sent() {
+    let (stand, end) = whole(Course {
         old: Back::Never,
         ..accepted()
     });
-    let why = verdict.unwrap_err();
+    assert_eq!(end.letter, Letter::F);
     assert!(
-        why.contains("the old system did not come within 240 s"),
-        "{why}"
+        end.why.contains("Last seen: the image answered"),
+        "{}",
+        end.why
     );
-    assert_eq!(stand.asked().len(), 1);
+    assert!(end.why.contains("nothing more is sent"), "{}", end.why);
+    assert_eq!(stand.state.borrow().reboots, 0);
+    // as long as an image can live, and then as long as the old system may take
+    assert!(stand.seconds() >= facts().lease.hard_limit + facts().back_wait);
     let kept = &stand.state.borrow().kept;
     assert!(
         kept.iter()
@@ -827,14 +862,237 @@ fn an_old_system_that_never_comes_back_ends_the_run_with_the_verdict_kept() {
 }
 
 #[test]
-fn without_a_reboot_word_the_person_brings_the_phone_to_fastboot() {
-    let (stand, done) = both(Course {
+fn without_a_reboot_word_the_run_ends_on_b() {
+    let (stand, end) = whole(Course {
         reboots_to_bootloader: false,
         ..accepted()
     });
-    done.unwrap();
-    assert_eq!(stand.asked().len(), 1);
-    assert!(stand.asked()[0].contains("volume down"));
+    assert_eq!(end.letter, Letter::B, "{}", end.why);
+    assert_eq!(stand.booted(), 1);
+    assert!(stand.on_its_old_system());
+    // unguarded as well, the lease was not tried either way: (c) says more of what comes next
+    let (_, end) = whole(Course {
+        reboots_to_bootloader: false,
+        petter: Petter::Unguarded,
+        ..accepted()
+    });
+    assert_eq!(end.letter, Letter::C, "{}", end.why);
+    assert!(
+        end.why.contains("did not bring the phone to fastboot"),
+        "{}",
+        end.why
+    );
+}
+
+#[test]
+fn a_refusal_is_d_and_the_phone_is_sent_to_its_old_system() {
+    let (stand, end) = whole(Course {
+        refuses_from: 1,
+        ..accepted()
+    });
+    assert_eq!(end.letter, Letter::D);
+    assert!(
+        end.why
+            .contains("Failed to load/authenticate boot image: Load Error"),
+        "{}",
+        end.why
+    );
+    assert_eq!(stand.state.borrow().reboots, 1);
+    assert!(stand.on_its_old_system());
+    // at the second start: the first start had passed, and the report holds it
+    let (stand, end) = whole(Course {
+        refuses_from: 2,
+        ..accepted()
+    });
+    assert_eq!(end.letter, Letter::D);
+    assert!(stand.on_its_old_system());
+    // and where the old system does not come after that restart either, it is f
+    let (_, end) = whole(Course {
+        refuses_from: 1,
+        old: Back::Never,
+        ..accepted()
+    });
+    assert_eq!(end.letter, Letter::F, "{}", end.why);
+}
+
+#[test]
+fn without_the_lease_nothing_is_started_and_nothing_is_sent() {
+    for kept_by in ["free", "kept by walleye-keeper, renewed 1 min ago"] {
+        let (stand, end) = whole(Course {
+            lease: kept_by,
+            ..accepted()
+        });
+        assert_eq!(end.letter, Letter::G);
+        assert_eq!(stand.booted(), 0);
+        assert_eq!(stand.state.borrow().reboots, 0);
+        assert!(end.why.contains("nothing is sent"), "{}", end.why);
+    }
+}
+
+#[test]
+fn a_low_battery_is_g_and_the_phone_is_sent_home_to_charge() {
+    for (soc, voltage) in [
+        (Some("yes"), Some("3699")),
+        (Some("no"), Some("4200")),
+        (Some("no"), None),
+    ] {
+        let (stand, end) = whole(Course {
+            battery: soc,
+            voltage,
+            ..accepted()
+        });
+        assert_eq!(end.letter, Letter::G, "{soc:?} {voltage:?}");
+        assert_eq!(stand.booted(), 0);
+        assert_eq!(stand.state.borrow().reboots, 1);
+        assert!(stand.on_its_old_system(), "{}", end.why);
+    }
+    // low only by the time of the second start
+    let (stand, end) = whole(Course {
+        voltage_after_a_start: Some("3500"),
+        ..accepted()
+    });
+    assert_eq!(end.letter, Letter::G);
+    assert!(
+        end.why.contains("the second start was not made"),
+        "{}",
+        end.why
+    );
+    assert_eq!(stand.booted(), 1);
+    assert!(stand.on_its_old_system());
+}
+
+#[test]
+fn a_voltage_the_bootloader_does_not_say_stops_nothing_and_is_reported() {
+    let (stand, end) = whole(Course {
+        voltage: None,
+        ..accepted()
+    });
+    assert_eq!(end.letter, Letter::A, "{}", end.why);
+    assert_eq!(stand.booted(), 2);
+    assert!(
+        end.why.contains("battery-voltage not measured"),
+        "{}",
+        end.why
+    );
+}
+
+#[test]
+fn a_phone_not_shown_to_be_surya_is_sent_nothing() {
+    for course in [
+        Course {
+            product: "walleye",
+            ..accepted()
+        },
+        Course {
+            serials: vec![WALLEYE],
+            ..accepted()
+        },
+    ] {
+        let (stand, end) = whole(course);
+        assert_eq!(end.letter, Letter::G, "{}", end.why);
+        assert_eq!(stand.booted(), 0);
+        assert_eq!(stand.state.borrow().reboots, 0);
+    }
+}
+
+#[test]
+fn a_transfer_that_failed_is_no_refusal_and_plans_no_write() {
+    // no capture of this answer exists: lab-tools' `boot` writes the line with whatever fastboot said
+    let said =
+        "did not start (fastboot said: FAILED (Write to device failed (No such device)))\nafter: x";
+    assert_eq!(boot_answer(said), BootAnswer::Nothing);
+    let (stand, end) = whole(Course {
+        transfer_fails: true,
+        ..accepted()
+    });
+    assert_eq!(end.letter, Letter::G, "{}", end.why);
+    assert!(!end.why.contains("only `boot` is written"), "{}", end.why);
+    assert_eq!(stand.booted(), 0);
+    assert!(stand.on_its_old_system());
+}
+
+#[test]
+fn a_phone_at_its_fastboot_screen_after_a_start_is_sent_home_and_its_words_read() {
+    let (stand, end) = whole(Course {
+        comes_back_to_fastboot: true,
+        ..accepted()
+    });
+    assert_eq!(end.letter, Letter::E);
+    let kept = &stand.state.borrow().kept;
+    assert!(
+        kept.iter().any(|(name, _)| name == "first-last-words.txt"),
+        "{}",
+        end.why
+    );
+}
+
+#[test]
+fn a_lab_that_cannot_see_the_old_system_still_sends_the_phone_home_and_stays_g() {
+    let (stand, end) = whole(Course {
+        lab_blind: true,
+        battery: Some("no"),
+        old: Back::Never,
+        ..accepted()
+    });
+    assert_eq!(end.letter, Letter::G, "{}", end.why);
+    assert_eq!(stand.state.borrow().reboots, 1);
+    assert!(end.why.contains("was not looked for"), "{}", end.why);
+}
+
+#[test]
+fn a_restart_that_fails_leaves_the_letter_and_says_where_the_phone_is() {
+    let (_, end) = whole(Course {
+        refuses_from: 1,
+        reboot_fails: true,
+        ..accepted()
+    });
+    assert_eq!(end.letter, Letter::D);
+    assert!(
+        end.why.contains("at its fastboot screen still"),
+        "{}",
+        end.why
+    );
+}
+
+#[test]
+fn a_run_cut_short_says_whether_anything_was_started() {
+    let stand = Stand::new(accepted());
+    let end = end_of_run(&stand, &facts(), &mut Tale::default());
+    assert_eq!(end.letter, Letter::G);
+    let stand = Stand::new(accepted());
+    let mut tale = Tale::default();
+    conditions(&stand, &facts(), &mut tale).unwrap();
+    stand.boot().unwrap();
+    tale.started_at = Some(stand.seconds());
+    let end = end_of_run(&stand, &facts(), &mut tale);
+    assert_eq!(end.letter, Letter::I, "{}", end.why);
+    assert!(stand.on_its_old_system(), "{}", end.why);
+}
+
+#[test]
+fn the_letters_are_decided_in_one_order_and_each_is_in_the_outcomes_last_lines() {
+    use Letter::{A, B, C, D, E, F, G, H, I};
+    let order = [F, H, D, G, E, I, C, B, A];
+    for (at, first) in order.iter().enumerate() {
+        let fit: Vec<Ending> = order[at..]
+            .iter()
+            .rev()
+            .map(|l| Ending::new(*l, l.letter().to_string()))
+            .collect();
+        let decided = Ending::first(&fit).unwrap();
+        assert_eq!(decided.letter, *first);
+        let text = decided.text();
+        let last: Vec<&str> = text.lines().rev().take(2).collect();
+        assert!(
+            last[1].starts_with(&format!("OUTCOME ({}): ", first.letter())),
+            "{text}"
+        );
+        assert!(
+            last[0].starts_with(&format!("NEXT ({}): ", first.letter())),
+            "{text}"
+        );
+    }
+    assert_eq!(Ending::first(&[]), None);
 }
 
 #[test]
@@ -843,7 +1101,7 @@ fn an_unguarded_start_says_so_as_a_finding_in_the_petters_words() {
         petter: Petter::Unguarded,
         ..accepted()
     });
-    let text = verdict.unwrap().text();
+    let text = told(verdict);
     assert!(text.starts_with("started from memory"), "{text}");
     assert!(
         text.contains("FINDING: no watchdog guards the start, by the petter's word: no watchdog at /dev/watchdog0"),
@@ -854,7 +1112,7 @@ fn an_unguarded_start_says_so_as_a_finding_in_the_petters_words() {
 #[test]
 fn a_guarded_start_says_what_the_petter_does_and_no_more() {
     let (_, verdict) = first(accepted());
-    let text = verdict.unwrap().text();
+    let text = told(verdict);
     assert!(
         text.contains(
             "the petter holds /dev/watchdog0 (driver qcom_wdt, 17c10000.watchdog) and pets it"
@@ -870,7 +1128,9 @@ fn unguarded_the_second_start_renews_nothing_and_waits_for_the_window() {
         petter: Petter::Unguarded,
         ..accepted()
     });
-    let why = second_start(&stand, &facts()).unwrap_err();
+    let ended = second(&stand).unwrap_err();
+    assert_eq!(ended.letter, Letter::C);
+    let why = ended.why;
     assert!(
         why.contains("the image ended by its own window, as it must with nothing renewed; the lease was not tried"),
         "{why}"
@@ -882,7 +1142,6 @@ fn unguarded_the_second_start_renews_nothing_and_waits_for_the_window() {
     assert!(why.contains("the watchdog's name or module"), "{why}");
     assert!(!why.contains("lapsed"), "{why}");
     assert_eq!(stand.state.borrow().holds, 0);
-    assert!(stand.asked().is_empty(), "{:?}", stand.asked());
 }
 
 #[test]
@@ -891,7 +1150,9 @@ fn a_watchdog_taken_on_a_later_beat_is_no_lost_renewal() {
         petter: Petter::GuardedFrom(60),
         ..accepted()
     });
-    let why = second_start(&stand, &facts()).unwrap_err();
+    let ended = second(&stand).unwrap_err();
+    assert_eq!(ended.letter, Letter::C);
+    let why = ended.why;
     assert!(why.contains("later it said GUARDED"), "{why}");
     assert!(why.contains("this is no lost renewal"), "{why}");
     assert!(why.contains("why the watchdog was taken so late"), "{why}");
@@ -902,7 +1163,7 @@ fn a_watchdog_taken_on_a_later_beat_is_no_lost_renewal() {
         petter: Petter::GuardedFrom(3),
         ..accepted()
     });
-    second_start(&stand, &facts()).unwrap();
+    second(&stand).unwrap();
 }
 
 #[test]
@@ -913,8 +1174,13 @@ fn an_end_before_the_window_is_not_called_the_window() {
         ends_at: Some(160),
         ..accepted()
     });
-    let why = second_start(&stand, &facts()).unwrap_err();
-    assert!(why.contains("sooner than its 180 s window"), "{why}");
+    let ended = second(&stand).unwrap_err();
+    assert_eq!(ended.letter, Letter::I);
+    assert!(
+        ended.why.contains("sooner than its 180 s window"),
+        "{}",
+        ended.why
+    );
 }
 
 #[test]
@@ -926,20 +1192,25 @@ fn a_slow_log_reading_does_not_hide_an_image_that_outstayed_its_window() {
         slow_log_read: 14,
         ..accepted()
     });
-    let why = second_start(&stand, &facts()).unwrap_err();
-    assert!(why.contains("a fault of the petter"), "{why}");
+    let ended = second(&stand).unwrap_err();
+    assert_eq!(ended.letter, Letter::H);
+    assert!(ended.why.contains("a fault of the petter"), "{}", ended.why);
 }
 
 #[test]
-fn what_was_found_stays_said_when_the_person_had_to_be_asked() {
+fn what_was_found_stays_said_when_the_old_system_never_comes() {
     let stand = Stand::new(Course {
         petter: Petter::Unguarded,
-        old: Back::AfterThePerson,
+        old: Back::Never,
         ..accepted()
     });
-    let why = second_start(&stand, &facts()).unwrap_err();
-    assert!(why.contains("the lease was not tried"), "{why}");
-    assert!(why.contains("came only after you were asked"), "{why}");
+    let ended = second(&stand).unwrap_err();
+    assert_eq!(ended.letter, Letter::F);
+    assert!(
+        ended.why.contains("the lease was not tried"),
+        "{}",
+        ended.why
+    );
 }
 
 #[test]
@@ -949,14 +1220,10 @@ fn an_image_past_its_window_with_nothing_renewed_is_the_petters_fault() {
         stays: true,
         ..accepted()
     });
-    let why = second_start(&stand, &facts()).unwrap_err();
-    assert!(why.contains("a fault of the petter"), "{why}");
+    let ended = second(&stand).unwrap_err();
+    assert_eq!(ended.letter, Letter::H);
+    assert!(ended.why.contains("a fault of the petter"), "{}", ended.why);
     assert_eq!(stand.state.borrow().holds, 0);
-    assert!(
-        stand.asked().is_empty(),
-        "told to restart: {:?}",
-        stand.asked()
-    );
 }
 
 #[test]
@@ -970,7 +1237,7 @@ fn without_the_petters_line_nothing_is_guessed() {
             refuses_the_lease: true,
             ..accepted()
         });
-        let why = second_start(&stand, &facts()).unwrap_err();
+        let why = second(&stand).unwrap_err().why;
         assert!(why.contains("guards the start is not known"), "{why}");
         assert!(why.contains(said), "{why}");
         assert!(why.contains("neither is the cause"), "{why}");
@@ -980,20 +1247,19 @@ fn without_the_petters_line_nothing_is_guessed() {
             petter,
             ..accepted()
         });
-        second_start(&stand, &facts()).unwrap();
+        second(&stand).unwrap();
         let kept = &stand.state.borrow().kept;
         assert!(kept.iter().any(|(name, text)| name == "second-verdict.txt"
             && text.contains("guards the start is not known")));
     }
 }
-
 #[test]
 fn another_driver_than_the_declared_one_is_a_finding() {
     let (_, verdict) = first(Course {
         petter: Petter::Guarded("pm8916-wdt"),
         ..accepted()
     });
-    let text = verdict.unwrap().text();
+    let text = told(verdict);
     assert!(
         text.contains("FINDING: the petter holds /dev/watchdog0"),
         "{text}"
@@ -1008,7 +1274,7 @@ fn a_start_that_never_answered_still_has_the_petters_last_word() {
         petter: Petter::Unguarded,
         ..accepted()
     });
-    let text = verdict.unwrap().text();
+    let text = told(verdict);
     assert!(
         text.contains("the petter's last word in them: UNGUARDED: no watchdog at /dev/watchdog0"),
         "{text}"
@@ -1020,7 +1286,7 @@ fn a_start_that_never_answered_still_has_the_petters_last_word() {
         petter: Petter::Unguarded,
         ..accepted()
     });
-    verdict.unwrap();
+    told(verdict);
     let kept = &stand.state.borrow().kept;
     let said = kept
         .iter()
@@ -1037,7 +1303,7 @@ fn an_earlier_starts_word_in_the_archive_is_not_reported_as_this_ones() {
         petter: Petter::Silent,
         ..accepted()
     });
-    let text = verdict.unwrap().text();
+    let text = told(verdict);
     assert!(!text.contains("the petter's last word"), "{text}");
     let kept = &stand.state.borrow().kept;
     assert!(kept
@@ -1053,7 +1319,7 @@ fn never_answered_and_moved_to_the_archive_no_word_is_taken_and_that_is_said() {
         moved_to_archive: true,
         ..accepted()
     });
-    let text = verdict.unwrap().text();
+    let text = told(verdict);
     assert!(!text.contains("the petter's last word"), "{text}");
     assert!(text.contains("no word of the petter is taken"), "{text}");
 }
@@ -1066,7 +1332,7 @@ fn an_older_oops_record_beside_the_console_does_not_give_its_word_for_this_start
         old_oops: true,
         ..accepted()
     });
-    let text = verdict.unwrap().text();
+    let text = told(verdict);
     assert!(
         text.contains("the petter's last word in them: UNGUARDED"),
         "{text}"
@@ -1112,7 +1378,9 @@ fn a_guarded_image_lost_before_its_window_is_not_called_a_lapsed_lease() {
         ends_at: Some(100),
         ..accepted()
     });
-    let why = second_start(&stand, &facts()).unwrap_err();
+    let ended = second(&stand).unwrap_err();
+    assert_eq!(ended.letter, Letter::I);
+    let why = ended.why;
     assert!(why.contains("before its 180 s window"), "{why}");
     assert!(why.contains("not shown to be the lease's doing"), "{why}");
     assert!(!why.contains("the lease lapsed"), "{why}");

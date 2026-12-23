@@ -1,15 +1,15 @@
 # How surya's first start from memory comes back by itself
 
 The plan for the first half of step 9 (item `surya-bare-root-first-boot`): surya's own small image, started once from memory with
-`fastboot boot`. It is also where we learn whether this phone's bootloader starts from memory at all; no other step asks that. What
-walleye has proven is taken over, so that a person holds a key only when nothing else is left. Written 2026-12-23 from the
+`fastboot boot`. A keeper runs it. It is also where we learn whether this phone's bootloader starts from memory at all; no other step asks that. What
+walleye has proven is taken over, so that a person holds a key only as the last resort. Written 2026-12-23 from the
 records of both phones. Nothing here has run on surya.
 
 ## Which phone is spoken to
 
 The phone is reached by its serial on the cable (`fastboot -s fcbd04b4`, `[fastboot]` in device.toml), which finds it when two are
 plugged in. Before anything is started or written the bootloader is asked: `product` must be `surya`, which shows that the serial in the
-file is the right phone's; its `serialno` stops the run only when it names another phone, and `battery-soc-ok` only when it says `no`.
+file is the right phone's; its `serialno` stops the run only when it names another phone. The battery is read too (below).
 `lpoco lab fastboot boot` checks the serial alone today (docs' item `fastboot-asks-the-product`), so the start asks the product itself.
 
 ## The layers, in the order they act
@@ -21,7 +21,7 @@ file is the right phone's; its `serialno` stops the run only when it names anoth
 | 3 | a hard limit no lease can pass | a run that hangs while its lease is renewed | 900 s | the same number |
 | 4 | a panic ends in a restart | kernel fault | `panic=5` | `panic=5`, and `panic_on_rcu_stall` as well: surya's half-alive hang was one stuck processor, and only this catches it |
 | 5 | the processor's watchdog bites | the petter or the whole kernel is stuck | the petter feeds it and leaves it to bite | **in part**, below |
-| 6 | a person holds the power key | nothing above acted | not needed in runs 36 and 38 | the last resort |
+| 6 | a person holds the power key | nothing above acted; asked afterwards, at a time that suits them | not needed in runs 36 and 38 | the last resort |
 
 ## What does not carry over as it is
 
@@ -43,7 +43,7 @@ Every wait has an end, and the program says which one ran out. Walleye's numbers
 | the image lives without a lease | 180 s |
 | a lease reaches ahead | 90 s, renewed every 30 s; the image's petter takes a deadline at most 120 s ahead and never weighs a further one again |
 | any start, lease or not | 900 s |
-| the old system answers after a restart | 240 s, and only then is the person asked to hold the power key |
+| the old system answers after a restart | 240 s, and after a start also the 900 s the image may live; then the run ends on (f) |
 
 Walleye's run 43 lost its start because the host set its own address 3 s late: the first contact waits for the host's
 address, not only for the USB device.
@@ -51,58 +51,47 @@ address, not only for the USB device.
 `rust-script --force procedures/start-from-memory.rs` does all of this, with the values of device.toml
 `[procedures.surya-start-from-memory]`.
 
-## The visit
+## The keeper's run
 
-One visit, at the lab machine, about **10 to 35 minutes**; an answer you are asked for has no limit of its own.
+A keeper runs it, under the phone's lease and the go (item `surya-small-image-started`); no person is at the machine and nothing
+asks one (decision `2026-12-23-surya-runs-its-own-phone-steps`). Where a bound runs out, the run says what it saw and ends.
 
-**Before you go to the machine** (the lab's part, done by an agent): `lpoco --version` is 0.63.0 or newer; the image is there with
-its sum (`~/.local/share/devlab/xiaomi-surya/small-image/`); the dry run has been run, so nothing is left to compile.
+**What is there before:** surya on the cable at its FASTBOOT screen; the image with its sum in
+`~/.local/share/devlab/xiaomi-surya/small-image/`; `lpoco --version` 0.63.0 or newer; the dry run from main.
 
-**You bring and plug**
-- surya, charged (more than half), and its USB cable into the lab machine. Unplug nothing else: another phone may stay, in fastboot or not.
+**The one command**, from a checkout of main:
 
-**You do, in this order**
-1. Bring surya to its bootloader: switch it off, then hold **volume down and power** until the screen says **FASTBOOT**. Leave it on the
-   cable.
-2. In a terminal on the lab machine, one line:
+    lpoco lab keeper take surya-keeper && rust-script --force procedures/start-from-memory.rs; lpoco lab keeper release surya-keeper
 
-       cd ~/Projects/linux-phone-oco/surya-lab && git pull --ff-only && rust-script --force procedures/start-from-memory.rs
+**Measured before anything is started**, by reading only: the lease is `surya-keeper`'s; the serial is in fastboot; `product` is
+`surya`; `battery-voltage` is at least `[health] battery_floor_mv` (3700 mV, walleye's value, **not measured** on either phone)
+and `battery-soc-ok` is not `no`. A voltage the bootloader does not say stops nothing and is in the report. The same is read
+again before the second start.
 
-3. Stay near and leave the terminal open. It prints each step. You are asked for something only when a bound has run out:
-   - "hold volume down and power until the fastboot screen is there": between the two starts, if the old system's restart to the
-     bootloader does not work (not seen on surya yet). Do it, then answer `ok`.
-   - "hold the power key until the phone restarts": only if the old system did not come back within 4 minutes. Do it, then answer `ok`.
+**How long:** about 10 minutes when everything answers. Where nothing comes back the run waits as long as an image can live and
+the old system may take (900 s + 240 s), for each start: about 40 minutes at the very most.
 
-   Any other answer is taken as what you saw, and stops the run. The lab machine is held awake by the program.
+**How it ends.** The last lines are `OUTCOME (x)` and `NEXT (x)`; the same, with what was seen and where the phone is left, is
+`outcome.txt` in the run's folder, `~/.local/share/devlab/xiaomi-surya/start-from-memory/DATE/`. The letter is read from that line or from `outcome.txt`, not from the command's exit status.
+Where several fit one run, the first of **f, h, d, g, e, i, c, b, a** is the outcome (procedures/steps/src/ending.rs).
 
-**How long**
+| Letter | What happened | How it is decided | The phone is left |
+|---|---|---|---|
+| a | both starts, the lease held past the window and let go, the image restarted itself, the old system back | the second image stopped answering between 60 and 150 s after the renewals were stopped, past its window, and the old system answered | on its old system |
+| b | the first start answered and the old system came back, but it does not reach the bootloader by command | the serial did not show in fastboot within 60 s of the old system's restart command | on its old system; no second try of another kind |
+| c | started, but the petter says UNGUARDED: the lease was not tried | the petter's own line; at the second start nothing is renewed and the image ended at its window | on its old system |
+| d | refused, with the bootloader's words | `fastboot boot` gave the bootloader's words | its words are kept, then `fastboot reboot` sends it to its old system to charge |
+| e | it left fastboot and the image was not seen | no answer as itself on 172.16.44.1, and the old system (or the fastboot screen) came | on its old system; the last start's words are read from pstore |
+| f | nothing answers within all bounds | neither the old system, nor the phone in fastboot, nor the image | nothing more is sent; the report says what was seen last and when. The lane coordinator is told; the author is asked for one key press when it suits him |
+| g | a condition not met: the start it was for was not made | the lease, the image file, the lab's programs, the serial, the product or the battery | on its old system where it is shown to be surya under the lease; otherwise nothing is sent to it |
+| h | the image outlives its window or its lapsed lease | it still answered after the window (unguarded), after the lease lapsed, or after every limit | it was told to restart; no third start |
+| i | a start was made and did not go as planned: the image ended sooner than it should, or the run was cut short | it stopped answering before its window or sooner than the lease can lapse, the lease lapsed while being renewed, the phone went to fastboot after a restart, or the run was stopped | on its old system; the kept words are read; no third start |
 
-| Part | At least | At most |
-|---|---|---|
-| the checks before the phone is touched | seconds | 1 min |
-| the first start: started, read, restarted, the old system back | 2 min | 12 min |
-| back to the bootloader | 15 s | 3 min, and your answer |
-| the second start: held past its window, let go, the old system back | 4 min | 20 min |
-
-**How it ends.** Everything read is in `~/.local/share/devlab/xiaomi-surya/start-from-memory/DATE/`.
-
-| You see | What it means | The phone is left |
-|---|---|---|
-| both starts, then `the report` | started from memory, and the lease held and let go | running its old system |
-| stopped at the second start: `the lease was not tried` | started from memory, but no watchdog guards it: a finding, the next step is its driver's name | running its old system |
-| stopped: `refused, with the bootloader's words: ...` | this bootloader does not start from memory | at the FASTBOOT screen; hold power about 10 s and it starts its old system |
-| stopped: `started but not seen: ...` | the bootloader took the image and it did not answer as itself | running its old system, or at the FASTBOOT screen where the text says so |
-| stopped with anything else (the old system or the bootloader did not come, the second start failed on its lease, `fastboot boot` was not seen to leave) | said in the last lines; nothing more is tried | look at the phone, below |
-
-**If the run stopped and the phone does not say where it is:** at the FASTBOOT screen, hold power about 10 s and it starts its old
-system. Anything else: wait 15 minutes from the last start (no image lives longer), then, if the old system is not back, hold power
-until it restarts. Keep the terminal's text and the run's folder; they are what the lab reads next.
-
-Nothing is written to the phone on any of these. If the terminal or the lab machine is lost on the way:
+Nothing is written to the phone in any of these. If the lab machine is lost on the way:
 - while the image runs, it restarts by itself (at its window of 3 minutes, or at most 15 minutes where a lease was being kept) and the
   phone comes back to its old system;
-- between the two starts the phone waits at the FASTBOOT screen: hold power about 10 s;
-- a start that hangs before the image's watchdog petter runs has only the power key.
+- between the two starts the phone waits at the FASTBOOT screen: a keeper sends `fastboot -s fcbd04b4 reboot`;
+- a start that hangs before the image's watchdog petter runs has only the power key, the last resort.
 
 ## Both ways after the question
 

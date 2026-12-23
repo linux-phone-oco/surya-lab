@@ -1,7 +1,8 @@
 //! The start of surya's small image from memory (procedures/first-start-from-memory.md): which phone is spoken to,
-//! what its bootloader and its image answered, the lease, the way back to the old system and the verdict. What is
-//! reached is behind [`Rig`], so every course is rehearsed without a phone. Nothing here flashes, erases or writes.
+//! what its bootloader and its image answered, the lease, the way back to the old system and how the run ends. What
+//! is reached is behind [`Rig`], so every course is rehearsed without a phone. Nothing here flashes, erases or writes.
 
+use crate::ending::{Ending, Letter, Tale};
 use crate::keep::sha256_hex;
 use crate::petter::{last_word, Word};
 use crate::ramdisk::cannot_be_started;
@@ -91,6 +92,10 @@ pub struct Facts {
     /// where the old system has the words of the boot before it, and where it archives older ones
     pub pstore_now: String,
     pub pstore_kept: String,
+    /// `[health] battery_floor_mv`: no start below it
+    pub battery_floor: u32,
+    /// the name the lease is held under
+    pub keeper: String,
 }
 
 impl Facts {
@@ -136,7 +141,8 @@ impl Facts {
     }
 }
 
-/// What the start reaches: the lab machine's clock, the person, the bootloader, the started image and the old system.
+/// What the start reaches: the lab machine's clock and lease, the bootloader, the started image and the old system.
+/// No person is asked anything (decision 2026-12-23-surya-runs-its-own-phone-steps).
 pub trait Rig {
     fn seconds(&self) -> u64;
     fn pause(&self, seconds: u64);
@@ -159,7 +165,14 @@ pub trait Rig {
     fn let_go(&self) -> String;
     /// A root script on the old system.
     fn old(&self, script: &str) -> Result<Said, String>;
-    fn ask_person(&self, what: &str) -> Result<(), String>;
+    /// `lpoco lab fastboot reboot now`: the phone leaves fastboot for what `boot` holds, its old system.
+    fn reboot(&self) -> Result<String, String>;
+    /// What `lpoco lab keeper status` says of the phone's lease.
+    fn lease_status(&self) -> Result<String, String>;
+    /// The time of day, for what was last seen.
+    fn time(&self) -> String;
+    /// The lab machine has what it takes to see the old system answer.
+    fn can_see_old(&self) -> Result<(), String>;
     /// The image file's bytes.
     fn image(&self) -> Option<Vec<u8>>;
     /// A word no other start of any run has.
@@ -245,25 +258,35 @@ pub fn phone_is_this(rig: &dyn Rig, facts: &Facts) -> Result<(), String> {
     }
 }
 
-/// A phone whose bootloader says its battery is too low is not started: it could go out half way. Only that "no"
-/// stops the run.
-pub fn battery_allows(rig: &dyn Rig) -> Result<(), String> {
-    match rig.getvar("battery-soc-ok")? {
-        Answer::Said(said) if said.trim().eq_ignore_ascii_case("no") => Err(
-            "the bootloader says the battery is too low (battery-soc-ok: no): charge the phone first"
-                .into(),
-        ),
-        Answer::Said(said) => {
-            rig.say(&format!("  the bootloader says battery-soc-ok: {said}"));
-            Ok(())
-        }
-        Answer::NotSaid(why) => {
-            rig.say(&format!(
-                "  the bootloader does not say how full the battery is ({why}): have it charged"
-            ));
-            Ok(())
-        }
+/// The bootloader's `battery-voltage`, in mV: a number, with or without its unit (walleye's bootloader says "4344",
+/// research google-walleye getvar-all.txt; surya's was never read).
+fn millivolts(said: &str) -> Option<u32> {
+    let said = said.trim();
+    said.strip_suffix("mV").unwrap_or(said).trim().parse().ok()
+}
+
+/// A phone whose battery is too low is not started: it could go out half way. Too low is a voltage under the floor, or
+/// the bootloader's own "no"; a voltage it does not say stops nothing. What was read is returned, for the report.
+pub fn battery_allows(rig: &dyn Rig, floor: u32) -> Result<String, String> {
+    let said = |answer: Answer| match answer {
+        Answer::Said(said) => said,
+        Answer::NotSaid(why) => format!("not said ({why})"),
+    };
+    let ok = said(rig.getvar("battery-soc-ok")?);
+    let voltage = rig.getvar("battery-voltage")?;
+    let mv = match &voltage {
+        Answer::Said(said) => millivolts(said),
+        Answer::NotSaid(_) => None,
+    };
+    let voltage = match mv {
+        Some(mv) => format!("{mv} mV"),
+        None => format!("not measured: {}", said(voltage)),
+    };
+    let read = format!("battery, as the bootloader says it: battery-voltage {voltage}, battery-soc-ok {ok}; floor {floor} mV");
+    if ok.trim().eq_ignore_ascii_case("no") || mv.is_some_and(|mv| mv < floor) {
+        return Err(format!("the battery is too low. {read}"));
     }
+    Ok(read)
 }
 
 /// What `lpoco lab fastboot boot now` said (lab-tools devlab/src/fastboot.rs, `boot`).
@@ -281,7 +304,12 @@ pub enum BootAnswer {
 pub fn boot_answer(said: &str) -> BootAnswer {
     if let Some((_, words)) = said.split_once("did not start (fastboot said: ") {
         let words = words.split("\nafter:").next().unwrap_or(words);
-        return BootAnswer::Refused(words.trim().trim_end_matches(')').to_string());
+        // the same line is written when the transfer itself failed: only the bootloader's own FAILED is a refusal
+        return if words.contains("(remote:") {
+            BootAnswer::Refused(words.trim().trim_end_matches(')').to_string())
+        } else {
+            BootAnswer::Nothing
+        };
     }
     if said.contains("back in fastboot after") {
         return BootAnswer::CameBack;
@@ -406,51 +434,135 @@ fn waited(rig: &dyn Rig, bound: u64, every: u64, mut ready: impl FnMut() -> bool
     }
 }
 
-/// Wait for something within its bound; only when the bound has run out is the person asked, and then the same
-/// bound once more.
-fn waited_or_asked(
-    rig: &dyn Rig,
-    what: &str,
-    bound: u64,
-    hands: &str,
-    mut ready: impl FnMut() -> bool,
-) -> Result<bool, String> {
-    if waited(rig, bound, 5, &mut ready) {
-        return Ok(false);
-    }
-    rig.ask_person(&format!("{what} did not come within {bound} s: {hands}"))?;
-    waited(rig, bound, 5, &mut ready)
-        .then_some(true)
-        .ok_or_else(|| format!("{what} did not come within {bound} s, nor after you were asked"))
+/// Keep what was last seen of the phone, and when: said where nothing answers afterwards.
+fn saw(rig: &dyn Rig, tale: &mut Tale, what: &str) {
+    tale.saw = Some(format!("{what}, at {}", rig.time()));
 }
 
-/// The old system answers, and it is this phone's: another one on the same address is not taken for it. Whether the
-/// person had to be asked.
-pub fn old_system_back(rig: &dyn Rig, facts: &Facts) -> Result<bool, String> {
-    waited_or_asked(
-        rig,
-        "the old system",
-        facts.back_wait,
-        "hold the power key until the phone restarts",
-        || {
-            rig.old("tr '\\0' '\\n' < /proc/device-tree/compatible\n")
-                .is_ok_and(|s| s.ok && s.out.lines().any(|l| l.trim() == facts.compatible))
-        },
+/// The old system answers, and it is this phone's: another one on the same address is not taken for it.
+fn old_is_this(rig: &dyn Rig, facts: &Facts) -> bool {
+    rig.old("tr '\\0' '\\n' < /proc/device-tree/compatible\n")
+        .is_ok_and(|s| s.ok && s.out.lines().any(|l| l.trim() == facts.compatible))
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Reached {
+    Old,
+    Fastboot,
+    Nothing,
+}
+
+/// Wait for the old system for at most `bound` seconds; with `or_fastboot` the phone showing in fastboot ends the wait
+/// too, since no old system comes then.
+fn await_old(
+    rig: &dyn Rig,
+    facts: &Facts,
+    tale: &mut Tale,
+    bound: u64,
+    or_fastboot: bool,
+) -> Reached {
+    let mut reached = Reached::Nothing;
+    waited(rig, bound, 5, || {
+        if old_is_this(rig, facts) {
+            reached = Reached::Old;
+        } else if or_fastboot && rig.serials().is_ok_and(|s| s.contains(&facts.serial)) {
+            reached = Reached::Fastboot;
+        }
+        reached != Reached::Nothing
+    });
+    match reached {
+        Reached::Old => saw(rig, tale, "its old system answered"),
+        Reached::Fastboot => saw(rig, tale, "it showed in fastboot"),
+        Reached::Nothing => {}
+    }
+    reached
+}
+
+/// How long the old system is waited for after a start: no image lives past the hard limit, and then the old system
+/// has `back_wait`.
+fn after_start(rig: &dyn Rig, facts: &Facts, tale: &Tale) -> u64 {
+    let limit = tale
+        .started_at
+        .map_or(0, |at| at + facts.lease.hard_limit + facts.back_wait);
+    limit.saturating_sub(rig.seconds()).max(facts.back_wait)
+}
+
+/// The old system did not come within its bound: an image that still answers has outlived every limit of its own;
+/// otherwise nothing answers at all.
+fn nothing_answers(rig: &dyn Rig, facts: &Facts, tale: &Tale, bound: u64) -> Ending {
+    if who(rig).is_ok() {
+        restart(rig, facts);
+        return Ending::new(
+            Letter::H,
+            format!("the image still answers after {bound} s and the old system has not come: it was told to restart"),
+        );
+    }
+    Ending::new(
+        Letter::F,
+        format!(
+            "neither the old system (by ssh), nor the phone in fastboot, nor the image answered within {bound} s. Last \
+             seen: {}",
+            tale.saw.as_deref().unwrap_or("nothing")
+        ),
     )
 }
 
-/// The old system sends the phone back to its bootloader, for the next start.
-pub fn to_bootloader(rig: &dyn Rig, facts: &Facts) -> Result<(), String> {
+/// The run holds the phone's lease (`lpoco lab keeper status`): the keeper takes it before the run.
+pub fn lease_is_held(rig: &dyn Rig, facts: &Facts) -> Result<(), String> {
+    let said = rig.lease_status()?;
+    let said = said.trim();
+    said.starts_with(&format!("kept by {},", facts.keeper))
+        .then_some(())
+        .ok_or_else(|| {
+            format!(
+                "the run does not hold the phone's lease (`lpoco lab keeper status`: {said}): it is taken first, \
+                 `lpoco lab keeper take {}`",
+                facts.keeper
+            )
+        })
+}
+
+/// What is measured before anything is started, by reading only.
+pub fn conditions(rig: &dyn Rig, facts: &Facts, tale: &mut Tale) -> Result<(), Ending> {
+    let not_met = |why: String| Ending::new(Letter::G, why);
+    lease_is_held(rig, facts).map_err(not_met)?;
+    phone_is_this(rig, facts).map_err(not_met)?;
+    saw(rig, tale, "surya in fastboot");
+    let battery = battery_allows(rig, facts.battery_floor).map_err(not_met)?;
+    rig.say(&format!("  {battery}"));
+    tale.notes.push(battery);
+    Ok(())
+}
+
+/// The old system sends the phone back to its bootloader, for the next start, and the conditions are read again.
+pub fn to_bootloader(rig: &dyn Rig, facts: &Facts, tale: &mut Tale) -> Result<(), Ending> {
     // the connection ends with the system: only the sending is waited for
     let _ = rig.old(&format!("{}\n", facts.to_bootloader));
-    waited_or_asked(
-        rig,
-        "the bootloader",
-        facts.bootloader_wait,
-        "hold volume down and power until the fastboot screen is there",
-        || rig.serials().is_ok_and(|s| s.contains(&facts.serial)),
-    )
-    .map(drop)
+    let shows = || rig.serials().is_ok_and(|s| s.contains(&facts.serial));
+    if !waited(rig, facts.bootloader_wait, 5, shows) {
+        let mut fit = vec![Ending::new(
+            Letter::B,
+            format!(
+                "`{}` on the old system did not bring the phone to fastboot within {} s",
+                facts.to_bootloader, facts.bootloader_wait
+            ),
+        )];
+        if let Some(why) = &tale.unguarded {
+            fit.push(Ending::new(
+                Letter::C,
+                format!("and the first start had said UNGUARDED: {why}"),
+            ));
+        }
+        let first = fit[0].clone();
+        return Err(Ending::first(&fit).unwrap_or(first));
+    }
+    conditions(rig, facts, tale).map_err(|mut e| {
+        e.why = format!(
+            "the second start was not made; the first one's result stands: {}",
+            e.why
+        );
+        e
+    })
 }
 
 /// The last start's words as the old system kept them, kept here, and what they show. What it has in pstore now is
@@ -574,23 +686,39 @@ enum Came {
 const CAME_BACK: &str = "the phone left fastboot and came back to it: it is at its fastboot screen, and the \
                          bootloader gave no words. Nothing is written and no write is planned on this";
 
-/// One start from memory. The image and the phone are checked here, so that no way of running the steps starts
-/// anything unchecked.
-fn come_up(rig: &dyn Rig, facts: &Facts, file: &str) -> Result<Came, String> {
-    facts.check()?;
-    facts.image_is_declared(|| rig.image())?;
-    phone_is_this(rig, facts)?;
-    let said = rig.boot()?;
-    rig.keep(file, &said)?;
-    match boot_answer(&said) {
+/// One start from memory. The image, the lease, the phone and its battery are checked here, so that no way of running
+/// the steps starts anything unchecked.
+fn come_up(rig: &dyn Rig, facts: &Facts, tale: &mut Tale, file: &str) -> Result<Came, Ending> {
+    let not_met = |why: String| Ending::new(Letter::G, why);
+    facts.check().map_err(not_met)?;
+    facts.image_is_declared(|| rig.image()).map_err(not_met)?;
+    conditions(rig, facts, tale)?;
+    let said = rig.boot();
+    tale.started_at = Some(rig.seconds());
+    let answer = match &said {
+        Ok(said) => {
+            rig.keep(file, said)
+                .unwrap_or_else(|why| rig.say(&format!("  not kept: {why}")));
+            boot_answer(said)
+        }
+        Err(_) => BootAnswer::Nothing,
+    };
+    let said = said.unwrap_or_else(|why| why);
+    match answer {
         BootAnswer::Refused(words) => return Ok(Came::Refused(words)),
         BootAnswer::CameBack => return Ok(Came::Returned),
         BootAnswer::Nothing => {
-            return Err(format!(
-            "the phone was not seen to leave fastboot: nothing is known to have started.\n{said}"
-        ))
+            if rig.serials().is_ok_and(|s| s.contains(&facts.serial)) {
+                tale.started_at = None;
+                return Err(not_met(format!(
+                    "the phone did not leave fastboot: nothing is known to have started.\n{said}"
+                )));
+            }
+            return Ok(Came::NotSeen(format!(
+                "`fastboot boot` did not say the phone left, and it is not in fastboot:\n{said}"
+            )));
         }
-        BootAnswer::LeftFastboot => {}
+        BootAnswer::LeftFastboot => saw(rig, tale, "it left fastboot after `fastboot boot`"),
     }
     let left = rig.seconds();
     if let Err(why) = rig.answers(facts.answer_wait) {
@@ -603,6 +731,11 @@ fn come_up(rig: &dyn Rig, facts: &Facts, file: &str) -> Result<Came, String> {
     Ok(match who_at_first(rig) {
         Ok(is) if is.name == facts.name && is.release == facts.release => {
             let read_at = rig.seconds();
+            saw(
+                rig,
+                tale,
+                &format!("the image answered, {} s up", is.uptime),
+            );
             let mark = format!("surya-run {}", rig.stamp());
             if let Err(why) = rig.shell(&format!("echo '{mark}' > /dev/kmsg"), SHELL_S) {
                 rig.say(&format!(
@@ -675,12 +808,19 @@ fn restart(rig: &dyn Rig, facts: &Facts) {
     let _ = rig.shell(&facts.restart, 5);
 }
 
-/// The first start: started once, read, ended by command, the old system seen back and its kept words read.
-pub fn first_start(rig: &dyn Rig, facts: &Facts) -> Result<Verdict, String> {
-    let (verdict, mark) = match come_up(rig, facts, "first-boot.txt")? {
-        Came::Refused(words) => return Ok(Verdict::Refused(words)),
+/// The first start: started once, read, ended by command, the old system seen back and its kept words read. Only a
+/// start whose image answered as itself and whose phone came back is returned; anything else is how the run ended.
+pub fn first_start(rig: &dyn Rig, facts: &Facts, tale: &mut Tale) -> Result<Verdict, Ending> {
+    let (verdict, mark) = match come_up(rig, facts, tale, "first-boot.txt")? {
+        Came::Refused(words) => return Err(Ending::new(Letter::D, Verdict::Refused(words).text())),
         // at its fastboot screen: there is no old system to wait for
-        Came::Returned => return Ok(Verdict::NotSeen(CAME_BACK.into())),
+        Came::Returned => {
+            tale.unread = Some("first-last-words.txt");
+            return Err(Ending::new(
+                Letter::E,
+                Verdict::NotSeen(CAME_BACK.into()).text(),
+            ));
+        }
         Came::NotSeen(why) => (Verdict::NotSeen(why), None),
         Came::Up {
             answered_after,
@@ -694,11 +834,15 @@ pub fn first_start(rig: &dyn Rig, facts: &Facts) -> Result<Verdict, String> {
                 rig.say(&format!("  the lease is not kept: {why}"));
             }
             let guard = read_guard(rig);
+            if let Ok(Word::Unguarded { why }) = &guard {
+                tale.unguarded = Some(why.clone());
+            }
             for (name, command) in readings(&facts.label) {
                 let read = rig
                     .shell(&command, SHELL_S)
                     .unwrap_or_else(|why| format!("not read: {why}"));
-                rig.keep(&format!("first-{name}.txt"), &read)?;
+                rig.keep(&format!("first-{name}.txt"), &read)
+                    .unwrap_or_else(|why| rig.say(&format!("  not kept: {why}")));
             }
             rig.say(&format!("  {}", rig.let_go()));
             restart(rig, facts);
@@ -712,22 +856,41 @@ pub fn first_start(rig: &dyn Rig, facts: &Facts) -> Result<Verdict, String> {
         }
     };
     rig.say(&format!("  {}", verdict.text()));
-    rig.keep("first-verdict.txt", &verdict.text())?;
+    rig.keep("first-verdict.txt", &verdict.text())
+        .unwrap_or_else(|why| rig.say(&format!("  the verdict was not kept: {why}")));
     if let Verdict::NotSeen(_) = verdict {
         restart(rig, facts);
     }
-    let asked = old_system_back(rig, facts)?;
-    let mut words = last_words(rig, facts, "first-last-words.txt", mark.as_deref())?;
-    if asked {
-        words.push_str("\nthe old system came only after you were asked: the phone did not come back by itself");
-    }
-    Ok(match verdict {
-        Verdict::NotSeen(why) => Verdict::NotSeen(format!("{why}\n{words}")),
-        other => {
-            rig.say(&format!("  {words}"));
-            other
+    let bound = after_start(rig, facts, tale);
+    let reached = await_old(rig, facts, tale, bound, true);
+    let words = match reached {
+        Reached::Old => last_words(rig, facts, "first-last-words.txt", mark.as_deref())
+            .unwrap_or_else(|why| why),
+        Reached::Fastboot => {
+            tale.unread = Some("first-last-words.txt");
+            "the phone is at its fastboot screen".into()
         }
-    })
+        Reached::Nothing => {
+            let mut gone = nothing_answers(rig, facts, tale, bound);
+            gone.why = format!("{}\n{}", verdict.text(), gone.why);
+            return Err(gone);
+        }
+    };
+    rig.say(&format!("  {words}"));
+    match (&verdict, reached) {
+        (Verdict::Started { .. }, Reached::Old) => Ok(verdict),
+        (Verdict::Started { .. }, _) => Err(Ending::new(
+            Letter::I,
+            format!(
+                "{}\nbut after its restart the phone went to its fastboot screen, not to its old system",
+                verdict.text()
+            ),
+        )),
+        _ => Err(Ending::new(
+            Letter::E,
+            format!("{}\n{words}", verdict.text()),
+        )),
+    }
 }
 
 /// Hold the image past its window, let the lease go, and see the image restart by itself.
@@ -736,8 +899,9 @@ fn held_and_let_go(
     facts: &Facts,
     guard: &Guard,
     read: (u64, u64),
-) -> Result<(), String> {
-    rig.hold()?;
+) -> Result<(), (Letter, String)> {
+    rig.hold()
+        .map_err(|why| (Letter::I, format!("the lease is not kept: {why}")))?;
     let mut seen = 0;
     let mut unanswered = 0;
     // the image's uptime and the lab machine's clock when it was last read, and the uptime of the first silence
@@ -785,7 +949,7 @@ fn held_and_let_go(
                         ),
                     }
                 };
-                return Err(format!("{cause}. {} ({why})", rig.let_go()));
+                return Err((Letter::I, format!("{cause}. {} ({why})", rig.let_go())));
             }
         }
     }
@@ -812,15 +976,22 @@ fn held_and_let_go(
     });
     let gone = gone && quiet_from <= facts.lapse_wait;
     if !gone {
-        return Err(format!(
-            "the lease was let go and the image still answered {} s later: it does not restart by itself. It was told to restart",
-            facts.lapse_wait
+        return Err((
+            Letter::H,
+            format!(
+                "the lease was let go and the image still answered {} s later: it does not restart by itself. It was \
+                 told to restart",
+                facts.lapse_wait
+            ),
         ));
     }
     if quiet_from < earliest {
-        return Err(format!(
-            "the image stopped answering {quiet_from} s after the renewals stopped, sooner than the lease can lapse ({earliest} s): \
-             not shown to be the lease's doing"
+        return Err((
+            Letter::I,
+            format!(
+                "the image stopped answering {quiet_from} s after the renewals stopped, sooner than the lease can lapse \
+                 ({earliest} s): not shown to be the lease's doing"
+            ),
         ));
     }
     rig.say(&format!(
@@ -828,14 +999,13 @@ fn held_and_let_go(
     ));
     Ok(())
 }
-
-/// What the second start came to.
+/// What the second start came to, as the image showed it.
 enum Second {
     /// the lease held the image past its window and letting it go restarted it
     Passed(String),
     /// unguarded, and the image ended by its own window: as it must, and no pass of the lease
     NotTried(String),
-    Failed(String),
+    Failed(Letter, String),
 }
 
 /// With no watchdog guarding the petter never reads the lease: nothing is renewed, and the image ends at its window.
@@ -875,16 +1045,22 @@ fn ended_by_its_window(rig: &dyn Rig, facts: &Facts, read: (u64, u64), why: &str
         ));
     }
     if !gone || quiet_at > latest {
-        return Second::Failed(format!(
-            "a fault of the petter: nothing was renewed ({saw}), and the image did not end at its {window} s window: it \
-             still answered past uptime {latest} s. It was told to restart"
-        ));
+        return Second::Failed(
+            Letter::H,
+            format!(
+                "a fault of the petter: nothing was renewed ({saw}), and the image did not end at its {window} s window: \
+                 it still answered past uptime {latest} s. It was told to restart"
+            ),
+        );
     }
     if quiet_at + EARLY_S < window {
-        return Second::Failed(format!(
-            "no watchdog guarded the start ({saw}), and the image stopped answering at uptime {quiet_at} s, sooner than \
-             its {window} s window: not shown to be the window"
-        ));
+        return Second::Failed(
+            Letter::I,
+            format!(
+                "no watchdog guarded the start ({saw}), and the image stopped answering at uptime {quiet_at} s, sooner \
+                 than its {window} s window: not shown to be the window"
+            ),
+        );
     }
     let next = if later.is_some() {
         "why the watchdog was taken so late"
@@ -908,50 +1084,174 @@ fn tried(rig: &dyn Rig, facts: &Facts, read: (u64, u64)) -> Second {
             "the lease held the image, and letting it go restarted it\n{}",
             said_of(&guard, &facts.watchdog_driver)
         )),
-        Err(why) => Second::Failed(why),
+        Err((letter, why)) => Second::Failed(letter, why),
     }
 }
 
 /// The second start, with the lease let go on purpose. It passes only when the old system then came back by itself:
-/// a hung image stops answering too.
-pub fn second_start(rig: &dyn Rig, facts: &Facts) -> Result<(), String> {
-    let (outcome, mark) = match come_up(rig, facts, "second-boot.txt")? {
-        Came::Refused(words) => return Err(Verdict::Refused(words).text()),
-        Came::Returned => return Err(Verdict::NotSeen(CAME_BACK.into()).text()),
-        Came::NotSeen(why) => (Second::Failed(Verdict::NotSeen(why).text()), None),
+/// a hung image stops answering too. What passed is returned; anything else is how the run ended.
+pub fn second_start(rig: &dyn Rig, facts: &Facts, tale: &mut Tale) -> Result<String, Ending> {
+    let (outcome, mark) = match come_up(rig, facts, tale, "second-boot.txt")? {
+        Came::Refused(words) => return Err(Ending::new(Letter::D, Verdict::Refused(words).text())),
+        Came::Returned => {
+            tale.unread = Some("second-last-words.txt");
+            return Err(Ending::new(
+                Letter::E,
+                Verdict::NotSeen(CAME_BACK.into()).text(),
+            ));
+        }
+        Came::NotSeen(why) => (
+            Second::Failed(Letter::E, Verdict::NotSeen(why).text()),
+            None,
+        ),
         Came::Up {
             mark, is, read_at, ..
         } => (tried(rig, facts, (is.uptime, read_at)), Some(mark)),
     };
-    let (Second::Passed(said) | Second::NotTried(said) | Second::Failed(said)) = &outcome;
+    let (Second::Passed(said) | Second::NotTried(said) | Second::Failed(_, said)) = &outcome;
     rig.say(&format!("  {said}"));
-    if let Second::Failed(_) = outcome {
+    if let Second::Failed(..) = outcome {
         // whatever failed, the image is not left running
         restart(rig, facts);
     }
-    let asked = old_system_back(rig, facts).map_err(|back| format!("{said}\n{back}"))?;
-    let outcome = match outcome {
-        Second::Failed(why) if asked => Second::Failed(format!(
-            "{why}\nthe old system came only after you were asked: the phone did not come back by itself"
-        )),
-        // nothing can be said of how it ended, but what was found before stays said
-        Second::NotTried(why) if asked => Second::Failed(format!(
-            "{why}\nbut the old system came only after you were asked: that the phone came back by itself is not shown"
-        )),
-        Second::Passed(_) if asked => Second::Failed(
-            "the image stopped answering, but the old system came only after you were asked: it did not restart by itself"
-                .into(),
+    let bound = after_start(rig, facts, tale);
+    let reached = await_old(rig, facts, tale, bound, true);
+    let outcome = match (outcome, reached) {
+        (Second::Passed(said) | Second::NotTried(said), Reached::Fastboot) => Second::Failed(
+            Letter::I,
+            format!(
+                "{said}\nbut the phone then went to its fastboot screen, not to its old system"
+            ),
         ),
-        other => other,
+        (outcome, _) => outcome,
     };
-    let (Second::Passed(told) | Second::NotTried(told) | Second::Failed(told)) = &outcome;
-    rig.keep("second-verdict.txt", told)?;
-    let words = last_words(rig, facts, "second-last-words.txt", mark.as_deref())?;
+    let (Second::Passed(told) | Second::NotTried(told) | Second::Failed(_, told)) = &outcome;
+    rig.keep("second-verdict.txt", told)
+        .unwrap_or_else(|why| rig.say(&format!("  the verdict was not kept: {why}")));
+    let words = match reached {
+        Reached::Old => last_words(rig, facts, "second-last-words.txt", mark.as_deref())
+            .unwrap_or_else(|why| why),
+        Reached::Fastboot => {
+            tale.unread = Some("second-last-words.txt");
+            "the phone is at its fastboot screen".into()
+        }
+        Reached::Nothing => {
+            let mut gone = nothing_answers(rig, facts, tale, bound);
+            gone.why = format!("{told}\n{}", gone.why);
+            return Err(gone);
+        }
+    };
     rig.say(&format!("  {words}"));
     match outcome {
-        Second::Passed(_) => Ok(()),
-        Second::NotTried(why) | Second::Failed(why) => Err(format!("{why}\n{words}")),
+        Second::Passed(told) => Ok(format!("{told}\n{words}")),
+        Second::NotTried(why) => Err(Ending::new(Letter::C, format!("{why}\n{words}"))),
+        Second::Failed(letter, why) => Err(Ending::new(letter, format!("{why}\n{words}"))),
     }
+}
+
+/// Where the phone is left, sent there where it waits at its fastboot screen. Only under the lease, and only a phone
+/// that is shown to be surya is sent anything.
+/// The old system answers: the words of a start that ended at the fastboot screen can be read now.
+fn on_old_system(rig: &dyn Rig, facts: &Facts, tale: &mut Tale, how: &str) -> String {
+    let how = format!("{how}, seen by ssh");
+    match tale.unread.take() {
+        Some(file) => {
+            let words = last_words(rig, facts, file, None).unwrap_or_else(|why| why);
+            format!("{how}\n{words}")
+        }
+        None => how,
+    }
+}
+
+fn leave_home(rig: &dyn Rig, facts: &Facts, tale: &mut Tale) -> String {
+    if let Err(why) = lease_is_held(rig, facts) {
+        return format!("nothing is sent and nothing is read: {why}");
+    }
+    let listed = || rig.serials().is_ok_and(|s| s.contains(&facts.serial));
+    if !listed() {
+        if tale.started_at.is_none() {
+            return if old_is_this(rig, facts) {
+                "on its old system, seen by ssh; nothing was sent to it".into()
+            } else {
+                "not in fastboot, and its old system does not answer; nothing was sent to it".into()
+            };
+        }
+        let bound = after_start(rig, facts, tale);
+        match await_old(rig, facts, tale, bound, true) {
+            Reached::Old => return on_old_system(rig, facts, tale, "on its old system"),
+            Reached::Fastboot => {}
+            Reached::Nothing => {
+                let gone = nothing_answers(rig, facts, tale, bound);
+                let why = gone.why.clone();
+                tale.found.push(gone);
+                return why;
+            }
+        }
+    }
+    if let Err(why) = phone_is_this(rig, facts) {
+        return format!("at its fastboot screen; nothing is sent to it: {why}");
+    }
+    if let Err(why) = rig.reboot() {
+        return format!("at its fastboot screen still: `fastboot reboot` failed: {why}");
+    }
+    // without the means to see the old system, its silence says nothing of the phone
+    if let Err(why) = rig.can_see_old() {
+        return format!(
+            "sent from its fastboot screen to its old system, which was not looked for: {why}"
+        );
+    }
+    // the serial may be listed a moment longer: only the old system is looked for
+    if await_old(rig, facts, tale, facts.back_wait, false) == Reached::Old {
+        return on_old_system(
+            rig,
+            facts,
+            tale,
+            "sent from its fastboot screen to its old system",
+        );
+    }
+    if listed() {
+        return format!(
+            "at its fastboot screen: it was told to restart and is there again after {} s",
+            facts.back_wait
+        );
+    }
+    let gone = nothing_answers(rig, facts, tale, facts.back_wait);
+    let why = gone.why.clone();
+    tale.found.push(gone);
+    why
+}
+
+/// The end of every run, however it came: the phone is left on its old system where that can be done, and the outcome
+/// is kept and said in the last lines. After "nothing answers" nothing more is sent.
+pub fn end_of_run(rig: &dyn Rig, facts: &Facts, tale: &mut Tale) -> Ending {
+    if tale.found.is_empty() {
+        let letter = if tale.started_at.is_some() {
+            Letter::I
+        } else {
+            Letter::G
+        };
+        tale.found
+            .push(Ending::new(letter, "the run was stopped before its end"));
+    }
+    let phone = if tale.found.iter().any(|e| e.letter == Letter::F) {
+        "nothing more is sent to it".into()
+    } else {
+        leave_home(rig, facts, tale)
+    };
+    let mut told = Vec::new();
+    told.extend(tale.notes.iter().cloned());
+    let found = Ending::first(&tale.found)
+        .unwrap_or_else(|| Ending::new(Letter::I, "the run holds no ending"));
+    told.push(found.why);
+    told.push(format!("The phone: {phone}"));
+    let ending = Ending::new(found.letter, told.join("\n"));
+    if let Err(why) = rig.keep("outcome.txt", &ending.text()) {
+        rig.say(&format!(
+            "  the outcome was not written to the run's folder: {why}"
+        ));
+    }
+    rig.say(&ending.text());
+    ending
 }
 
 #[cfg(test)]

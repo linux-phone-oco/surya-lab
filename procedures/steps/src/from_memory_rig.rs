@@ -2,9 +2,10 @@
 //! the declared serial), the started image through osfact's shell and lease keeper, the old system through
 //! `lpoco lab`. What is decided with what they say is in from_memory.rs. Values come from device.toml.
 
+use crate::ending::{Ending, Letter, Tale};
 use crate::from_memory::{
-    battery_allows, first_start, getvar_answer, phone_is_this, second_start, to_bootloader, Answer,
-    Facts, Lease, Rig, Verdict,
+    conditions, end_of_run, first_start, getvar_answer, second_start, to_bootloader, Answer, Facts,
+    Lease, Rig,
 };
 use crate::keep::Folder;
 use crate::reach::{base, declared_path, home, run, Lab, Phone, Said};
@@ -12,7 +13,7 @@ use lpoco_attended::{dev, proc};
 use osfact::device::Live;
 use osfact::install::{Connection, Device};
 use osfact::lease::{HandedOver, Keeper};
-use std::cell::{OnceCell, RefCell};
+use std::cell::{Cell, OnceCell, RefCell};
 use std::os::unix::process::CommandExt;
 use std::path::PathBuf;
 use std::process::Command;
@@ -59,6 +60,9 @@ impl Facts {
             back_wait: secs("back_wait"),
             pstore_now: proc("pstore_now").text(),
             pstore_kept: proc("pstore_kept").text(),
+            battery_floor: u32::try_from(dev("health.battery_floor_mv").int())
+                .unwrap_or_else(|_| panic!("health.battery_floor_mv is no voltage")),
+            keeper: proc("keeper").text(),
         }
     }
 }
@@ -394,8 +398,25 @@ impl Rig for Bench {
         }
         .root(script)
     }
-    fn ask_person(&self, what: &str) -> Result<(), String> {
-        lpoco_attended::steps::confirm(what).execute()
+    fn reboot(&self) -> Result<String, String> {
+        lab_fastboot("120", &["reboot", "now"])
+    }
+    fn lease_status(&self) -> Result<String, String> {
+        let mut cmd = Command::new("timeout");
+        cmd.args(["30", "lpoco", "lab", "keeper", "status"])
+            .current_dir(base());
+        let said = run(cmd, "")?;
+        said.ok
+            .then_some(said.out.clone())
+            .ok_or_else(|| format!("`lpoco lab keeper status` failed: {}{}", said.out, said.err))
+    }
+    fn time(&self) -> String {
+        let mut date = Command::new("date");
+        date.arg("+%T");
+        run(date, "").map_or_else(|why| why, |said| said.out.trim().to_string())
+    }
+    fn can_see_old(&self) -> Result<(), String> {
+        old_system_can_be_seen()
     }
     fn image(&self) -> Option<Vec<u8>> {
         std::fs::read(&self.facts.image).ok()
@@ -408,11 +429,12 @@ impl Rig for Bench {
     }
 }
 
-/// The steps of the entry file, and what they learned.
+/// The steps of the entry file, and what the run has done so far.
 #[derive(Clone)]
 pub struct Start {
     bench: Rc<Bench>,
-    verdict: Rc<RefCell<Option<String>>>,
+    tale: Rc<RefCell<Tale>>,
+    ended: Rc<Cell<bool>>,
 }
 
 impl Start {
@@ -443,7 +465,8 @@ impl Start {
                 root,
                 folder: OnceCell::new(),
             }),
-            verdict: Rc::default(),
+            tale: Rc::default(),
+            ended: Rc::default(),
         }
     }
 
@@ -451,93 +474,146 @@ impl Start {
         let s = self.clone();
         move || {
             let facts = &s.bench.facts;
-            facts.check()?;
-            facts.image_is_declared(|| std::fs::read(&facts.image).ok())
-        }
-    }
-    /// Everything on the lab machine that would otherwise fail a run half way: the programs, a `lpoco lab` that reads
-    /// this device.toml, and the old system's password.
-    pub fn the_lab_machine_is_ready(&self) -> impl FnOnce() -> Result<(), String> {
-        || {
-            ["lpoco", "fastboot", "timeout", "date", "ssh", "sshpass"]
-                .into_iter()
-                .try_for_each(|program| {
-                    std::env::var_os("PATH")
-                        .is_some_and(|p| {
-                            std::env::split_paths(&p).any(|d| d.join(program).is_file())
-                        })
-                        .then_some(())
-                        .ok_or_else(|| format!("{program} is not on the path"))
-                })?;
-            let mut check = Command::new("timeout");
-            check
-                .args(["60", "lpoco", "lab", "manifest", "check"])
-                .current_dir(base());
-            let said = run(check, "")?;
-            if !said.ok {
-                return Err(format!(
-                    "`lpoco lab` here does not read this device.toml (it must be as new as the file asks: \
-                     `lpoco --version`): {}{}",
-                    said.out, said.err
-                ));
-            }
-            let password = home()?
-                .join(".config/devlab")
-                .join(dev("device.codename").text())
-                .join("password");
-            password.is_file().then_some(()).ok_or_else(|| {
-                format!(
-                    "{} is not there: without the phone user's password the old system cannot be seen coming back",
-                    password.display()
-                )
-            })?;
-            keep_the_lab_awake(std::process::id());
-            Ok(())
+            s.not_met(
+                facts
+                    .check()
+                    .and_then(|()| facts.image_is_declared(|| std::fs::read(&facts.image).ok())),
+            )
         }
     }
 
-    pub fn the_phone_in_fastboot_is_this_one(&self) -> impl FnOnce() -> Result<(), String> {
+    pub fn the_lab_machine_is_ready(&self) -> impl FnOnce() -> Result<(), String> {
         let s = self.clone();
-        move || {
-            phone_is_this(s.bench.as_ref(), &s.bench.facts)?;
-            battery_allows(s.bench.as_ref())
-        }
+        move || s.not_met(lab_machine_is_ready())
+    }
+
+    /// Before anything is started, by reading only: the lease, the phone and its battery.
+    pub fn the_phone_may_be_started(&self) -> impl FnOnce() -> Result<(), String> {
+        let s = self.clone();
+        move || s.phase(conditions)
     }
 
     pub fn start_once_and_read(&self) -> impl FnOnce() -> Result<(), String> {
         let s = self.clone();
-        move || {
-            let verdict = first_start(s.bench.as_ref(), &s.bench.facts)?;
-            let text = verdict.text();
-            *s.verdict.borrow_mut() = Some(text.clone());
-            match verdict {
-                Verdict::Started { .. } => Ok(()),
-                _ => Err(text),
-            }
-        }
+        move || s.phase(|rig, facts, tale| first_start(rig, facts, tale).map(drop))
     }
 
     pub fn back_to_the_bootloader(&self) -> impl FnOnce() -> Result<(), String> {
         let s = self.clone();
-        move || {
-            to_bootloader(s.bench.as_ref(), &s.bench.facts)?;
-            phone_is_this(s.bench.as_ref(), &s.bench.facts)
-        }
+        move || s.phase(to_bootloader)
     }
 
     pub fn start_again_and_let_the_lease_go(&self) -> impl FnOnce() -> Result<(), String> {
         let s = self.clone();
-        move || second_start(s.bench.as_ref(), &s.bench.facts)
+        move || {
+            s.phase(|rig, facts, tale| {
+                let passed = second_start(rig, facts, tale)?;
+                tale.found.push(Ending::new(Letter::A, passed));
+                Ok(())
+            })
+        }
     }
 
-    pub fn the_report(&self) -> impl FnOnce() -> Result<(), String> {
+    /// The last step of a run whose steps all passed: it passes only when the outcome is (a).
+    pub fn the_phone_is_left_and_the_outcome_written(&self) -> impl FnOnce() -> Result<(), String> {
+        let s = self.clone();
+        move || match s.end() {
+            Some(ending) if ending.letter != Letter::A => Err(format!(
+                "the run ended with ({}), said above",
+                ending.letter.letter()
+            )),
+            _ => Ok(()),
+        }
+    }
+
+    /// The way back of a run that stopped: the same end, whatever stopped it.
+    pub fn the_same_after_a_stop(&self) -> impl FnOnce() -> Result<(), String> {
         let s = self.clone();
         move || {
-            if let Some(verdict) = s.verdict.borrow().as_ref() {
-                println!("\n{verdict}");
-            }
-            println!("all of it: {}", s.bench.folder()?.path().display());
+            s.end();
             Ok(())
         }
     }
+
+    /// One part of the run: what it ends on is noted for the outcome, and stops the run.
+    fn phase(
+        &self,
+        part: impl FnOnce(&dyn Rig, &Facts, &mut Tale) -> Result<(), Ending>,
+    ) -> Result<(), String> {
+        let mut tale = self.tale.borrow_mut();
+        part(self.bench.as_ref(), &self.bench.facts, &mut tale).map_err(|ending| {
+            let why = ending.why.clone();
+            tale.found.push(ending);
+            why
+        })
+    }
+
+    /// A part that is checked on the lab machine alone: not met, nothing is started (g).
+    fn not_met(&self, held: Result<(), String>) -> Result<(), String> {
+        self.phase(|_, _, _| held.map_err(|why| Ending::new(Letter::G, why)))
+    }
+
+    /// Done once: the second call finds it done.
+    fn end(&self) -> Option<Ending> {
+        if self.ended.replace(true) {
+            return None;
+        }
+        let ending = end_of_run(
+            self.bench.as_ref(),
+            &self.bench.facts,
+            &mut self.tale.borrow_mut(),
+        );
+        if let Ok(folder) = self.bench.folder() {
+            println!("all of it: {}", folder.path().display());
+        }
+        Some(ending)
+    }
+}
+
+/// Everything on the lab machine that would otherwise fail a run half way: the programs, a `lpoco lab` that reads
+/// this device.toml, and the old system's password.
+/// The programs on the path, or which is not.
+fn on_the_path(programs: &[&str]) -> Result<(), String> {
+    programs.iter().try_for_each(|program| {
+        std::env::var_os("PATH")
+            .is_some_and(|p| std::env::split_paths(&p).any(|d| d.join(program).is_file()))
+            .then_some(())
+            .ok_or_else(|| format!("{program} is not on the path"))
+    })
+}
+
+/// The old system is reached by ssh with the phone user's password.
+fn old_system_can_be_seen() -> Result<(), String> {
+    on_the_path(&["ssh", "sshpass"])?;
+    let password = home()?
+        .join(".config/devlab")
+        .join(dev("device.codename").text())
+        .join("password");
+    password.is_file().then_some(()).ok_or_else(|| {
+        format!(
+            "{} is not there: without the phone user's password the old system cannot be seen coming back",
+            password.display()
+        )
+    })
+}
+
+/// Everything on the lab machine that would otherwise fail a run half way: the programs, a `lpoco lab` that reads
+/// this device.toml, and the old system's password.
+fn lab_machine_is_ready() -> Result<(), String> {
+    on_the_path(&["lpoco", "fastboot", "timeout", "date"])?;
+    old_system_can_be_seen()?;
+    let mut check = Command::new("timeout");
+    check
+        .args(["60", "lpoco", "lab", "manifest", "check"])
+        .current_dir(base());
+    let said = run(check, "")?;
+    if !said.ok {
+        return Err(format!(
+            "`lpoco lab` here does not read this device.toml (it must be as new as the file asks: `lpoco --version`): \
+             {}{}",
+            said.out, said.err
+        ));
+    }
+    keep_the_lab_awake(std::process::id());
+    Ok(())
 }
