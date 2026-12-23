@@ -4,7 +4,7 @@
 
 use crate::keep::sha256_hex;
 use crate::petter::{last_word, Word};
-use crate::ramdisk::lacks_petter;
+use crate::ramdisk::cannot_be_started;
 use crate::reach::Said;
 use std::path::PathBuf;
 
@@ -114,12 +114,13 @@ impl Facts {
         let Some(sha256) = &self.image_sha256 else {
             return Err(format!(
                 "the image is not built yet (device.toml [procedures.surya-start-from-memory] image_sha256 = \"none\"): \
-                 it waits for the petter, procedures/small-image.md. Nothing was asked of any phone; {path} is not started"
+                 it waits for an init that starts the petter (procedures/small-image.md); nothing was asked of any phone, \
+                 and {path} is not started"
             ));
         };
-        if lacks_petter(&path.to_string()) {
+        if cannot_be_started(&path.to_string()) {
             return Err(format!(
-                "{path} has no petter in it: it cannot restart itself and is not started"
+                "{path}: its init does not start the petter, so it cannot restart itself and is not started"
             ));
         }
         let bytes = read().ok_or_else(|| format!("{path} cannot be read"))?;

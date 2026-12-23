@@ -1,0 +1,21 @@
+running 1 test
+test from_memory_rig::petter_emulated::guarded_a_deadline_too_far_ahead_is_refused has been running for over 60 seconds
+at uptime Some(97): mkdir -p /run/surya; /bin/lpoco-lease-petter --window 142 --hard-limit 900 --lease-ahead 120 --lease /run/surya/lease --watchdog /dev/watchdog0 --watchdog-driver imx2-wdt >/dev/null 2>&1 &
+the last word: Some(Ok(Guarded { device: "/dev/watchdog0", driver: "imx2-wdt", node: "30280000.watchdog" }))
+renewals: the lease /run/surya/lease was written 2 times; it is no longer renewed: the device falls back by itself within 200 s
+restarted Some(50) s after uptime 102, window 142; the petter said:
+44.2; telnetd -l /bin/sh; sleep 5; ip addr show eth0; ls /sys/class/watchdog/wat
+chdog0/device/driver /dev/watchdog0; uptime; echo SETUP-DONE
+[   98.323285] lpoco-lease-petter: found the watchdog /dev/watchdog0: watchdog0, driver imx2-wdt, device 30280000.watchdog, identity imx2+ watchdog - opening it
+[   98.327867] lpoco-lease-petter: holding the watchdog /dev/watchdog0
+[   98.329553] lpoco-lease-petter: GUARDED: /dev/watchdog0 imx2-wdt 30280000.watchdog
+/dev/watchdog0
+/sys/class/watchdog/watchdog0/device/driver:
+30280000.watchdog  module             uevent
+~ # [  104.347929] lpoco-lease-petter: lease not taken: deadline 302 s is further ahead than a lease may reach (224 s now)
+[  104.348451] lpoco-lease-petter: lease not taken: deadline 302 s is further ahead than a lease may reach (224 s now)
+[  132.378316] lpoco-lease-petter: lease not taken: deadline 332 s is further ahead than a lease may reach (252 s now)
+[  132.378719] lpoco-lease-petter: lease not taken: deadline 332 s is further ahead than a lease may reach (252 s now)
+[  142.394579] lpoco-lease-petter: falling back at 142 s: the window ended and no lease was taken
+test from_memory_rig::petter_emulated::guarded_a_deadline_too_far_ahead_is_refused ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 73 filtered out; finished in 154.83s

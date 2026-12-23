@@ -1,0 +1,8 @@
+running 1 test
+test from_memory_rig::petter_emulated::another_driver_asked_opens_and_arms_nothing has been running for over 60 seconds
+at uptime Some(80): mkdir -p /run/surya; /bin/lpoco-lease-petter --window 680 --hard-limit 900 --lease-ahead 120 --lease /run/surya/lease --watchdog /dev/watchdog0 --watchdog-driver qcom_wdt >/dev/null 2>&1 &
+the last word: Some(Ok(Unguarded { why: "not opening the watchdog /dev/watchdog0: sysfs says watchdog0, driver imx2-wdt, device 30280000.watchdog, identity imx2+ watchdog; the driver asked for is qcom_wdt" }))
+handles on the watchdog's node while it runs: Ok("~ # ls -l /proc/[0-9]*/fd 2>/dev/null | grep -c 'dev/watchdog' || true\r\n0\r\n~ # printf '\\n__OS''FACT %s\\n' \"$?\"\r\n\r\n")
+after the kill: restarted None, uptime now Some(234)
+test from_memory_rig::petter_emulated::another_driver_asked_opens_and_arms_nothing ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 74 filtered out; finished in 235.20s

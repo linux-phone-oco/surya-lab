@@ -1,0 +1,1 @@
+/bin/busybox --install -s /bin; ip link set eth0 name usb0; /init >/dev/ttyAMA0 2>&1 &

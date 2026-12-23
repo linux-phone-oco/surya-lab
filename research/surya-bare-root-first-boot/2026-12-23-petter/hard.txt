@@ -1,0 +1,20 @@
+running 1 test
+test from_memory_rig::petter_emulated::guarded_the_hard_limit_ends_a_renewed_boot has been running for over 60 seconds
+at uptime Some(93): mkdir -p /run/surya; /bin/lpoco-lease-petter --window 123 --hard-limit 223 --lease-ahead 120 --lease /run/surya/lease --watchdog /dev/watchdog0 --watchdog-driver imx2-wdt >/dev/null 2>&1 &
+the last word: Some(Ok(Guarded { device: "/dev/watchdog0", driver: "imx2-wdt", node: "30280000.watchdog" }))
+renewals: the lease /run/surya/lease was written 5 times; it is no longer renewed: the device falls back by itself within 90 s
+restarted Some(135) s after uptime 93, hard limit 223; the petter said:
+44.2; telnetd -l /bin/sh; sleep 5; ip addr show eth0; ls /sys/class/watchdog/wat
+chdog0/device/driver /dev/watchdog0; uptime; echo SETUP-DONE
+/dev/watchdog0
+/sys/class/watchdog/watchdog0/device/driver:
+30280000.watchdog  module             uevent
+~ # [   94.580574] lpoco-lease-petter: found the watchdog /dev/watchdog0: watchdog0, driver imx2-wdt, device 30280000.watchdog, identity imx2+ watchdog - opening it
+[   94.584983] lpoco-lease-petter: holding the watchdog /dev/watchdog0
+[   94.586527] lpoco-lease-petter: GUARDED: /dev/watchdog0 imx2-wdt 30280000.watchdog
+[  100.597207] lpoco-lease-petter: lease taken at 100 s: held until 188 s
+[  154.631804] lpoco-lease-petter: GUARDED: /dev/watchdog0 imx2-wdt 30280000.watchdog
+[  214.671582] lpoco-lease-petter: GUARDED: /dev/watchdog0 imx2-wdt 30280000.watchdog
+[  224.677965] lpoco-lease-petter: falling back at 224 s: the hard limit
+test from_memory_rig::petter_emulated::guarded_the_hard_limit_ends_a_renewed_boot ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 73 filtered out; finished in 236.46s

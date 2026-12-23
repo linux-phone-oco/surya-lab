@@ -1,18 +1,22 @@
 //! What the small image's ramdisk holds, as text: the module list the init loads and the archive's spec. Decisions
 //! only; the files are made by lab-tools (`lpoco bringup`) in small_image.rs.
 
-/// The mark of an image whose init starts no petter: it cannot restart itself, so it is never started on the phone.
-/// `lpoco bringup initramfs init` has no line for a petter yet, so every image packed here carries it.
-pub const NO_PETTER: &str = "-nopetter";
+/// The released tools in the ramdisk's /bin, by the names they are run by.
+pub const PETTER: &str = "lpoco-lease-petter";
+pub const RESTART2: &str = "restart2";
+
+/// The mark of an image that cannot restart itself, so it is never started on the phone: the petter lies in it, and
+/// `lpoco bringup initramfs init` has no line that starts it yet.
+pub const NOT_STARTABLE: &str = "-petter-not-started";
 
 /// The image's name: the declared one, marked while its init starts no petter.
 pub fn image_name(declared: &str) -> String {
-    format!("{declared}{NO_PETTER}")
+    format!("{declared}{NOT_STARTABLE}")
 }
 
 /// Whether an image's file name says that it cannot restart itself.
-pub fn lacks_petter(name: &str) -> bool {
-    name.contains(NO_PETTER)
+pub fn cannot_be_started(name: &str) -> bool {
+    name.contains(NOT_STARTABLE)
 }
 
 /// A module of the kernel's `modules.tgz`, by its path under `kernel/`, without the `.ko.zst`.
@@ -78,7 +82,7 @@ const FOLDERS: [&str; 16] = [
 ];
 
 /// The archive's spec in gen_init_cpio's words, for `lpoco bringup initramfs build`. The files it names lie beside
-/// it: `busybox`, `init`, `udhcpd.conf`, `image-name`, `modules.list` and the modules.
+/// it: `busybox`, `init`, `udhcpd.conf`, `image-name`, `modules.list`, `lpoco-lease-petter` and the modules.
 pub fn spec(modules: &[Module]) -> String {
     let mut lines: Vec<String> = FOLDERS
         .iter()
@@ -94,6 +98,9 @@ pub fn spec(modules: &[Module]) -> String {
             "file /etc/udhcpd.conf udhcpd.conf 644 0 0",
             "file /etc/image-name image-name 644 0 0",
             "file /modules.list modules.list 644 0 0",
+            // in the image, but no line of the generated init starts the petter yet
+            "file /bin/lpoco-lease-petter lpoco-lease-petter 755 0 0",
+            "file /bin/restart2 restart2 755 0 0",
         ]
         .map(String::from),
     );
@@ -140,7 +147,16 @@ mod tests {
     }
 
     #[test]
-    fn an_image_without_a_petter_says_so_in_its_name() {
-        assert_eq!(image_name("surya-small"), "surya-small-nopetter");
+    fn an_image_whose_init_does_not_start_the_petter_says_so_in_its_name() {
+        assert_eq!(image_name("surya-small"), "surya-small-petter-not-started");
+        assert!(cannot_be_started("boot-surya-small-petter-not-started.img"));
+        assert!(!cannot_be_started("boot-surya-small.img"));
+    }
+
+    #[test]
+    fn the_petter_is_in_the_archive_as_a_program() {
+        let spec = spec(&Module::list(WORDS).unwrap());
+        assert!(spec.contains("file /bin/lpoco-lease-petter lpoco-lease-petter 755 0 0\n"));
+        assert!(spec.contains("file /bin/restart2 restart2 755 0 0\n"));
     }
 }
