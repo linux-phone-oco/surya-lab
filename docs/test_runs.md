@@ -6720,3 +6720,31 @@ Gaps
 
 Skipped
 : 0
+
+
+<a id="20261223-150520"></a>
+### 20261223-150520
+
+Device id
+: xiaomi-surya
+
+Run at
+: 2026-12-23 15:05:20
+
+Kernel
+: 7.1.0-sm7150-calls+
+
+Shell
+: swmo
+
+Passed
+: 89
+
+Failed
+: 0
+
+Gaps
+: 3
+
+Skipped
+: 8

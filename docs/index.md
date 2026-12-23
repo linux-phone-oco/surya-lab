@@ -14,8 +14,8 @@
 - [Sources](sources.md): 14
 - [Steps](steps.md): 113
 - [Summaries](summaries.md): 2
-- [Test Results](test_results.md): 12517
-- [Test Runs](test_runs.md): 240
+- [Test Results](test_results.md): 12617
+- [Test Runs](test_runs.md): 241
 - [Thing Answers](thing_answers.md): 0
 - [Thing Questions](thing_questions.md): 11
 - [Things](things.md): 0
