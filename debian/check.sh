@@ -1,6 +1,6 @@
 #!/bin/sh
 # check.sh PACKAGES WORK - do surya's packages (build-packages.sh's OUT) and the files of rootfs/ fit Debian trixie on arm64?
-# Installs them, with the three packages from testing, in a fresh arm64 root in the new folder WORK, and checks each unit and
+# Installs them, with the four packages from testing, in a fresh arm64 root in the new folder WORK, and checks each unit and
 # file there (in-the-root.sh). No phone. The arm64 emulator is registered in a user namespace only: the host is not changed.
 set -eu
 usage='usage: check.sh PACKAGES WORK (WORK: a folder that is not there yet)'

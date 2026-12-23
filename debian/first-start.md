@@ -1,0 +1,46 @@
+# What surya's Debian root must show when it first starts, in a virtual machine
+
+Step 4 and the second half of step 7 of docs' research `surya-on-debian`: read this before a start, and mark each line from what the
+root itself says. Written 2026-12-23, before any start. The machine is qemu's, with Debian's own arm64 kernel: it shows
+what Debian adds, not surya's kernel, firmware or drivers.
+
+The root: trixie as of `snapshot.debian.org` 20261218T000000Z, the day osfact's trial roots were built from (docs research
+`osfact-debian-root-built-without-docker`); from testing only `tqftpserv` 1.3-1, `iio-sensor-proxy` 3.9-1, `libssc2` 0.4.4-2.1 and
+`rmtfs` 1.3-1. Surya's packages and files as [README.md](README.md) and [../rootfs/README.md](../rootfs/README.md) say.
+
+## Before it starts, read from the image
+
+| Must hold | Why |
+|---|---|
+| no `/etc/ssh/ssh_host_*` | Debian makes them when `openssh-server` is installed, so a packed root would carry the same keys to every phone |
+| `/etc/machine-id` empty | the same reason |
+| no password hash that lets anyone in; the lab's public key in place | login is by key |
+| `qbootctl.service` off | surya has no slots, and Debian enables it |
+| package versions equal the pinned list | the root is the one that was built |
+| the firmware package only in images kept on the lab machine | it may not be passed on, so a root on CI goes without it |
+
+## The first start
+
+| Must show | Read by |
+|---|---|
+| it comes up by itself, and by when | `systemctl is-system-running --wait`: `running`, or `degraded` with every failed unit in the list below |
+| host keys made now | `sshd-keygen.service` ran before `ssh.service`; the three key files are dated this start |
+| login by the lab's key works; by password it is refused | ssh from outside, both tried |
+| our units | `surya-call-uplink`: active. `surya-audio-heal`: ended well, saying `no adsp remoteproc`. `hexagonrpcd-adsp-sensorspd`: skipped, its device is absent, **not failed** |
+| Debian's units with our setting | `q6voiced` was started with `hw:0,6` |
+| the sensor files' writable copy | `/var/lib/hexagonrpcd-sensors` is there, owned by `fastrpc` (only with the firmware package) |
+| the way-back settings | `kernel.panic` 5, `kernel.panic_on_rcu_stall` 1 |
+| the health report is written | lpoco-health's file; what needs the phone says **not measured**, never passed or failed |
+| nothing tried to write a boot image | the command line holds no `mobile.model=` |
+
+Units that need the phone and may fail in the machine: not known yet for `rmtfs`, `tqftpserv`, `qcom-modem-setup` and `q6voiced`.
+The first start lists them; each is then written here with its reason, and any other failed unit is a finding.
+
+## The second start, same disk
+
+The same host keys and machine id; the same units; a second health report beside the first. A file put by hand in
+`/var/lib/hexagonrpcd-sensors/sensors/persist/registry/registry` is still there.
+
+## Two copies of one image
+
+Started side by side, their host keys and machine ids differ.

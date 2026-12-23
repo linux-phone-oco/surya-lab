@@ -3,17 +3,18 @@
 set -eu
 [ "${1:-}" = now ] || { echo "usage: in-the-root.sh now (it changes the root it runs in: only check.sh runs it)" >&2; exit 2; }
 [ "$(dpkg --print-architecture)" = arm64 ]
-export DEBIAN_FRONTEND=noninteractive PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export DEBIAN_FRONTEND=noninteractive
 printf '#!/bin/sh\nexit 101\n' >/usr/sbin/policy-rc.d; chmod 755 /usr/sbin/policy-rc.d   # nothing is started here
 echo 'APT::Sandbox::User "root";' >/etc/apt/apt.conf.d/99-check
 cat >/etc/apt/sources.list.d/debian.sources <<'S'
 Types: deb
-URIs: http://deb.debian.org/debian
-Suites: trixie trixie-updates testing
+URIs: http://snapshot.debian.org/archive/debian/20261218T000000Z
+Suites: trixie testing
 Components: main non-free-firmware
+Check-Valid-Until: no
 Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
 S
-# trixie, and three packages by name from testing: trixie's are too old for this phone (docs research surya-on-debian)
+# trixie, and four packages by name from testing: trixie's are too old for this phone, or not the version it was measured with (rmtfs)
 cat >/etc/apt/preferences.d/surya <<'S'
 Package: *
 Pin: release n=trixie*
@@ -23,20 +24,23 @@ Package: *
 Pin: release a=testing
 Pin-Priority: 100
 
-Package: tqftpserv iio-sensor-proxy libssc2
+Package: tqftpserv iio-sensor-proxy libssc2 rmtfs
 Pin: release a=testing
 Pin-Priority: 900
 S
 apt-get update -qq
 apt-get install -y -qq --no-install-recommends systemd systemd-sysv dbus udev kmod /check/packages/*.deb firmware-qcom-soc \
 	firmware-atheros alsa-ucm-conf alsa-utils qcom-phone-utils network-manager modemmanager rmtfs qrtr-tools tqftpserv \
-	iio-sensor-proxy wireless-regdb >/tmp/apt.log 2>&1 || { tail -40 /tmp/apt.log; exit 1; }
+	iio-sensor-proxy wireless-regdb openssh-server >/tmp/apt.log 2>&1 || { tail -40 /tmp/apt.log; exit 1; }
 echo "== installed"
 dpkg-query -W -f '${Package} ${Version} ${db:Status-Status}\n' firmware-xiaomi-surya hexagonrpcd-sns tqftpserv iio-sensor-proxy \
 	libssc2 modemmanager rmtfs qrtr-tools qcom-phone-utils alsa-ucm-conf firmware-atheros firmware-qcom-soc network-manager systemd
 test -z "$(dpkg --audit)"
+test -s /etc/ssh/ssh_host_ed25519_key.pub   # Debian makes host keys at install: a packed root must drop them (first-start.md)
+echo "== what testing brought"
 # shellcheck disable=SC2046  # package names, one word each
-echo "== what testing brought"; apt-cache policy $(dpkg-query -W -f '${Package} ') 2>/dev/null | awk '/^[^ ]/{p=$1} /\*\*\*/{v=$2; getline; if ($0 ~ /testing/) print p, v}'
+apt-cache policy $(dpkg-query -W -f '${Package} ') 2>/dev/null | awk '/^[^ ]/{p=$1} /\*\*\*/{v=$2; getline; if ($0 ~ /testing/) print p, v}'
+test "$(dpkg-query -W -f "\${Version}" rmtfs)" = 1.3-1
 echo "== our files"
 for part in sound calls modem sensors way-back; do cp -r --no-preserve=ownership "/check/rootfs/$part/usr" /; done
 chmod 755 /usr/libexec/surya-audio-heal /usr/libexec/surya-call-uplink /usr/lib/systemd/system-sleep/surya-sensors-resume
