@@ -15,7 +15,11 @@ restart, and none of them needs a word from the author. The state of each point 
 | What only this phone holds has been read off | item `surya-read-off-before-the-wipe` |
 | The way back's files lie on two devices, sums equal | research `surya-way-back-two-places` |
 
-## To show, in this order where nothing else is said
+## To show
+
+**The order** (docs decision `2026-12-23-one-lab-layout-and-the-flow-to-the-default`), one change per step: 1, 2 and 4 in one
+root, since they are what judges every later run; then 15, only the kernel changed; then 6; then 17, the first change to go
+the whole way; then 7 to 11, once lab-tools has the shared parts they stand on. 12 to 14 go beside them.
 
 | | Point | Item | Proof | Who |
 |---|---|---|---|---|
@@ -33,7 +37,7 @@ restart, and none of them needs a word from the author. The state of each point 
 | 12 | Debian written to a named partition and read back | `surya-write-read-back` | whole on a virtual machine's disks laid out as surya's, wrong names and sizes refused | lab-tools (docs `osfact-writes-a-phone-without-slots`), tried by surya |
 | 13 | Debian starts by itself, and goes to the bootloader when it does not come up | `surya-starts-from-boot` | in a virtual machine: a good root, a failing one, a hanging one; on the phone, our image reaches fastboot by the word | a surya builder, then a keeper |
 | 14 | The way back rehearsed as far as it goes without a write | `surya-way-back-rehearsed` | its dry run lists exactly two writes; sizes and sums read; whole on a virtual machine's disks | a surya builder, then a keeper |
-| 15 | The kernel's proven list: each topic with the check that covers it | `surya-kernel-proven` | `kernel/topics.toml` has the list, and the kernel to be written is assembled from it | a surya builder |
+| 15 | Proven/1: the kernel is the base alone, the topics join with the check that covers them | `surya-kernel-proven` | the root starts on it, no check worse, `96-composed-base` passes | a surya builder, then a keeper |
 | 16 | The recovery partition looked at as a second start | `surya-recovery-second` | what is on it, its size, and what is known of the bootloader's way into it, by reading only | a keeper |
 | 17 | The console's font readable, by the shared part | `surya-part-console` | `console-readable` passes; no hand and no radio needed, so it comes right after 1 to 4 | a surya builder, then a keeper |
 

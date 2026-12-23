@@ -4567,6 +4567,9 @@ Note
 
 (4) More than one start: docs decision 2026-12-23-the-default-is-the-newest-proven-composition proves a composition by its health over a stated time AND more than one start, held against the last one. So the root that is to be written passes three starts from memory in a row, each with its health check held against the first's, one of them for the hour.
 
+Blocked by
+: surya-kernel-proven
+
 About
 : surya-bare-root-default
 
@@ -4588,6 +4591,17 @@ Status
 
 Note
 : The smallest part that carries firmware, so it comes first: it shows the marked firmware package in a root, with no remote processor and no storage in play. The first starts' kernel log: `nt36xxx-spi spi0.0: request fw fail name=qcom/sm7150/xiaomi/surya/novatek_ts_huaxing_fw.bin`, asked at 5 s and 9 s, before the root is entered. Look when the driver asks again, or whether the file must be in the ramdisk. Proof: health's touch-device passes; a touch seen by a hand belongs to the one moment of hands.
+
+Waits until lab-tools has the shared parts no-storage, words-to-the-kernel-log and the shape of usb-access (the design, section 13, 4): no further part is built on copies. Read on the old system 2026-12-23: there the touch firmware loads from the INITRAMFS, before the root (research material old-as-reference.md).
+
+Waits
+: lab-tools' shared parts no-storage, words-to-the-kernel-log and usb-access's shape (one-flow design, piece 9)
+
+Waits kind
+: none
+
+Blocked by
+: surya-part-console
 
 About
 : surya-bare-root-default
@@ -4708,10 +4722,10 @@ Rank
 ### What Debian will be compared with, read off the old system before it goes
 
 Status
-: open
+: done
 
 Note
-: The old system is the only reference for this very phone, and the wipe ends it. Before that, read off it what Debian will be compared with: the health suite's full run once more on today's state (last baseline 20261119-174310), what each remote processor loads and in which order, the UCM state and mixer values while sound plays, the modem's and Wi-Fi's start as the kernel logs it, the time source it uses (for surya-root-clock), charging current and idle draw with the screen on and off, temperatures, loaded modules, units with their start times. By reading only, no experiments (decision 2026-12-23-surya-old-system-gets-no-more-work stands). Kept in a private folder; numbers without identities into research. Proof: each part's item above names the line of the old system it was compared with.
+: Done 2026-12-23: read off the old system by reading only (research surya-old-as-reference, and surya-recovery-kind for surya-recovery-second). Not read: the mixer while a sound plays (the UCM files carry the sequences; the idle state has the speaker route set) and the sensor chips' names. For surya-part-touch: the old system loads the touch firmware from its initramfs. For surya-root-clock: RTC plus a kept offset, then NTP. For surya-part-wifi: rmtfs -r, partitions by label.
 
 About
 : surya-bare-root-default
@@ -4758,6 +4772,7 @@ Status
 
 Note
 : Written to boot, our image has no lab machine beside it. To design and prove before the wipe: it finds the root on userdata by its label and enters it; the petter holds the watchdog until the root says it is up (health's boot check, not a lease from the lab machine); when Debian does not come up in time, the phone goes to the BOOTLOADER by restart2's word (proven from the old system, not from our image), not round in circles; no count of failed starts is kept (the author's ruling of 2026-12-23: nothing is kept across starts), so ONE start that does not come up in time goes to the bootloader, where the lab or a person takes it from there; whether that is too strict for a phone in a pocket is said in the question to the author, not decided here. What a Debian upgrade may never touch: the boot partition (our empty zz-qcom-bootimg hook), no `mobile.model=`. Proof in a virtual machine: a good root starts by itself with no lab machine; a root whose init fails, one that hangs, and one without sshd each end at the bootloader's stand-in. On the phone, from memory, before the wipe: our image reaches fastboot by the word.
+FROM surya-recovery-second (2026-12-23), not known and not tried: does the bootloader start recovery by itself when boot fails, and does the restart word `recovery` reach it. The e/OS recovery there is also our one way out of a PMIC watchdog restart loop (its power-off): writing over it needs a replacement first.
 
 About
 : surya-bare-root-default
@@ -4795,16 +4810,18 @@ Rank
 
 
 <a id="surya-kernel-proven"></a>
-### The kernel's proven list: the topics a health check covers on Debian, each with its run
+### Proven/1: the kernel's proven list is the base alone, and the root starts on it
 
 Status
 : open
 
 Note
-: From the author's word of direction of 2026-12-23 (docs decision 2026-12-23-the-default-is-the-newest-proven-composition). kernel/topics.toml has one list, `running`, its four topics all `trying`. A second list `proven` names the topics a health check covers, each with the check and the run that passed on surya's DEBIAN. After the first Debian run that list is only the base: the four topics are sound and calls, and no check of theirs has run on Debian. They join with surya-part-sound (codec, SoundWire pins, amplifiers) and, with the SIM back, voice calls. Until then say of each: passed on the old system in run 20261119-174310, not yet on Debian. The kernel written at the wipe is assembled from `proven`; a topic without a check either gets one or stays out. Look at google-walleye-lab's list for the form.
+: Proven/1, by docs decision 2026-12-23-one-lab-layout-and-the-flow-to-the-default (design research/bringup/2026-12-23/one-flow-and-lab-layout.md, 6(b) and section 13): `[lists.proven]` in kernel/topics.toml is the base fd78d17954a8 ALONE, assembled by rhizoid as int/surya/proven/fd78d17954a8/1. None of the four topics of `running` (sound, calls) has a check on Debian, so a kernel with them is not called proven; they passed on the old system only, run 20261119-174310.
+Order, one change per step: (A) the root with the health check's timer, the clock and the written-sector counters, on today's kernel, one start: it brings the judge. (B) the same root with only the kernel changed to the base alone: `[health] composed_kernel_mark` set, `[images.surya-root]` with both sums, each part naming the run of its present content. (C) three starts and an hour (surya-root-hour). Then console/readable as the first N+1. Later each topic joins with the part whose check covers it: the sound topics with surya-part-sound, voice calls with the SIM.
+The kernel build runs at the lowest priority, after a word with walleye's coordinator. Not known yet: whether a base-only kernel passes the same 35 checks.
 
 Blocked by
-: surya-part-sound
+: surya-health-scheduled
 
 About
 : surya-bare-root-default
@@ -4816,17 +4833,18 @@ Needs
 : build
 
 Rank
-: 20
+: 12
 
 
 <a id="surya-recovery-second"></a>
 ### The recovery partition looked at as a second start for a phone with one boot partition
 
 Status
-: open
+: done
 
 Note
 : surya has one boot partition; recovery could hold a second start. Known from the read-off of 2026-12-23, on the lab machine: recovery is 134217728 bytes, the same size as boot, and begins with an Android boot image (page size 4096, kernel at 0x8000, a stock command line). So something Android's is on it and our image would fit. To read, by reading only (asked of the keeper of surya-old-as-reference): which recovery it is, and whether misc holds a command. NOT KNOWN: whether the bootloader starts recovery by itself when boot fails; stock bootloaders of this kind go to fastboot instead (inferred, not measured), and enter recovery by keys, by misc's command or by the restart reason `recovery` (mode-recovery = 1 is in our device tree; restart2 can send the word, which has reached the bootloader for `bootloader`). What follows for surya-starts-from-boot: fastboot is the fall back we have proven; recovery would add a start without the lab machine. Writing it is a write to the phone: only with the wipe's own go, and what is on it now is kept in the read-off.
+DONE 2026-12-23, by reading only (research surya-recovery-kind). Its one use in our records: in November 2026 the author started it by hand and used its power-off to end a restart loop after a PMIC watchdog bite ("a full power-off from eOS recovery, 30 s, USB out", item surya-pmic-wdt-proof). SO BEFORE ANYTHING ELSE IS WRITTEN THERE, THAT WAY OUT NEEDS A REPLACEMENT. The keys that start it are in none of our records. Read: 134217728 bytes, as boot; Android boot header v2 (kernel 17777757 B, ramdisk 14344498 B, own dtb and recovery_dtbo); /e/OS 3.1.4 recovery, Android 15; misc without a command (first 2048 bytes zero). Still not known, asked in surya-starts-from-boot: whether the bootloader goes there by itself, and whether the word recovery reaches it.
 
 About
 : surya-bare-root-default
@@ -4850,6 +4868,9 @@ Status
 Note
 : The author's word of 2026-12-23 names it as what every phone should have (docs decision 2026-12-23-the-default-is-the-newest-proven-composition). lab-tools' shared part console/readable with the font scale, taken as it is; its package lpoco-console-scale has an arm64 .deb in lpoco-health's releases. What it lacks for Debian goes into lab-tools' part, not into ours. device.toml's reason for leaving it out goes. No hand and no radio needed. Proof: console-readable passes in the health check on the phone (first Debian run: not measured, no modetest).
 
+Blocked by
+: surya-root-hour
+
 About
 : surya-bare-root-default
 
@@ -4860,4 +4881,4 @@ Needs
 : phone
 
 Rank
-: 14
+: 15
