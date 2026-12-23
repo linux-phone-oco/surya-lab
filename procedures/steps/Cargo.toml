@@ -6,7 +6,7 @@ description = "surya's own steps for its attended procedures: the pmicwdt kernel
 license = "0BSD"
 
 [dependencies]
-lpoco-attended = { git = "https://github.com/linux-phone-oco/lab-tools", tag = "lpoco-attended-v0.47.43" }
+lpoco-attended = { git = "https://github.com/linux-phone-oco/lab-tools", tag = "lpoco-attended-v0.47.44" }
 # bytes come off the phone as text
 base64 = "0.22"
 sha2 = "0.11"
