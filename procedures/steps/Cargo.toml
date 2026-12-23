@@ -6,7 +6,7 @@ description = "surya's own steps for its attended procedures: the pmicwdt kernel
 license = "0BSD"
 
 [dependencies]
-lpoco-attended = { git = "https://github.com/linux-phone-oco/lab-tools", tag = "lpoco-attended-v0.47.44" }
+lpoco-attended = { git = "https://github.com/linux-phone-oco/lab-tools", tag = "lpoco-attended-v0.47.45" }
 # bytes come off the phone as text
 # the started image's shell and its lease: osfact's own device and lease keeper
 osfact = { git = "https://github.com/linux-phone-oco/lab-tools", tag = "osfact-v0.48.0" }

@@ -274,8 +274,8 @@ checksum = "02b614978e47ce529faee66579f2b2fe19c94aa96d910a6a9a8043b2b02d8175"
 
 [[package]]
 name = "lpoco-attended"
-version = "0.47.44"
-source = "git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-attended-v0.47.44#227ac931a10007ef198ca96c3bd86bfb4e7b46fc"
+version = "0.47.45"
+source = "git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-attended-v0.47.45#5defc0484636440f8a9c20279de016ef687d2564"
 dependencies = [
  "argenv-resolve",
  "lpoco-manifest",
@@ -288,11 +288,11 @@ dependencies = [
 
 [[package]]
 name = "lpoco-manifest"
-version = "0.67.1"
-source = "git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-manifest-v0.67.1#9e816405d251ac90a08a727774f039e465181e41"
+version = "0.67.4"
+source = "git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-manifest-v0.67.4#13e414f04e1da1580ffd0ec621bf36bdde19193a"
 dependencies = [
  "argenv-resolve",
- "osfact 0.48.0 (git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-manifest-v0.67.1)",
+ "osfact 0.51.0",
  "schemars",
  "serde",
  "serde_json",
@@ -308,7 +308,7 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 [[package]]
 name = "osfact"
 version = "0.48.0"
-source = "git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-manifest-v0.67.1#9e816405d251ac90a08a727774f039e465181e41"
+source = "git+https://github.com/linux-phone-oco/lab-tools?tag=osfact-v0.48.0#9e816405d251ac90a08a727774f039e465181e41"
 dependencies = [
  "abootimg-oxide",
  "argenv-resolve",
@@ -324,8 +324,8 @@ dependencies = [
 
 [[package]]
 name = "osfact"
-version = "0.48.0"
-source = "git+https://github.com/linux-phone-oco/lab-tools?tag=osfact-v0.48.0#9e816405d251ac90a08a727774f039e465181e41"
+version = "0.51.0"
+source = "git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-manifest-v0.67.4#13e414f04e1da1580ffd0ec621bf36bdde19193a"
 dependencies = [
  "abootimg-oxide",
  "argenv-resolve",
@@ -540,7 +540,7 @@ version = "0.1.0"
 dependencies = [
  "base64",
  "lpoco-attended",
- "osfact 0.48.0 (git+https://github.com/linux-phone-oco/lab-tools?tag=osfact-v0.48.0)",
+ "osfact 0.48.0",
  "sha2",
  "toml",
 ]
