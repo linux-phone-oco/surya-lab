@@ -17,8 +17,10 @@ of `~/Projects/surya-audio/image-fresh-stock/` and of the U-Boot images in `~/Pr
 | `u-boot-sm7150-xiaomi-surya-tianma.img`, 630784 bytes | not this phone: the other panel | `452d55e3008b571c332589c7537a14a9ed31b4c9a156181f7b1d33e5d4b45545` |
 
 **Never** use the image of the same name in `surya-audio/image/`: it was written to after its download
-(`f0261713...`). Both copies are on the lab machine's one disk; a copy on another disk is still to be made
-(item `surya-stock-image-second-copy`).
+(`f0261713...`). The two copies on the lab machine lie on its one disk. A third is on the lab's Pixel 2 since 2026-12-23
+(research `surya-way-back-two-places`): `/data/local/tmp/surya-way-back/surya-way-back.tar.zst`, sha256
+`f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d`, these files, their sums and this page in one archive.
+If the lab machine's disk is lost: ask walleye's lane for it (`adb pull`), check the sum, `zstd -dc FILE | tar xf -`.
 
 ## The steps
 
