@@ -3522,6 +3522,7 @@ Status
 Note
 : Copied and checked on the lab machine (research surya-way-back-copied), the reflash written (procedures/way-back-to-the-kept-image.md).
 Left: the same files on a second device, read back by the SHA256SUMS beside them. The lab machine has one disk, so this copy does not outlive it. The second device is one we have: the Pixel 2's own storage, asked of walleye's coordinator on 2026-12-23 (room, whether its userdata is about to be wiped). These files hold no private data; they are only not for publishing. It holds back the wipe alone, not a start from memory. The read-off folder is private and is not part of this copy: the wipe writes userdata and boot only, so the calibration partitions stay on the phone as their own original, and the folder is their second copy.
+Walleye's coordinator, 2026-12-23: not a yes yet; they read the free space and set a rule first (does userdata outlive their own work). They note that both devices lie on one desk, so it guards against a failed disk only; a second disk costs money and would be the author's word, asked only after that reading.
 
 Waits
 : walleye's coordinator: room for 2.8 GB on the Pixel 2, and its yes
@@ -4197,7 +4198,7 @@ Status
 : open
 
 Note
-: The author, 2026-11-17: Bluetooth is partial (controller and powered pass). A works test: pair with a second device and carry audio or a file. No person is needed: the lab machine has no Bluetooth adapter (looked, 2026-12-23), so the second device is the lab's Pixel 2, both sides driven over USB. Asked of walleye's coordinator on 2026-12-23, not answered yet; the time is agreed with them.
+: The author, 2026-11-17: Bluetooth is partial (controller and powered pass). A works test: pair with a second device and carry audio or a file. No person is needed: the lab machine has no Bluetooth adapter (looked, 2026-12-23), so the second device is the lab's Pixel 2, both sides driven over USB. Walleye's coordinator agreed in principle on 2026-12-23; the Pixel's Bluetooth is not up on mainline yet; they choose the moment when this item is filed as a run.
 
 Blocked by
 : surya-bare-root-to-baseline
@@ -4333,3 +4334,25 @@ Proof
 
 Rank
 : 52
+
+
+<a id="surya-start-runs-place"></a>
+### A start from memory is recorded in a place of its own, not as a health suite's run
+
+Status
+: open
+
+Note
+: The keeper's run of 2026-12-23 (id 20261223-145219) is in test_runs with three lines, because there is no other place, and so it is surya's newest run there: `lpoco lab suite latest` readers and the board could take it for a health suite's result. Look first at where walleye records its starts from memory; use the same place, and move this row there.
+
+About
+: surya-small-image-started
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Rank
+: 24
