@@ -4,3 +4,6 @@
 
 pub mod checks;
 pub mod session;
+
+/// The runner the entry files are written on, at the one release this crate's Cargo.toml pins.
+pub use lpoco_attended;
