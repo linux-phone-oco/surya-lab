@@ -5,6 +5,7 @@
 //! `SURYA_PETTER_AT=127.0.0.1:PORT SURYA_PETTER_LOG=SERIAL_LOG cargo test NAME -- --ignored --nocapture`
 
 use super::*;
+use crate::ending::{Letter, Tale};
 use crate::from_memory::{first_start, second_start, Answer, Facts, Lease, Rig, Verdict};
 use crate::petter::{last_word, Word};
 use crate::reach::{declared_path, Said};
@@ -336,6 +337,9 @@ fn facts_of_this_base() -> Facts {
         back_wait: secs("back_wait"),
         pstore_now: s(&p["pstore_now"]),
         pstore_kept: s(&p["pstore_kept"]),
+        battery_floor: u32::try_from(file["health"]["battery_floor_mv"].as_integer().unwrap())
+            .unwrap(),
+        keeper: s(&p["keeper"]),
     }
 }
 
@@ -422,8 +426,17 @@ impl Rig for Emulated {
             err: String::new(),
         })
     }
-    fn ask_person(&self, what: &str) -> Result<(), String> {
-        panic!("a bound ran out: {what}");
+    fn reboot(&self) -> Result<String, String> {
+        Err("the emulated machine has no fastboot screen".into())
+    }
+    fn lease_status(&self) -> Result<String, String> {
+        Ok(format!("kept by {}, renewed 0 min ago", self.facts.keeper))
+    }
+    fn time(&self) -> String {
+        format!("{} s", self.seconds())
+    }
+    fn can_see_old(&self) -> Result<(), String> {
+        Ok(())
     }
     fn image(&self) -> Option<Vec<u8>> {
         std::fs::read(&self.facts.image).ok()
@@ -445,7 +458,8 @@ fn the_start_programs_two_starts_on_the_packed_image() {
         start: Instant::now(),
         kept: Default::default(),
     };
-    let verdict = first_start(&rig, &facts).unwrap();
+    let mut tale = Tale::default();
+    let verdict = first_start(&rig, &facts, &mut tale).unwrap();
     println!("FIRST: {}", verdict.text());
     assert!(
         matches!(
@@ -457,10 +471,15 @@ fn the_start_programs_two_starts_on_the_packed_image() {
         ),
         "{verdict:?}"
     );
-    let second = second_start(&rig, &facts);
+    let second = second_start(&rig, &facts, &mut tale);
     println!("SECOND: {second:?}");
-    let why = second.unwrap_err();
-    assert!(why.contains("the lease was not tried"), "{why}");
+    let ended = second.unwrap_err();
+    assert_eq!(ended.letter, Letter::C, "{}", ended.why);
+    assert!(
+        ended.why.contains("the lease was not tried"),
+        "{}",
+        ended.why
+    );
     for (name, text) in rig.kept.borrow().iter() {
         if name.ends_with("-verdict.txt") || name.ends_with("-init-began.txt") {
             println!("kept {name}: {text}");

@@ -90,4 +90,4 @@ restarted when it was killed (research `surya-petter-started`); the guarded way 
 
 ## What is still missing
 
-Nothing to pack. What is left is the run with the phone: first-start-from-memory.md, "The visit".
+Nothing to pack. What is left is the run with the phone: first-start-from-memory.md, "The keeper's run".

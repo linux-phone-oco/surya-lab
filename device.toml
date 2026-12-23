@@ -47,6 +47,11 @@ freq = 1000
 
 # what the phone's own health suite expects (lpoco lab suite put now; lab-tools/health)
 [health]
+# no start from memory below this battery voltage (procedures/start-from-memory.rs), read in fastboot by `getvar
+# battery-voltage`. walleye-lab device.toml [health] battery_floor_mv (its coordinator: a margin above the bootloader's own
+# low-battery stop). Not measured, on walleye or on surya.
+battery_floor_mv = 3700
+battery_source = "fastboot-getvar"
 sound_cards = ["POCO X3"]
 checks = "tests/health"   # surya's own: the speaker amplifiers, the microphones, the earpiece, the call audio path
 data_budget_mb = 250       # mobile data the checks may spend a month (the telephony layer's mobile-data, lab-tools):
@@ -195,6 +200,8 @@ restart2_sha256 = "7ef0d1055fe31da1f32ddc80cf4f9d6b79c455719107aec570d9a03db7951
 # `image_sha256`: the image procedures/pack-small-image.rs packed with [[boot.start]] (lpoco 0.63.0, 2026-12-23); the
 # program stops at its first step unless the file has it.
 [procedures.surya-start-from-memory]
+# the name the keeper takes the lease under (`lpoco lab keeper take surya-keeper`); without it nothing is started or sent
+keeper = "surya-keeper"
 image = "~/.local/share/devlab/xiaomi-surya/small-image/boot-surya-small.img"
 image_sha256 = "1bff0dfc5597e2d62d39883601a109bbfc80c396dce6f992dcf74b17b7aed7ca"
 product = "surya"
@@ -219,7 +226,7 @@ lapse_wait = 150          # after the last renewal the image restarts within rea
 # unguarded the petter never reads the lease: the image ends at its window, at most this much later
 window_slack = 30
 restart = "sync; echo b > /proc/sysrq-trigger"   # no driver shutdown, as the petter's own restart
-to_bootloader = "systemctl reboot --reboot-argument=bootloader"   # NOT KNOWN YET on surya: else the person is asked
+to_bootloader = "systemctl reboot --reboot-argument=bootloader"   # NOT KNOWN YET on surya: else the run ends on (b)
 bootloader_wait = 60
 # where the old system has the words of the boot before it, and where its systemd-pstore archives older ones
 pstore_now = "/sys/fs/pstore"
