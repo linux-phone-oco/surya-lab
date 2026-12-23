@@ -215,7 +215,11 @@ sha256 = "7593d31b555f67d197296966c05f8474be4e8f073ff4e39ba72aa50476d32ad2"
 
 # The image: the kernel's files by sha256 (their folder's SHA256SUMS; research surya-kernel-topics-built), the modules
 # in the order of loading (the watchdog first, then the USB gadget: ECM, the one network lab-tools' init raises), and
-# the address 172.16.NET.1. The image's name is marked `-nopetter` while the init starts no petter.
+# the address 172.16.NET.1. lab-tools' petter and restart2 go into its /bin from `tools_dir`, a link out of git to
+# the folder their releases are kept in (ln -s ~/.local/share/devlab/xiaomi-surya/tools build/tools). The image's
+# name is marked `-petter-not-started` while the generated init starts no petter.
+# The petter: lab-tools release lpoco-lease-petter-v0.1.0. restart2: tag lpoco-ffs-acm-v0.62.10, pinned to that one
+# file, as its sum moves with every release of the family.
 [procedures.surya-pack-small-image]
 name = "surya-small"
 kernel_dir = "~/.local/share/devlab/xiaomi-surya/kernel/running-fd78d17954a8-1"
@@ -230,11 +234,16 @@ load = "drivers/watchdog/qcom-wdt drivers/usb/gadget/libcomposite drivers/usb/ga
 net = 44
 busybox = "busybox"
 out = "~/.local/share/devlab/xiaomi-surya/small-image"
+tools_dir = "build/tools"
+petter = "lpoco-lease-petter-aarch64-unknown-linux-gnu"
+petter_sha256 = "9f8bacebc59466122eec47c5459dded4ee4d4c0b8bf07d70dd538a67c4fab894"
+restart2 = "restart2-aarch64-unknown-linux-gnu"
+restart2_sha256 = "7ef0d1055fe31da1f32ddc80cf4f9d6b79c455719107aec570d9a03db7951fdd"
 
 # surya's small image started from memory (procedures/start-from-memory.rs; procedures/first-start-from-memory.md).
 # Nothing is written to the phone. The image's address, name, release, log word, the phone's serial and compatible and
 # read from the tables that own them.
-# `image_sha256 = "none"`: the image with the petter is not built yet, and the program stops at its first step.
+# `image_sha256 = "none"`: no image whose init starts the petter is built yet, and the program stops at its first step.
 [procedures.surya-start-from-memory]
 image = "~/.local/share/devlab/xiaomi-surya/small-image/boot-surya-small.img"
 image_sha256 = "none"

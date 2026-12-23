@@ -49,7 +49,7 @@ Walleye's run 43 lost its start because the host set its own address 3 s late: t
 address, not only for the USB device.
 
 `rust-script --force procedures/start-from-memory.rs` does all of this, with the values of device.toml
-`[procedures.surya-start-from-memory]`. Until the image with the petter is built it stops at its first step.
+`[procedures.surya-start-from-memory]`. Until an image whose init starts the petter is built it stops at its first step.
 ## Both ways after the question
 
 **It starts from memory.** The image answers, says its kernel, and restarts. Then the same again with the lease let go on purpose, to

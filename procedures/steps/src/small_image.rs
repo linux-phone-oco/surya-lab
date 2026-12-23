@@ -2,7 +2,7 @@
 //! kept kernel and lab-tools' `lpoco bringup`. No phone is asked anything. Values come from device.toml.
 
 use crate::keep::sha256_hex;
-use crate::ramdisk::{image_name, modules_list, spec, Module};
+use crate::ramdisk::{image_name, modules_list, spec, Module, PETTER, RESTART2};
 use crate::reach::{base, declared_path, run};
 use lpoco_attended::proc;
 use std::path::{Path, PathBuf};
@@ -48,6 +48,9 @@ struct Facts {
     load: String,
     net: i64,
     out: String,
+    tools_dir: String,
+    petter: Kept,
+    restart2: Kept,
 }
 
 #[derive(Clone)]
@@ -65,6 +68,9 @@ impl SmallImage {
             load: proc("load").text(),
             net: proc("net").int(),
             out: proc("out").text(),
+            tools_dir: proc("tools_dir").text(),
+            petter: Kept::declared("petter"),
+            restart2: Kept::declared("restart2"),
         }))
     }
 
@@ -86,13 +92,30 @@ impl SmallImage {
         Ok([work.join("a"), work.join("b")])
     }
 
-    pub fn the_kernel_files_are_the_declared_ones(&self) -> impl FnOnce() -> Result<(), String> {
+    /// The released tools' folder: a link in the lab's folder, kept out of git.
+    fn tools(&self) -> Result<PathBuf, String> {
+        let dir = base().join(declared_path(&self.0.tools_dir)?);
+        dir.is_dir().then_some(dir.clone()).ok_or_else(|| {
+            format!(
+                "{} is not there: link it to the folder the releases are kept in (ln -s \
+                 ~/.local/share/devlab/xiaomi-surya/tools {})",
+                dir.display(),
+                dir.display()
+            )
+        })
+    }
+
+    pub fn the_inputs_are_the_declared_ones(&self) -> impl FnOnce() -> Result<(), String> {
         let v = self.clone();
         move || {
             let dir = declared_path(&v.0.kernel_dir)?;
             [&v.0.kernel, &v.0.dtb, &v.0.modules]
                 .into_iter()
-                .try_for_each(|k| k.read(&dir).map(drop))
+                .try_for_each(|k| k.read(&dir).map(drop))?;
+            let tools = v.tools()?;
+            [&v.0.petter, &v.0.restart2]
+                .into_iter()
+                .try_for_each(|k| k.read(&tools).map(drop))
         }
     }
 
@@ -128,6 +151,10 @@ impl SmallImage {
         }
         std::fs::create_dir_all(&root).map_err(|e| format!("{}: {e}", root.display()))?;
         std::fs::copy(busybox, root.join("busybox")).map_err(|e| format!("busybox: {e}"))?;
+        for (tool, name) in [(&f.petter, PETTER), (&f.restart2, RESTART2)] {
+            std::fs::copy(tool.read(&self.tools()?)?, root.join(name))
+                .map_err(|e| format!("{name}: {e}"))?;
+        }
         lpoco(&[
             "bringup",
             "initramfs",
@@ -235,7 +262,7 @@ impl SmallImage {
             put(&out.join("SHA256SUMS"), &sums)?;
             std::fs::remove_dir_all(out.join(".packing")).map_err(|e| format!("{e}"))?;
             println!(
-                "  in {}:\n{sums}  NOT to be started on the phone: its init starts no petter.",
+                "  in {}:\n{sums}  NOT to be started on the phone: the petter is in it, but its init does not start it.",
                 out.display()
             );
             Ok(())
@@ -297,6 +324,11 @@ mod tests {
             "release",
             "load",
             "busybox",
+            "tools_dir",
+            "petter",
+            "petter_sha256",
+            "restart2",
+            "restart2_sha256",
             "out",
         ] {
             assert!(p[key].as_str().is_some(), "{key}");

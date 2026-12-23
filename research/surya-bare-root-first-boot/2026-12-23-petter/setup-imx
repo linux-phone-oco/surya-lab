@@ -1,0 +1,3 @@
+/bin/busybox --install -s /bin; mount -t proc p /proc; mount -t sysfs s /sys; mount -t devtmpfs d /dev 2>/dev/null; mkdir -p /dev/pts /run; mount -t devpts t /dev/pts
+for m in $(cat /sys/bus/*/devices/*/modalias | sort -u); do modprobe -q "$m"; done; sleep 12
+ip link set eth0 up; ifconfig eth0 172.16.44.1; route add default gw 172.16.44.2; telnetd -l /bin/sh; sleep 5; ip addr show eth0; ls /sys/class/watchdog/watchdog0/device/driver /dev/watchdog0; uptime; echo SETUP-DONE

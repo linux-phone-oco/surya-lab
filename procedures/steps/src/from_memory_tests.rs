@@ -2,7 +2,6 @@
 //! texts captured from `lpoco lab`, the ramdisk's shell and its kernel. Nothing here reaches a device.
 
 use super::*;
-use crate::ramdisk::image_name;
 use std::cell::RefCell;
 
 // captured: research/surya-bare-root-first-boot/2026-12-23-boot-answers/README.md
@@ -948,7 +947,8 @@ fn a_guarded_image_lost_before_its_window_is_not_called_a_lapsed_lease() {
 #[test]
 fn the_captured_texts_are_read() {
     let is = identity(WHO_SAID).unwrap();
-    assert_eq!(is.name, image_name("surya-small"));
+    // captured from the image as it was then named
+    assert_eq!(is.name, "surya-small-nopetter");
     assert_eq!(is.release, RELEASE);
     assert!(is.uptime > 90, "{is:?}");
     assert_eq!(boot_answer(LEFT), BootAnswer::LeftFastboot);
@@ -994,14 +994,14 @@ fn an_image_not_built_without_a_petter_or_of_other_bytes_is_not_started() {
         .image_is_declared(bytes)
         .unwrap_err()
         .contains("not built yet"));
-    let nopetter = Facts {
-        image: "/x/boot-surya-small-nopetter.img".into(),
+    let not_started = Facts {
+        image: "/x/boot-surya-small-petter-not-started.img".into(),
         ..facts()
     };
-    assert!(nopetter
+    assert!(not_started
         .image_is_declared(bytes)
         .unwrap_err()
-        .contains("no petter"));
+        .contains("does not start the petter"));
     assert!(facts()
         .image_is_declared(|| Some(b"other".to_vec()))
         .unwrap_err()

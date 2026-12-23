@@ -135,6 +135,11 @@ impl Image {
     }
 }
 
+/// The released petter on an emulated machine, asked with this program's own reader and lease keeper.
+#[cfg(test)]
+#[path = "petter_emulated.rs"]
+mod petter_emulated;
+
 #[cfg(test)]
 mod tests {
     use super::*;

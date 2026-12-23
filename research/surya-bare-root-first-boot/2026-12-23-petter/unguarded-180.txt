@@ -1,0 +1,11 @@
+running 1 test
+at uptime Some(99): mkdir -p /run/surya; /bin/lpoco-lease-petter --window 180 --hard-limit 900 --lease-ahead 120 --lease /run/surya/lease --watchdog /dev/watchdog0 --watchdog-driver qcom_wdt >/dev/null 2>&1 &
+the last word: Some(Ok(Unguarded { why: "no watchdog at /dev/watchdog0: there is no such device" }))
+test from_memory_rig::petter_emulated::unguarded_with_the_real_window has been running for over 60 seconds
+renewals: the lease /run/surya/lease was written 3 times; it is no longer renewed: the device falls back by itself within 90 s
+restarted Some(81) s after uptime 103; the petter said:
+~ # [   99.906895] lpoco-lease-petter: UNGUARDED: no watchdog at /dev/watchdog0: there is no such device - no watchdog guards the boot and the lease is not read: it ends at the window unless a watchdog is taken first; asked again every beat
+[  159.932964] lpoco-lease-petter: UNGUARDED: no watchdog at /dev/watchdog0: there is no such device - no watchdog guards the boot and the lease is not read: it ends at the window unless a watchdog is taken first; asked again every beat
+[  181.942163] lpoco-lease-petter: falling back at 181 s: the window ended with no watchdog held: the lease is not read
+test from_memory_rig::petter_emulated::unguarded_with_the_real_window ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 73 filtered out; finished in 85.32s

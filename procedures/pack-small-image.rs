@@ -4,6 +4,7 @@
 //! `--dry-run` walks every step and does nothing. The values: device.toml [boot], [boot.gadget],
 //! [static_builds.busybox], [procedures.surya-pack-small-image]; the steps: procedures/steps (small_image.rs).
 //! The image and its sums go to [procedures.surya-pack-small-image] out, never into a repository.
+//! The petter and restart2 are lab-tools' releases, read through the link build/tools (out of git).
 //!
 //! ```cargo
 //! [dependencies]
@@ -17,8 +18,8 @@ fn main() {
     let _run = procedure("surya pack small image", "xiaomi-surya");
     let image = SmallImage::from_device();
     step(
-        "the kernel's files are the declared ones",
-        image.the_kernel_files_are_the_declared_ones(),
+        "the kernel's files and the released tools are the declared ones",
+        image.the_inputs_are_the_declared_ones(),
     );
     step(
         "pack the ramdisk and the boot image, twice",

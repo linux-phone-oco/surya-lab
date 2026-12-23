@@ -1,0 +1,18 @@
+running 1 test
+test from_memory_rig::petter_emulated::guarded_the_petter_killed_the_watchdog_ends_the_machine has been running for over 60 seconds
+at uptime Some(84): mkdir -p /run/surya; /bin/lpoco-lease-petter --window 684 --hard-limit 900 --lease-ahead 120 --lease /run/surya/lease --watchdog /dev/watchdog0 --watchdog-driver imx2-wdt >/dev/null 2>&1 &
+the last word: Some(Ok(Guarded { device: "/dev/watchdog0", driver: "imx2-wdt", node: "30280000.watchdog" }))
+the watchdog's own time: Ok("~ # cat /sys/class/watchdog/watchdog0/timeout /sys/class/watchdog/watchdog0/stat\r\r\ne\r\n60\r\nactive\r\n~ # printf '\\n__OS''FACT %s\\n' \"$?\"\r\n\r\n")
+after the kill: restarted Some(74) s; the serial line:
+44.2; telnetd -l /bin/sh; sleep 5; ip addr show eth0; ls /sys/class/watchdog/wat
+chdog0/device/driver /dev/watchdog0; uptime; echo SETUP-DONE
+[   84.300346] lpoco-lease-petter: found the watchdog /dev/watchdog0: watchdog0, driver imx2-wdt, device 30280000.watchdog, identity imx2+ watchdog - opening it
+[   84.308206] lpoco-lease-petter: holding the watchdog /dev/watchdog0
+[   84.309644] lpoco-lease-petter: GUARDED: /dev/watchdog0 imx2-wdt 30280000.watchdog
+/dev/watchdog0
+/sys/class/watchdog/watchdog0/device/driver:
+30280000.watchdog  module             uevent
+~ # [  144.347489] lpoco-lease-petter: GUARDED: /dev/watchdog0 imx2-wdt 30280000.watchdog
+[  178.401792] watchdog: watchdog0: watchdog did not stop!
+test from_memory_rig::petter_emulated::guarded_the_petter_killed_the_watchdog_ends_the_machine ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 74 filtered out; finished in 255.27s
