@@ -95,7 +95,7 @@ has means the same here.
 
 | Letter | What was seen | The phone is left |
 |---|---|---|
-| a | the root up as it should be, restarted by command, the old system back | on its old system |
+| a | the root up as it should be, restarted by command (or let lapse, `--stage lapse`), the old system back | on its old system |
 | b | `restart2` did not bring it to fastboot: no start | on its old system |
 | c | the petter says UNGUARDED: no lease holds the image | on its old system once the window ends |
 | d | refused, with the bootloader's words | at fastboot, then sent to its old system |

@@ -6,6 +6,7 @@
 use crate::ending::{self, Tale};
 use crate::from_memory::Reached;
 use crate::petter::{last_word, Word};
+use crate::proof::DECLARED;
 use crate::reach::Said;
 use crate::root_ending::{of_install, Letter};
 
@@ -33,6 +34,10 @@ pub struct RootFacts {
     /// `[install.lease.surya-root]`: the file and how far ahead a write reaches
     pub lease_path: String,
     pub reach: u64,
+    /// the name of the pushed set's folder
+    pub set: String,
+    /// seconds the root is held in `--stage hour`
+    pub hold: u64,
 }
 
 /// What is read of the lab machine's files before anything is sent.
@@ -73,6 +78,12 @@ pub trait RootRig {
     fn in_fastboot(&self) -> bool;
     /// A root script in the root, over ssh, ended within [`QUESTION_S`].
     fn ask(&self, script: &str) -> Result<Said, String>;
+    /// `text` at the end of the run's file `name`, which grows while the run goes on.
+    fn add(&self, name: &str, text: &str);
+    /// The phone's lease renewed by its keeper's name (`lpoco lab keeper renew`): refused means it is no longer ours.
+    fn renew_keeper(&self) -> Result<(), String>;
+    /// A password login as `user` over ssh, no key offered: whether it was let in, and what ssh said.
+    fn password_login(&self, user: &str) -> Result<(bool, String), String>;
     fn await_old(&self, tale: &mut Tale) -> Reached;
     /// The old system's uptime in seconds, once it answers.
     fn old_uptime(&self) -> Result<u64, String>;
@@ -94,13 +105,13 @@ pub struct RootTale {
 }
 
 impl RootTale {
-    fn end_on(&mut self, letter: Letter, why: impl Into<String>) -> String {
+    pub(crate) fn end_on(&mut self, letter: Letter, why: impl Into<String>) -> String {
         let why = why.into();
         self.found.push((letter, why.clone()));
         why
     }
 
-    fn shared_end(&mut self, ending: ending::Ending) -> String {
+    pub(crate) fn shared_end(&mut self, ending: ending::Ending) -> String {
         let why = ending.why.clone();
         self.shared.found.push(ending);
         why
@@ -346,7 +357,23 @@ pub fn files_are_declared(
     facts: &RootFacts,
     tale: &mut RootTale,
 ) -> Result<(), String> {
-    files_may_be_started(facts, rig.held()).map_err(|why| tale.end_on(Letter::G, why))
+    let held = rig.held();
+    let composition = held.composition.clone();
+    files_may_be_started(facts, held)
+        .and(composition)
+        .map(|composition| rig.keep(DECLARED, &declared(facts, &composition)))
+        .map_err(|why| tale.end_on(Letter::G, why))
+}
+
+/// What this run was given to start, as declared.txt keeps it: the sums of the image and the root, the set, and the
+/// root's own composition, the kernel's line among it (procedures/compare-starts.rs holds three runs to it).
+pub fn declared(facts: &RootFacts, composition: &str) -> String {
+    format!(
+        "image {}\nroot {}\nset {}\n{composition}",
+        facts.image_sha256.as_deref().unwrap_or("none"),
+        facts.root_sha256,
+        facts.set
+    )
 }
 
 pub fn brought_to_fastboot(rig: &dyn RootRig, tale: &mut RootTale) -> Result<(), String> {
@@ -489,10 +516,10 @@ pub fn read(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Result
 }
 
 /// Seconds the health check is waited for, from when the root was read: it starts only at 120 s of uptime.
-const HEALTH_S: u64 = 360;
+pub(crate) const HEALTH_S: u64 = 360;
 
 /// Seconds between two looks at the health check: each renews the lease, so well short of its reach.
-const HEALTH_EVERY_S: u64 = 20;
+pub(crate) const HEALTH_EVERY_S: u64 = 20;
 
 /// The root runs the check by itself: its timer starts lpoco-health.service once, 120 s after the kernel began
 /// (part health/suite). The run starts none of its own beside it, and waits for that one: a check the timer never
@@ -564,9 +591,8 @@ pub fn health(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Resu
     Ok(())
 }
 
-/// The root restarts by command; the old system must come back.
-pub fn restarted(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Result<(), String> {
-    // the last word on the storage, when everything of the run has run; the restart follows whatever it says
+/// The last word on the storage, when everything of the run has run; the way out of the root follows whatever it says.
+pub(crate) fn written_last(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) {
     match rig.ask(&leased(facts, &written_question(BLOCK_CLASS))) {
         Ok(said) => {
             rig.keep("written.txt", &said.out);
@@ -581,6 +607,11 @@ pub fn restarted(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> R
             );
         }
     }
+}
+
+/// The root restarts by command; the old system must come back.
+pub fn restarted(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Result<(), String> {
+    written_last(rig, facts, tale);
     // the link goes with the restart: its answer says nothing. The lease just written lapses `reach` after this, so
     // only a kernel of the old system that began sooner was the restart's own
     let asked_at = rig.seconds();

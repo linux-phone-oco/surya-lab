@@ -1,0 +1,386 @@
+//! Whether three starts of a root agree: three in a row, each as it should be and given the same things, each health
+//! report held against the first one's test by test, one of them held for the hour and checked again at its end. Read
+//! from the folders the keeper's runs kept (procedures/start-root-from-memory.rs); nothing is asked of any phone.
+
+use crate::root_start;
+use std::collections::BTreeMap;
+use std::path::Path;
+
+/// Starts in a row that prove a root.
+const STARTS: usize = 3;
+
+/// The file of a run's folder that names what it was given to start: written by the run before anything is sent.
+pub const DECLARED: &str = "declared.txt";
+
+/// What one run kept: its folder's name and the files read of it, empty where it has none.
+#[derive(Debug, Clone, Default)]
+pub struct Run {
+    pub name: String,
+    pub declared: String,
+    pub outcome: String,
+    pub health: String,
+    /// root.txt: the root's answers to the run's questions
+    pub root: String,
+    /// held.txt and health-end.txt: of a run held for the hour (`--stage hour`)
+    pub held: String,
+    pub health_end: String,
+}
+
+impl Run {
+    /// `DATE`, then `DATE-2`, `DATE-3`, ... as [`crate::keep::Folder::new_in`] names them.
+    fn order(&self) -> (&str, u32) {
+        let day = self.name.get(..10).unwrap_or(&self.name);
+        let nth = self
+            .name
+            .get(11..)
+            .and_then(|n| n.parse().ok())
+            .unwrap_or(1);
+        (day, nth)
+    }
+
+    fn letter(&self) -> Option<&str> {
+        let (_, after) = self.outcome.split_once("OUTCOME (")?;
+        after.split_once(')').map(|(letter, _)| letter)
+    }
+}
+
+/// What a run of `root_sha256` that started the phone, or may have, is: a run refused before anything was sent (g) and
+/// one that never reached fastboot (b) started nothing, and break no row.
+fn starts<'a>(runs: &'a [Run], root_sha256: &str) -> Vec<&'a Run> {
+    let line = format!("root {root_sha256}");
+    let mut of_it: Vec<&Run> = runs
+        .iter()
+        .filter(|r| r.declared.lines().any(|l| l == line))
+        .filter(|r| !matches!(r.letter(), Some("g" | "b")))
+        .collect();
+    of_it.sort_by(|a, b| a.order().cmp(&b.order()));
+    of_it
+}
+
+/// Each test of a report and how it ended. A line that is no test of the report is passed over.
+fn outcomes(report: &str) -> BTreeMap<String, String> {
+    report
+        .lines()
+        .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())
+        .filter_map(|v| {
+            let word = |key: &str| v[key].as_str().map(String::from);
+            Some((
+                format!("{} {}", word("component")?, word("test")?),
+                word("outcome")?,
+            ))
+        })
+        .collect()
+}
+
+/// The seconds a hold ran to its end, from held.txt's last line `held N s, ...`; none where it did not end.
+fn held_for(held: &str) -> Option<u64> {
+    held.lines()
+        .find_map(|l| l.strip_prefix("held "))?
+        .split_once(" s")?
+        .0
+        .parse()
+        .ok()
+}
+
+/// The names of the three starts that prove `root_sha256`: its last three, or what stands against them, a line each.
+/// `hold`: the seconds one of them must have been held.
+pub fn judge(runs: &[Run], root_sha256: &str, hold: u64) -> Result<Vec<String>, Vec<String>> {
+    let of_it = starts(runs, root_sha256);
+    if of_it.len() < STARTS {
+        return Err(vec![format!(
+            "{} starts of this root are kept, {STARTS} in a row prove it",
+            of_it.len()
+        )]);
+    }
+    let last = &of_it[of_it.len() - STARTS..];
+    let first = outcomes(&last[0].health);
+    let mut against = Vec::new();
+    for run in last {
+        let name = &run.name;
+        if run.letter() != Some("a") {
+            against.push(format!(
+                "{name}: ended on ({}), not on (a)",
+                run.letter().unwrap_or("none")
+            ));
+        }
+        if run.declared != last[0].declared {
+            against.push(format!(
+                "{name}: declared.txt: it was given other things than {}",
+                last[0].name
+            ));
+        }
+        match root_start::judge(&run.root) {
+            None => against.push(format!("{name}: root.txt: not whole")),
+            Some(wrong) => against.extend(
+                wrong
+                    .into_iter()
+                    .map(|why| format!("{name}: root.txt: {why}")),
+            ),
+        }
+        let held = !run.held.is_empty() || !run.health_end.is_empty();
+        let mut reports = vec![("health.txt", &run.health)];
+        if held {
+            reports.push(("health-end.txt", &run.health_end));
+        }
+        for (file, report) in reports {
+            let these = outcomes(report);
+            if these.is_empty() {
+                against.push(format!("{name}: {file}: no health report"));
+                continue;
+            }
+            let tests: std::collections::BTreeSet<&String> =
+                first.keys().chain(these.keys()).collect();
+            for test in tests {
+                let word = |m: &BTreeMap<String, String>| {
+                    m.get(test)
+                        .map_or("not there".to_string(), |o| o.to_string())
+                };
+                let (was, is) = (word(&first), word(&these));
+                if was != is {
+                    against.push(format!(
+                        "{name}: {file}: {test}: {is}, where {} has {was}",
+                        last[0].name
+                    ));
+                }
+            }
+        }
+    }
+    if !last
+        .iter()
+        .any(|r| held_for(&r.held) >= Some(hold) && !r.health_end.is_empty())
+    {
+        against.push(
+            "none of the three was held for the hour and checked again at its end (--stage hour)"
+                .to_string(),
+        );
+    }
+    if against.is_empty() {
+        Ok(last.iter().map(|r| r.name.clone()).collect())
+    } else {
+        Err(against)
+    }
+}
+
+/// The runs kept under `root`, one folder each.
+pub fn kept(root: &Path) -> Result<Vec<Run>, String> {
+    let at = |path: &Path, why: std::io::Error| format!("{}: {why}", path.display());
+    let mut runs = Vec::new();
+    for entry in std::fs::read_dir(root).map_err(|e| at(root, e))? {
+        let folder = entry.map_err(|e| at(root, e))?.path();
+        if !folder.is_dir() {
+            continue;
+        }
+        let read = |file: &str| {
+            let path = folder.join(file);
+            match std::fs::read(&path) {
+                Ok(bytes) => Ok(String::from_utf8_lossy(&bytes).into_owned()),
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(String::new()),
+                Err(e) => Err(at(&path, e)),
+            }
+        };
+        runs.push(Run {
+            name: folder
+                .file_name()
+                .unwrap_or_default()
+                .to_string_lossy()
+                .into(),
+            declared: read(DECLARED)?,
+            outcome: read("outcome.txt")?,
+            health: read("health.txt")?,
+            root: read("root.txt")?,
+            held: read("held.txt")?,
+            health_end: read("health-end.txt")?,
+        });
+    }
+    Ok(runs)
+}
+
+/// The step of `procedures/compare-starts.rs`.
+pub fn the_last_three_starts_agree() -> Result<(), String> {
+    let facts = crate::root_start_rig::root_facts();
+    let root = facts.root_sha256;
+    let folder = crate::reach::declared_path("~/.local/share/devlab/xiaomi-surya")?
+        .join("start-root-from-memory");
+    match judge(&kept(&folder)?, &root, facts.hold) {
+        Ok(starts) => {
+            println!(
+                "the three starts agree: root.tar.gz {root}, starts {}: each ended on (a), every test as in {}",
+                starts.join(", "),
+                starts[0]
+            );
+            Ok(())
+        }
+        Err(against) => Err(format!(
+            "the starts do not agree: root.tar.gz {root}\n{}",
+            against.join("\n")
+        )),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // two lines in the shape lpoco-health writes (lab-tools health/src/main.rs: component, test, outcome, detail)
+    const REPORT: &str = "{\"component\":\"kernel\",\"test\":\"linux-runs\",\"outcome\":\"pass\",\"detail\":\"up 120 s\"}\n\
+        Sat lpoco-health: 2 tests\n\
+        {\"component\":\"storage\",\"test\":\"storage-untouched\",\"outcome\":\"pass\",\"detail\":\"d\"}\n";
+
+    // the root's answers of run 20261223-210618, its command line the one device.toml [boot] declares
+    const ROOT_TXT: &str = include_str!("../tests/fixtures/proof/root-210618.txt");
+    // the health reports of tonight's two runs, as the phone wrote them
+    const WITH_TIMER: &str = include_str!(
+        "../../../research/surya-bare-root-first-boot/2026-12-23-root-timer/health.txt"
+    );
+    const WITHOUT_TIMER: &str = include_str!(
+        "../../../research/surya-bare-root-first-boot/2026-12-23-root-from-memory/health.txt"
+    );
+
+    fn run(name: &str, letter: &str, health: &str) -> Run {
+        Run {
+            name: name.into(),
+            declared: "image i\nroot abc\nset s\nkernel k\n".into(),
+            outcome: format!("x\nOUTCOME ({letter}): words\n"),
+            health: health.into(),
+            root: ROOT_TXT.into(),
+            held: String::new(),
+            health_end: String::new(),
+        }
+    }
+
+    fn held(run: Run, end: &str) -> Run {
+        Run {
+            held: "held 3600 s, uptime 3700 s\n".into(),
+            health_end: end.into(),
+            ..run
+        }
+    }
+
+    #[test]
+    fn tonights_reports_agree_with_themselves_and_the_one_without_the_timer_is_named() {
+        let of = |third: &str| {
+            [
+                run("2026-12-24", "a", WITH_TIMER),
+                held(run("2026-12-24-2", "a", WITH_TIMER), WITH_TIMER),
+                run("2026-12-24-3", "a", third),
+            ]
+        };
+        assert!(judge(&of(WITH_TIMER), "abc", 3600).is_ok());
+        let against = judge(&of(WITHOUT_TIMER), "abc", 3600).unwrap_err();
+        assert!(
+            against.iter().any(|l| l.contains(
+                "2026-12-24-3: health.txt: kernel clock-measured: not there, where 2026-12-24 has pass"
+            )),
+            "{against:?}"
+        );
+    }
+
+    #[test]
+    fn what_the_hour_broke_what_another_thing_given_and_a_bad_root_answer_are_named() {
+        let broken = REPORT.replace(
+            "\"linux-runs\",\"outcome\":\"pass\"",
+            "\"linux-runs\",\"outcome\":\"fail\"",
+        );
+        let three = |second: Run, third: Run| [run("2026-12-24", "a", REPORT), second, third];
+        let hour = || held(run("2026-12-24-2", "a", REPORT), REPORT);
+        let plain = || run("2026-12-24-3", "a", REPORT);
+        let against = |runs: [Run; 3]| judge(&runs, "abc", 3600).unwrap_err().join("\n");
+        assert!(against(three(held(hour(), &broken), plain()))
+            .contains("health-end.txt: kernel linux-runs: fail"));
+        let other = Run {
+            declared: "image j\nroot abc\n".into(),
+            ..plain()
+        };
+        assert!(against(three(hour(), other)).contains("2026-12-24-3: declared.txt"));
+        let swapping = Run {
+            root: ROOT_TXT.replace("@swaps=0", "@swaps=1"),
+            ..plain()
+        };
+        assert!(against(three(hour(), swapping)).contains("2026-12-24-3: root.txt: swaps: 1"));
+        assert!(
+            against(three(run("2026-12-24-2", "a", REPORT), plain())).contains("held for the hour")
+        );
+        // a hold that did not reach its end is no hour
+        let short = Run {
+            held: "@up=40\nheld 600 s, uptime 700 s\n".into(),
+            ..hour()
+        };
+        assert!(against(three(short, plain())).contains("held for the hour"));
+    }
+
+    #[test]
+    fn three_starts_alike_prove_the_root_and_their_times_do_not_count() {
+        let later = REPORT.replace("up 120 s", "up 121 s");
+        let runs = [
+            run("2026-12-24-10", "a", &later),
+            held(run("2026-12-24", "a", REPORT), REPORT),
+            run("2026-12-24-2", "a", REPORT),
+            // nothing was started: it breaks no row
+            run("2026-12-24-3", "g", ""),
+            // another root's start is not this one's
+            Run {
+                declared: "root def\n".into(),
+                ..run("2026-12-25", "n", REPORT)
+            },
+        ];
+        assert_eq!(
+            judge(&runs, "abc", 3600),
+            Ok(vec![
+                "2026-12-24".into(),
+                "2026-12-24-2".into(),
+                "2026-12-24-10".into()
+            ])
+        );
+    }
+
+    #[test]
+    fn too_few_a_bad_end_a_missing_report_and_a_changed_test_are_each_said() {
+        let good = || run("2026-12-24", "a", REPORT);
+        let two = [good(), run("2026-12-24-2", "a", REPORT)];
+        assert!(judge(&two, "abc", 3600).unwrap_err()[0].contains("2 starts"));
+        let failed = REPORT.replace(
+            "\"storage-untouched\",\"outcome\":\"pass\"",
+            "\"storage-untouched\",\"outcome\":\"fail\"",
+        );
+        let short = REPORT.lines().next().unwrap();
+        for (third, word) in [
+            (run("2026-12-24-3", "n", REPORT), "ended on (n)"),
+            (run("2026-12-24-3", "a", ""), "no health report"),
+            (
+                run("2026-12-24-3", "a", &failed),
+                "storage storage-untouched: fail, where 2026-12-24 has pass",
+            ),
+            (run("2026-12-24-3", "a", short), "not there"),
+        ] {
+            let runs = [good(), run("2026-12-24-2", "a", REPORT), third];
+            let against = judge(&runs, "abc", 3600).unwrap_err();
+            assert!(
+                against.iter().any(|l| l.contains(word)),
+                "{word}: {against:?}"
+            );
+        }
+        // a bad start between breaks the row, though three good ones are kept
+        let broken = [
+            good(),
+            run("2026-12-24-2", "n", REPORT),
+            run("2026-12-24-3", "a", REPORT),
+            run("2026-12-24-4", "a", REPORT),
+        ];
+        assert!(judge(&broken, "abc", 3600).is_err());
+    }
+
+    #[test]
+    fn the_runs_folders_are_read_and_a_missing_file_is_empty() {
+        let root = std::env::temp_dir().join(format!("surya-proof-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("2026-12-24")).unwrap();
+        std::fs::write(root.join("2026-12-24/health.txt"), REPORT).unwrap();
+        let runs = kept(&root).unwrap();
+        assert_eq!(runs.len(), 1);
+        assert_eq!(
+            (runs[0].health.as_str(), runs[0].outcome.as_str()),
+            (REPORT, "")
+        );
+        std::fs::remove_dir_all(root).unwrap();
+    }
+}

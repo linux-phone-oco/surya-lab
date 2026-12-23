@@ -32,3 +32,5 @@ the phone awake; it is given to a phone by the lane coordinator's go only.
 `read-off-before-the-wipe.rs`: by a keeper with the phone on USB, everything only the phone holds read off it; it only
 reads: `rust-script --force procedures/read-off-before-the-wipe.rs`.
 Entry files are run with `--force`: rust-script does not see a change in `steps/` and would run an older build.
+
+`--stage hour` holds the root for an hour and `--stage lapse` lets its lease lapse; `rust-script --force procedures/compare-starts.rs` holds the last three starts of the declared root against each other.
