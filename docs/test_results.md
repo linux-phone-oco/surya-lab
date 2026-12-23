@@ -403992,3 +403992,1801 @@ Kernel
 
 Shell
 : swmo
+
+
+<a id="20261223-234148-kernel-root-fills-its-partition"></a>
+### 20261223-234148-kernel-root-fills-its-partition
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: kernel
+
+Test
+: root-fills-its-partition
+
+Outcome
+: skip
+
+Detail
+: the partition under / (tmpfs) could not be measured
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-kernel-root-has-room"></a>
+### 20261223-234148-kernel-root-has-room
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: kernel
+
+Test
+: root-has-room
+
+Outcome
+: pass
+
+Detail
+: / is 27% full
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-kernel-root-writable"></a>
+### 20261223-234148-kernel-root-writable
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: kernel
+
+Test
+: root-writable
+
+Outcome
+: pass
+
+Detail
+: writing a file under /var
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-kernel-no-oops"></a>
+### 20261223-234148-kernel-no-oops
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: kernel
+
+Test
+: no-oops
+
+Outcome
+: pass
+
+Detail
+: 0 oops, BUG or panic lines this boot
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-kernel-boot-warnings"></a>
+### 20261223-234148-kernel-boot-warnings
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: kernel
+
+Test
+: boot-warnings
+
+Outcome
+: pass
+
+Detail
+: 2 warnings, all known
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-kernel-no-processor-crashes"></a>
+### 20261223-234148-kernel-no-processor-crashes
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: kernel
+
+Test
+: no-processor-crashes
+
+Outcome
+: pass
+
+Detail
+: no signal processor crashed this boot
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-kernel-no-failed-units"></a>
+### 20261223-234148-kernel-no-failed-units
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: kernel
+
+Test
+: no-failed-units
+
+Outcome
+: pass
+
+Detail
+: no unit failed but the known: none
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-kernel-remoteprocs"></a>
+### 20261223-234148-kernel-remoteprocs
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: kernel
+
+Test
+: remoteprocs
+
+Outcome
+: skip
+
+Detail
+: the manifest names no signal processors
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-audio-speaker-sound-card"></a>
+### 20261223-234148-audio-speaker-sound-card
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: audio-speaker
+
+Test
+: sound-card
+
+Outcome
+: skip
+
+Detail
+: the manifest names no sound card
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-wifi-wifi-interface"></a>
+### 20261223-234148-wifi-wifi-interface
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: wifi
+
+Test
+: wifi-interface
+
+Outcome
+: skip
+
+Detail
+: the manifest says this phone has no Wi-Fi
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-modem-data-modem-seen"></a>
+### 20261223-234148-modem-data-modem-seen
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: modem-data
+
+Test
+: modem-seen
+
+Outcome
+: skip
+
+Detail
+: the manifest says this phone has no modem
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-bluetooth-bt-controller"></a>
+### 20261223-234148-bluetooth-bt-controller
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: bluetooth
+
+Test
+: bt-controller
+
+Outcome
+: skip
+
+Detail
+: the manifest says this phone has no Bluetooth
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-display-panel-panel-connected"></a>
+### 20261223-234148-display-panel-panel-connected
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: display-panel
+
+Test
+: panel-connected
+
+Outcome
+: pass
+
+Detail
+: panel: connected
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-display-panel-backlight"></a>
+### 20261223-234148-display-panel-backlight
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: display-panel
+
+Test
+: backlight
+
+Outcome
+: pass
+
+Detail
+: brightness 2048
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-touchscreen-touch-device"></a>
+### 20261223-234148-touchscreen-touch-device
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: touchscreen
+
+Test
+: touch-device
+
+Outcome
+: skip
+
+Detail
+: the manifest says this phone has no touchscreen
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-haptics-vibrator"></a>
+### 20261223-234148-haptics-vibrator
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: haptics
+
+Test
+: vibrator
+
+Outcome
+: pass
+
+Detail
+: "aw8695-haptics"
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-display-panel-console-readable"></a>
+### 20261223-234148-display-panel-console-readable
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: display-panel
+
+Test
+: console-readable
+
+Outcome
+: skip
+
+Detail
+: no modetest (libdrm-tests) to read the panel's physical size: not known yet
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-nfc-nfc-device"></a>
+### 20261223-234148-nfc-nfc-device
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: nfc
+
+Test
+: nfc-device
+
+Outcome
+: pass
+
+Detail
+: nfc0
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-usb-otg-usb-role"></a>
+### 20261223-234148-usb-otg-usb-role
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: usb-otg
+
+Test
+: usb-role
+
+Outcome
+: pass
+
+Detail
+: a600000.usb-role-switch
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-audio-headphone-jack-detector"></a>
+### 20261223-234148-audio-headphone-jack-detector
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: audio-headphone
+
+Test
+: jack-detector
+
+Outcome
+: skip
+
+Detail
+: the manifest says this phone has no jack
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-fingerprint-reader-exposed"></a>
+### 20261223-234148-fingerprint-reader-exposed
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: fingerprint
+
+Test
+: reader-exposed
+
+Outcome
+: fail
+
+Detail
+: fingerprint reader devices: 0
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-camera-rear-image-sensor"></a>
+### 20261223-234148-camera-rear-image-sensor
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: camera-rear
+
+Test
+: image-sensor
+
+Outcome
+: fail
+
+Detail
+: image sensors bound: 0
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-camera-front-image-sensor"></a>
+### 20261223-234148-camera-front-image-sensor
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: camera-front
+
+Test
+: image-sensor
+
+Outcome
+: fail
+
+Detail
+: image sensors bound: 0
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-usb-otg-usb-awake"></a>
+### 20261223-234148-usb-otg-usb-awake
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: usb-otg
+
+Test
+: usb-awake
+
+Outcome
+: pass
+
+Detail
+: on USB to a host; wake locks: lpoco-awake
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-sensors-motion-and-light"></a>
+### 20261223-234148-sensors-motion-and-light
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: sensors
+
+Test
+: motion-and-light
+
+Outcome
+: skip
+
+Detail
+: the manifest says this phone has no sensors
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-deep-sleep-soc-sleeps"></a>
+### 20261223-234148-deep-sleep-soc-sleeps
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: deep-sleep
+
+Test
+: soc-sleeps
+
+Outcome
+: skip
+
+Detail
+: not measured: the phone has not suspended this boot; cxsd 0, aosd 0; suspends this boot: 0; processors never asleep: none; wake locks: lpoco-awake
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-deep-sleep-suspend-irq-quiet"></a>
+### 20261223-234148-deep-sleep-suspend-irq-quiet
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: deep-sleep
+
+Test
+: suspend-irq-quiet
+
+Outcome
+: skip
+
+Detail
+: not measured: no threshold in the manifest ([health] suspend_irq_max), and none is guessed
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-deep-sleep-awake-wakelock-held"></a>
+### 20261223-234148-deep-sleep-awake-wakelock-held
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: deep-sleep
+
+Test
+: awake-wakelock-held
+
+Outcome
+: pass
+
+Detail
+: wake lock lpoco-awake in /sys/power/wake_lock: lpoco-awake
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-deep-sleep-awake-service-active"></a>
+### 20261223-234148-deep-sleep-awake-service-active
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: deep-sleep
+
+Test
+: awake-service-active
+
+Outcome
+: pass
+
+Detail
+: lpoco-awake: active
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-lab-pieces-piece-file:/usr/lib/lpoco-health/device/base/boot-basics.sh"></a>
+### 20261223-234148-lab-pieces-piece-file:/usr/lib/lpoco-health/device/base/boot-basics.sh
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: lab-pieces
+
+Test
+: piece-file:/usr/lib/lpoco-health/device/base/boot-basics.sh
+
+Outcome
+: pass
+
+Detail
+: /usr/lib/lpoco-health/device/base/boot-basics.sh e57eff8b824f79513d39444752e88ad7e16f50e3
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-lab-pieces-piece-file:/usr/lib/lpoco-health/device/base/buttons-rtc-sim.sh"></a>
+### 20261223-234148-lab-pieces-piece-file:/usr/lib/lpoco-health/device/base/buttons-rtc-sim.sh
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: lab-pieces
+
+Test
+: piece-file:/usr/lib/lpoco-health/device/base/buttons-rtc-sim.sh
+
+Outcome
+: pass
+
+Detail
+: /usr/lib/lpoco-health/device/base/buttons-rtc-sim.sh 9763f16642658f6da419bbc9630f495fbdaf7ea1
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-lab-pieces-piece-file:/usr/lib/lpoco-health/device/base/clock-rests-on.sh"></a>
+### 20261223-234148-lab-pieces-piece-file:/usr/lib/lpoco-health/device/base/clock-rests-on.sh
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: lab-pieces
+
+Test
+: piece-file:/usr/lib/lpoco-health/device/base/clock-rests-on.sh
+
+Outcome
+: pass
+
+Detail
+: /usr/lib/lpoco-health/device/base/clock-rests-on.sh 96ccbc54840ad8706953c2baf1cc223723dfa8a7
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-lab-pieces-piece-file:/usr/lib/lpoco-health/device/base/pon-reason.sh"></a>
+### 20261223-234148-lab-pieces-piece-file:/usr/lib/lpoco-health/device/base/pon-reason.sh
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: lab-pieces
+
+Test
+: piece-file:/usr/lib/lpoco-health/device/base/pon-reason.sh
+
+Outcome
+: pass
+
+Detail
+: /usr/lib/lpoco-health/device/base/pon-reason.sh 767fc4db89df4874ec7d34de554c7d88aa6bd706
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-lab-pieces-piece-file:/usr/lib/lpoco-health/device/base/power-radios-basics.sh"></a>
+### 20261223-234148-lab-pieces-piece-file:/usr/lib/lpoco-health/device/base/power-radios-basics.sh
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: lab-pieces
+
+Test
+: piece-file:/usr/lib/lpoco-health/device/base/power-radios-basics.sh
+
+Outcome
+: pass
+
+Detail
+: /usr/lib/lpoco-health/device/base/power-radios-basics.sh 3368e305a4fcc029b14a16e7480c67c22ba96091
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-lab-pieces-piece-file:/usr/lib/lpoco-health/device/base/sleep-way-back.sh"></a>
+### 20261223-234148-lab-pieces-piece-file:/usr/lib/lpoco-health/device/base/sleep-way-back.sh
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: lab-pieces
+
+Test
+: piece-file:/usr/lib/lpoco-health/device/base/sleep-way-back.sh
+
+Outcome
+: pass
+
+Detail
+: /usr/lib/lpoco-health/device/base/sleep-way-back.sh 90856cd7d91449486666c17ce05ec540ff9b2264
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-lab-pieces-piece-packages"></a>
+### 20261223-234148-lab-pieces-piece-packages
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: lab-pieces
+
+Test
+: piece-packages
+
+Outcome
+: skip
+
+Detail
+: apk list --installed failed: the packages are not known
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-lab-pieces-piece-package-lpoco-health"></a>
+### 20261223-234148-lab-pieces-piece-package-lpoco-health
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: lab-pieces
+
+Test
+: piece-package-lpoco-health
+
+Outcome
+: pass
+
+Detail
+: lpoco-health missing
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-test-layer-test-layer-quiet"></a>
+### 20261223-234148-test-layer-test-layer-quiet
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: test-layer
+
+Test
+: test-layer-quiet
+
+Outcome
+: skip
+
+Detail
+: which layer the phone booted is not known yet (running: no shell seen)
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-kernel-composed-base"></a>
+### 20261223-234148-kernel-composed-base
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: kernel
+
+Test
+: composed-base
+
+Outcome
+: pass
+
+Detail
+: kernel int/surya/proven/fd78d17954a8/1; parts: core health/awake health/suite kernel lab/health lab/usb-access lab/words-to-the-kernel-log no-storage way-back
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-kernel-linux-runs"></a>
+### 20261223-234148-kernel-linux-runs
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: kernel
+
+Test
+: linux-runs
+
+Outcome
+: pass
+
+Detail
+: kernel 7.1.0-sm7150-proven-1, up 123 s (this check runs in it)
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-console-shell-on-console"></a>
+### 20261223-234148-console-shell-on-console
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: console
+
+Test
+: shell-on-console
+
+Outcome
+: pass
+
+Detail
+: kernel console 'ttyMSM0', /dev/ttyMSM0 present (a login getty is its own step)
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-usb-gadget-enumerates"></a>
+### 20261223-234148-usb-gadget-enumerates
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: usb
+
+Test
+: gadget-enumerates
+
+Outcome
+: pass
+
+Detail
+: UDC a600000.usb state configured (configured or suspended: the host enumerated the gadget; not_attached means no cable)
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-power-pmic-bound"></a>
+### 20261223-234148-power-pmic-bound
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: power
+
+Test
+: pmic-bound
+
+Outcome
+: pass
+
+Detail
+: 5 SPMI devices, 4 with a driver bound; unbound: spmi-0
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-storage-storage-untouched"></a>
+### 20261223-234148-storage-storage-untouched
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: storage
+
+Test
+: storage-untouched
+
+Outcome
+: pass
+
+Detail
+: mounted from /dev: none; swap: none; 81 block devices: none written, all read-only
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-input-buttons-report"></a>
+### 20261223-234148-input-buttons-report
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: input
+
+Test
+: buttons-report
+
+Outcome
+: pass
+
+Detail
+: key-capable input devices: pm8941_pwrkey pm8941_resin gpio-keys; missing: none (no key pressed: the report of a press is not proven here)
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-sleep-rtc-alarm-present"></a>
+### 20261223-234148-sleep-rtc-alarm-present
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: sleep
+
+Test
+: rtc-alarm-present
+
+Outcome
+: pass
+
+Detail
+: rtc-pm8xxx c440000.spmi:pmic@0:rtc@6000: RTC date year 1970 (the time is not taken from this RTC), wakealarm present (no alarm set; power-on by alarm is not proven)
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-modem-sim-sim-ready"></a>
+### 20261223-234148-modem-sim-sim-ready
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: modem-sim
+
+Test
+: sim-ready
+
+Outcome
+: skip
+
+Detail
+: no modem on this root
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-kernel-clock-measured"></a>
+### 20261223-234148-kernel-clock-measured
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: kernel
+
+Test
+: clock-measured
+
+Outcome
+: pass
+
+Detail
+: measured: set from the lab machine at 2026-12-23T23:40:11Z
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-power-pon-pon-reason-read"></a>
+### 20261223-234148-power-pon-pon-reason-read
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: power-pon
+
+Test
+: pon-reason-read
+
+Outcome
+: pass
+
+Detail
+: PON_REASON1=0x03 (power on by: HARD_RESET SMPL) POFF_REASON1=0x00 (last power off by: none) WARM_RESET_REASON1=0x00 SOFT_RESET_REASON1=0x00
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-power-battery-gauge"></a>
+### 20261223-234148-power-battery-gauge
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: power
+
+Test
+: battery-gauge
+
+Outcome
+: pass
+
+Detail
+: qcom_qg: capacity 82 % (0..100), status Unknown
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-power-charger-online"></a>
+### 20261223-234148-power-charger-online
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: power
+
+Test
+: charger-online
+
+Outcome
+: pass
+
+Detail
+: USB supplies with an online flag (online is 1 when plugged in): pm8150b-charger=1 tcpm-source-psy-c440000.spmi:pmic@0:typec@1500=0
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-power-thermal-zones"></a>
+### 20261223-234148-power-thermal-zones
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: power
+
+Test
+: thermal-zones
+
+Outcome
+: pass
+
+Detail
+: 28 zones, each -20..100 C; outside or unreadable: none
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-sleep-way-back-panic-on-rcu-stall"></a>
+### 20261223-234148-sleep-way-back-panic-on-rcu-stall
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: sleep
+
+Test
+: way-back-panic-on-rcu-stall
+
+Outcome
+: pass
+
+Detail
+: kernel.panic_on_rcu_stall=1 (must be 1: a stalled CPU1 ends in a panic, not minutes of silence)
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-sleep-way-back-panic-reboots-soon"></a>
+### 20261223-234148-sleep-way-back-panic-reboots-soon
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: sleep
+
+Test
+: way-back-panic-reboots-soon
+
+Outcome
+: pass
+
+Detail
+: kernel.panic=5 s (1..10: the panic reboots by itself; 120 is no way back)
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-sleep-way-back-ramoops-present"></a>
+### 20261223-234148-sleep-way-back-ramoops-present
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: sleep
+
+Test
+: way-back-ramoops-present
+
+Outcome
+: pass
+
+Detail
+: ramoops platform device bound (the region shows in /proc/iomem only as 'reserved'): 1; pstore files now: 0
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-sleep-way-back-apss-watchdog-by-identity"></a>
+### 20261223-234148-sleep-way-back-apss-watchdog-by-identity
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: sleep
+
+Test
+: way-back-apss-watchdog-by-identity
+
+Outcome
+: pass
+
+Detail
+: qcom_wdt (17c10000.watchdog) is /dev/watchdog0; found by that, never by number (the PMIC watchdog may be watchdog0)
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-audio-speaker-default-output"></a>
+### 20261223-234148-audio-speaker-default-output
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: audio-speaker
+
+Test
+: default-output
+
+Outcome
+: skip
+
+Detail
+: no graphical session: the base alone
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none
+
+
+<a id="20261223-234148-modem-data-mobile-data"></a>
+### 20261223-234148-modem-data-mobile-data
+
+Run
+: 20261223-234148
+
+Device id
+: xiaomi-surya
+
+Component id
+: modem-data
+
+Test
+: mobile-data
+
+Outcome
+: skip
+
+Detail
+: the manifest says this phone has no modem
+
+Run at
+: 2026-12-23 23:41:48
+
+Kernel
+: 7.1.0-sm7150-proven-1
+
+Shell
+: none

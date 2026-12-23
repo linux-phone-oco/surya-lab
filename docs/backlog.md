@@ -4816,6 +4816,7 @@ Note
 : Proven/1, by docs decision 2026-12-23-one-lab-layout-and-the-flow-to-the-default (design research/bringup/2026-12-23/one-flow-and-lab-layout.md, 6(b) and section 13): `[lists.proven]` in kernel/topics.toml is the base fd78d17954a8 ALONE, assembled by rhizoid as int/surya/proven/fd78d17954a8/1. None of the four topics of `running` (sound, calls) has a check on Debian, so a kernel with them is not called proven; they passed on the old system only, run 20261119-174310.
 Order, one change per step: (A) the root with the health check's timer, the clock and the written-sector counters, on today's kernel, one start: it brings the judge. (B) the same root with only the kernel changed to the base alone: `[health] composed_kernel_mark` set, `[images.surya-root]` with both sums, each part naming the run of its present content. (C) three starts and an hour (surya-root-hour). Then console/readable as the first N+1. Later each topic joins with the part whose check covers it: the sound topics with surya-part-sound, voice calls with the SIM.
 The kernel build runs at the lowest priority, after a word with walleye's coordinator. Not known yet: whether a base-only kernel passes the same 35 checks.
+STEP B done 2026-12-24 (surya-proven-first-start, test run 20261223-234148, outcome a, 38 pass 0 fail). Open: step C.
 
 Blocked by
 : surya-health-scheduled
@@ -4904,10 +4905,10 @@ Needs
 ### What only the old userdata holds is found and copied before it goes
 
 Status
-: open
+: done
 
 Note
-: What does the old userdata hold that exists nowhere else, above all things that belong to a person: photos, messages, contacts, notes, recordings, keys, own settings? The read-off of 2026-12-23 took partitions, journal, connections, ssh keys, packages and reports, but no home folder. A keeper compares by reading only, names kinds, counts and sizes, opens no private contents, and copies what is only there, unopened and checked by sha256, to the lab machine. Done when nothing in userdata that a person could miss is only on the phone.
+: DONE 2026-12-24 (research surya-old-userdata, #610): userdata holds only the old system; what is only there was copied to the lab machine and checked by sha256.
 
 About
 : surya-bare-root-default
