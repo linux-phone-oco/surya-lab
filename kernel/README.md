@@ -16,3 +16,7 @@ The base is sm7150-mainline's own tree, which surya boots by and mainline does n
 | `topic/surya-voice-calls` | 29d92793b | call sound, by pulpoff; stands on `topic/surya-wcd9375-sound` |
 
 The PMIC watchdog series (`topic/pmic-wdt-wake-in-suspend`) is not in it: the running kernel does not carry it.
+
+Built from that tag on 2026-12-23 with `surya.config` and clang 23.1.7, no error and no warning: `Image.gz`, both device trees and the modules
+are in `~/.local/share/devlab/xiaomi-surya/kernel/running-fd78d17954a8-1/` with their `SHA256SUMS`. Not booted. The tag is local until an
+image names it (`lpoco bringup kernel publish`); the topics are on the fork.
