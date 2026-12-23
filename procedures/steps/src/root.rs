@@ -263,6 +263,8 @@ struct Facts {
     /// lab-tools' commons parts the composition takes, `parts/health/awake.toml` and `suite.toml` at the osfact tag
     awake_sha256: String,
     suite_sha256: String,
+    /// and `parts/console/readable.toml`
+    console_sha256: String,
     image_install: String,
     image_install_sha256: String,
     /// the image's name in the set, the one whose lease `[install.lease]` declares
@@ -286,6 +288,7 @@ impl Root {
             distribution_sha256: proc("distribution_sha256").text(),
             awake_sha256: proc("awake_sha256").text(),
             suite_sha256: proc("suite_sha256").text(),
+            console_sha256: proc("console_sha256").text(),
             image_install: proc("image_install").text(),
             image_install_sha256: proc("image_install_sha256").text(),
             image: proc("image").text(),
@@ -368,8 +371,12 @@ impl Root {
                 .map_err(|e| at(&ours, e))?;
 
             let commons = v.commons()?;
-            for (part, sha256) in [("awake", &f.awake_sha256), ("suite", &f.suite_sha256)] {
-                let part = format!("parts/health/{part}.toml");
+            for (part, sha256) in [
+                ("health/awake", &f.awake_sha256),
+                ("health/suite", &f.suite_sha256),
+                ("console/readable", &f.console_sha256),
+            ] {
+                let part = format!("parts/{part}.toml");
                 let file = commons.join(&part);
                 if let Some(folder) = file.parent() {
                     std::fs::create_dir_all(folder).map_err(|e| at(folder, e))?;

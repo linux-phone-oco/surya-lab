@@ -161,6 +161,94 @@ pub fn judge(runs: &[Run], root_sha256: &str, hold: u64) -> Result<Vec<String>, 
     }
 }
 
+/// The root a run starts, as `[procedures.surya-start-root-from-memory]` declares it: the proven one, or, while a
+/// change is tried, the `candidate` table beside it. The proven root's keys stay until the change has passed.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Declared {
+    pub set: String,
+    pub root_sha256: String,
+    pub before: Option<Before>,
+}
+
+/// What a candidate is held against.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Before {
+    pub root_sha256: String,
+    /// the checks of the added part (its file's `health`): each must pass
+    pub must_pass: Vec<String>,
+}
+
+pub fn declared(table: &toml::Value) -> Result<Declared, String> {
+    let said = |table: &toml::Value, key: &str| {
+        table
+            .get(key)
+            .and_then(toml::Value::as_str)
+            .map(String::from)
+            .ok_or_else(|| format!("[procedures.surya-start-root-from-memory] says no {key}"))
+    };
+    let proven = said(table, "root_sha256")?;
+    let Some(candidate) = table.get("candidate") else {
+        return Ok(Declared {
+            set: said(table, "set")?,
+            root_sha256: proven,
+            before: None,
+        });
+    };
+    Ok(Declared {
+        set: said(candidate, "set")?,
+        root_sha256: said(candidate, "root_sha256")?,
+        before: Some(Before {
+            root_sha256: proven,
+            must_pass: said(candidate, "must_pass")?
+                .split_whitespace()
+                .map(String::from)
+                .collect(),
+        }),
+    })
+}
+
+/// What stands against a report of the next root, held against one of the proven root's, a line each: no test is worse
+/// (a pass stays a pass, nothing else becomes a fail, none is gone) and each of the added part's checks passes. A new
+/// kernel warning is a fail of the report's own `boot-warnings`.
+pub fn against_the_root_before(before: &str, after: &str, must_pass: &[String]) -> Vec<String> {
+    let (was, is) = (outcomes(before), outcomes(after));
+    let mut against = Vec::new();
+    let of_the_part = |test: &str| must_pass.iter().any(|m| test.split(' ').nth(1) == Some(m));
+    for (test, was) in &was {
+        let now = is.get(test).map_or("not there", String::as_str);
+        let worse = match now {
+            "pass" => false,
+            "fail" => was != "fail",
+            _ => was == "pass" || now == "not there",
+        };
+        if worse && !of_the_part(test) {
+            against.push(format!("{test}: {now}, where the root before has {was}"));
+        }
+    }
+    for (test, now) in &is {
+        if !was.contains_key(test) && now == "fail" && !of_the_part(test) {
+            against.push(format!("{test}: fail, a test the root before has not"));
+        }
+    }
+    for name in must_pass {
+        let found: Vec<(&String, &String)> = is
+            .iter()
+            .filter(|(test, _)| test.split(' ').nth(1) == Some(name))
+            .collect();
+        if found.is_empty() {
+            against.push(format!(
+                "{name}: not there, the added part's check must pass"
+            ));
+        }
+        for (test, now) in found {
+            if now != "pass" {
+                against.push(format!("{test}: {now}, the added part's check must pass"));
+            }
+        }
+    }
+    against
+}
+
 /// The runs kept under `root`, one folder each.
 pub fn kept(root: &Path) -> Result<Vec<Run>, String> {
     let at = |path: &Path, why: std::io::Error| format!("{}: {why}", path.display());
@@ -195,25 +283,62 @@ pub fn kept(root: &Path) -> Result<Vec<Run>, String> {
     Ok(runs)
 }
 
-/// The step of `procedures/compare-starts.rs`.
+/// The step of `procedures/compare-starts.rs`: the declared root's last three starts agree and, where it is a
+/// candidate, each of their reports is held against the proven root's.
 pub fn the_last_three_starts_agree() -> Result<(), String> {
     let facts = crate::root_start_rig::root_facts();
     let root = facts.root_sha256;
     let folder = crate::reach::declared_path("~/.local/share/devlab/xiaomi-surya")?
         .join("start-root-from-memory");
-    match judge(&kept(&folder)?, &root, facts.hold) {
-        Ok(starts) => {
-            println!(
-                "the three starts agree: root.tar.gz {root}, starts {}: each ended on (a), every test as in {}",
-                starts.join(", "),
-                starts[0]
+    let runs = kept(&folder)?;
+    let of = |sha256: &str| {
+        judge(&runs, sha256, facts.hold).map_err(|against| {
+            format!(
+                "the starts do not agree: root.tar.gz {sha256}\n{}",
+                against.join("\n")
+            )
+        })
+    };
+    let starts = of(&root)?;
+    println!(
+        "the three starts agree: root.tar.gz {root}, starts {}: each ended on (a), every test as in {}",
+        starts.join(", "),
+        starts[0]
+    );
+    let Some(before) = crate::root_start_rig::declared_root().before else {
+        return Ok(());
+    };
+    let proven = of(&before.root_sha256)?;
+    let report = |name: &String| runs.iter().find(|r| &r.name == name);
+    let base = report(&proven[0]).ok_or("the proven root's run is gone")?;
+    let mut against = Vec::new();
+    for run in starts.iter().filter_map(report) {
+        let ends = [
+            ("health.txt", &run.health),
+            ("health-end.txt", &run.health_end),
+        ];
+        for (file, after) in ends.into_iter().filter(|(_, r)| !r.is_empty()) {
+            against.extend(
+                against_the_root_before(&base.health, after, &before.must_pass)
+                    .into_iter()
+                    .map(|why| format!("{}: {file}: {why}", run.name)),
             );
-            Ok(())
         }
-        Err(against) => Err(format!(
-            "the starts do not agree: root.tar.gz {root}\n{}",
+    }
+    if against.is_empty() {
+        println!(
+            "no worse than root.tar.gz {} (start {}), and the added part's checks pass: {}",
+            before.root_sha256,
+            base.name,
+            before.must_pass.join(" ")
+        );
+        Ok(())
+    } else {
+        Err(format!(
+            "the candidate is refused against root.tar.gz {}\n{}",
+            before.root_sha256,
             against.join("\n")
-        )),
+        ))
     }
 }
 
@@ -367,6 +492,60 @@ mod tests {
             run("2026-12-24-4", "a", REPORT),
         ];
         assert!(judge(&broken, "abc", 3600).is_err());
+    }
+
+    /// The line the phone wrote of the part's check on proven/1 (health.txt of run 2026-12-23-2), and the line its
+    /// check writes where it passes (lab-tools health/suite/checks/base/81-console-readable.sh).
+    fn console(outcome: &str) -> String {
+        format!("{{\"component\":\"display-panel\",\"test\":\"console-readable\",\"outcome\":\"{outcome}\"}}\n")
+    }
+
+    #[test]
+    fn the_next_root_has_nothing_worse_and_its_parts_check_passes() {
+        let before = WITH_TIMER.to_string();
+        let added = ["console-readable".to_string()];
+        assert_eq!(
+            against_the_root_before(&before, &(before.clone() + &console("pass")), &added),
+            Vec::<String>::new()
+        );
+        assert_eq!(
+            against_the_root_before(&before, &before, &added),
+            ["display-panel console-readable: skip, the added part's check must pass"]
+        );
+        let worse = (before.clone() + &console("pass")).replace(
+            "\"outcome\":\"pass\",\"run\":\"20261223-210618\",\"shell\":\"none\",\"test\":\"boot-warnings\"",
+            "\"outcome\":\"fail\",\"run\":\"20261223-210618\",\"shell\":\"none\",\"test\":\"boot-warnings\"",
+        );
+        assert_eq!(
+            against_the_root_before(&before, &worse, &added),
+            ["kernel boot-warnings: fail, where the root before has pass"]
+        );
+    }
+
+    #[test]
+    fn a_candidate_is_named_beside_the_proven_root_and_does_not_replace_it() {
+        let table = |text: &str| toml::from_str::<toml::Value>(text).unwrap();
+        let proven = "set = \"~/root/aaa\"\nroot_sha256 = \"n\"\n";
+        let only = declared(&table(proven)).unwrap();
+        assert_eq!(
+            (only.set.as_str(), only.root_sha256.as_str()),
+            ("~/root/aaa", "n")
+        );
+        assert!(only.before.is_none());
+        let both = format!(
+            "{proven}[candidate]\nset = \"~/root/bbb\"\nroot_sha256 = \"m\"\nmust_pass = \"console-readable\"\n"
+        );
+        let next = declared(&table(&both)).unwrap();
+        assert_eq!(
+            (next.set.as_str(), next.root_sha256.as_str()),
+            ("~/root/bbb", "m")
+        );
+        let before = next.before.unwrap();
+        assert_eq!(before.root_sha256, "n");
+        assert_eq!(before.must_pass, ["console-readable"]);
+        // a candidate half said is refused, never taken for the proven root
+        let half = format!("{proven}[candidate]\nset = \"~/root/bbb\"\n");
+        assert!(declared(&table(&half)).is_err());
     }
 
     #[test]

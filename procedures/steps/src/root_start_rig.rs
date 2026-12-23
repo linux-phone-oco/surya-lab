@@ -10,6 +10,7 @@ use crate::from_memory::{
 };
 use crate::from_memory_rig::{image_of, lab_machine_is_ready, Bench};
 use crate::keep::sha256_hex;
+use crate::proof::{declared, Declared};
 use crate::reach::{base, declared_path, manifest, run, Said};
 use crate::root_ending::Letter;
 use crate::root_hour;
@@ -57,7 +58,7 @@ impl Files {
         let version = dev("procedures.surya-pack-root.image_install").text();
         Files {
             ramdisk: image.with_file_name(format!("ramdisk-{name}.gz")),
-            set: path(&proc("set").text()),
+            set: path(&declared_root().set),
             image_install: path(&dev("procedures.surya-pack-root.out").text())
                 .join(".tools")
                 .join(format!("image-install-{version}"))
@@ -70,6 +71,12 @@ impl Files {
             key: dev("install.root_connection.key").text(),
         }
     }
+}
+
+/// The proven root, or the candidate declared beside it.
+pub(crate) fn declared_root() -> Declared {
+    declared(&manifest()["procedures"]["surya-start-root-from-memory"])
+        .unwrap_or_else(|why| panic!("{why}"))
 }
 
 /// Read from the start's own table by name, never by the running procedure's (`proc`): compare-starts reads it too.
@@ -86,13 +93,14 @@ pub(crate) fn root_facts() -> RootFacts {
     let sha256 = text("image_sha256");
     RootFacts {
         image_sha256: (sha256 != "none").then_some(sha256),
-        root_sha256: text("root_sha256"),
+        root_sha256: declared_root().root_sha256,
         lease_path: lease["path"].as_str().unwrap_or_default().to_string(),
         reach: lease["reach"]
             .as_integer()
             .and_then(|r| u64::try_from(r).ok())
             .unwrap_or_default(),
-        set: text("set")
+        set: declared_root()
+            .set
             .rsplit('/')
             .next()
             .unwrap_or_default()

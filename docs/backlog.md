@@ -4907,7 +4907,7 @@ Status
 : open
 
 Note
-: The author's word of 2026-12-23 names it as what every phone should have (docs decision 2026-12-23-the-default-is-the-newest-proven-composition). lab-tools' shared part console/readable with the font scale, taken as it is; its package lpoco-console-scale has an arm64 .deb in lpoco-health's releases. What it lacks for Debian goes into lab-tools' part, not into ours. device.toml's reason for leaving it out goes. No hand and no radio needed. Proof: console-readable passes in the health check on the phone (first Debian run: not measured, no modetest).
+: PREPARED (2026-12-24, branch builder/surya-part-console, not landed, not packed): lab-tools' part console/readable at the osfact-v0.61.0 tag, lpoco-console-scale 0.65.3 in build/packages, the candidate table and the N against N+1 comparison in procedures/steps (proof.rs). LEFT: after the proof of proven/1 is over, pack (rust-script --force procedures/pack-root.rs), name the candidate in device.toml, land, three starts.
 
 Blocked by
 : surya-root-hour
