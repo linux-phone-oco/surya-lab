@@ -274,28 +274,15 @@ checksum = "02b614978e47ce529faee66579f2b2fe19c94aa96d910a6a9a8043b2b02d8175"
 
 [[package]]
 name = "lpoco-attended"
-version = "0.47.45"
-source = "git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-attended-v0.47.45#5defc0484636440f8a9c20279de016ef687d2564"
+version = "0.47.46"
+source = "git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-attended-v0.47.46#9758c56fd38a75eca10e302e2e8962ae26472344"
 dependencies = [
  "argenv-resolve",
- "lpoco-manifest 0.67.4",
+ "lpoco-manifest 0.69.0",
  "serde",
  "serde_json",
  "sha2",
  "signal-hook",
- "toml",
-]
-
-[[package]]
-name = "lpoco-manifest"
-version = "0.67.4"
-source = "git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-manifest-v0.67.4#13e414f04e1da1580ffd0ec621bf36bdde19193a"
-dependencies = [
- "argenv-resolve",
- "osfact 0.51.0",
- "schemars",
- "serde",
- "serde_json",
  "toml",
 ]
 
@@ -306,6 +293,19 @@ source = "git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-manifest-v0
 dependencies = [
  "argenv-resolve",
  "osfact 0.55.0",
+ "schemars",
+ "serde",
+ "serde_json",
+ "toml",
+]
+
+[[package]]
+name = "lpoco-manifest"
+version = "0.69.0"
+source = "git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-manifest-v0.69.0#c626e13b25085480bf8cf19fd754279da5cda07e"
+dependencies = [
+ "argenv-resolve",
+ "osfact 0.56.0",
  "schemars",
  "serde",
  "serde_json",
@@ -337,8 +337,8 @@ dependencies = [
 
 [[package]]
 name = "osfact"
-version = "0.51.0"
-source = "git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-manifest-v0.67.4#13e414f04e1da1580ffd0ec621bf36bdde19193a"
+version = "0.55.0"
+source = "git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-manifest-v0.68.0#bce3a9f28dea146384991251cc3d318d8112206b"
 dependencies = [
  "abootimg-oxide",
  "argenv-resolve",
@@ -354,8 +354,8 @@ dependencies = [
 
 [[package]]
 name = "osfact"
-version = "0.55.0"
-source = "git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-manifest-v0.68.0#bce3a9f28dea146384991251cc3d318d8112206b"
+version = "0.56.0"
+source = "git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-manifest-v0.69.0#c626e13b25085480bf8cf19fd754279da5cda07e"
 dependencies = [
  "abootimg-oxide",
  "argenv-resolve",
