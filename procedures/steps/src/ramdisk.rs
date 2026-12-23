@@ -104,6 +104,20 @@ pub fn root_line(line: &[String], mount: &str) -> Vec<String> {
     with
 }
 
+/// What an init with a hand-over holds (lab-tools bringup/src/handover.rs: the folder its shell's `switch_root` asks in).
+pub const HANDOVER: &str = "/run/handover";
+
+/// Whether the second image's init hands over to the pushed root (`root_hand_over`): the lab host's lpoco knows the
+/// key then, and device.toml itself never holds it.
+pub fn hands_over(device: &toml::Value) -> bool {
+    device
+        .get("procedures")
+        .and_then(|p| p.get("surya-pack-small-image"))
+        .and_then(|p| p.get("root_hand_over"))
+        .and_then(|v| v.as_str())
+        == Some("yes")
+}
+
 /// device.toml as the second image's init is made from it: the petter's `[[boot.start]]` entry runs
 /// [`root_line`], everything else as declared. One list in device.toml starts every program it names, so the second
 /// line cannot stand in it beside the first.
@@ -131,13 +145,7 @@ pub fn device_for_the_root(device: &toml::Value, mount: &str) -> Result<toml::Va
         toml::Value::Array(line.into_iter().map(toml::Value::String).collect()),
     );
     // the key only where the lpoco that reads it is installed: an older one refuses the whole file
-    let hands_over = device
-        .get("procedures")
-        .and_then(|p| p.get("surya-pack-small-image"))
-        .and_then(|p| p.get("root_hand_over"))
-        .and_then(|v| v.as_str())
-        == Some("yes");
-    if hands_over {
+    if hands_over(device) {
         changed
             .get_mut("boot")
             .and_then(|b| b.as_table_mut())
@@ -148,11 +156,13 @@ pub fn device_for_the_root(device: &toml::Value, mount: &str) -> Result<toml::Va
 }
 
 /// The packed ramdisk holds what its name says: the released tools by their sha256, and the init that starts the
-/// petter by exactly that line and restarts when it ends, or an init that says nothing of it.
+/// petter by exactly that line and restarts when it ends, or an init that says nothing of it. Its init hands over to a
+/// root when `hands_over`, and speaks of no hand-over otherwise.
 pub fn holds_what_its_name_says(
     archive: &[u8],
     line: &[String],
     starts_the_petter: bool,
+    hands_over: bool,
     tools: [(&str, &str); 2],
 ) -> Result<(), String> {
     for (name, sha256) in tools {
@@ -166,7 +176,18 @@ pub fn holds_what_its_name_says(
     }
     let init = file(archive, "init")?.ok_or("the ramdisk holds no /init")?;
     let init = String::from_utf8_lossy(init);
-    let run = format!("( {}; ", line.join(" "));
+    if init.contains(HANDOVER) != hands_over {
+        return Err(match hands_over {
+            true => "the packed /init has no hand-over, though its root is to be entered".into(),
+            false => "the packed /init has a hand-over, though it enters no root".into(),
+        });
+    }
+    // with a hand-over the restart's own line holds the kernel log and the sysrq trigger open from before, so it works
+    // in the root too, and the program is started without them
+    let run = match hands_over {
+        true => format!("{} 8>&- 9>&-; ", line.join(" ")),
+        false => format!("( {}; ", line.join(" ")),
+    };
     let whole = [
         format!(" runs /bin/{PETTER}\n"),
         run,
@@ -360,6 +381,10 @@ on_exit = "restart"
     const INIT: &str = include_str!(
         "../../../research/surya-bare-root-first-boot/2026-12-23-petter-started/init-as-packed.txt"
     );
+    /// The second image's /init as it was packed with the hand-over.
+    const HANDING_INIT: &str = include_str!(
+        "../../../research/surya-bare-root-first-boot/2026-12-23-hand-over-init/init-as-packed.txt"
+    );
     const UNSTARTED_INIT: &str = "#!/bin/busybox sh\nsay \"ready\"\n";
 
     fn archive(init: &str, petter: &str) -> Vec<u8> {
@@ -422,6 +447,17 @@ on_exit = "restart"
         assert!(device_for_the_root(&device(""), "/mm").is_err());
     }
 
+    /// The key that hands over is in what the second image's init is made from, and nowhere in device.toml: the pinned
+    /// reader would refuse it, and the kept small image's init is made from device.toml as it is.
+    #[test]
+    fn the_hand_over_is_in_the_second_images_declaration_alone() {
+        let text = std::fs::read_to_string(crate::reach::base().join("device.toml")).unwrap();
+        let file: toml::Value = toml::from_str(&text).unwrap();
+        assert!(file["boot"].get("hand_over").is_none());
+        let second = device_for_the_root(&file, "/mm").unwrap();
+        assert_eq!(second["boot"]["hand_over"].as_bool(), Some(true));
+    }
+
     #[test]
     fn this_bases_device_toml_starts_the_petter_by_the_one_set_of_values() {
         let text = std::fs::read_to_string(crate::reach::base().join("device.toml")).unwrap();
@@ -435,8 +471,25 @@ on_exit = "restart"
         let (petter, restart2) = (sha256_hex(b"petter"), sha256_hex(b"restart2"));
         let tools = [(PETTER, petter.as_str()), (RESTART2, restart2.as_str())];
         let held = |init: &str, petter: &str, starts| {
-            holds_what_its_name_says(&archive(init, petter), &line, starts, tools)
+            holds_what_its_name_says(&archive(init, petter), &line, starts, false, tools)
         };
+        // an init that hands over, as lpoco-bringup 0.65.0 made surya's second one (captured)
+        let handing = |hands_over| {
+            holds_what_its_name_says(
+                &archive(HANDING_INIT, "petter"),
+                &root_line(&line, "/mm"),
+                true,
+                hands_over,
+                tools,
+            )
+        };
+        handing(true).unwrap();
+        assert!(handing(false).unwrap_err().contains("enters no root"));
+        assert!(
+            holds_what_its_name_says(&archive(INIT, "petter"), &line, true, true, tools)
+                .unwrap_err()
+                .contains("no hand-over")
+        );
         held(INIT, "petter", true).unwrap();
         held(UNSTARTED_INIT, "petter", false).unwrap();
         assert!(held(UNSTARTED_INIT, "petter", true).is_err());

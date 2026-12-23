@@ -1,0 +1,17 @@
+#!/bin/sh
+# the rehearsal's stand-in for fastboot: surya by its serial, another phone in fastboot beside it that is never spoken
+# to, and `boot` of the declared second image only: it starts the machine with surya's kernel and the image's ramdisk.
+echo "fastboot $*" >> "$REH/calls"
+case "$*" in
+  devices) [ -f "$REH/booted" ] || printf 'fcbd04b4\tfastboot\n'; printf 'FA81N1A00790\tfastboot\n' ;;
+  "-s fcbd04b4 boot "*)
+    [ "$(sha256sum < "$4")" = "$(sha256sum < "$PHONE_BOOT")" ] || { echo "FAILED (remote: 'not the declared image')" >&2; exit 1; }
+    : > "$REH/booted"
+    setsid nice -n 40 ionice -c 3 timeout -k 10s 20m "$QEMU" -M virt -accel tcg,thread=multi,tb-size=512 -cpu cortex-a76 -smp 4 -m 3072 -display none -no-reboot -kernel "$KERNEL" -initrd "$REH/ramdisk.vm.gz" \
+      -append "console=ttyAMA0 clk_ignore_unused panic=5 sysctl.kernel.panic_on_rcu_stall=1 ignore_loglevel" \
+      -netdev tap,id=n,ifname=tap0,script=no,downscript=no -device e1000,netdev=n,mac=52:54:00:44:00:01 \
+      -serial file:"$REH/console" -chardev file,id=w,path="$REH/pets" -device pci-serial,chardev=w \
+      > "$REH/qemu.log" 2>&1 < /dev/null &
+    echo $! > "$REH/qemu.pid" ;;
+  *) echo "stand-in fastboot: refused: $*" >&2; exit 1 ;;
+esac

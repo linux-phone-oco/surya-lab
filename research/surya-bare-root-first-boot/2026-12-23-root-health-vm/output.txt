@@ -1,0 +1,53 @@
+lab machine's address after 69.4 s: 172.16.44.2 from 172.16.44.1 lease 43200
+ssh by the key after 70.3 s
+
+## state
+running
+settled after 71.1 s
+
+## failed units
+
+## as packed
+lpoco-health	0.64.2
+/usr/lib/lpoco-health/device:
+base
+
+/usr/lib/lpoco-health/device/base:
+boot-basics.sh
+buttons-rtc-sim.sh
+pon-reason.sh
+power-radios-basics.sh
+sleep-way-back.sh
+# written by devlab from the device's manifest ([health]) - do not edit here
+DEVICE='xiaomi-surya'
+SOUND_CARDS=''
+REMOTEPROCS=''
+KNOWN_WARNINGS='drivers/soc/qcom/rpmh-rsc.c:451 drivers/clk/clk.c:1188 drivers/clk/clk.c:1048'
+KNOWN_FAILED_UNITS=''
+ABSENT='wifi modem bluetooth sensors touchscreen jack'
+GAPS='fingerprint camera-rear camera-front'
+DATA_BUDGET_MB='250'
+SUSPEND_IRQ_MAX=''
+SUSPEND_GUARD=''
+SUSPEND_QUIET=''
+SUSPEND_STOP=''
+SUSPEND_TRACE_DYNDBG=''
+SUSPEND_TRACE_IRQ=''
+AWAKE_GATES=''
+COMPOSED_KERNEL_MARK=''
+TEST_TONE_DBFS='-6'
+TEST_VOLUME='20%'
+PIECE_FILES='/usr/lib/lpoco-health/device/base/boot-basics.sh /usr/lib/lpoco-health/device/base/buttons-rtc-sim.sh /usr/lib/lpoco-health/device/base/pon-reason.sh /usr/lib/lpoco-health/device/base/power-radios-basics.sh /usr/lib/lpoco-health/device/base/sleep-way-back.sh'
+static
+disabled
+disabled
+ls: cannot access '/var/lib/lpoco-health': No such file or directory
+
+## the check
+lpoco-health 20261223-184157: UNHEALTHY: 16 failing of 55 - display-panel/panel-connected (panel: none); display-panel/backlight (brightness none); haptics/vibrator (no force-feedback input device); nfc/nfc-device (no NFC device); usb-otg/usb-role (no USB role switch); deep-sleep/awake-wakelock-held (wake lock lpoco-awake in /sys/power/wake_lock: cat: /sys/power/wake_lock: No such file or directory); deep-sleep/awake-service-active (lpoco-awake: inactive); console/shell-on-console (kernel console 'ttyAMA0', /dev/ttyMSM0 present (a login getty is its own step)); usb/gadget-enumerates (UDC none state unread (configured or suspended: the host enumerated the gadget; not_attached means no cable)); power/pmic-bound (0 SPMI devices, 0 with a driver bound; unbound: *); input/buttons-report (key-capable input devices: none; missing: pm8941_pwrkey pm8941_resin gpio-keys (no key pressed: the report of a press is not proven here)); power/battery-gauge (: capacity unreadable % (0..100), status); power/charger-online (USB supplies with an online flag (online is 1 when plugged in): none); power/thermal-zones (0 zones, each -20..100 C; outside or unreadable: :unreadable); sleep/way-back-ramoops-present (ramoops platform device bound (the region shows in /proc/iomem only as 'reserved'): 0; pstore files now: 0); sleep/way-back-apss-watchdog-by-identity (qcom_wdt (17c10000.watchdog) is /dev/none; found by that, never by number (the PMIC watchdog may be watchdog0)); evidence in /var/lib/lpoco-health/20261223-184157.evidence [conditions: no-network]
+exit 1
+
+## the check can fail: a file system from /dev mounted, then the check again
+lpoco-health 20261223-184206: UNHEALTHY: 17 failing of 55 - display-panel/panel-connected (panel: none); display-panel/backlight (brightness none); haptics/vibrator (no force-feedback input device); nfc/nfc-device (no NFC device); usb-otg/usb-role (no USB role switch); deep-sleep/awake-wakelock-held (wake lock lpoco-awake in /sys/power/wake_lock: cat: /sys/power/wake_lock: No such file or directory); deep-sleep/awake-service-active (lpoco-awake: inactive); console/shell-on-console (kernel console 'ttyAMA0', /dev/ttyMSM0 present (a login getty is its own step)); usb/gadget-enumerates (UDC none state unread (configured or suspended: the host enumerated the gadget; not_attached means no cable)); power/pmic-bound (0 SPMI devices, 0 with a driver bound; unbound: *); storage/storage-untouched (mounted from /dev: /dev/loop0 on /mnt ; swap: none); input/buttons-report (key-capable input devices: none; missing: pm8941_pwrkey pm8941_resin gpio-keys (no key pressed: the report of a press is not proven here)); power/battery-gauge (: capacity unreadable % (0..100), status); power/charger-online (USB supplies with an online flag (online is 1 when plugged in): none); power/thermal-zones (0 zones, each -20..100 C; outside or unreadable: :unreadable); sleep/way-back-ramoops-present (ramoops platform device bound (the region shows in /proc/iomem only as 'reserved'): 0; pstore files now: 0); sleep/way-back-apss-watchdog-by-identity (qcom_wdt (17c10000.watchdog) is /dev/none; found by that, never by number (the PMIC watchdog may be watchdog0)); evidence in /var/lib/lpoco-health/20261223-184206.evidence [conditions: no-network]
+{"at":"2026-12-23T18:42:06Z","boot":"5c624bab-de3e-4e28-b777-0484bb8b94b4","booted":"unknown","component":"storage","detail":"mounted from /dev: /dev/loop0 on /mnt ; swap: none","device":"xiaomi-surya","kernel":"6.12.122+deb13-cloud-arm64","layer":"base","outcome":"fail","run":"20261223-184206","shell":"none","test":"storage-untouched"}
+off after 95.7 s

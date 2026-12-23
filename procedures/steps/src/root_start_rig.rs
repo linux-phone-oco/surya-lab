@@ -450,6 +450,26 @@ impl RootRig for Real {
     }
 }
 
+/// The nice value in a `/proc/PID/stat` line (proc_pid_stat(5): field 19, after the name in its parentheses).
+fn nice_of(stat: &str) -> Option<i32> {
+    let (_, after_the_name) = stat.rsplit_once(')')?;
+    after_the_name.split_whitespace().nth(16)?.parse().ok()
+}
+
+/// The host's lease writes and questions must not wait for the machine's other work: a run started under `nice` is
+/// refused. image-install and ssh inherit this process's value.
+fn runs_at_normal_priority(rig: &dyn RootRig) -> Result<(), String> {
+    let nice = std::fs::read_to_string("/proc/self/stat")
+        .ok()
+        .as_deref()
+        .and_then(nice_of)
+        .ok_or("this run's nice value could not be read")?;
+    rig.say(&format!("  this run's nice value: {nice}"));
+    (nice <= 0).then_some(()).ok_or_else(|| {
+        format!("the run has nice {nice}: start it without nice, the lease's writes must not wait")
+    })
+}
+
 /// The steps of the entry file, and what the run has done so far.
 #[derive(Clone)]
 pub struct RootStart {
@@ -491,8 +511,9 @@ impl RootStart {
 
     pub fn the_lab_machine_is_ready(&self) -> impl FnOnce() -> Result<(), String> {
         let key = self.real.files.key.clone();
-        self.step(move |_, _, tale| {
-            lab_machine_is_ready()
+        self.step(move |rig, _, tale| {
+            runs_at_normal_priority(rig)
+                .and_then(|()| lab_machine_is_ready())
                 .and_then(|()| {
                     // without it the root would only be seen not to answer, after it was entered
                     std::fs::metadata(&key)
@@ -560,6 +581,16 @@ impl RootStart {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_nice_value_is_read_from_the_stat_line() {
+        // /proc/self/stat of `cat`, on the lab machine, 2026-12-23: from its shell, and under `nice -n 40`
+        let shell = "298691 (cat) R 298653 298653 298653 0 -1 4194304 137 0 0 0 0 0 0 0 12 -8 1 0 7622226 7118848 612";
+        let niced = "298692 (cat) R 298653 298653 298653 0 -1 4194304 465 0 0 0 0 0 0 0 39 19 1 0 7622226 7118848 601";
+        assert_eq!(nice_of(shell), Some(-8));
+        assert_eq!(nice_of(niced), Some(19));
+        assert_eq!(nice_of("1 (a) b) S 0"), None);
+    }
 
     #[test]
     fn the_sender_of_the_log_is_not_ended_by_the_hand_over() {

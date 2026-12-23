@@ -1,0 +1,17 @@
+[    1.836680] surya-small: up, kernel 7.1.0-sm7150-calls+
+[    1.963781] surya-small: starting /bin/lpoco-lease-petter
+[    2.231949] lpoco-lease-petter: found the watchdog /dev/watchdog0: watchdog0, driver qcom_wdt, device stand-in, identity not known - opening it
+[    2.236954] lpoco-lease-petter: holding the watchdog /dev/watchdog0
+[    2.238642] lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt stand-in
+[   62.290941] lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt stand-in
+[   63.537369] surya-small: NO UDC after 60 s: the USB controller did not probe
+[   63.605404] surya-small: usb0 is 172.16.44.1
+[   63.631639] surya-small: telnetd on 172.16.44.1:23
+[   63.647969] surya-small: ready
+[   66.296579] lpoco-lease-petter: lease taken at 66 s: held until 179 s
+[   78.309673] lpoco-lease-petter: entered the root: the lease's place is there now, and in the ramdisk while it is there
+[  108.307313] surya-small: switch_root /mm /sbin/init: handing over - udhcpd, telnetd and the shells are ended, /proc, /sys and /dev moved
+[  122.376914] lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt stand-in
+[  141.994897] systemd[1]: Startup finished in 1min 52.908s (kernel) + 28.967s (userspace) = 2min 21.875s.
+[  182.469213] lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt stand-in
+[  220.503636] lpoco-lease-petter: falling back at 220 s: the lease lapsed at 219 s with no renewal

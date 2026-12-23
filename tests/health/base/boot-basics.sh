@@ -1,7 +1,7 @@
 # Read-only checks of the first steps of daily-usable-phone: the kernel runs, the console is active, the USB
-# gadget is enumerated by the host, the PMIC is bound, storage reads. Nothing is changed.
+# gadget is enumerated by the host, the PMIC is bound, no storage is touched. Nothing is changed.
 # Each pass proves "present and answering" only, not that the part works end to end.
-. /usr/lib/lpoco-health/lib.sh
+. "${LPOCO_HEALTH_LIB:-/usr/lib/lpoco-health/lib.sh}"
 k=$(uname -r); up=$(cut -d. -f1 /proc/uptime)
 check linux-runs kernel "$([ -n "$k" ] && [ "${up:-0}" -gt 0 ] && echo true)" "kernel $k, up ${up:-?} s (this check runs in it)"
 con=$(cat /sys/class/tty/console/active 2>/dev/null)
@@ -12,7 +12,13 @@ n=$(ls /sys/bus/spmi/devices 2>/dev/null | wc -l)
 b=$(for x in /sys/bus/spmi/devices/*; do [ -e "$x/driver" ] && echo y; done | wc -l)
 u=$(for x in /sys/bus/spmi/devices/*; do [ -e "$x/driver" ] || echo "${x##*/}"; done | tr '\n' ' ')
 check pmic-bound power "$([ "$n" -gt 0 ] && [ "$b" -gt 0 ] && echo true)" "$n SPMI devices, $b with a driver bound; unbound: ${u:-none}"
-r=$(awk '$2=="/" && $1 ~ /^\/dev\//{print $1" "$4; exit}' /proc/mounts)
-src=${r%% *}; sz=$(blockdev --getsz "$src" 2>/dev/null); mid=$(( ${sz:-0} / 16 ))
-rd=$([ "$mid" -gt 0 ] && dd if="$src" of=/dev/null bs=4k skip=$mid count=16 iflag=direct 2>/dev/null && echo true)
-check storage-readonly storage "$rd" "root ${r:-unknown} (a loop image, not the physical flash): 64 KiB read from its middle, direct, nothing written"
+# the root lives in memory (part no-storage): nothing mounted from a device of /dev, no swap. A file that cannot be read
+# fails: nothing is shown by it. The check leaves with that part, when the root moves to the storage.
+R="${LPOCO_HEALTH_ROOT:-}"
+if [ -r "$R/proc/mounts" ] && [ -r "$R/proc/swaps" ]; then
+	m=$(awk '$1 ~ /^\/dev\//{printf "%s on %s ", $1, $2}' "$R/proc/mounts")
+	s=$(awk 'NR>1{printf "%s ", $1}' "$R/proc/swaps")
+	check storage-untouched storage "$([ -z "$m$s" ] && echo true)" "mounted from /dev: ${m:-none}; swap: ${s:-none}"
+else
+	say storage-untouched storage fail "/proc/mounts or /proc/swaps cannot be read"
+fi
