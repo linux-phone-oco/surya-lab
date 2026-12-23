@@ -2887,10 +2887,10 @@ Needs
 ### surya's fastboot serial in its manifest, read from fastboot
 
 Status
-: open
+: done
 
 Note
-: devlab flash now refuses surya until surya-lab device.toml says [fastboot] serial and writes = true (lab-tools PR 79, decision 2026-11-17-fastboot-by-serial-writes-by-manifest). Next time surya sits in its bootloader, read fastboot devices (likely dc21014b, its soc0 serial 3693150539 in hex - not yet read from fastboot), then add [fastboot] serial and writes = true with the decision that allows flashing surya.
+: Done 2026-12-23: fcbd04b4, in device.toml (research surya-fastboot-serial-read). writes stays off: no decision allows writing over fastboot yet.
 
 Opened
 : 2026-11-17
@@ -3613,10 +3613,10 @@ Rank
 ### The running kernel 29d92793b split into topic branches on its own base, proven by rhizoid assemble --reproduces 29d92793b
 
 Status
-: in-progress
+: done
 
 Note
-: The split is exact: kernel/topics.toml, list running, reproduces 29d92793b (research surya-kernel-topics-equal). Left: Image.gz and the device trees built from the tag int/surya/running/fd78d17954a8/1 with kernel/surya.config, in a window agreed with walleye's lane; then device.toml's pin moves from the commit to the tag. Packing is surya-bare-root-packed.
+: Done 2026-12-23: four topics give 29d92793b's tree (research surya-kernel-topics-equal) and build (surya-kernel-topics-built). device.toml keeps the commit as its pin: the tag is published only with an image that names it, which is surya-bare-root-packed's. Not booted.
 
 About
 : deep-sleep
@@ -3654,10 +3654,10 @@ Status
 : in-progress
 
 Note
-: Copied and checked on the lab machine (research surya-way-back-copied), the reflash written (procedures/way-back-to-the-kept-image.md). Left: the same files on another disk, compared by the SHA256SUMS beside them. The lab machine has one disk, so this copy does not outlive it.
+: Copied and checked on the lab machine (research surya-way-back-copied), the reflash written (procedures/way-back-to-the-kept-image.md). Left: the same files on another disk, compared by the SHA256SUMS beside them. The lab machine has one disk, so this copy does not outlive it. It holds back the first boot and the wipe, not the read-off (surya-read-off-before-the-wipe writes nothing on the phone); after the read-off, its folder goes on the same disk too: the phone's calibration partitions have no other copy. That folder is private: the disk stays with the author.
 
 Waits
-: a disk or USB stick of the author's, 3 GB free, plugged into the lab machine
+: a disk or USB stick of the author's, 8 GB free, plugged into the lab machine
 
 Opened
 : 2026-12-22
@@ -3689,10 +3689,10 @@ Status
 : open
 
 Note
-: The declaring half of step 7 of docs' research surya-on-debian; its table 'What surya asks of osfact' is the case the new shape is tested against. First core, lab/usb-access, lab/health: enough for the first boot; then firmware, sound, modem (the shared qcom/modem-userland), calls, sensors, one part each, carrying what surya-debian-packages-and-files made. Kept off: qbootctl and the zz-qcom-bootimg hook that qcom-phone-utils brings.
+: The declaring half of step 7 of docs' research surya-on-debian. First core, lab/usb-access, lab/health: enough for the first boot; then firmware, sound, modem, calls, sensors, one part each, as rootfs/README.md and debian/README.md say. AGREED WITH OSFACT'S BUILDER, 2026-12-23: [[network]] interface usb0, address 172.16.44.1/24 (osfact writes networkd's file and keeps wait-online off). The lab machine's address from dnsmasq in the part, range 172.16.44.2,172.16.44.2,255.255.255.0: walleye's lab/usb-access carries its own 172.16.43 range, so the shared part must take the device's value, or surya's says its own. services_off = ["qbootctl"]; the boot-image hook is our empty file, mode 0644 (osfact verify --root checks text and, soon, mode). Four packages from forky by name: tqftpserv, rmtfs, iio-sensor-proxy, libssc2; wireless-regdb joins the packages. WHEN osfact-networkmanager-leaves-the-set-interface is released, rootfs/modem's 50-surya-usb0.conf goes: osfact then writes that line itself.
 
 Waits
-: osfact's new shape (docs' item our-tools-refactor-to-the-canon)
+: osfact's landings: 3 (a root made alone), 6 (services_off), the USB piece ([[network]])
 
 Blocked by
 : surya-device-toml-as-walleye,surya-debian-packages-and-files
@@ -3711,7 +3711,7 @@ Status
 : open
 
 Note
-: Step 7 of docs' research surya-on-debian (2026-12-22). core, usb access and health only, no shell. Needs lab-tools' osfact-debian-root-starts-in-a-virtual-machine (docs' backlog); no new boot format is needed. Look whether the small image's ramdisk needs the USB gadget modules (CONFIG_USB_CONFIGFS). The virtual machine shows systemd, the units, the keys, login and the report; not the phone's kernel or firmware. Making the images uses nothing of the writing side.
+: Step 7 of docs' research surya-on-debian (2026-12-22). core, usb access and health only, no shell. What the root must show when it first starts in the virtual machine is debian/first-start.md: read it before the start and mark each line. Needs lab-tools' osfact-debian-root-starts-in-a-virtual-machine (docs' backlog); no new boot format is needed. The kernel to pack: surya-kernel-topics-built; the image that names it publishes its tag. Look whether the small image's ramdisk needs the USB gadget modules (CONFIG_USB_CONFIGFS). The virtual machine does not show the phone's kernel or firmware. Making the images uses nothing of the writing side.
 
 Waits
 : osfact's new shape (docs' item our-tools-refactor-to-the-canon)
@@ -3736,7 +3736,7 @@ Status
 : open
 
 Note
-: Step 9 of docs' research surya-on-debian (2026-12-22). Nothing is written. First fastboot boot of the small image: it answers on USB and shows that surya starts Linux straight from its bootloader (never tried on ours; others report memory starts on this model). Then the Debian root is pushed and entered, and the suite reports. Way back: the power key, then whatever is on the storage; if that is damaged, the reflash of step 1. If the bootloader refuses, say so and take docs' osfact-writes-a-phone-without-slots and the wipe first; osfact-efi-disk-image only if Linux does not start from the boot partition either. The person stays: in November one reboot froze and one trial boot hung.
+: Step 9 of docs' research surya-on-debian. The plan is procedures/first-start-from-memory.md: read it before building the small image. The small image alone first: it shows whether surya starts from memory, and comes back by itself as walleye's do. Then the Debian root is pushed and entered, and the suite reports. If the bootloader refuses, only boot is written, on the author's go, never the wipe first. To build: walleye-petter under a shared name (its owner is walleye's lane; not asked yet), qcom-wdt and the USB gadget modules in the ramdisk. The person stays for the first start; the key is the last resort.
 
 Waits
 : osfact's new shape (docs' item our-tools-refactor-to-the-canon), and the author at hand with surya on USB
@@ -3921,16 +3921,13 @@ Needs
 ### Everything only the phone holds is read off it; and one start from memory of the U-Boot image it already uses
 
 Status
-: open
+: done
 
 Note
-: Step 8 of docs' research surya-on-debian (2026-12-22), which lists them: own-number, saved connections, host keys, the sensor hub's written registry, health reports, journal and pstore, the package and unit lists, the EFI partition's test kernels by hash, the panel's name, the radio addresses; and the partitions persist, modemst1, modemst2, fsg, fsc, dtbo, vbmeta, boot, recovery. Reading only. It goes to the lab machine, mode 600, never into a repository: several of these name the phone or its owner. Also read here: whether the recovery partition still holds the e/OS recovery (off-state-charging used it), and the boot partition's size. THEN, in the same visit: when the boot partition's hash equals the kept U-Boot image's, start that same file from memory (fastboot boot). It adds nothing unknown and writes nothing, and answers whether this phone starts images from memory: the road of every later step. Free of osfact.
+: Done 2026-12-23 with the author: 22 files, nothing unread, every partition equal by sha256 on the phone and here (checked again on the lab machine), boot begins with the kept U-Boot image, panel Huaxing. In ~/.local/share/devlab/xiaomi-surya/read-off/2026-12-23, private. The start of the kept image from memory did not happen and is dropped (decision 2026-12-23-surya-first-start-comes-back); a builder takes it out of the program. Its code, for whoever writes the small image's start: commit 227f2b8, procedures/steps/src/from_memory.rs. The folder still needs a copy on another disk: surya-stock-image-second-copy.
 
 Waits
-: the author at hand and surya on USB
-
-Blocked by
-: surya-stock-image-second-copy
+: the author at hand and surya on USB, running its old system, no other phone plugged in
 
 Opened
 : 2026-12-22
@@ -3953,6 +3950,82 @@ Note
 
 Opened
 : 2026-12-22
+
+Needs
+: build
+
+
+<a id="surya-tables-from-idealkb"></a>
+### idealkb lays its part of tables.toml again: tables.toml leaves own in idealkb.toml
+
+Status
+: done
+
+Note
+: Done 2026-12-23: research surya-tables-laid-by-idealkb says each step for walleye's lane. Left with idealkb's owner: hardware.about inside the marked part refuses a device's parts, and the schema lacks machine.
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Rank
+: 20
+
+
+<a id="surya-small-image-packed"></a>
+### Surya's small image: ramdisk, init and boot image, packed twice equal and started in an emulated machine
+
+Status
+: open
+
+Note
+: What it holds: procedures/small-image.md; how it comes back: procedures/first-start-from-memory.md. No phone. It is the first half of step 9, apart from the Debian root, so it need not wait for surya-bare-root-packed.
+
+Waits
+: osfact's landing 3 (a boot image without a root), and the petter under a shared name
+
+Blocked by
+: surya-kernel-split-into-topics
+
+About
+: surya-bare-root-first-boot
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+
+<a id="surya-debian-root-check-is-shell-logic"></a>
+### debian/in-the-root.sh is a kept check that parses apt and systemctl text in shell and types the parts, packages and snapshot again
+
+Status
+: open
+
+Note
+: sign seen by patrol (drift round 2026-12-23, practice 21: a kept check is no one-off, logic is Rust; look-around-first 'Ask the model'): debian/in-the-root.sh:42-43 derives which packages came from forky out of apt-cache policy text by awk and compares a typed list; :68 reads systemctl list-unit-files by awk; :46 'for part in sound calls modem sensors way-back' and the package list :32-34 are typed again from rootfs/README.md's table; the snapshot 20261218T000000Z stands at debian/in-the-root.sh:11 and debian/in-the-container.sh:7, the amd64 digest at debian/build-packages.sh:8 and debian/check.sh:9 (#507, #513, #519). Also procedures/steps/src/visit.rs:249-277: a test reads device.toml as text (text.find, starts_with) where the same file reads it through dev()/proc() (#515, #518). surya-osfact-parts waits on osfact's new shape; no gap was raised for the check itself. Next step: the lane says what of the check moves to osfact's Debian model or a Rust test, and names each fact once.
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+
+<a id="surya-agents-owner-line-names-the-old-title"></a>
+### AGENTS.md's Owner line names surya-coordinator while the lane coordinator lands as lane-coordinator--surya--owner; line 43 still offers landit
+
+Status
+: open
+
+Note
+: sign seen by patrol (drift round 2026-12-23): AGENTS.md:3 '**Owner**: `surya-coordinator`' - none of the day's 25 landings carries that name (16 lane-coordinator--surya--owner, 5 steward, 1 orchestrator, 3 unknown on pin bumps), so who-lands counts every landing as another role's; AGENTS.md:43 'land with `land` (or `landit`)' names a retired route (route-check: landit - instead: a commit and land; the line dates from 2026-11-17). Walleye closed the same sign on 2026-12-22 (walleye-agents-owner-line-names-the-old-title). Next step: the owner line names the title the coordinator signs with; drop landit.
+
+Opened
+: 2026-12-23
 
 Needs
 : build
