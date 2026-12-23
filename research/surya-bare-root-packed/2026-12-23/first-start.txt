@@ -1,0 +1,190 @@
+lab machine's address after 23.3 s: 172.16.44.2 from 172.16.44.1 lease 43200
+ssh by the key after 30.7 s
+
+## system state
+running
+settled after 31.7 s
+Startup finished in 3.789s (kernel) + 21.663s (userspace) = 25.453s 
+graphical.target reached after 21.654s in userspace.
+console=ttyAMA0 net.ifnames=0 loglevel=4
+6.12.122+deb13-cloud-arm64
+
+## failed units
+
+## host keys
+-rw------- 1 root root  505 2026-12-23 10:40:02.304000000 +0000 /etc/ssh/ssh_host_ecdsa_key
+-rw------- 1 root root  411 2026-12-23 10:40:02.336000000 +0000 /etc/ssh/ssh_host_ed25519_key
+-rw------- 1 root root 2602 2026-12-23 10:40:02.252000000 +0000 /etc/ssh/ssh_host_rsa_key
+256 SHA256:D44DOHxk8PONcO2VUvvWJwTgtroLkKjs7aDb7xC4Gto root@localhost (ED25519)
+2026-12-23T10:40:09+00:00
+ssh.service              loaded active   running   OpenBSD Secure Shell server
+sshd-keygen.service      loaded active   exited    Generate sshd host keys on first boot
+sshd@sshd-keygen.service loaded inactive dead      OpenBSD Secure Shell server per-connection daemon
+sshd-unix-local.socket   loaded active   listening OpenSSH Server Socket (systemd-ssh-generator, AF_UNIX Local)
+[   13.507227] localhost systemd[1]: Listening on sshd-unix-local.socket - OpenSSH Server Socket (systemd-ssh-generator, AF_UNIX Local).
+[   13.623733] localhost systemd[1]: Starting sshd-keygen.service - Generate sshd host keys on first boot...
+[   24.199526] localhost ssh-keygen[286]: ssh-keygen: generating new host keys: RSA ECDSA ED25519
+[   24.249706] localhost systemd[1]: Finished sshd-keygen.service - Generate sshd host keys on first boot.
+[   24.302298] localhost systemd[1]: Starting ssh.service - OpenBSD Secure Shell server...
+[   25.415133] localhost sshd[336]: Server listening on 0.0.0.0 port 22.
+[   25.419666] localhost sshd[336]: Server listening on :: port 22.
+[   25.434429] localhost systemd[1]: Started ssh.service - OpenBSD Secure Shell server.
+
+## machine id
+9646989064bc4446a62b31e13ec646db
+
+## password login
+root@172.16.44.1: Permission denied (publickey,password).
+no account has a password
+permitrootlogin without-password
+passwordauthentication yes
+
+## units
+dnsmasq: loaded active running enabled 
+systemd-networkd: loaded active running enabled 
+systemd-networkd-wait-online: masked inactive dead masked 
+NetworkManager: not-found inactive dead  
+ModemManager: not-found inactive dead  
+qbootctl: not-found inactive dead  
+surya-call-uplink: not-found inactive dead  
+surya-audio-heal: not-found inactive dead  
+
+## enabled
+dnsmasq.service e2scrub_reap.service getty@.service ssh.service sshd-keygen.service systemd-network-generator.service systemd-networkd.service systemd-pstore.service systemd-networkd.socket remote-fs.target apt-daily-upgrade.timer apt-daily.timer dpkg-db-backup.timer e2scrub_all.timer fstrim.timer 
+
+## the cable
+  1 lo   loopback carrier  unmanaged
+  2 usb0 ether    routable configured
+Failed to connect to system bus: No such file or directory
+active
+1798065599 02:73:1e:8b:f8:9e 172.16.44.2 * 01:02:73:1e:8b:f8:9e
+[   10.188818] localhost systemd[1]: Listening on systemd-networkd.socket - Network Service Netlink Socket.
+[   12.270772] localhost systemd[1]: Starting systemd-networkd.service - Network Configuration...
+[   13.447252] localhost systemd-networkd[264]: lo: Link UP
+[   13.447419] localhost systemd-networkd[264]: lo: Gained carrier
+[   13.474507] localhost systemd-networkd[264]: sysctl monitor disabled, as BPF support is not available.
+[   13.504846] localhost kernel: virtio_net virtio1 usb0: renamed from eth0
+[   13.537731] localhost systemd-networkd[264]: eth0: Interface name change detected, renamed to usb0.
+[   13.653983] localhost systemd[1]: Started systemd-networkd.service - Network Configuration.
+[   13.674065] localhost systemd[1]: Reached target network-online.target - Network is Online.
+[   13.714632] localhost systemd[1]: Starting dnsmasq.service - dnsmasq - A lightweight DHCP and caching DNS server...
+[   13.874499] localhost systemd[1]: Starting systemd-networkd-persistent-storage.service - Enable Persistent Storage in systemd-networkd...
+[   15.138839] localhost systemd[1]: Finished systemd-networkd-persistent-storage.service - Enable Persistent Storage in systemd-networkd.
+[   15.559177] localhost dnsmasq[301]: started, version 2.91 DNS disabled
+[   15.565579] localhost dnsmasq[301]: compile time options: IPv6 GNU-getopt DBus no-UBus i18n IDN2 DHCP DHCPv6 no-Lua TFTP conntrack ipset nftset auth DNSSEC loop-detect inotify dumpfile
+[   15.566265] localhost dnsmasq[301]: warning: interface usb0 does not currently exist
+[   15.569603] localhost dnsmasq-dhcp[301]: DHCP, IP range 172.16.44.2 -- 172.16.44.2, lease time 12h
+[   16.935456] localhost systemd[1]: Started dnsmasq.service - dnsmasq - A lightweight DHCP and caching DNS server.
+[   17.654868] localhost systemd-networkd[264]: usb0: Configuring with /etc/systemd/network/50-usb0.network.
+[   17.705570] localhost dnsmasq-dhcp[301]: DHCP packet received on usb0 which has no address
+[   17.716457] localhost dnsmasq-dhcp[301]: DHCP packet received on usb0 which has no address
+[   17.718249] localhost dnsmasq-dhcp[301]: DHCP packet received on usb0 which has no address
+[   17.718739] localhost dnsmasq-dhcp[301]: DHCP packet received on usb0 which has no address
+[   17.740114] localhost systemd-networkd[264]: usb0: Link UP
+[   17.731894] localhost dnsmasq-dhcp[301]: DHCP packet received on usb0 which has no address
+
+## way back
+kernel.panic = 5
+kernel.panic_on_rcu_stall = 1
+
+## boot partition
+0
+total 8
+drwxr-xr-x 2 root root 4096 Jan  1  2026 .
+drwxr-xr-x 4 root root 4096 Jan  1  2026 ..
+dpkg-query: no packages found matching qcom-phone-utils
+dpkg-query: no packages found matching mkbootimg
+dpkg-query: no packages found matching qrtr-tools
+dpkg-query: no packages found matching network-manager
+124
+kernel 29d92793b81fd563a875ab6d36c27cf0b852155f
+part core unproven
+part lab/usb-access unproven
+part way-back unproven
+
+## sources
+deb http://deb.debian.org/debian trixie main non-free-firmware
+deb http://deb.debian.org/debian trixie-updates main non-free-firmware
+deb http://security.debian.org/debian-security trixie-security main non-free-firmware
+cat: /etc/resolv.conf: No such file or directory
+
+## slowest
+10.625s sshd-keygen.service
+ 8.436s dev-vda.device
+ 4.885s getty-static.service
+ 3.562s systemd-udev-trigger.service
+ 3.220s dnsmasq.service
+ 2.603s systemd-journald.service
+ 2.192s dev-hugepages.mount
+ 2.188s dev-mqueue.mount
+     15 DHCP packet received on usb0 which has no address
+     14 pam_env(sshd:session): Unable to open env file: /etc/default/locale
+      1 warning: interface usb0 does not currently exist
+      1 pci-host-generic 4010000000.pcie: Memory resource size exceeds max for 32 bits
+      1 Starting of proc-sys-fs-binfmt_misc.automount - Arbitrary Executable File Formats File System Automount Point unsupported.
+      1 Failed to find module 'autofs4'
+
+## keys and id
+9646989064bc4446a62b31e13ec646db
+256 SHA256:D44DOHxk8PONcO2VUvvWJwTgtroLkKjs7aDb7xC4Gto root@localhost (ED25519)
+2026-12-23 10:40:02.336000000 +0000 /etc/ssh/ssh_host_ed25519_key
+ActiveState=active
+ConditionResult=yes
+
+## health, put in by hand
+Preparing to unpack .../lpoco-health_0.62.10_arm64.deb ...
+Unpacking lpoco-health (0.62.10) ...
+Setting up lpoco-health (0.62.10) ...
+disabled
+Created symlink '/etc/systemd/system/timers.target.wants/lpoco-health.timer' → '/usr/lib/systemd/system/lpoco-health.timer'.
+Job for lpoco-health.service failed because the control process exited with error code.
+See "systemctl status lpoco-health.service" and "journalctl -xeu lpoco-health.service" for details.
+Result=exit-code
+total 48
+drwxr-xr-x  4 root root  4096 Dec 23 10:40 .
+drwxr-xr-x 11 root root  4096 Dec 23 10:40 ..
+drwxr-xr-x  2 root root  4096 Dec 23 10:40 20261223-104044.evidence
+-rw-r--r--  1 root root 29094 Dec 23 10:40 20261223-104044.jsonl
+lrwxrwxrwx  1 root root    21 Dec 23 10:40 latest.jsonl -> 20261223-104044.jsonl
+drwxr-xr-x  2 root root  4096 Dec 23 10:40 once
+82 latest.jsonl
+     35 "outcome":"fail"
+     30 "outcome":"pass"
+     17 "outcome":"skip"
+{"at":"2026-12-23T10:40:44Z","boot":"1402284b-52f8-4a2e-a9f9-fd85bf2ea862","booted":"unknown","component":"kernel","detail":"the system is 0 GB on a partition of 0 GB","device":"xiaomi-surya","kernel":"6.12.122+deb13-cloud-arm64","layer":"base","outcome":"pass","run":"20261223-104044","shell":"none"
+{"at":"2026-12-23T10:40:44Z","boot":"1402284b-52f8-4a2e-a9f9-fd85bf2ea862","booted":"unknown","component":"audio-speaker","detail":"adsp: not found","device":"xiaomi-sury
+{"at":"2026-12-23T10:40:44Z","boot":"1402284b-52f8-4a2e-a9f9-fd85bf2ea862","booted":"unknown","component":"kernel","detail":"cdsp: not found","device":"xiaomi-surya","ker
+{"at":"2026-12-23T10:40:44Z","boot":"1402284b-52f8-4a2e-a9f9-fd85bf2ea862","booted":"unknown","component":"modem-data","detail":"modem: not found","device":"xiaomi-surya"
+{"at":"2026-12-23T10:40:44Z","boot":"1402284b-52f8-4a2e-a9f9-fd85bf2ea862","booted":"unknown","component":"audio-speaker","detail":"'POCO X3' in /proc/asound/cards:  card
+{"at":"2026-12-23T10:40:44Z","boot":"1402284b-52f8-4a2e-a9f9-fd85bf2ea862","booted":"unknown","component":"wifi","detail":"interface none","device":"xiaomi-surya","kernel
+{"at":"2026-12-23T10:40:44Z","boot":"1402284b-52f8-4a2e-a9f9-fd85bf2ea862","booted":"unknown","component":"bluetooth","detail":"","device":"xiaomi-surya","kernel":"6.12.1
+{"at":"2026-12-23T10:40:44Z","boot":"1402284b-52f8-4a2e-a9f9-fd85bf2ea862","booted":"unknown","component":"display-panel","detail":"panel: none","device":"xiaomi-surya","
+{"at":"2026-12-23T10:40:44Z","boot":"1402284b-52f8-4a2e-a9f9-fd85bf2ea862","booted":"unknown","component":"display-panel","detail":"brightness none","device":"xiaomi-sury
+{"at":"2026-12-23T10:40:44Z","boot":"1402284b-52f8-4a2e-a9f9-fd85bf2ea862","booted":"unknown","component":"touchscreen","detail":"no touch input device","device":"xiaomi-
+{"at":"2026-12-23T10:40:44Z","boot":"1402284b-52f8-4a2e-a9f9-fd85bf2ea862","booted":"unknown","component":"haptics","detail":"no force-feedback input device","device":"xi
+{"at":"2026-12-23T10:40:44Z","boot":"1402284b-52f8-4a2e-a9f9-fd85bf2ea862","booted":"unknown","component":"nfc","detail":"no NFC device","device":"xiaomi-surya","kernel":
+{"at":"2026-12-23T10:40:44Z","boot":"1402284b-52f8-4a2e-a9f9-fd85bf2ea862","booted":"unknown","component":"usb-otg","detail":"no USB role switch","device":"xiaomi-surya",
+{"at":"2026-12-23T10:40:44Z","boot":"1402284b-52f8-4a2e-a9f9-fd85bf2ea862","booted":"unknown","component":"audio-headphone","detail":"headset jack detectors: 0 (sound thr
+{"at":"2026-12-23T10:40:44Z","boot":"1402284b-52f8-4a2e-a9f9-fd85bf2ea862","booted":"unknown","component":"fingerprint","detail":"fingerprint reader devices: 0","device":
+{"at":"2026-12-23T10:40:44Z","boot":"1402284b-52f8-4a2e-a9f9-fd85bf2ea862","booted":"unknown","component":"camera-rear","detail":"image sensors bound: 0","device":"xiaomi
+{"at":"2026-12-23T10:40:44Z","boot":"1402284b-52f8-4a2e-a9f9-fd85bf2ea862","booted":"unknown","component":"camera-front","detail":"image sensors bound: 0","device":"xiaom
+{"at":"2026-12-23T10:40:44Z","boot":"1402284b-52f8-4a2e-a9f9-fd85bf2ea862","booted":"unknown","component":"sensors","detail":"IIO sensors: 0 (voltage meters not counted);
+{"at":"2026-12-23T10:40:44Z","boot":"1402284b-52f8-4a2e-a9f9-fd85bf2ea862","booted":"unknown","component":"sensors","detail":"no proximity sensor exposed (iio-sensor-prox
+{"at":"2026-12-23T10:40:44Z","boot":"1402284b-52f8-4a2e-a9f9-fd85bf2ea862","booted":"unknown","component":"deep-sleep","detail":"wake lock lpoco-awake in /sys/power/wake_
+{"at":"2026-12-23T10:40:44Z","boot":"1402284b-52f8-4a2e-a9f9-fd85bf2ea862","booted":"unknown","component":"deep-sleep","detail":"lpoco-awake: inactive","device":"xiaomi-s
+{"at":"2026-12-23T10:40:44Z","boot":"1402284b-52f8-4a2e-a9f9-fd85bf2ea862","booted":"unknown","component":"audio-speaker","detail":"/","device":"xiaomi-surya","kernel":"6
+{"at":"2026-12-23T10:40:44Z","boot":"1402284b-52f8-4a2e-a9f9-fd85bf2ea862","booted":"unknown","component":"console","detail":"kernel console 'ttyAMA0', /dev/ttyMSM0 prese
+{"at":"2026-12-23T10:40:44Z","boot":"1402284b-52f8-4a2e-a9f9-fd85bf2ea862","booted":"unknown","component":"usb","detail":"UDC none state unread (configured or suspended: 
+{"at":"2026-12-23T10:40:44Z","boot":"1402284b-52f8-4a2e-a9f9-fd85bf2ea862","booted":"unknown","component":"power","detail":"0 SPMI devices, 0 with a driver bound; unbound
+{"at":"2026-12-23T10:40:44Z","boot":"1402284b-52f8-4a2e-a9f9-fd85bf2ea862","booted":"unknown","component":"bluetooth","detail":"","device":"xiaomi-surya","kernel":"6.12.1
+{"at":"2026-12-23T10:40:44Z","boot":"1402284b-52f8-4a2e-a9f9-fd85bf2ea862","booted":"unknown","component":"bluetooth","detail":"88c000.serial power/wakeup: unread (the wa
+{"at":"2026-12-23T10:40:44Z","boot":"1402284b-52f8-4a2e-a9f9-fd85bf2ea862","booted":"unknown","component":"input","detail":"key-capable input devices: none; missing: pm89
+{"at":"2026-12-23T10:40:44Z","boot":"1402284b-52f8-4a2e-a9f9-fd85bf2ea862","booted":"unknown","component":"modem-sim","detail":"modem state unknown with a SIM present","d
+{"at":"2026-12-23T10:40:44Z","boot":"1402284b-52f8-4a2e-a9f9-fd85bf2ea862","booted":"unknown","component":"modem-calls","detail":"the DSP's voice path is missing (is q6vo
+{"at":"2026-12-23T10:40:44Z","boot":"1402284b-52f8-4a2e-a9f9-fd85bf2ea862","booted":"unknown","component":"audio-mic","detail":"no microphone route: the codec's TX contro
+{"at":"2026-12-23T10:40:44Z","boot":"1402284b-52f8-4a2e-a9f9-fd85bf2ea862","booted":"unknown","component":"power","detail":": capacity unreadable % (0..100), status","dev
+{"at":"2026-12-23T10:40:44Z","boot":"1402284b-52f8-4a2e-a9f9-fd85bf2ea862","booted":"unknown","component":"power","detail":"USB supplies with an online flag (online is 1 
+{"at":"2026-12-23T10:40:44Z","boot":"1402284b-52f8-4a2e-a9f9-fd85bf2ea862","booted":"unknown","component":"power","detail":"0 zones, each -20..100 C; outside or unreadabl
+{"at":"2026-12-23T10:40:44Z","boot":"1402284b-52f8-4a2e-a9f9-fd85bf2ea862","booted":"unknown","component":"sleep","detail":"ramoops platform device bound (the region show
+{"at":"2026-12-23T10:40:44Z","boot":"1402284b-52f8-4a2e-a9f9-fd85bf2ea862","booted":"unknown","component":"sleep","detail":"qcom_wdt (17c10000.watchdog) is /dev/none; way
+off after 87.6 s

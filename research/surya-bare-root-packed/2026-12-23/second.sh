@@ -1,0 +1,6 @@
+# The second start of the same disk.
+. "$V/s/after.sh"
+say "state"; timeout 400 ssh $O root@172.16.44.1 'systemctl is-system-running --wait'; g 'systemctl --failed --no-legend --plain | cut -d" " -f1 | tr "\n" " "; echo; systemctl is-active dnsmasq ssh systemd-networkd | tr "\n" " "; echo; networkctl --no-pager --no-legend list usb0'
+say "health reports"; g 'n=0; while [ $n -lt 40 ] && [ $(ls /var/lib/lpoco-health/2*.jsonl | wc -l) -lt 2 ]; do sleep 5; n=$((n+1)); done; cut -d. -f1 /proc/uptime; ls -la --time-style=full-iso /var/lib/lpoco-health; journalctl --list-boots --no-pager | tail -n 3'
+say "health: what fails"; g 'cd /var/lib/lpoco-health; f=$(ls *.jsonl | head -n 1); for o in pass fail skip; do printf "%s %s\n" $o $(grep -c "\"outcome\":\"$o\"" $f); done; grep "\"outcome\":\"fail\"" $f | sed "s/.*\"component\":\"\([^\"]*\)\",\"detail\":\"\([^\"]\{0,90\}\).*/\1: \2/"; grep -c "\"detail\"" $f; grep -o "\"test\":\"[a-z-]*\",\"outcome\":\"[a-z]*\"" $f | head -3; systemctl --failed --no-legend --plain | cut -d" " -f1'
+say "after the timer's run"; g 'sleep 20; systemctl show lpoco-health -p Result -p ActiveState; systemctl is-system-running; systemctl --failed --no-legend --plain | cut -d" " -f1'

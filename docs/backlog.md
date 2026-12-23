@@ -3693,6 +3693,8 @@ Note
 
 2026-12-23, DECLARED AND A TRIAL ROOT PACKED (procedures/pack-root.rs, osfact 0.54.0): parts core, way-back, lab/usb-access in the composition; parts/lab/health.toml written and held equal, out of the composition. The trial is NOT for the phone: it has no health check. LEFT, when docs lpoco-health-release-carries-arm64-debs and osfact-takes-a-package-the-lab-keeps-to-itself are there: take that osfact release on purpose (device.toml [procedures.surya-pack-root]), name the .deb by [package_files] with may_be_passed_on = true, add the runner to lab/health (needs health/suite, lab-tools' parts/ as --commons), health into the composition, pack twice, start in the virtual machine again, and only then a root for the phone. After that the parts sound, modem, calls, sensors.
 
+The trial root started in a virtual machine 2026-12-23 (research surya-first-root-starts). parts/core.toml names udev because osfact's distributions/debian 0.54.0 has none: take it out when osfact's Debian carries it.
+
 Waits
 : osfact's landings: 6 (services_off), the USB piece ([[network]]), the host keys, and osfact-takes-a-package-the-lab-keeps-to-itself for the parts with our own packages
 
@@ -3714,6 +3716,8 @@ Status
 
 Note
 : Step 7 of docs' research surya-on-debian (2026-12-22). core, usb access and health only, no shell. What the root must show when it first starts in the virtual machine is debian/first-start.md: read it before the start and mark each line. Needs lab-tools' osfact-debian-root-starts-in-a-virtual-machine (docs' backlog); no new boot format is needed. The kernel to pack: surya-kernel-topics-built; the image that names it publishes its tag. Look whether the small image's ramdisk needs the USB gadget modules (CONFIG_USB_CONFIGFS). The virtual machine does not show the phone's kernel or firmware. Making the images uses nothing of the writing side.
+
+2026-12-23, HALF DONE: the root side, as a TRIAL not for the phone (core, way-back, lab/usb-access; no health check): `rust-script --force procedures/pack-root.rs` packs it twice equal and keeps it in ~/.local/share/devlab/xiaomi-surya/root/VERSION/; started in a virtual machine, research surya-first-root-starts. Left: the root for the phone (health in it: item surya-osfact-parts), the boot image (after surya's small image has started on the phone), and entering the root as something to start.
 
 Waits
 : osfact's new shape (docs' item our-tools-refactor-to-the-canon)

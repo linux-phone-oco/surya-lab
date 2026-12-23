@@ -40,6 +40,20 @@ services is tested there), and `qcom-modem-setup` (waits 45 s for a modem). `rmt
 
 ## Seen so far
 
+### The lab's own trial root (2026-12-23)
+
+Packed by `procedures/pack-root.rs` from `parts/`: core, way-back, lab/usb-access - **a trial, not for the phone**, which
+carries the health check from its start. Line by line in research
+`surya-bare-root-packed/2026-12-23`. It came up `running` with no failed unit, its keys and machine id were made at the
+first start and kept at the second, two copies side by side differed, the key let in and a password did not, `usb0` was
+172.16.44.1 and the lab machine had its address 23 s after power-on (17 s at the second start), the way-back settings
+held, nothing could write the boot partition. Not in this root, so not asked: our units, `q6voiced`, the sensor copy,
+NetworkManager, the empty `zz-qcom-bootimg`. The health report came from the package and the lab's files put in by hand
+after the start, and does **not** hold: 35 of 82 say `fail` for hardware the machine has not, and the service ends
+failed. The root needed `udev` named: osfact's Debian does not carry it.
+
+### The trial roots of osfact's builder
+
 Twice on 2026-12-23, roots osfact packed from trial parts carrying our files (docs research
 `debian-root-first-start-in-a-virtual-machine`). In the second, the whole root with our two packages, every line of this page held but one, and of the
 two lists below too: the health report says `fail` for hardware the machine has not (docs item
