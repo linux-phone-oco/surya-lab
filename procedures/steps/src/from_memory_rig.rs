@@ -3,8 +3,8 @@
 //! `lpoco lab`. What is decided with what they say is in from_memory.rs. Values come from device.toml.
 
 use crate::from_memory::{
-    battery_allows, first_start, phone_is_this, second_start, to_bootloader, Facts, Lease, Rig,
-    Verdict,
+    battery_allows, first_start, getvar_answer, phone_is_this, second_start, to_bootloader, Answer,
+    Facts, Lease, Rig, Verdict,
 };
 use crate::keep::Folder;
 use crate::reach::{base, declared_path, home, run, Lab, Phone, Said};
@@ -361,8 +361,13 @@ impl Rig for Bench {
         cmd.args(["30", "fastboot", "devices"]);
         Ok(in_fastboot(&run(cmd, "")?.out))
     }
-    fn getvar(&self, name: &str) -> Result<String, String> {
-        lab_fastboot("90", &["getvar", name]).map(|said| said.trim().to_string())
+    /// Standard output alone is the value: a warning on the other stream is no part of it.
+    fn getvar(&self, name: &str) -> Result<Answer, String> {
+        let mut cmd = Command::new("timeout");
+        cmd.args(["90", "lpoco", "lab", "fastboot", "getvar", name])
+            .current_dir(base());
+        let said = run(cmd, "")?;
+        getvar_answer(said.ok, &said.out, &format!("{}{}", said.out, said.err))
     }
     fn boot(&self) -> Result<String, String> {
         let image = self.facts.image.to_str().ok_or("the image's path")?;

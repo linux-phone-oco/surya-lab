@@ -24,6 +24,9 @@ const GUARDED_LINE: &str =
 const UNGUARDED_LINE: &str = "[    4.000000] lpoco-lease-petter: UNGUARDED: no watchdog at /dev/watchdog0: there is no such device - no watchdog guards the boot and the lease is not read: it ends at the window unless a watchdog is taken first; asked again every beat";
 
 const SURYA: &str = "fcbd04b4";
+// fastboot's words for a variable its bootloader does not have, as `lpoco lab fastboot getvar` passes them on
+// (lab-tools devlab/src/fastboot.rs): no capture of surya's own exists
+const UNKNOWN_VARIABLE: &str = "fastboot getvar x said: getvar:x FAILED (remote: 'GetVar Variable Not found')\nFinished. Total time: 0.001s";
 const WALLEYE: &str = "FA81N1A00790";
 const RELEASE: &str = "7.1.0-sm7150-calls+";
 
@@ -108,6 +111,13 @@ struct Course {
     old_oops: bool,
     /// what the bootloader says of `battery-soc-ok`
     battery: Option<&'static str>,
+    /// none: the bootloader does not know the variable
+    serialno: Option<&'static str>,
+    product_unknown: bool,
+    /// the variable at which the phone is gone
+    gone_at: Option<&'static str>,
+    /// how many of the first answers of a fresh shell are lost
+    first_words_lost: u32,
 }
 
 fn accepted() -> Course {
@@ -130,6 +140,10 @@ fn accepted() -> Course {
         old_oops: false,
         comes_again: false,
         battery: Some("yes"),
+        serialno: Some(SURYA),
+        product_unknown: false,
+        gone_at: None,
+        first_words_lost: 0,
     }
 }
 
@@ -148,6 +162,7 @@ struct State {
     image_ran: bool,
     marks: String,
     booted: u32,
+    first_words_lost: u32,
     last_up: u64,
     came_again: bool,
     holds: u32,
@@ -170,6 +185,7 @@ impl Stand {
                 holding: false,
                 image_ran: false,
                 booted: 0,
+                first_words_lost: 0,
                 last_up: 0,
                 came_again: false,
                 holds: 0,
@@ -290,15 +306,20 @@ impl Rig for Stand {
             .map(|s| s.to_string())
             .collect())
     }
-    fn getvar(&self, name: &str) -> Result<String, String> {
-        match name {
-            "product" => Ok(self.course.product.into()),
-            "serialno" => Ok(SURYA.into()),
-            "battery-soc-ok" => match self.course.battery {
-                Some(said) => Ok(said.into()),
-                None => Err("FAILED (remote: 'GetVar Variable Not found')".into()),
-            },
-            other => Err(format!("no variable {other}")),
+    fn getvar(&self, name: &str) -> Result<Answer, String> {
+        // through the real reading of `lpoco lab`'s answer, as each would come
+        if self.course.gone_at == Some(name) {
+            return getvar_answer(false, "", "< waiting for fcbd04b4 >");
+        }
+        let value = match name {
+            "product" => (!self.course.product_unknown).then_some(self.course.product),
+            "serialno" => self.course.serialno,
+            "battery-soc-ok" => self.course.battery,
+            other => return Err(format!("no variable {other}")),
+        };
+        match value {
+            Some(value) => getvar_answer(true, value, value),
+            None => getvar_answer(false, "", UNKNOWN_VARIABLE),
         }
     }
     fn boot(&self) -> Result<String, String> {
@@ -348,6 +369,10 @@ impl Rig for Stand {
             return Err("the shell closed the connection".into());
         }
         let up = s.clock - since;
+        if command == WHO && s.first_words_lost < self.course.first_words_lost {
+            s.first_words_lost += 1;
+            return Ok(String::new());
+        }
         Ok(if command == WHO {
             format!(
                 "@name={}\n@release={RELEASE}\n@uptime={up}\n",
@@ -480,18 +505,102 @@ fn accepted_both_starts_pass_and_nobody_is_asked() {
 
 #[test]
 fn a_battery_the_bootloader_calls_too_low_starts_nothing() {
-    let low = Stand::new(Course {
-        battery: Some("no"),
+    for said in ["no", " No "] {
+        let low = Stand::new(Course {
+            battery: Some(said),
+            ..accepted()
+        });
+        assert!(battery_allows(&low).unwrap_err().contains("charge"));
+    }
+    // only that "no" stops: an unknown variable, an empty or an odd answer do not
+    for battery in [None, Some(""), Some("yes"), Some("3.9V")] {
+        let stand = Stand::new(Course {
+            battery,
+            ..accepted()
+        });
+        battery_allows(&stand).unwrap();
+    }
+}
+
+#[test]
+fn the_serial_the_bootloader_says_stops_the_run_only_when_it_is_another_ones() {
+    for serialno in [Some("FCBD04B4"), Some(" fcbd04b4 "), Some(""), None] {
+        let stand = Stand::new(Course {
+            serialno,
+            ..accepted()
+        });
+        phone_is_this(&stand, &facts()).unwrap();
+    }
+    let stand = Stand::new(Course {
+        serialno: Some(WALLEYE),
         ..accepted()
     });
-    assert!(battery_allows(&low).unwrap_err().contains("charge"));
-    // a bootloader that does not say does not stop the run
-    let silent = Stand::new(Course {
-        battery: None,
+    let why = phone_is_this(&stand, &facts()).unwrap_err();
+    assert!(why.contains("says serialno \"FA81N1A00790\""), "{why}");
+}
+
+#[test]
+fn the_product_must_be_said_and_be_surya() {
+    for (product, silent) in [
+        ("walleye", false),
+        ("Surya", false),
+        ("", false),
+        ("surya", true),
+    ] {
+        let stand = Stand::new(Course {
+            product,
+            product_unknown: silent,
+            ..accepted()
+        });
+        let why = phone_is_this(&stand, &facts()).unwrap_err();
+        assert!(why.contains("nothing is started"), "{why}");
+    }
+}
+
+#[test]
+fn a_phone_that_stops_answering_is_not_taken_for_a_bootloader_that_says_nothing() {
+    for name in ["product", "serialno", "battery-soc-ok"] {
+        let stand = Stand::new(Course {
+            gone_at: Some(name),
+            ..accepted()
+        });
+        let why = phone_is_this(&stand, &facts())
+            .and_then(|()| battery_allows(&stand))
+            .unwrap_err();
+        assert!(why.contains("the phone did not answer"), "{name}: {why}");
+    }
+    // the bootloader's own FAILED is an answer
+    assert!(matches!(
+        getvar_answer(false, "", UNKNOWN_VARIABLE),
+        Ok(Answer::NotSaid(_))
+    ));
+    // fastboot says `Finished.` after a transfer that failed too: that line makes nothing an answer
+    for words in [
+        "< waiting for fcbd04b4 >",
+        "getvar:serialno FAILED (Status read failed (No such device))\nFinished. Total time: 0.001s",
+        "FAILED (Write to device failed (No such device))\nFinished. Total time: 0.001s",
+        "Finished. Total time: 0.001s",
+        "",
+    ] {
+        assert!(getvar_answer(false, "", words).is_err(), "{words}");
+    }
+}
+
+#[test]
+fn one_lost_answer_of_a_fresh_shell_is_no_unseen_start() {
+    let (_, verdict) = first(Course {
+        first_words_lost: 2,
         ..accepted()
     });
-    battery_allows(&silent).unwrap();
-    battery_allows(&Stand::new(accepted())).unwrap();
+    assert!(
+        matches!(verdict, Ok(Verdict::Started { .. })),
+        "{verdict:?}"
+    );
+    let (_, verdict) = first(Course {
+        first_words_lost: 3,
+        ..accepted()
+    });
+    assert!(matches!(verdict, Ok(Verdict::NotSeen(_))), "{verdict:?}");
 }
 
 /// Seen on the emulated machine, which boots the same image again: the new boot answered before three probes of the

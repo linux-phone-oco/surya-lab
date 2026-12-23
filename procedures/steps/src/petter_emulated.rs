@@ -5,7 +5,7 @@
 //! `SURYA_PETTER_AT=127.0.0.1:PORT SURYA_PETTER_LOG=SERIAL_LOG cargo test NAME -- --ignored --nocapture`
 
 use super::*;
-use crate::from_memory::{first_start, second_start, Facts, Lease, Rig, Verdict};
+use crate::from_memory::{first_start, second_start, Answer, Facts, Lease, Rig, Verdict};
 use crate::petter::{last_word, Word};
 use crate::reach::{declared_path, Said};
 
@@ -367,11 +367,11 @@ impl Rig for Emulated {
     fn serials(&self) -> Result<Vec<String>, String> {
         Ok(vec![self.facts.serial.clone()])
     }
-    fn getvar(&self, name: &str) -> Result<String, String> {
+    fn getvar(&self, name: &str) -> Result<Answer, String> {
         match name {
-            "product" => Ok(self.facts.product.clone()),
-            "serialno" => Ok(self.facts.serial.clone()),
-            _ => Err(format!("no variable {name}")),
+            "product" => Ok(Answer::Said(self.facts.product.clone())),
+            "serialno" => Ok(Answer::Said(self.facts.serial.clone())),
+            _ => Ok(Answer::NotSaid(format!("no variable {name}"))),
         }
     }
     fn boot(&self) -> Result<String, String> {

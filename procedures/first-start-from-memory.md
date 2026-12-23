@@ -7,10 +7,10 @@ records of both phones. Nothing here has run on surya.
 
 ## Which phone is spoken to
 
-Before anything is started or written, the bootloader itself is asked for both, by the serial: `product` must be `surya` and `serialno`
-`fcbd04b4` (`[fastboot]` in device.toml). The serial finds the phone when two are plugged in; the product shows that the serial in the
-file is the right phone's. `lpoco lab fastboot boot` checks the serial alone today (docs' item `fastboot-asks-the-product`), so the start
-asks the product itself until then.
+The phone is reached by its serial on the cable (`fastboot -s fcbd04b4`, `[fastboot]` in device.toml), which finds it when two are
+plugged in. Before anything is started or written the bootloader is asked: `product` must be `surya`, which shows that the serial in the
+file is the right phone's; its `serialno` stops the run only when it names another phone, and `battery-soc-ok` only when it says `no`.
+`lpoco lab fastboot boot` checks the serial alone today (docs' item `fastboot-asks-the-product`), so the start asks the product itself.
 
 ## The layers, in the order they act
 
