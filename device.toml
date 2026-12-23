@@ -188,6 +188,9 @@ sha256 = "7593d31b555f67d197296966c05f8474be4e8f073ff4e39ba72aa50476d32ad2"
 name = "surya-small"
 root_name = "surya-root"
 root_mount = "/mm"
+# "yes" once the installed lpoco's init hands over (lab-tools `[boot] hand_over`): the second image's init is then
+# made with it, its image_sha256 is "none" for that packing, and the root is packed again
+root_hand_over = "no"
 kernel_dir = "~/.local/share/devlab/xiaomi-surya/kernel/running-fd78d17954a8-1"
 kernel = "Image.gz"
 kernel_sha256 = "6375f99d3de18f922a301f65d7c9f908132cd6706673757c9d53c80e3ed08d8b"
@@ -256,6 +259,10 @@ back_wait = 240          # walleye's, until surya's first run
 [procedures.surya-start-root-from-memory]
 image = "~/.local/share/devlab/xiaomi-surya/small-image/boot-surya-root.img"
 image_sha256 = "none"
+# the pack of procedures/pack-root.rs that is pushed (its folder) and its root.tar.gz
+set = "~/.local/share/devlab/xiaomi-surya/root/3a360b511ba6"
+root_sha256 = "aaa139092e1ed2e4e4183506eb64e691f085544f770fd3dd72726e25819a9bdf"
+log_port = 9002          # the port the image's shell sends its kernel log on
 
 # The packages that are files of the lab, named by sha256 (osfact reads them; debian/pack-kernel.sh makes the kernel's, research
 # surya-kernel-is-a-deb). `dir` is a link of this lab, out of git: ln -s ~/.local/share/devlab/xiaomi-surya/packages build/packages.
@@ -299,7 +306,7 @@ name = "lab/words-to-the-kernel-log"
 # released hand-over for switch_root (lab-tools).
 [install]
 # the run reads the root itself and restarts it (procedures/start-root-from-memory.rs): image-install leaves it up, the
-# lease lapsing 90 s after its last write
+# lease lapsing 115 s after its last write
 after = "stay"
 
 [install.connection]
@@ -310,8 +317,9 @@ wait = 60
 [install.root]
 port = 9001
 # busybox's, walleye's form, behind a wait: it listens only once the petter has said GUARDED, at most 60 s, so nothing is
-# pushed to an image no watchdog guards
-receive = """sh -c 'n=0; until dmesg | grep -q "lpoco-lease-petter: GUARDED: "; do n=$((n+1)); [ $n -lt 60 ] || exit 3; sleep 1; done; exec nc -l -p 9001'"""
+# pushed to an image no watchdog guards; then until the lab machine reads the kernel log ([procedures.surya-start-root-from-memory]
+# log_port), so the hand-over is never asked of an image whose end nobody would read. Status 3: no GUARDED; 4: no reader.
+receive = """sh -c 'n=0; until dmesg | grep -q "lpoco-lease-petter: GUARDED: "; do n=$((n+1)); [ $n -lt 60 ] || exit 3; sleep 1; done; until netstat -tn | grep -q ":9002 .*ESTABLISHED"; do n=$((n+1)); [ $n -lt 60 ] || exit 4; sleep 1; done; exec nc -l -p 9001'"""
 to = "/tmp/root.tar.gz"
 wait = 180   # NOT MEASURED on surya's USB; walleye pushed 194 MB in about 81 s
 path = "/mm"
@@ -335,11 +343,14 @@ command = "sync; echo b > /proc/sysrq-trigger"   # the image's own restart, as [
 root_command = "reboot"   # the root's systemd; the storage still holds the old system, so that is what starts
 back_on = ["lpoco", "lab", "--device", "/home/mll/Projects/linux-phone-oco/surya-lab/device.toml", "phone", "find"]   # the old system answers at [connection]; the path, so that no other phone's lab is asked
 
-# the lease the host keeps while the steps run: the values of [procedures.surya-start-from-memory], which the image's petter is started with
+# the lease the host keeps while the steps run, and the start program after them: the new root's own, not the kept small
+# image's (procedures/first-root-from-memory.md, "The lease across the hand-over, in numbers"). The path and the hard limit
+# are [procedures.surya-start-from-memory]'s, as the image's petter line has them; reach is short of its lease_ahead (120),
+# and reaches from the last write of the image's shell to the first in the root.
 [install.lease.surya-root]
 path = "/run/surya/lease"
-reach = 90
-period = 30
+reach = 115
+period = 10
 hard_limit = 900
 
 # The root packed on the lab machine (procedures/pack-root.rs). THE PIN of the osfact that packs it, and why, stands here:

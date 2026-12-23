@@ -130,6 +130,20 @@ pub fn device_for_the_root(device: &toml::Value, mount: &str) -> Result<toml::Va
         "run".into(),
         toml::Value::Array(line.into_iter().map(toml::Value::String).collect()),
     );
+    // the key only where the lpoco that reads it is installed: an older one refuses the whole file
+    let hands_over = device
+        .get("procedures")
+        .and_then(|p| p.get("surya-pack-small-image"))
+        .and_then(|p| p.get("root_hand_over"))
+        .and_then(|v| v.as_str())
+        == Some("yes");
+    if hands_over {
+        changed
+            .get_mut("boot")
+            .and_then(|b| b.as_table_mut())
+            .ok_or("device.toml has no [boot]")?
+            .insert("hand_over".into(), true.into());
+    }
     Ok(changed)
 }
 
@@ -395,6 +409,16 @@ on_exit = "restart"
         assert_eq!(run, root_line(&petter_line(&declared).unwrap(), "/mm"));
         assert_eq!(&run[run.len() - 2..], ["--root", "/mm"]);
         assert_eq!(changed["procedures"], declared["procedures"]);
+        // the init hands over only where it is said that the installed lpoco knows the key
+        assert!(changed["boot"].get("hand_over").is_none());
+        let mut released = declared.clone();
+        let table = toml::from_str("root_hand_over = \"yes\"").unwrap();
+        released["procedures"]
+            .as_table_mut()
+            .unwrap()
+            .insert("surya-pack-small-image".into(), table);
+        let changed = device_for_the_root(&released, "/mm").unwrap();
+        assert_eq!(changed["boot"]["hand_over"].as_bool(), Some(true));
         assert!(device_for_the_root(&device(""), "/mm").is_err());
     }
 

@@ -1,0 +1,500 @@
+//! The root's run rehearsed without a phone: a stand-in [`RootRig`] and the plan, dry run and composition captured
+//! from the pack of 2026-12-23 (image-install 0.1.0, root 3a360b511ba6).
+
+use super::*;
+use crate::ending::{Ending, Letter as Shared};
+use crate::keep::sha256_hex;
+use std::cell::RefCell;
+
+const PLAN: &str = include_str!("../tests/fixtures/root-start/install.toml");
+const DRY_RUN: &str = include_str!("../tests/fixtures/root-start/dry-run.txt");
+const COMPOSITION: &str = include_str!("../tests/fixtures/root-start/composition.txt");
+// the sums the captured plan names
+const BOOT: &str = "d0a78645d333dfdc75ed14049f39efd1a3f4b942998c4d6fa12692f16ba75d40";
+const ROOT: &str = "aaa139092e1ed2e4e4183506eb64e691f085544f770fd3dd72726e25819a9bdf";
+const IMAGE: &[u8] = b"ANDROID!";
+// the petter's line word for word (lab-tools lease-petter/tests/klog.rs), as the kernel log and dmesg show it
+const GUARDED: &str =
+    "[    4.100000] lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17c10000.watchdog";
+const UNGUARDED: &str = "[    4.000000] lpoco-lease-petter: UNGUARDED: no watchdog at /dev/watchdog0: there is no such device - no watchdog guards the boot and the lease is not read: it ends at the window unless a watchdog is taken first; asked again every beat";
+
+fn facts() -> RootFacts {
+    RootFacts {
+        image_sha256: Some(BOOT.into()),
+        root_sha256: ROOT.into(),
+        lease_path: "/run/surya/lease".into(),
+        reach: 90,
+    }
+}
+
+/// What a root that is as it should be answers to [`questions`].
+fn good_answers() -> String {
+    format!(
+        "@state=running\n@failed=\n@dev=\n@swaps=0\n@cmdline=panic=5\n@panic=5 1\n@keys=3\n@passwords=\n\
+         @petter={GUARDED}\n@up=40\n@whole\n"
+    )
+}
+
+/// The root's composition once it carries the health check: the captured one and that part's line.
+fn with_health() -> String {
+    format!("{COMPOSITION}part {HEALTH_PART} unproven\n")
+}
+
+fn held() -> Held {
+    Held {
+        image: Ok(IMAGE.to_vec()),
+        init: Ok("mkdir -p /run/handover\npetter --root /mm".into()),
+        root_sha256: Ok(ROOT.into()),
+        composition: Ok(with_health()),
+        plan: Ok(PLAN.into()),
+        dry_run: Ok(DRY_RUN.into()),
+    }
+}
+
+fn image_facts() -> RootFacts {
+    RootFacts {
+        image_sha256: Some(sha256_hex(IMAGE)),
+        ..facts()
+    }
+}
+
+/// The captured plan names the real second image: the same plan naming the stand-in's bytes.
+fn held_for_the_stand_in() -> Held {
+    let sum = sha256_hex(IMAGE);
+    Held {
+        plan: Ok(PLAN.replace(BOOT, &sum)),
+        ..held()
+    }
+}
+
+#[test]
+fn the_captured_plan_and_dry_run_are_allowed() {
+    check_plan(&facts(), BOOT, PLAN, DRY_RUN).unwrap();
+}
+
+#[test]
+fn a_plan_that_writes_takes_the_root_away_or_names_other_images_is_refused() {
+    let refused = |plan: &str, dry: &str| check_plan(&facts(), BOOT, plan, dry).unwrap_err();
+    let wrote = format!("{DRY_RUN}fastboot -s $XIAOMI_SURYA_SERIAL flash boot x.img\n");
+    assert!(refused(PLAN, &wrote).contains("write"));
+    let other = format!("{DRY_RUN}fastboot -s FA81N1A00790 boot x.img\n");
+    assert!(refused(PLAN, &other).contains("not ours"));
+    let away = PLAN.replace("[install]\n", "[install]\nafter = \"way-back\"\n");
+    assert!(refused(&away, DRY_RUN).contains("stay"));
+    assert!(refused(&PLAN.replace(BOOT, "0"), DRY_RUN).contains("second image"));
+    assert!(refused(&PLAN.replace(ROOT, "0"), DRY_RUN).contains("root.tar.gz"));
+    let slot = format!("{PLAN}\n[[install.slot_step]]\ndo = \"write\"\n");
+    assert!(refused(&slot, DRY_RUN).contains("write to the phone"));
+}
+
+#[test]
+fn a_root_without_the_health_check_is_a_trial_and_no_phone_is_given_it() {
+    let trial = Held {
+        composition: Ok(COMPOSITION.into()),
+        ..held_for_the_stand_in()
+    };
+    let why = files_may_be_started(&image_facts(), trial).unwrap_err();
+    assert!(why.starts_with("a trial root"), "{why}");
+    files_may_be_started(&image_facts(), held_for_the_stand_in()).unwrap();
+}
+
+#[test]
+fn an_image_that_cannot_hand_over_or_is_not_declared_is_not_started() {
+    let without = Held {
+        init: Ok("petter --root /mm".into()),
+        ..held_for_the_stand_in()
+    };
+    assert!(files_may_be_started(&image_facts(), without)
+        .unwrap_err()
+        .contains("hand-over"));
+    let none = RootFacts {
+        image_sha256: None,
+        ..image_facts()
+    };
+    assert!(files_may_be_started(&none, held_for_the_stand_in())
+        .unwrap_err()
+        .contains("not declared"));
+}
+
+#[test]
+fn the_lease_outlives_the_longest_question() {
+    let reach = facts().reach;
+    assert!(QUESTION_S < reach);
+    // the root's own wait is the shorter
+    const { assert!(SETTLE_S < QUESTION_S) };
+    let asked = leased(&facts(), "true");
+    assert!(asked.contains("+ 90 )) > /run/surya/lease"), "{asked}");
+}
+
+#[test]
+fn the_fuse_fits_only_its_own_time() {
+    assert!(fuse_fits(Some(100), 133).is_some());
+    assert!(fuse_fits(Some(100), 111).is_none());
+    assert!(fuse_fits(Some(100), 200).is_none());
+    assert!(fuse_fits(None, 133).is_none());
+}
+
+#[test]
+fn what_is_not_as_it_should_be_is_said_line_by_line() {
+    assert_eq!(judge(&good_answers()), Some(vec![]));
+    let bad = good_answers()
+        .replace("@failed=", "@failed=x.service")
+        .replace("@dev=", "@dev=/dev/sda1")
+        .replace("@swaps=0", "@swaps=1");
+    assert_eq!(judge(&bad).map(|w| w.len()), Some(3));
+    assert_eq!(judge(&good_answers().replace("@whole\n", "")), None);
+}
+
+/// How the stand-in's run goes.
+#[derive(Clone)]
+struct Course {
+    held: fn() -> Held,
+    facts: fn() -> RootFacts,
+    to_fastboot: Option<Shared>,
+    conditions: Option<Shared>,
+    in_fastboot: bool,
+    install: (bool, &'static str, &'static str),
+    answers: Result<String, String>,
+    old: Reached,
+    /// seconds after restart2 at which the run is
+    now: u64,
+    /// what the health check ends with; empty: it has not ended
+    health: &'static str,
+    /// seconds the old system takes to be seen after the restart was asked, and its uptime then
+    back_after: u64,
+    old_uptime: Result<u64, &'static str>,
+}
+
+fn good() -> Course {
+    Course {
+        held: held_for_the_stand_in,
+        facts: image_facts,
+        to_fastboot: None,
+        conditions: None,
+        in_fastboot: false,
+        install: (true, "the run is done", GUARDED),
+        answers: Ok(good_answers()),
+        old: Reached::Old,
+        now: 200,
+        health: "0",
+        back_after: 60,
+        old_uptime: Ok(20),
+    }
+}
+
+struct Stand {
+    course: Course,
+    /// what the run has paused, added to the clock
+    waited: std::cell::Cell<u64>,
+    calls: RefCell<Vec<&'static str>>,
+    kept: RefCell<Vec<String>>,
+}
+
+impl Stand {
+    fn call(&self, what: &'static str) {
+        self.calls.borrow_mut().push(what);
+    }
+}
+
+impl RootRig for Stand {
+    fn seconds(&self) -> u64 {
+        self.course.now + self.waited.get()
+    }
+    fn pause(&self, seconds: u64) {
+        self.waited.set(self.waited.get() + seconds);
+    }
+    fn say(&self, _: &str) {}
+    fn keep(&self, name: &str, text: &str) {
+        self.kept.borrow_mut().push(format!("{name}: {text}"));
+    }
+    fn held(&self) -> Held {
+        (self.course.held)()
+    }
+    fn to_fastboot(&self, tale: &mut Tale) -> Result<(), Ending> {
+        self.call("to_fastboot");
+        tale.restart2_at = Some(167);
+        self.course
+            .to_fastboot
+            .map_or(Ok(()), |l| Err(Ending::new(l, "no fastboot")))
+    }
+    fn conditions(&self, _: &mut Tale) -> Result<(), Ending> {
+        self.call("conditions");
+        self.course
+            .conditions
+            .map_or(Ok(()), |l| Err(Ending::new(l, "not met")))
+    }
+    fn install(&self) -> Installed {
+        self.call("install");
+        let (ok, output, kernel_log) = self.course.install;
+        Installed {
+            ok,
+            output: output.into(),
+            kernel_log: kernel_log.into(),
+        }
+    }
+    fn in_fastboot(&self) -> bool {
+        self.course.in_fastboot
+    }
+    fn ask(&self, script: &str) -> Result<Said, String> {
+        assert!(script.contains("/run/surya/lease"), "no lease: {script}");
+        let said = |out: String| Said {
+            ok: true,
+            out,
+            err: String::new(),
+        };
+        if script.contains("lpoco-health run") {
+            self.call("health");
+            return Ok(said(String::new()));
+        }
+        if script.contains("surya-health.status\"") || script.contains("@health=") {
+            return Ok(said(format!("@health={}\n", self.course.health)));
+        }
+        if script.contains("lpoco-health latest") {
+            return Ok(said(REPORT.into()));
+        }
+        self.call(if script.contains("reboot") {
+            "reboot"
+        } else {
+            "ask"
+        });
+        self.course.answers.clone().map(said)
+    }
+    fn await_old(&self, _: &mut Tale) -> Reached {
+        self.call("await_old");
+        self.waited.set(self.waited.get() + self.course.back_after);
+        self.course.old
+    }
+    fn old_uptime(&self) -> Result<u64, String> {
+        self.course.old_uptime.map_err(String::from)
+    }
+    fn nothing_answers(&self, _: &Tale) -> Ending {
+        Ending::new(Shared::F, "nothing answers")
+    }
+    fn leave(&self, _: &mut Tale) -> String {
+        self.call("leave");
+        "on its old system".into()
+    }
+    fn keep_the_logs(&self) {
+        self.call("logs");
+    }
+}
+
+/// The steps in the entry file's order, stopped as the runner stops them, then the end.
+fn run(course: Course) -> (Letter, Stand) {
+    let stand = Stand {
+        course,
+        waited: Default::default(),
+        calls: RefCell::default(),
+        kept: RefCell::default(),
+    };
+    let facts = (stand.course.facts)();
+    let mut tale = RootTale::default();
+    let _ = files_are_declared(&stand, &facts, &mut tale)
+        .and_then(|()| brought_to_fastboot(&stand, &mut tale))
+        .and_then(|()| may_be_started(&stand, &mut tale))
+        .and_then(|()| started_and_entered(&stand, &facts, &mut tale))
+        .and_then(|()| read(&stand, &facts, &mut tale))
+        .and_then(|()| health(&stand, &facts, &mut tale))
+        .and_then(|()| restarted(&stand, &facts, &mut tale));
+    let letter = end_of_run(&stand, &mut tale);
+    (letter, stand)
+}
+
+#[test]
+fn a_good_run_ends_on_a_with_the_root_read_and_restarted() {
+    let (letter, stand) = run(good());
+    assert_eq!(letter, Letter::A);
+    assert_eq!(
+        *stand.calls.borrow(),
+        [
+            "to_fastboot",
+            "conditions",
+            "install",
+            "ask",
+            "health",
+            "reboot",
+            "await_old",
+            "leave",
+            "logs"
+        ]
+    );
+    let kept = stand.kept.borrow();
+    assert!(kept
+        .last()
+        .is_some_and(|k| k.starts_with("outcome.txt: ") && k.contains("OUTCOME (a)")));
+}
+
+#[test]
+fn a_trial_root_ends_on_g_with_nothing_sent() {
+    let trial = || Held {
+        composition: Ok(COMPOSITION.into()),
+        ..held_for_the_stand_in()
+    };
+    let (letter, stand) = run(Course {
+        held: trial,
+        ..good()
+    });
+    assert_eq!(letter, Letter::G);
+    assert_eq!(*stand.calls.borrow(), ["leave", "logs"]);
+}
+
+fn ends_on(course: Course) -> Letter {
+    run(course).0
+}
+
+fn failed(why: &'static str) -> (bool, &'static str, &'static str) {
+    (false, why, GUARDED)
+}
+
+#[test]
+fn every_ending_is_rehearsed() {
+    use Letter as L;
+    assert_eq!(
+        ends_on(Course {
+            to_fastboot: Some(Shared::B),
+            ..good()
+        }),
+        L::B
+    );
+    assert_eq!(
+        ends_on(Course {
+            conditions: Some(Shared::G),
+            in_fastboot: true,
+            ..good()
+        }),
+        L::G
+    );
+    let unguarded = Course {
+        install: (false, "step 2 (push root) failed: x", UNGUARDED),
+        ..good()
+    };
+    assert_eq!(ends_on(unguarded), L::C);
+    let refused = Course {
+        install: failed("step 1 (boot boot) failed: x\nBooting FAILED (remote: 'y')"),
+        in_fastboot: true,
+        ..good()
+    };
+    assert_eq!(ends_on(refused), L::D);
+    for (why, letter) in [
+        (
+            "step 1 (boot boot) failed: no connection to 172.16.44.1:23: x",
+            L::E,
+        ),
+        ("step 2 (push root) failed: x", L::J),
+        (
+            "step 3 (enter root) failed: `switch_root /mm /sbin/init` ended with status 2: x",
+            L::K,
+        ),
+        (
+            "step 3 (enter root) failed: the root's sshd at x did not answer after the handover: y",
+            L::L,
+        ),
+        ("something else (odd) failed: x", L::I),
+    ] {
+        assert_eq!(
+            ends_on(Course {
+                install: failed(why),
+                ..good()
+            }),
+            letter,
+            "{why}"
+        );
+    }
+    let silent = Course {
+        answers: Err("ssh: closed".into()),
+        ..good()
+    };
+    assert_eq!(ends_on(silent), L::M);
+    let cut = Course {
+        answers: Ok("@state=running\n".into()),
+        ..good()
+    };
+    assert_eq!(ends_on(cut), L::M);
+    let degraded = Course {
+        answers: Ok(good_answers().replace("@state=running", "@state=degraded")),
+        ..good()
+    };
+    let (letter, stand) = run(degraded);
+    assert_eq!(letter, L::N);
+    assert!(stand.calls.borrow().contains(&"reboot"));
+    let gone = Course {
+        old: Reached::Nothing,
+        ..good()
+    };
+    let (letter, stand) = run(gone);
+    assert_eq!(letter, L::F);
+    assert!(!stand.calls.borrow().contains(&"leave"));
+    assert!(stand.calls.borrow().contains(&"logs"));
+    let stuck = Course {
+        old: Reached::Fastboot,
+        ..good()
+    };
+    assert_eq!(ends_on(stuck), L::I);
+}
+
+#[test]
+fn a_phone_that_left_fastboot_about_when_the_fuse_bites_is_said_to_fit_it() {
+    let (letter, stand) = run(Course {
+        conditions: Some(Shared::G),
+        in_fastboot: false,
+        now: 200,
+        ..good()
+    });
+    assert_eq!(letter, Letter::G);
+    assert!(stand
+        .kept
+        .borrow()
+        .iter()
+        .any(|k| k.contains("fits the fuse")));
+}
+
+/// Two lines in the shape lpoco-health writes (lab-tools health/src/main.rs: layer, component, test, outcome, detail):
+/// not captured from a root of surya's, which has none yet.
+const REPORT: &str =
+    "{\"component\":\"kernel\",\"test\":\"linux-runs\",\"outcome\":\"pass\",\"detail\":\"up\"}\n\
+{\"component\":\"usb\",\"test\":\"gadget-enumerates\",\"outcome\":\"fail\",\"detail\":\"no UDC\"}\n\
+{\"component\":\"wifi\",\"test\":\"scan\",\"outcome\":\"skip\",\"detail\":\"not measured\"}\n";
+
+#[test]
+fn a_health_check_that_fails_or_never_ends_is_n_and_the_root_is_still_restarted() {
+    assert_eq!(failed_tests(REPORT), ["usb gadget-enumerates: no UDC"]);
+    for status in ["1", ""] {
+        let (letter, stand) = run(Course {
+            health: status,
+            ..good()
+        });
+        assert_eq!(letter, Letter::N, "{status:?}");
+        assert!(stand.calls.borrow().contains(&"reboot"));
+    }
+}
+
+#[test]
+fn what_is_hashed_is_the_boot_file_the_plan_starts() {
+    let read = |file: &str| Ok(file.as_bytes().to_vec());
+    let image = started_image(PLAN, read).unwrap();
+    assert!(image.ends_with(b"/3a360b511ba6/boot.img"));
+    // other bytes there under a plan that names the declared sum are refused
+    let other = Held {
+        image: Ok(b"other bytes".to_vec()),
+        ..held_for_the_stand_in()
+    };
+    assert!(files_may_be_started(&image_facts(), other)
+        .unwrap_err()
+        .contains("declared sha256"));
+    assert!(started_image("[install]\n", read).is_err());
+}
+
+#[test]
+fn a_root_that_ended_by_its_lease_is_not_said_to_have_restarted_by_command() {
+    let (letter, stand) = run(Course {
+        back_after: 200,
+        ..good()
+    });
+    assert_eq!(letter, Letter::I);
+    assert!(stand.kept.borrow().iter().any(|k| k.contains("lease")));
+    let unread = Course {
+        old_uptime: Err("no answer"),
+        ..good()
+    };
+    assert_eq!(ends_on(unread), Letter::I);
+}

@@ -26,7 +26,7 @@ Date
 : 2026-12-23
 
 Says
-: The small image (sha256 1bff0dfc) starts from memory on surya, is guarded, and restarts by itself when its lease lapses, the old system back (surya-first-from-ram, surya-lease-lapse, outcome (a), item surya-small-image-started done). The old system is sent to fastboot by restart2 behind a watchdog fuse (surya-restart2-reaches; why systemctl's word was lost is not known). No words are kept over a restart (surya-restart-loses-words). Not shown: the watchdog's bite on a hung image, the 900 s hard limit. The Debian root from memory waits on the packed root and on something that enters it (surya-way-into-root).
+: The small image starts from memory on surya, is guarded and restarts by itself when its lease lapses (surya-first-from-ram, surya-lease-lapse). The root's run is written and rehearsed in a virtual machine to outcome (a), with the log followed over the cable (surya-root-run-rehearsed, surya-kmsg-outlives-the-switch; procedures/first-root-from-memory.md, which also works out the lease across the hand-over). It gives no phone a start until the second image is declared by its sum and the packed root carries lab/health. Not measured on surya: how long Debian takes to its sshd after the hand-over.
 
 Condenses
-: 2026-12-23-1500-how-the-phone-stands, 2026-12-23-surya-first-start-comes-back, surya-first-from-ram, surya-petter-emulated, surya-petter-started, surya-small-image-emulated, surya-small-image-facts, surya-start-shell-emulated, surya-way-into-root
+: 2026-12-23-1500-how-the-phone-stands, 2026-12-23-1513-how-the-phone-stands, 2026-12-23-surya-first-start-comes-back, surya-first-from-ram, surya-kmsg-outlives-the-switch, surya-petter-emulated, surya-petter-started, surya-root-run-rehearsed, surya-small-image-emulated, surya-small-image-facts, surya-start-shell-emulated, surya-way-into-root

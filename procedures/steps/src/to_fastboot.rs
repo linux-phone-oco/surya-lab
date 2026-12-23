@@ -405,6 +405,7 @@ fn send(rig: &dyn Rig, facts: &Facts, tale: &mut Tale) -> Result<(), Ending> {
     let boot_before = asked(rig, &boot_script(&Places::phone()), "to-fastboot-boot.txt").boot_id;
     let before = asked(rig, &script, "to-fastboot.txt");
     let sent_at = rig.seconds();
+    tale.restart2_at = Some(sent_at);
     rig.say(&format!(
         "  before the restart: boot id {}, PMIC 0x88f {}",
         boot_before.as_deref().unwrap_or("not read"),

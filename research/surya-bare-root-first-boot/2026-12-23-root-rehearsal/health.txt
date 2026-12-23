@@ -1,0 +1,2 @@
+lpoco-health stand-in: healthy
+{"component":"kernel","test":"linux-runs","outcome":"pass","detail":"stand-in"}

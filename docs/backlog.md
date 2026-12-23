@@ -4120,12 +4120,20 @@ Status
 : open
 
 Note
-: Step 9 of docs' research surya-on-debian. The plan is procedures/first-start-from-memory.md: read it before building the small image. The small image alone first: it shows whether surya starts from memory, and comes back by itself as walleye's do. Then the Debian root is pushed and entered, and the suite reports. If the bootloader refuses, only boot is written, on the author's go, never the wipe first. To build: walleye-petter under a shared name (its owner is walleye's lane; not asked yet), qcom-wdt and the USB gadget modules in the ramdisk. No person is asked for: a keeper runs it (decision 2026-12-23-surya-runs-its-own-phone-steps). It writes nothing on the phone, so it does not wait for the second copy of the way back; only the wipe does.
+: Step 9 of docs' research surya-on-debian. The course and the letters: procedures/first-root-from-memory.md; the program: procedures/start-root-from-memory.rs (on main, rehearsed in a virtual machine, research surya-root-run-rehearsed). No person is asked for: a keeper runs it (decision 2026-12-23-surya-runs-its-own-phone-steps). It writes nothing on the phone, so it does not wait for the second copy of the way back; only the wipe does. If the bootloader refuses, only boot is written, on the author's go, never the wipe first.
 
-2026-12-23: [install] is declared and image-install 0.1.0 plans it (the kept pack c6120bb17c78, research surya-root-enters-ram). Before a keeper's run: the health check in the root, the second boot image with --root /mm and a go naming it, the generated init's hand-over (image-install's switch_root from the telnet shell is refused by busybox), and a start program.
+BEFORE THE GO, by a builder, on the lab machine: (1) lab-tools' hand-over ([boot] hand_over) released and in the installed lpoco; root_hand_over = "yes", image_sha256 = "none", pack-small-image, then the packed boot-surya-root.img's sha256 as image_sha256. (2) lab/health in the composition (another surya builder), pack-root, its folder as set and its root.tar.gz sum as root_sha256. (3) rehearsed again. The program refuses the phone until then: (g).
+
+THE NEXT RUN'S GO, written by the builder; NOT OPEN until surya's lane coordinator writes here: opened by the lane coordinator.
+A keeper's run, no person. OPEN ONLY when also: the dry run from main passed that day, walleye's coordinator has agreed the time, and the image below is named by its sha256.
+WHAT, from main, once: `lpoco lab keeper take surya-keeper && rust-script --force procedures/start-root-from-memory.rs; lpoco lab keeper release surya-keeper`, the image boot-surya-root.img with the sha256 [procedures.surya-start-root-from-memory] image_sha256 names (NONE YET) and no other, restart2 sha256 7ef0d1055fe31da1f32ddc80cf4f9d6b79c455719107aec570d9a03db7951fdd. A refused lease take is no fault by itself (lpoco-host follow can hold it under a minute): take it again a minute later. The phone may be on its old system or at its fastboot screen. From memory only: no flash, erase, format, slot or oem command; every fastboot call with serial fcbd04b4; the other phone on the bus is not touched.
+CONDITIONS, measured by the program before anything is sent: the second image, its hand-over and --root, the pushed root's sum and its lab/health part, image-install's plan and dry run (boot and reboot only, no slot step); then the lease is surya-keeper's; on the old system, surya by its device tree and the battery at least 3700 mV; in fastboot, product surya, battery-voltage at least 3700 mV (walleye's value, not measured) and battery-soc-ok not no.
+OUTCOMES, the letter in the last lines and outcome.txt (the exit status says nothing); of several, the first of f h d g b e c j k l m i n a: (a) the root as it should be, restarted, old system back -> its root.txt into the record. (b) restart2 did not reach fastboot -> as after the start from memory. (c) petter UNGUARDED -> read kernel-stream.txt. (d) refused -> nothing written; the lane coordinator decides. (e) image not seen -> read kernel-stream.txt, usb.txt. (f) nothing answers -> nothing more sent; tell the lane coordinator: one key press from the author. (g) a condition not met -> put right. (h) outlives window or lease -> the petter's fault. (i) cut short or other -> read the folder; no other start. (j) root not put into memory -> install.txt, install.log. (k) no hand-over -> switch_root's words in install.txt. (l) Debian silent -> kernel-stream.txt, usb.txt. (m) Debian answered then ended -> the petter's words and lease. (n) up, not as it should be, or the health check fails -> root.txt, health.txt; the part is changed and the root packed again.
+AFTER, in every case but (f) and (h): surya runs its old system and charges, not left in fastboot; the lease released and read back as free; the run's folder kept (kernel-stream.txt and usb.txt are private, never into git); the outcome by its letter.
+The lease across the hand-over is worked out in procedures/first-root-from-memory.md ("in numbers"): the petter keeps the furthest deadline it has read, the root's lease reaches 115 s. NOT MEASURED on surya, and could make (l): how long Debian takes to its sshd after the hand-over. If the phone leaves fastboot by itself about 30 s after restart2, the ending says it fits the fuse.
 
 Waits
-: lab-tools' init-hands-over-to-a-root released; lpoco-health's arm64 .deb released
+: lab-tools' hand-over released; lab/health in the packed root; the lane coordinator's word on the go
 
 Waits kind
 : none
@@ -4430,3 +4438,41 @@ Needs
 
 Rank
 : 25
+
+
+<a id="surya-pack-leftover"></a>
+### A killed pack leaves root/.packing that the next pack cannot delete
+
+Status
+: open
+
+Note
+: Seen 2026-12-23 while surya's root was packed (procedures/pack-root.rs): a pack that is killed leaves <out>/.packing, and the next pack fails on deleting it. Not fixed then, by surya's coordinator's word. Next: the pack removes its own leftover, or names the command that does.
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Rank
+: 26
+
+
+<a id="surya-root-run-edges"></a>
+### The root's start program: the smaller faults its review found
+
+Status
+: open
+
+Note
+: Review of 2026-12-23, none of them writes to the phone or hangs unbounded: a root that outlives its lease but answers only ssh ends (f) and is never told to restart; one failed ssh question ends (m) with no retry; a fastboot boot cut at 60 s ends (g) and a fault before image-install runs ends (i); ask() retypes image-install's ssh arguments instead of osfact's root_shell; check_plan passes a fastboot call without -s; plan, dry run, tar, gzip and journalctl have no time limit; the reader of image-install's output stops at a byte that is not UTF-8; install.log may hold earlier runs; root_facts and dev_net turn a missing key into 0 or empty. The rehearsal's build.sh carries logic that belongs in Rust, and needs a stand-in watchdog the init of lab-tools does not offer.
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Rank
+: 27

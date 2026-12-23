@@ -1,0 +1,7 @@
+kernel 29d92793b81fd563a875ab6d36c27cf0b852155f
+part core unproven
+part kernel unproven
+part lab/usb-access unproven
+part lab/words-to-the-kernel-log unproven
+part no-storage unproven
+part way-back unproven

@@ -2,14 +2,14 @@
 
 # Index
 
-- [Backlog](backlog.md): 171
+- [Backlog](backlog.md): 173
 - [Composed Pages](composed_pages.md): 0
 - [Decisions](decisions.md): 36
 - [Devices](devices.md): 0
 - [Hardware](hardware.md): 0
 - [Kinds](kinds.md): 7
 - [Parts](parts.md): 25
-- [Research](research.md): 104
+- [Research](research.md): 105
 - [Session Log](session_log.md): 182
 - [Sources](sources.md): 14
 - [Steps](steps.md): 113

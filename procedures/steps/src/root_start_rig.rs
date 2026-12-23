@@ -1,0 +1,570 @@
+//! The real rig of `procedures/start-root-from-memory.rs` and its steps: the bootloader and the old system through
+//! the start from memory's own rig, image-install for the start, the push and the hand-over, the kernel log read
+//! over the cable, the root over ssh. What is decided with what they say is in root_start.rs. Values come from
+//! device.toml.
+
+use crate::cpio;
+use crate::ending::{self, Tale};
+use crate::from_memory::{
+    await_old, conditions, leave_home, nothing_answers, Facts, Reached, Rig as _,
+};
+use crate::from_memory_rig::{image_of, lab_machine_is_ready, Bench};
+use crate::keep::sha256_hex;
+use crate::reach::{base, declared_path, manifest, run, Said};
+use crate::root_ending::Letter;
+use crate::root_start::{self, Held, Installed, RootFacts, RootRig, RootTale, QUESTION_S};
+use crate::to_fastboot::bring_to_fastboot;
+use lpoco_attended::{dev, proc};
+use std::cell::{OnceCell, RefCell};
+use std::io::{BufRead, BufReader, Read, Write};
+use std::net::TcpStream;
+use std::path::PathBuf;
+use std::process::{Command, Stdio};
+use std::rc::Rc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, PoisonError};
+use std::thread::JoinHandle;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+/// Seconds image-install's run may take: the image's own hard limit, past which the phone restarts under any step.
+const INSTALL_S: &str = "900";
+
+/// The sender of the kernel log, started in the image's shell. `< /dev/kmsg` is also why it lives on: the image's
+/// hand-over ends every process whose standard input is a telnet terminal or the serial port.
+fn sender(port: u16) -> String {
+    format!("setsid nc -l -p {port} < /dev/kmsg > /dev/null 2>&1 &")
+}
+
+/// What device.toml says of this run's files and of the tools it calls.
+struct Files {
+    /// the second image's ramdisk, beside `image`: the image the plan boots must hold it
+    ramdisk: PathBuf,
+    set: PathBuf,
+    image_install: PathBuf,
+    image_install_sha256: String,
+    log_port: u16,
+    address: String,
+    user: String,
+    key: String,
+}
+
+impl Files {
+    fn from_device() -> Files {
+        let path = |text: &str| declared_path(text).unwrap_or_else(|_| PathBuf::from(text));
+        let image = path(&proc("image").text());
+        let name = dev("procedures.surya-pack-small-image.root_name").text();
+        let version = dev("procedures.surya-pack-root.image_install").text();
+        Files {
+            ramdisk: image.with_file_name(format!("ramdisk-{name}.gz")),
+            set: path(&proc("set").text()),
+            image_install: path(&dev("procedures.surya-pack-root.out").text())
+                .join(".tools")
+                .join(format!("image-install-{version}"))
+                .join("image-install"),
+            image_install_sha256: dev("procedures.surya-pack-root.image_install_sha256").text(),
+            log_port: u16::try_from(proc("log_port").int())
+                .unwrap_or_else(|_| panic!("log_port is no port")),
+            address: dev("install.root_connection.address").text(),
+            user: dev("install.root_connection.user").text(),
+            key: dev("install.root_connection.key").text(),
+        }
+    }
+}
+
+fn root_facts() -> RootFacts {
+    let file = manifest();
+    let lease = &file["install"]["lease"]["surya-root"];
+    let sha256 = proc("image_sha256").text();
+    RootFacts {
+        image_sha256: (sha256 != "none").then_some(sha256),
+        root_sha256: proc("root_sha256").text(),
+        lease_path: lease["path"].as_str().unwrap_or_default().to_string(),
+        reach: lease["reach"]
+            .as_integer()
+            .and_then(|r| u64::try_from(r).ok())
+            .unwrap_or_default(),
+    }
+}
+
+/// The kernel log as it comes over the cable, read on a thread of its own from the image's first answer on.
+struct Follower {
+    log: Arc<Mutex<Vec<u8>>>,
+    stop: Arc<AtomicBool>,
+    thread: Option<JoinHandle<()>>,
+}
+
+impl Follower {
+    fn start(facts: Facts, port: u16) -> Follower {
+        let log = Arc::new(Mutex::new(Vec::new()));
+        let stop = Arc::new(AtomicBool::new(false));
+        let (into, stopped) = (log.clone(), stop.clone());
+        let thread = std::thread::spawn(move || follow(&facts, port, &into, &stopped));
+        Follower {
+            log,
+            stop,
+            thread: Some(thread),
+        }
+    }
+
+    fn so_far(&self) -> String {
+        let log = self.log.lock().unwrap_or_else(PoisonError::into_inner);
+        String::from_utf8_lossy(&log).into_owned()
+    }
+
+    fn end(&mut self) -> String {
+        self.stop.store(true, Ordering::Relaxed);
+        if let Some(thread) = self.thread.take() {
+            let _ = thread.join();
+        }
+        self.so_far()
+    }
+}
+
+fn follow(facts: &Facts, port: u16, log: &Mutex<Vec<u8>>, stop: &AtomicBool) {
+    let stopped = || stop.load(Ordering::Relaxed);
+    let image = image_of(facts);
+    while !stopped() {
+        if image.answers(3).is_ok() && image.shell(&sender(port), 10).is_ok() {
+            break;
+        }
+        std::thread::sleep(Duration::from_secs(1));
+    }
+    let address = format!("172.16.{}.1", dev_net());
+    // a run that ended with no image has no link to it: each try is bounded and the end of the run stops them
+    let Ok(address) = format!("{address}:{port}").parse() else {
+        return;
+    };
+    let Some(mut stream) = (0..30).take_while(|_| !stopped()).find_map(|_| {
+        std::thread::sleep(Duration::from_millis(500));
+        TcpStream::connect_timeout(&address, Duration::from_secs(1)).ok()
+    }) else {
+        return;
+    };
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(1)));
+    let mut buffer = [0u8; 4096];
+    while !stopped() {
+        match stream.read(&mut buffer) {
+            Ok(0) => return,
+            Ok(n) => log
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .extend_from_slice(&buffer[..n]),
+            Err(e)
+                if matches!(
+                    e.kind(),
+                    std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut
+                ) => {}
+            Err(_) => return,
+        }
+    }
+}
+
+fn dev_net() -> i64 {
+    manifest()["procedures"]["surya-pack-small-image"]["net"]
+        .as_integer()
+        .unwrap_or_default()
+}
+
+/// This run on the lab machine.
+struct Real {
+    bench: Rc<Bench>,
+    facts: RootFacts,
+    files: Files,
+    /// the variable the plan takes the serial from, once the plan is made
+    serial_env: OnceCell<String>,
+    follower: RefCell<Option<Follower>>,
+    /// the lab machine's time of day, in seconds, when the run began
+    began: u64,
+}
+
+impl Real {
+    fn plan_file(&self) -> PathBuf {
+        self.files.set.join("install.toml")
+    }
+
+    /// The pinned image-install, only while it is the pinned one.
+    fn image_install(&self) -> Result<Command, String> {
+        let program = &self.files.image_install;
+        let bytes = std::fs::read(program).map_err(|e| {
+            format!(
+                "{}: {e} (procedures/pack-root.rs fetches it)",
+                program.display()
+            )
+        })?;
+        if sha256_hex(&bytes) != self.files.image_install_sha256 {
+            return Err(format!("{} is not the pinned release", program.display()));
+        }
+        Ok(Command::new(program))
+    }
+
+    fn said(&self, mut command: Command) -> Result<String, String> {
+        command.current_dir(base()).env(
+            self.serial_env.get().map_or("IMAGE_INSTALL_UNUSED", |v| v),
+            &self.bench.facts.serial,
+        );
+        let said = run(command, "")?;
+        said.ok
+            .then_some(said.out)
+            .ok_or_else(|| said.err.trim().to_string())
+    }
+
+    fn plan(&self) -> Result<String, String> {
+        let mut command = self.image_install()?;
+        command
+            .args(["plan", "now", "--device", "device.toml", "--set"])
+            .arg(self.files.set.join("image-set.json"));
+        self.said(command)?;
+        let plan = std::fs::read_to_string(self.plan_file()).map_err(|e| e.to_string())?;
+        let env = toml::from_str::<toml::Value>(&plan)
+            .ok()
+            .and_then(|p| {
+                let env = p.get("install")?.get("serial_env")?;
+                env.as_str().map(String::from)
+            })
+            .ok_or("the plan names no variable for the serial")?;
+        let _ = self.serial_env.set(env);
+        Ok(plan)
+    }
+
+    fn dry_run(&self) -> Result<String, String> {
+        let mut command = self.image_install()?;
+        command
+            .args(["run", "now", "--dry-run", "--plan"])
+            .arg(self.plan_file());
+        self.said(command)
+    }
+
+    /// The image's ramdisk is the one in the image, so that what is read of it is read of what is started.
+    fn init(&self, image: &[u8]) -> Result<String, String> {
+        let path = &self.files.ramdisk;
+        let ramdisk = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
+        if !image.windows(ramdisk.len()).any(|w| w == ramdisk) {
+            return Err(format!(
+                "{} is not the second image's ramdisk",
+                path.display()
+            ));
+        }
+        let mut gzip = Command::new("gzip");
+        gzip.arg("-dc").arg(path);
+        let unpacked = gzip.output().map_err(|e| format!("gzip: {e}"))?;
+        let init = cpio::file(&unpacked.stdout, "init")?.ok_or("the ramdisk holds no /init")?;
+        Ok(String::from_utf8_lossy(init).into_owned())
+    }
+
+    fn put(&self, name: &str, text: &str) {
+        if let Err(why) = self.bench.keep(name, text) {
+            self.bench.say(&format!("  {name} was not kept: {why}"));
+        }
+    }
+
+    /// The lab machine's own word on the cable for the time of the run.
+    fn usb_log(&self) -> String {
+        let mut command = Command::new("journalctl");
+        command.args([
+            "-k",
+            "--no-pager",
+            "-o",
+            "short-precise",
+            &format!("--since=@{}", self.began),
+        ]);
+        match run(command, "") {
+            Ok(said) if said.ok => said.out,
+            Ok(said) => said.err,
+            Err(why) => why,
+        }
+    }
+}
+
+impl RootRig for Real {
+    fn seconds(&self) -> u64 {
+        self.bench.seconds()
+    }
+
+    fn pause(&self, seconds: u64) {
+        self.bench.pause(seconds);
+    }
+
+    fn say(&self, line: &str) {
+        self.bench.say(line);
+    }
+
+    fn keep(&self, name: &str, text: &str) {
+        self.put(name, text);
+    }
+
+    fn held(&self) -> Held {
+        let plan = self.plan();
+        let image = plan.as_ref().map_err(Clone::clone).and_then(|plan| {
+            root_start::started_image(plan, |file| {
+                std::fs::read(file).map_err(|e| format!("{file}: {e}"))
+            })
+        });
+        let archive = self.files.set.join("root.tar.gz");
+        let root_sha256 = std::fs::read(&archive)
+            .map(|b| sha256_hex(&b))
+            .map_err(|e| format!("{}: {e}", archive.display()));
+        let mut tar = Command::new("tar");
+        tar.arg("-xzOf")
+            .arg(&archive)
+            .arg("./usr/share/osfact/composition");
+        let composition = self.said(tar);
+        let init = match &image {
+            Ok(bytes) => self.init(bytes),
+            Err(why) => Err(why.clone()),
+        };
+        let dry_run = match &plan {
+            Ok(_) => self.dry_run(),
+            Err(why) => Err(why.clone()),
+        };
+        Held {
+            image,
+            init,
+            root_sha256,
+            composition,
+            plan,
+            dry_run,
+        }
+    }
+
+    fn to_fastboot(&self, tale: &mut Tale) -> Result<(), ending::Ending> {
+        bring_to_fastboot(self.bench.as_ref(), &self.bench.facts, tale)
+    }
+
+    fn conditions(&self, tale: &mut Tale) -> Result<(), ending::Ending> {
+        conditions(self.bench.as_ref(), &self.bench.facts, tale)
+    }
+
+    fn install(&self) -> Installed {
+        let port = self.files.log_port;
+        *self.follower.borrow_mut() = Some(Follower::start(self.bench.facts.clone(), port));
+        let done = self.image_install().and_then(|install| {
+            let mut command = Command::new("timeout");
+            command
+                .args(["-k", "10", INSTALL_S, "sh", "-c"])
+                .arg("exec \"$0\" run now --plan \"$1\" 2>&1")
+                .arg(install.get_program())
+                .arg(self.plan_file())
+                .env(
+                    self.serial_env.get().ok_or("no plan was made")?,
+                    &self.bench.facts.serial,
+                )
+                .stdout(Stdio::piped());
+            let mut child = command.spawn().map_err(|e| format!("image-install: {e}"))?;
+            let mut output = String::new();
+            if let Some(out) = child.stdout.take() {
+                for line in BufReader::new(out).lines().map_while(Result::ok) {
+                    println!("  {line}");
+                    output.push_str(&line);
+                    output.push('\n');
+                }
+            }
+            let status = child.wait().map_err(|e| format!("image-install: {e}"))?;
+            Ok((status.success(), output))
+        });
+        let (ok, output) = done.unwrap_or_else(|why| (false, why));
+        let kernel_log = self
+            .follower
+            .borrow()
+            .as_ref()
+            .map_or_else(String::new, Follower::so_far);
+        let _ = std::io::stdout().flush();
+        Installed {
+            ok,
+            output,
+            kernel_log,
+        }
+    }
+
+    fn in_fastboot(&self) -> bool {
+        self.bench
+            .serials()
+            .is_ok_and(|s| s.contains(&self.bench.facts.serial))
+    }
+
+    fn ask(&self, script: &str) -> Result<Said, String> {
+        let mut command = Command::new("timeout");
+        command
+            .arg(QUESTION_S.to_string())
+            .args(["ssh", "-F", "/dev/null", "-i", &self.files.key])
+            .args([
+                "-o",
+                "IdentitiesOnly=yes",
+                "-o",
+                "BatchMode=yes",
+                "-o",
+                "ConnectTimeout=5",
+                "-o",
+                "StrictHostKeyChecking=no",
+                "-o",
+                "UserKnownHostsFile=/dev/null",
+                "-o",
+                "LogLevel=ERROR",
+                "-o",
+                "IdentityAgent=none",
+                "-o",
+                "ServerAliveInterval=2",
+                "-o",
+                "ServerAliveCountMax=2",
+            ])
+            .arg(format!("{}@{}", self.files.user, self.files.address))
+            .arg("sh");
+        let said = run(command, script)?;
+        if said.ok {
+            Ok(said)
+        } else {
+            Err(format!("ssh: {}", said.err.trim()))
+        }
+    }
+
+    fn await_old(&self, tale: &mut Tale) -> Reached {
+        let facts = &self.bench.facts;
+        let bound = facts.back_wait + self.facts.reach;
+        await_old(self.bench.as_ref(), facts, tale, bound, true)
+    }
+
+    fn old_uptime(&self) -> Result<u64, String> {
+        let said = self.bench.old("cut -d. -f1 /proc/uptime")?;
+        said.out
+            .trim()
+            .parse()
+            .map_err(|_| format!("no uptime: {} {}", said.out.trim(), said.err.trim()))
+    }
+
+    fn nothing_answers(&self, tale: &Tale) -> ending::Ending {
+        let facts = &self.bench.facts;
+        nothing_answers(self.bench.as_ref(), facts, tale, facts.back_wait)
+    }
+
+    fn leave(&self, tale: &mut Tale) -> String {
+        leave_home(self.bench.as_ref(), &self.bench.facts, tale)
+    }
+
+    fn keep_the_logs(&self) {
+        if let Some(follower) = self.follower.borrow_mut().as_mut() {
+            self.put("kernel-stream.txt", &follower.end());
+        }
+        if let Ok(log) = std::fs::read_to_string(self.files.set.join("install.log")) {
+            self.put("install.log", &log);
+        }
+        self.put("usb.txt", &self.usb_log());
+    }
+}
+
+/// The steps of the entry file, and what the run has done so far.
+#[derive(Clone)]
+pub struct RootStart {
+    real: Rc<Real>,
+    tale: Rc<RefCell<RootTale>>,
+    ended: Rc<OnceCell<Letter>>,
+}
+
+impl RootStart {
+    /// Read at the top of main, where a dry run finds a missing key.
+    pub fn from_device() -> RootStart {
+        RootStart {
+            real: Rc::new(Real {
+                bench: Rc::new(Bench::from_device("start-root-from-memory")),
+                facts: root_facts(),
+                files: Files::from_device(),
+                serial_env: OnceCell::new(),
+                follower: RefCell::new(None),
+                began: SystemTime::now()
+                    .duration_since(UNIX_EPOCH)
+                    .map_or(0, |d| d.as_secs()),
+            }),
+            tale: Rc::default(),
+            ended: Rc::default(),
+        }
+    }
+
+    fn step(
+        &self,
+        part: impl FnOnce(&dyn RootRig, &RootFacts, &mut RootTale) -> Result<(), String> + 'static,
+    ) -> impl FnOnce() -> Result<(), String> {
+        let s = self.clone();
+        move || part(s.real.as_ref(), &s.real.facts, &mut s.tale.borrow_mut())
+    }
+
+    pub fn the_files_are_the_declared_ones(&self) -> impl FnOnce() -> Result<(), String> {
+        self.step(root_start::files_are_declared)
+    }
+
+    pub fn the_lab_machine_is_ready(&self) -> impl FnOnce() -> Result<(), String> {
+        let key = self.real.files.key.clone();
+        self.step(move |_, _, tale| {
+            lab_machine_is_ready()
+                .and_then(|()| {
+                    // without it the root would only be seen not to answer, after it was entered
+                    std::fs::metadata(&key)
+                        .map(drop)
+                        .map_err(|e| format!("the root's ssh key {key}: {e}"))
+                })
+                .inspect_err(|why| tale.found.push((Letter::G, why.clone())))
+        })
+    }
+
+    pub fn surya_is_brought_to_fastboot(&self) -> impl FnOnce() -> Result<(), String> {
+        self.step(|rig, _, tale| root_start::brought_to_fastboot(rig, tale))
+    }
+
+    pub fn the_phone_may_be_started(&self) -> impl FnOnce() -> Result<(), String> {
+        self.step(|rig, _, tale| root_start::may_be_started(rig, tale))
+    }
+
+    pub fn the_root_is_started_and_entered(&self) -> impl FnOnce() -> Result<(), String> {
+        self.step(root_start::started_and_entered)
+    }
+
+    pub fn the_root_is_read(&self) -> impl FnOnce() -> Result<(), String> {
+        self.step(root_start::read)
+    }
+
+    pub fn the_health_check_is_run(&self) -> impl FnOnce() -> Result<(), String> {
+        self.step(root_start::health)
+    }
+
+    pub fn the_root_restarts_and_the_old_system_is_back(
+        &self,
+    ) -> impl FnOnce() -> Result<(), String> {
+        self.step(root_start::restarted)
+    }
+
+    fn end(&self) -> Letter {
+        *self
+            .ended
+            .get_or_init(|| root_start::end_of_run(self.real.as_ref(), &mut self.tale.borrow_mut()))
+    }
+
+    /// The last step of a run whose steps all passed: it passes only when the outcome is (a).
+    pub fn the_phone_is_left_and_the_outcome_written(&self) -> impl FnOnce() -> Result<(), String> {
+        let s = self.clone();
+        move || match s.end() {
+            Letter::A => Ok(()),
+            letter => Err(format!(
+                "the run ended with ({}), said above",
+                letter.letter()
+            )),
+        }
+    }
+
+    /// The way back of a run that stopped: the same end, whatever stopped it.
+    pub fn the_same_after_a_stop(&self) -> impl FnOnce() -> Result<(), String> {
+        let s = self.clone();
+        move || {
+            s.end();
+            Ok(())
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_sender_of_the_log_is_not_ended_by_the_hand_over() {
+        // the hand-over ends what reads a terminal (lab-tools bringup/src/handover/pid1.sh): this reads the log
+        assert!(sender(9002).contains("< /dev/kmsg "));
+        assert!(sender(9002).starts_with("setsid "));
+    }
+}

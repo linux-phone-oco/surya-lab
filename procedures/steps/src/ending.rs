@@ -104,6 +104,8 @@ pub struct Tale {
     pub started_at: Option<u64>,
     /// restart2 was sent to the old system in this run
     pub sent_by_restart2: bool,
+    /// the lab machine's clock when it was sent
+    pub restart2_at: Option<u64>,
     /// the file for a start's kept words that could not be read yet: the phone was at its fastboot screen
     pub unread: Option<&'static str>,
     /// what was read before a start that the report says again

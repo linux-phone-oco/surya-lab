@@ -444,7 +444,7 @@ pub(crate) fn old_is_this(rig: &dyn Rig, facts: &Facts) -> bool {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub(crate) enum Reached {
+pub enum Reached {
     Old,
     Fastboot,
     Nothing,
@@ -1094,7 +1094,7 @@ fn on_old_system(rig: &dyn Rig, facts: &Facts, tale: &mut Tale, how: &str) -> St
 
 /// Where the phone is left, sent there where it waits at its fastboot screen. Only under the lease, and only a phone
 /// that is shown to be surya is sent anything.
-fn leave_home(rig: &dyn Rig, facts: &Facts, tale: &mut Tale) -> String {
+pub(crate) fn leave_home(rig: &dyn Rig, facts: &Facts, tale: &mut Tale) -> String {
     if let Err(why) = lease_is_held(rig, facts) {
         return format!("nothing is sent and nothing is read: {why}");
     }
