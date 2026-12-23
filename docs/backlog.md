@@ -928,6 +928,9 @@ Note
 Waits
 : one moment of the author's hands, for three things together: the SIM in, a cable in the headphone jack, a hand over the top of the phone
 
+Waits kind
+: hands
+
 Blocked by
 : surya-bare-root-to-baseline
 
@@ -2476,6 +2479,9 @@ Note
 Waits
 : one moment of the author's hands, for three things together: the SIM in, a cable in the headphone jack, a hand over the top of the phone
 
+Waits kind
+: hands
+
 Blocked by
 : surya-bare-root-to-baseline
 
@@ -3525,7 +3531,10 @@ Left: the same files on a second device, read back by the SHA256SUMS beside them
 Walleye's coordinator, 2026-12-23: not a yes yet; they read the free space and set a rule first (does userdata outlive their own work). They note that both devices lie on one desk, so it guards against a failed disk only; a second disk costs money and would be the author's word, asked only after that reading.
 
 Waits
-: walleye's coordinator: room for 2.8 GB on the Pixel 2, and its yes
+: walleye's keeper: the archive copied to the Pixel 2 and its sum read after a restart (google-walleye-lab item walleye-keeps-surya-way-back-copy)
+
+Waits kind
+: none
 
 Opened
 : 2026-12-22
@@ -3566,8 +3575,13 @@ Note
 
 The trial root started in a virtual machine 2026-12-23 (research surya-first-root-starts). parts/core.toml names udev because osfact's distributions/debian 0.54.0 has none: take it out when osfact's Debian carries it.
 
+2026-12-23: part no-storage joined the composition (research surya-root-enters-ram); the trial root is packed by osfact pack. parts/lab/health.toml still waits out of the composition for lpoco-health's arm64 .deb.
+
 Waits
 : lpoco-health's arm64 .deb in a release (docs lpoco-health-release-carries-arm64-debs)
+
+Waits kind
+: none
 
 Blocked by
 : surya-osfact-pin-moves
@@ -3592,6 +3606,8 @@ Note
 : Step 7 of docs' research surya-on-debian (2026-12-22). core, usb access and health only, no shell. What the root must show when it first starts in the virtual machine is debian/first-start.md: read it before the start and mark each line. Needs lab-tools' osfact-debian-root-starts-in-a-virtual-machine (docs' backlog); no new boot format is needed. The kernel to pack: surya-kernel-topics-built; the image that names it publishes its tag. Look whether the small image's ramdisk needs the USB gadget modules (CONFIG_USB_CONFIGFS). The virtual machine does not show the phone's kernel or firmware. Making the images uses nothing of the writing side.
 
 2026-12-23, HALF DONE: the root side, as a TRIAL not for the phone (core, way-back, lab/usb-access; no health check): `rust-script --force procedures/pack-root.rs` packs it twice equal and keeps it in ~/.local/share/devlab/xiaomi-surya/root/VERSION/; started in a virtual machine, research surya-first-root-starts. Left: the root for the phone (health in it: item surya-osfact-parts), the boot image (after surya's small image has started on the phone), and entering the root as something to start.
+
+2026-12-23, THE ROOT SIDE DONE AS A TRIAL: parts no-storage (the GPT generator masked) and pm8916_wdt blacklisted in kernel; procedures/pack-root.rs packs with osfact pack (rootfs.img, boot.img = the small image 1bff0dfc, root.tar.gz 97 MB; twice equal), holds the root to touching no storage and plans the install with image-install 0.1.0 from [install]; kept c6120bb17c78. Entered from tmpfs in a virtual machine, research surya-root-enters-ram, debian/first-start.md marked. NOT for the phone. Left: the health check (item surya-osfact-parts), the second boot image boot-surya-root.img (petter --root /mm) and the init's hand-over to switch_root (lab-tools).
 
 Blocked by
 : surya-osfact-parts,surya-kernel-in-the-root
@@ -3619,7 +3635,10 @@ Note
 : Step 10 of docs' research surya-on-debian (2026-12-22). Still from memory, so a bad try costs a restart, not a reflash. One unproven part per image (docs decision 2026-12-01-bringup-on-the-composed-base): firmware with Wi-Fi and Bluetooth, sound, sensors, modem without a SIM. Each proven part goes into [[composition]] with its run. The kernel is the one run 20261119-174310 had, so what fails is the new system: say which service was missing. The speaker, earpiece, microphone and echo checks need lab-tools' health-sound-checks-without-a-graphical-session, or they are skipped.
 
 Waits
-: osfact-takes-a-package for the firmware part; the sound checks without a session (docs health-sound-checks-without-a-graphical-session)
+: the sound checks without a session (docs health-sound-checks-without-a-graphical-session)
+
+Waits kind
+: none
 
 Blocked by
 : surya-bare-root-first-boot
@@ -3645,6 +3664,9 @@ Note
 
 Waits
 : one moment of the author's hands, for three things together: the SIM in, a cable in the headphone jack, a hand over the top of the phone
+
+Waits kind
+: hands
 
 Blocked by
 : surya-bare-root-default
@@ -3675,7 +3697,10 @@ Note
 : Step 12 of docs' research surya-on-debian (2026-12-22). The author turned down a system beside the old one (docs turn 2026-12-22-234219). userdata holds the Debian root, boot the Android boot image. Before it: every line of surya-read-off-before-the-wipe done and the copy of the way back checked. His go, with the image's sha256. After it, what was kept of the old system leaves this repository (surya-old-half-cleaned, 2026-12-23): device.toml [images] and [procedures.surya-read-off], the old system's [connection] (the new system's takes its place), procedures/way-back-to-the-kept-image.md, read-off-before-the-wipe.rs with its steps, and the pstore paths of the start from memory; off-state-charging is measured again on the new boot chain.
 
 Waits
-: a tool that writes a finished image to a named place on a device (docs' osfact-writes-a-phone-without-slots; its home is the redesign's to say), and the author's go
+: the author's go before anything is written to the phone; and a tool that writes a finished image to a named place on a device (docs osfact-writes-a-phone-without-slots)
+
+Waits kind
+: direction
 
 Blocked by
 : surya-bare-root-to-baseline,surya-read-off-before-the-wipe,surya-stock-image-second-copy
@@ -3704,6 +3729,9 @@ Note
 
 Waits
 : its proof only: surya on Debian
+
+Waits kind
+: none
 
 Blocked by
 : surya-kernel-split-into-topics
@@ -4013,9 +4041,6 @@ Status
 Note
 : Read its changelog first; taken on purpose, by rhizoid through orchestration. Beside the pin: procedures/steps/Cargo.toml's osfact library (tag osfact-v0.48.0) gives the start program the started image's shell and its lease keeper; that code moves into the crate image-install, so this dependency changes to it (orchestration, 2026-12-23). Then the rehearsals and the emulated start of start-from-memory again: it is what speaks to the phone.
 
-Waits
-: lab-tools' release of image-install (docs image-install-is-a-tool)
-
 About
 : surya-osfact-parts
 
@@ -4098,8 +4123,13 @@ Status
 Note
 : Step 9 of docs' research surya-on-debian. The plan is procedures/first-start-from-memory.md: read it before building the small image. The small image alone first: it shows whether surya starts from memory, and comes back by itself as walleye's do. Then the Debian root is pushed and entered, and the suite reports. If the bootloader refuses, only boot is written, on the author's go, never the wipe first. To build: walleye-petter under a shared name (its owner is walleye's lane; not asked yet), qcom-wdt and the USB gadget modules in the ramdisk. No person is asked for: a keeper runs it (decision 2026-12-23-surya-runs-its-own-phone-steps). It writes nothing on the phone, so it does not wait for the second copy of the way back; only the wipe does.
 
+2026-12-23: [install] is declared and image-install 0.1.0 plans it (the kept pack c6120bb17c78, research surya-root-enters-ram). Before a keeper's run: the health check in the root, the second boot image with --root /mm and a go naming it, the generated init's hand-over (image-install's switch_root from the telnet shell is refused by busybox), and a start program.
+
 Waits
-: lpoco bringup's init with a hand-over to switch_root (research surya-way-into-root); image-install's release
+: lab-tools' init-hands-over-to-a-root released; lpoco-health's arm64 .deb released
+
+Waits kind
+: none
 
 Blocked by
 : surya-small-image-started,surya-bare-root-packed
