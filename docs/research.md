@@ -1727,3 +1727,117 @@ Not known yet: that any of it works on the phone; whether Debian's ath10k firmwa
 
 About
 : surya-debian-packages-and-files
+
+
+<a id="surya-kernel-topics-built"></a>
+### surya-kernel-topics-built
+
+Date
+: 2026-12-23
+
+Brief
+: Surya's kernel builds from its topics with the running configuration, no error or warning; its files are kept; not booted
+
+Question
+: Does the kernel assembled from surya's topics build with the running kernel's configuration?
+
+Found
+: Tag int/surya/running/fd78d17954a8/1 (tree equal to 29d92793b) with kernel/surya.config after olddefconfig, LLVM=1, clang and LLD 23.1.7, fixed build user, host and date: make Image.gz modules dtbs ended 0, no error, no warning, 838 modules, release 7.1.0-sm7150-calls+ as the running kernel says.
+Image.gz 6375f99d...8d8b; sm7150-xiaomi-surya-huaxing.dtb ed6fce64...7107; tianma f0d11ffd...55b5; modules.tgz 8c8e2987...e355. Kept with config and System.map in ~/.local/share/devlab/xiaomi-surya/kernel/running-fd78d17954a8-1/.
+Not the phone's own kernel byte for byte, nor compared with it: that one was built with an older clang and its files are not on the lab machine. Same source and configuration, another compiler version. Not booted; built once, so not shown to repeat byte for byte.
+
+About
+: surya-kernel-split-into-topics
+
+
+<a id="surya-debian-how-it-stands"></a>
+### surya-debian-how-it-stands
+
+Date
+: 2026-12-23
+
+Brief
+: Surya's move to Debian: everything free of osfact is done and landed; the read-off waits for the author and the phone, the rest for osfact's landing 3
+
+Question
+: Where does surya's move to Debian stand, what waits on whom, and what must never be done?
+
+Found
+: WHERE IT STANDS, 2026-12-23. No phone was touched. Done and on main: device.toml cleaned; the kernel as four topics, tree equal to 29d92793b, built, not booted (surya-kernel-topics-equal, surya-kernel-topics-built); firmware and sensor daemon as Debian packages and our files by part, checked in an arm64 trixie root of 2026-12-18 (surya-debian-pieces-fit; debian/, rootfs/); what the root must show at its first start (debian/first-start.md); the read-off before the wipe as one command, rehearsed with stand-ins (surya-read-off-before-the-wipe).
+KEPT ON THE LAB MACHINE, ~/.local/share/devlab/xiaomi-surya/: way-back (the kept image, U-Boot), packages, kernel. Each with SHA256SUMS. The firmware package and the kept image go to no public place.
+WAITS: the author, for a disk to copy way-back to, and for the read-off with the phone on USB. osfact: its landing 3 (a root made alone) for the start in a virtual machine, landing 6 for keeping qbootctl and the boot-image hook off; until then a root has qbootctl on. orchestration: the sound checks without a session.
+NEXT HERE, needing nobody: surya-tables-from-idealkb (proposed to walleye's coordinator that surya goes first; no answer read yet). The modem part for Debian is surya's by agreement with walleye's lane, in osfact's new shape, so it waits too.
+NEVER: a 180 degree sensor rule beside firmware 971dfbf (it turns twice); mobile.model= on the kernel command line (qcom-phone-utils then writes the boot partition); surya-audio/image/ as a way back (written since its download).
+
+About
+: surya-debian-packages-and-files
+
+
+<a id="surya-fastboot-serial-read"></a>
+### surya-fastboot-serial-read
+
+Date
+: 2026-12-23
+
+Brief
+: Surya's fastboot serial is fcbd04b4, read with product=surya in one answer on 2026-11-05; dc21014b was the chip number in hex, a guess
+
+Question
+: Which serial does surya have in its bootloader, where did the other come from, and what checks the product?
+
+Found
+: fcbd04b4. On 2026-11-05 `fastboot getvar all` answered product=surya and serial fcbd04b4 in one answer (docs session log first-fastboot-probe). On 2026-12-23 the lab machine's kernel saw 18d1:d00d with serial fcbd04b4 on port 3-2 at 03:01:47 and 03:11:30, and between them, on the same port, the old system (18d1:d001, "Qualcomm SM7150 Device"), which the read-off then read.
+WHERE THE WRONG ONE CAME FROM: dc21014b is /sys/devices/soc0/serial_number (3693150539) in hex. On 2026-11-17 it was written into surya-fastboot-serial as "likely, not yet read from fastboot"; nobody had looked in the November log, which held the answer. Later pages repeated it.
+The old system itself says neither: its USB serial is the word postmarketOS, its command line has no serial, and the read-off holds none. So a running phone and the phone in its bootloader are tied by the cable and by product, not by a common number.
+WHAT CHECKS PRODUCT: nothing in lab-tools. fastboot state prints it; fastboot boot and flash reach the phone by the manifest's serial and compare nothing else. walleye's osfact declarations do ask getvar product. Filed: docs fastboot-asks-the-product (lab-tools).
+
+About
+: surya-fastboot-serial
+
+
+<a id="surya-tables-laid-by-idealkb"></a>
+### surya-tables-laid-by-idealkb
+
+Date
+: 2026-12-23
+
+Brief
+: idealkb lays its part of tables.toml in surya-lab again; composed pages have a table; hardware can no longer be about a part until idealkb frees that rule
+
+Question
+: What does it take to let idealkb lay its part of tables.toml in a device base, and what changes?
+
+Found
+: Done on idealkb 0.40.1, in this order:
+1. Compared the marked part with the release: ours lacked only things (turns, hardware, composed_pages, four rules, comments); it had no field of its own.
+2. Outside the markers: our copies of turns and hardware were field for field the release's, and taken out, with the rules decisions.supersedes, decisions.amends, decisions.tracked_by and turns.after. Kept: the *.about rules, decisions.research, the device part, turns.about.
+3. own = [] in idealkb.toml, its [why] gone; records/backlog.sql left own too (only help texts differed).
+4. bin/follow.sh . 0.40.1: the first run ends 3 (our copies replaced, as wanted), the second 0.
+Checked: 13170 rows before and after, tad check and make verify pass; turn, hardware and composed-page record (composed-page had no table before).
+CHANGED FOR THE WORSE: the release's rule hardware.about -> backlog stands inside the marked part, and tad asks every rule of a field at once, so our wider rule (backlog or parts) no longer helps: a hardware row about a part is refused. This base has no hardware row. A base that has some must look first.
+The key machine in idealkb.toml is read by ikb but missing in its schema, so land refuses the file; landed with LAND_SCHEMA_OK=1. Both told to idealkb's owner, 2026-12-23.
+
+About
+: surya-tables-from-idealkb
+
+
+<a id="surya-small-image-facts"></a>
+### surya-small-image-facts
+
+Date
+: 2026-12-23
+
+Brief
+: Nothing on the phone stands in a direct start's way as far as it can be read: dtbo is empty, vbmeta asks no check; only gadget functions and the watchdog are modules
+
+Question
+: What must surya's small image hold, and what on the phone could stop it?
+
+Found
+: Read from the phone's own partitions and boot log (read-off 2026-12-23) and from our kernel; nothing was sent to the phone.
+dtbo: 25165824 bytes, all zero: no overlay table, so the bootloader has nothing to lay over an appended device tree. vbmeta: AVB0 header with flags 3 (hashtree and verification disabled). recovery: an Android image with header version 2, a 17.8 MB kernel and a 14.3 MB ramdisk: another system's, so this bootloader is built to start Linux from such an image. boot: header version 0, kernel 0x8000, ramdisk 0x1000000, tags 0x100, page 4096, no ramdisk.
+Our kernel's USB path (dwc3-qcom, qusb2 and qmp PHYs, gcc, rpmh regulators and clocks, interconnect, type-c, role switch) is built in; modules are only libcomposite, u_ether, u_serial, the usb_f_ functions and qcom-wdt. The old system's ramdisk carries just such gadget modules and raises NCM with the same kernel source.
+Not known: that the bootloader takes an unsigned image from memory or from boot; when nothing watches, before qcom-wdt is loaded.
+
+About
+: surya-bare-root-first-boot

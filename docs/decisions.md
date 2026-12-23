@@ -761,3 +761,62 @@ Research
 
 Tracked by
 : surya-host-usb-timeline
+
+
+<a id="2026-12-23-surya-takes-rmtfs-from-testing"></a>
+### 2026-12-23-surya-takes-rmtfs-from-testing
+
+Date
+: 2026-12-23
+
+Brief
+: Surya's Debian root takes rmtfs 1.3-1 from testing, as a fourth named package: it is the version its modem was measured with
+
+Decision
+: rmtfs 1.3-1 from testing joins tqftpserv, iio-sensor-proxy and libssc2; everything else stays trixie's.
+
+Why
+: The kept image carries rmtfs 1.3 and surya's modem was measured on that image; walleye's modem runs rmtfs v1.3 too, with its own fsg_oem patch (its coordinator, 2026-12-23). trixie's 1.1-4 has run on neither phone. 1.3-1's dependencies are met by trixie at snapshot 20261218T000000Z. A modem fault on Debian is then not also a change of version.
+
+Rejected
+: 1.1-4 because it is stable's: the plan said it fits, on no run. All modem packages from testing: nothing shows qrtr-tools 1.1 to be a problem.
+
+About
+: surya-debian-packages-and-files
+
+Research
+: surya-debian-pieces-fit
+
+Scope
+: xiaomi-surya
+
+Tracked by
+: surya-osfact-parts
+
+
+<a id="2026-12-23-surya-first-start-comes-back"></a>
+### 2026-12-23-surya-first-start-comes-back
+
+Date
+: 2026-12-23
+
+Brief
+: No separate start of the kept image: surya's small image asks whether it starts from memory, comes back as walleye's does, and a refusal writes boot only
+
+Decision
+: Step 8 ends with the read-off, done 2026-12-23. The separate start of the kept U-Boot image from memory is dropped. Whether surya's bootloader starts from memory is learned from surya's own small image, the first half of step 9. How that start comes back is procedures/first-start-from-memory.md: walleye's lease, petter, hard limit, clean restart and bounded waits taken over; panic on a stalled processor added; the landing place is the old system on the storage in place of a second slot. If the bootloader refuses, only boot is written, never userdata: the plan had the wipe come first there.
+
+Why
+: The author, 2026-12-23, on the start of the kept image: "do we really need it ? we already have experience of safe reboots from our walleye work". A yes would have been weak: the image equals the stored one, so a silent fall to the storage looks the same. The small image is ours and says so when it answers. Writing boot alone can be undone from the kept U-Boot image and leaves the old system whole; the wipe cannot.
+
+Rejected
+: Running the start of the kept image again (its answer decides nothing the small image does not decide better). The wipe before a first start, as the plan said for a refusal: it gives up the old system to learn whether Linux starts. The PMIC watchdog in the first image: on walleye its bite was a power-off that needed hands. Trusting the processor's watchdog alone: in surya's half-alive hang it warned and did not reset.
+
+About
+: surya-bare-root-first-boot
+
+Scope
+: xiaomi-surya
+
+Tracked by
+: surya-bare-root-first-boot
