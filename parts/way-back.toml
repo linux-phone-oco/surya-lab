@@ -1,4 +1,4 @@
-# Its schema is osfact's part.schema.json at the version device.toml pins. The #:schema line that names it comes back when rhizoid moves such lines with the pin (docs device-toml-schema-line-moved-by-rhizoid).
+# Its schema is osfact's part.schema.json at the version device.toml pins. The #:schema line that names it comes back when rhizoid moves such lines with the pin (git-rhizoid edge-moves-schema-copies).
 # The text is rootfs/way-back's, held equal to it by procedures/pack-root.rs (osfact takes a part's file as text only, never from a file).
 for = "a stalled resume ends in a restart"
 
