@@ -31,3 +31,11 @@ state = "trying"
 branch = "topic/surya-voice-calls"
 for = "sound in calls, both ways: q6voice, by pulpoff from sdm845-mainline; stands on topic/surya-wcd9375-sound, whose device tree it extends"
 state = "trying"
+
+# proven/1: the base alone, no topic (int/surya/proven/fd78d17954a8/1, rhizoid 0.5.2 or later: earlier ones refuse a list
+# with no entry, and with it the whole file). No check of the root that passed (run 20261223-210618) touches sound or
+# calls, so none of the four topics above is proven on Debian (docs research one-flow-and-lab-layout, 6(b)); each comes
+# back as one change of its own, in the lane's order.
+[lists.proven]
+base = "fd78d17954a8"
+entries = []

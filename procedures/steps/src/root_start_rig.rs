@@ -26,7 +26,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::thread::JoinHandle;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-/// Seconds image-install's run may take: the image's own hard limit, past which the phone restarts under any step.
+/// Seconds image-install's run may take. The second image lives longer (root_hard_limit), to hold its root.
 const INSTALL_S: &str = "900";
 
 /// The sender of the kernel log, started in the image's shell. `< /dev/kmsg` is also why it lives on: the image's
@@ -488,9 +488,15 @@ pub struct RootStart {
 impl RootStart {
     /// Read at the top of main, where a dry run finds a missing key.
     pub fn from_device() -> RootStart {
+        let mut bench = Bench::from_device("start-root-from-memory");
+        // the run waits for the old system as long as the second image may live, not the small one's
+        bench.facts.lease.hard_limit = manifest()["install"]["lease"]["surya-root"]["hard_limit"]
+            .as_integer()
+            .and_then(|s| u64::try_from(s).ok())
+            .unwrap_or(bench.facts.lease.hard_limit);
         RootStart {
             real: Rc::new(Real {
-                bench: Rc::new(Bench::from_device("start-root-from-memory")),
+                bench: Rc::new(bench),
                 facts: root_facts(),
                 files: Files::from_device(),
                 serial_env: OnceCell::new(),

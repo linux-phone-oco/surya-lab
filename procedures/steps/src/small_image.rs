@@ -8,7 +8,7 @@
 use crate::keep::sha256_hex;
 use crate::ramdisk::{
     declares_the_start, device_for_the_root, hands_over, holds_what_its_name_says, image_name,
-    modules_list, petter_line, root_line, spec, Module, PETTER, RESTART2,
+    modules_list, petter_line, second_line, spec, Module, PETTER, RESTART2,
 };
 use crate::reach::{base, declared_path, manifest, run};
 use lpoco_attended::{dev, proc};
@@ -44,9 +44,38 @@ impl Kept {
     }
 }
 
+/// One kept build of the kernel: its folder, the three files an image is made of, its release.
+struct Build {
+    dir: String,
+    kernel: Kept,
+    dtb: Kept,
+    modules: Kept,
+    release: String,
+}
+
+impl Build {
+    /// The keys of `[procedures.surya-pack-small-image]` behind `prefix`: none for the start from memory's image,
+    /// `root_` for the second. The files' names are the same in both.
+    fn declared(prefix: &str) -> Build {
+        let kept = |key: &str| Kept {
+            file: proc(key).text(),
+            sha256: proc(&format!("{prefix}{key}_sha256")).text(),
+        };
+        Build {
+            dir: proc(&format!("{prefix}kernel_dir")).text(),
+            kernel: kept("kernel"),
+            dtb: kept("dtb"),
+            modules: kept("modules"),
+            release: proc(&format!("{prefix}release")).text(),
+        }
+    }
+}
+
 /// One of the two images.
 struct Image {
     name: String,
+    /// the kernel it is made of
+    build: Build,
     /// where the pushed root is mounted, for the image that enters one
     root: Option<String>,
     /// the petter's line its init must run
@@ -65,11 +94,6 @@ fn declared_sum(table: &str) -> Option<String> {
 /// What device.toml says of the images; read at the top of main, where a dry run finds a missing key.
 struct Facts {
     images: [Image; 2],
-    kernel_dir: String,
-    kernel: Kept,
-    dtb: Kept,
-    modules: Kept,
-    release: String,
     /// the version of `lpoco bringup` the images are made with
     bringup: String,
     load: String,
@@ -93,6 +117,7 @@ impl SmallImage {
             images: [
                 Image {
                     name: proc("name").text(),
+                    build: Build::declared(""),
                     root: None,
                     line: line.clone(),
                     hands_over: false,
@@ -100,17 +125,13 @@ impl SmallImage {
                 },
                 Image {
                     name: proc("root_name").text(),
-                    line: root_line(&line, &mount),
+                    build: Build::declared("root_"),
+                    line: second_line(&manifest(), &mount).unwrap_or_default(),
                     root: Some(mount),
                     hands_over: hands_over(&manifest()),
                     declared: declared_sum("surya-start-root-from-memory"),
                 },
             ],
-            kernel_dir: proc("kernel_dir").text(),
-            kernel: Kept::declared("kernel"),
-            dtb: Kept::declared("dtb"),
-            modules: Kept::declared("modules"),
-            release: proc("release").text(),
             bringup: proc("bringup").text(),
             load: proc("load").text(),
             net: proc("net").int(),
@@ -186,10 +207,12 @@ impl SmallImage {
     pub fn the_inputs_are_the_declared_ones(&self) -> impl FnOnce() -> Result<(), String> {
         let v = self.clone();
         move || {
-            let dir = declared_path(&v.0.kernel_dir)?;
-            [&v.0.kernel, &v.0.dtb, &v.0.modules]
-                .into_iter()
-                .try_for_each(|k| k.read(&dir).map(drop))?;
+            for build in v.0.images.iter().map(|i| &i.build) {
+                let dir = declared_path(&build.dir)?;
+                [&build.kernel, &build.dtb, &build.modules]
+                    .into_iter()
+                    .try_for_each(|k| k.read(&dir).map(drop))?;
+            }
             let tools = v.tools()?;
             [&v.0.petter, &v.0.restart2]
                 .into_iter()
@@ -258,7 +281,7 @@ impl SmallImage {
         lpoco(&["bringup", "initramfs", "files", "--out", utf8(&files)?])?;
         std::fs::copy(files.join("udhcpd.conf"), root.join("udhcpd.conf"))
             .map_err(|e| format!("udhcpd.conf: {e}"))?;
-        self.unpack_modules(&modules, &root)?;
+        self.unpack_modules(&image.build, &modules, &root)?;
         put(
             &root.join("image-name"),
             &(image_name(&image.name, self.starts()?) + "\n"),
@@ -283,22 +306,21 @@ impl SmallImage {
         lpoco(&args).map(drop)
     }
 
-    fn unpack_modules(&self, modules: &[Module], root: &Path) -> Result<(), String> {
-        let f = &self.0;
-        let archive = f.modules.read(&declared_path(&f.kernel_dir)?)?;
+    fn unpack_modules(&self, build: &Build, modules: &[Module], root: &Path) -> Result<(), String> {
+        let archive = build.modules.read(&declared_path(&build.dir)?)?;
         for m in modules {
             let out = std::fs::File::create(root.join(m.file())).map_err(|e| format!("{e}"))?;
             let done = Command::new("tar")
                 .arg("-xzOf")
                 .arg(&archive)
-                .arg(m.member(&f.release))
+                .arg(m.member(&build.release))
                 .stdout(out)
                 .status()
                 .map_err(|e| format!("tar: {e}"))?;
             if !done.success() {
                 return Err(format!(
                     "{} is not in {}",
-                    m.member(&f.release),
+                    m.member(&build.release),
                     archive.display()
                 ));
             }
@@ -308,7 +330,7 @@ impl SmallImage {
 
     fn pack(&self, image: &Image, dir: &Path) -> Result<(), String> {
         let f = &self.0;
-        let kernel_dir = declared_path(&f.kernel_dir)?;
+        let kernel_dir = declared_path(&image.build.dir)?;
         let ramdisk = dir.join(self.ramdisk_file(image)?);
         let net = f.net.to_string();
         lpoco(&[
@@ -327,9 +349,9 @@ impl SmallImage {
             "image",
             "pack",
             "--kernel",
-            utf8(&f.kernel.read(&kernel_dir)?)?,
+            utf8(&image.build.kernel.read(&kernel_dir)?)?,
             "--dtb",
-            utf8(&f.dtb.read(&kernel_dir)?)?,
+            utf8(&image.build.dtb.read(&kernel_dir)?)?,
             "--ramdisk",
             utf8(&ramdisk)?,
             "--out",
@@ -555,6 +577,11 @@ mod tests {
             "modules",
             "modules_sha256",
             "release",
+            "root_kernel_dir",
+            "root_kernel_sha256",
+            "root_dtb_sha256",
+            "root_modules_sha256",
+            "root_release",
             "load",
             "busybox",
             "tools_dir",

@@ -68,10 +68,11 @@ back). How long surya's Debian takes to its sshd is not known: it is the one tig
 whole userspace start was 43 s.
 
 The start program writes the same reach before each question (each at most 60 s) and every 20 s while the health check
-runs. The whole run in the hard limit of 900 s of uptime: the root pushed, unpacked and handed over to by about 30 s,
+runs. The second image's hard limit is 4500 s of uptime (`root_hard_limit`: its root is held for an hour; the small
+image's stays 900 s). The run without a hold: the root pushed, unpacked and handed over to by about 30 s,
 sshd within 90 s, `is-system-running` within 180 s, the root read within 60 s, the health check waited for 360 s, its
 report within 60 s, the restart asked within 60 s: 840 s with every one of them at its bound, and up
-to 80 s more where the health check's last look is slow too. So a run that is slow everywhere can meet the 900 s: the
+to 80 s more where the health check's last look is slow too: all far short of the limit. A run that outlives it: the
 petter then restarts the phone, and the old system is back (h or m).
 
 ## What tells us when Debian dies early
