@@ -1960,3 +1960,47 @@ About
 
 Material
 : research/surya-bare-root-packed/2026-12-23/
+
+
+<a id="surya-kernel-is-a-deb"></a>
+### surya-kernel-is-a-deb
+
+Date
+: 2026-12-23
+
+Brief
+: Surya's kernel with its modules is a Debian package from the kept build, twice equal; in an arm64 trixie root its modules resolve in the right order
+
+Question
+: How do surya's kernel modules get into its Debian root?
+
+Found
+: linux-xiaomi-surya 7.1.0+fd78d17954a8.1 (sha256 e4e8ef90...c15b, 26 MB, 838 modules, both device trees), made by debian/pack-kernel.sh from the kept build running-fd78d17954a8-1 with lpoco-layer 0.62.11: twice the same bytes. Installed in an arm64 trixie root under emulation: qcom_q6v5_pas, ath10k_snoc, qcom_wdt, fastrpc, usb_f_ecm and snd_soc_wcd937x_sdw are found, depmod has nothing to say, and qcom_pd_mapper stands before qcom_q6v5_pas in the load order, as surya-pd-mapper.conf asks.
+Seen on the way: lpoco-layer wants the release's own content under --kernel-build's modules/. A folder named by the release in it installs without a word one level too deep, and no module is found: "installed" alone showed nothing.
+The layer's xiaomi-surya-config is not used: rootfs/ has its files, and it depends on qrtr, hexagonrpcd, q6voiced and pd-mapper, which are no Debian packages by those names.
+Not shown: a start of this kernel from this package, on any machine.
+
+About
+: surya-osfact-parts
+
+
+<a id="surya-petter-started"></a>
+### surya-petter-started
+
+Date
+: 2026-12-23
+
+Brief
+: The generated init starts the petter from the packed image and restarts on its end, emulated; a new boot answering at the image's address had been read as the image staying up
+
+Question
+: Does surya's packed image start the petter by its init, and does the start program read it through both starts?
+
+Found
+: Yes on QEMU virt, unguarded: started at 3 s, UNGUARDED, own restart at 180 s, both starts read; a killed petter is followed by 'ended (137)' and a sysrq restart in 3 s; qcom-wdt not listed or failing still starts it; without usb0 the init still says ready. Found: a second boot of the image at the same address was taken for the first staying up; an uptime gone back is now another boot. Not shown: a phone, a watchdog, USB, the bootloader.
+
+About
+: surya-bare-root-first-boot
+
+Material
+: research/surya-bare-root-first-boot/2026-12-23-petter-started/

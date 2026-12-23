@@ -820,3 +820,56 @@ Scope
 
 Tracked by
 : surya-bare-root-first-boot
+
+
+<a id="2026-12-23-surya-old-system-gets-no-more-work"></a>
+### 2026-12-23-surya-old-system-gets-no-more-work
+
+Date
+: 2026-12-23
+
+Brief
+: The old Nura system gets no more experiments: its questions are asked again on Debian, one item each; its tools and items go, only its way back stays until the wipe
+
+Decision
+: Nothing more is tried on the old system. An open item that was one experiment on it is dropped with its reason; the question behind it is kept once, for Debian: surya-sleep-on-debian, surya-sleep-is-safe-on-debian, surya-shutdown-hang-pr66 (the frozen restart), surya-kernel-pmic-wdt. What only served the old system goes from the repository, with what replaces it or why nothing does. Kept until the wipe: the way back and its images, the read-off, and what reading or reflashing the old system needs. Kept for good: research, test runs and session logs, as history.
+
+Why
+: The author, 2026-12-23: 'have they reviewed and cleaned up surya repo from all previous irrelevant files and systems, and are they now using latest flows that were discovered through walleye ?' Half was: the new half follows walleye's flows, the old half was never cleaned as a whole. About forty of sixty open items were steps of November's hunts on the old system, most without a rank, and hid what is next. A result on the old system would have to be measured again on Debian anyway.
+
+Rejected
+: Archiving the old files in a folder: git keeps them, and a folder is read as work. Keeping the old items unranked: they came first in the queue. Dropping the questions with the experiments: deep sleep, the frozen restart and Bluetooth in sleep are the chip's, not the system's. Finishing the November hunts first on the old system: it goes.
+
+About
+: surya-bare-root-default
+
+Scope
+: xiaomi-surya
+
+
+<a id="2026-12-23-surya-runs-its-own-phone-steps"></a>
+### 2026-12-23-surya-runs-its-own-phone-steps
+
+Date
+: 2026-12-23
+
+Brief
+: A keeper runs surya's phone steps under the lease and a go, as walleye's does; no program asks a person; the author gives the go for writes, his hands, eyes and ears
+
+Decision
+: Surya's phone runs are the lane's own, as walleye's are: a keeper runs the program under the phone's lease, on a go that names the image by sha256, with measured conditions and lettered outcomes. No program of surya's asks a person anything: where one would have asked for a key, it waits its bound, says what it saw, and ends with that as its outcome. A hang that nothing catches is an outcome too: the keeper stops, leaves the phone alone and says so; the author is then asked for one key press, when it suits him, and nobody waits beside the phone. This holds for the Debian root from memory and everything after it. The author's stay: the go before anything is written to the phone; what only hands can do (a card, a cable, a key when all else failed); what only eyes or ears can judge.
+
+Why
+: The author, 2026-12-23: "how did you came up to such solution where i want to run any of such commands when walleye lane works autonomosly and doesnt ask me to run commands for these ?" It was carried from the plan's line "a person holds the power key", written when nothing brought surya back by itself, into the program and the item, and nobody asked again after the petter, the lease and the bounds were there. Nothing is written by a start from memory, and the old system is what every restart lands on.
+
+Rejected
+: The author at the lab machine for the first start: it costs his time for what a bound measures. Waiting with the first start until the old system is known to reach the bootloader by command: surya is in fastboot now, which is all the first start needs. Asking him to stand by for a hang: it is one key press later, if at all.
+
+About
+: surya-small-image-started
+
+Scope
+: xiaomi-surya
+
+Tracked by
+: surya-small-image-started
