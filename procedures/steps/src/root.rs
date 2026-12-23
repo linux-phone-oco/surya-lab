@@ -303,13 +303,16 @@ impl Root {
         }
     }
 
-    /// The files are read out of the image that is kept (debugfs, e2fsprogs: no mount, no root), and osfact asks them;
-    /// what it answered is kept beside the image.
-    pub fn the_root_is_its_composition(&self) -> impl FnOnce() -> Result<(), String> {
+    /// The files as they stand in the image that is kept, read out of it (debugfs, e2fsprogs: no mount, no root).
+    fn tree(&self) -> Result<PathBuf, String> {
+        Ok(self.packing()?.join("tree"))
+    }
+
+    pub fn read_the_root_out_of_its_image(&self) -> impl FnOnce() -> Result<(), String> {
         let v = self.clone();
         move || {
             let packing = v.packing()?;
-            let tree = packing.join("tree");
+            let tree = v.tree()?;
             std::fs::create_dir(&tree).map_err(|e| at(&tree, e))?;
             // debugfs says on stderr that it cannot give the files their owners; osfact does not ask for owners
             let mut debugfs = Command::new("debugfs");
@@ -319,13 +322,27 @@ impl Root {
             said(debugfs)?;
             // debugfs ends with 0 also when it read nothing
             let release = tree.join("etc/os-release");
-            release.symlink_metadata().map_err(|e| at(&release, e))?;
-            let answers = v.osfact(&["verify", "--root", utf8(&tree)?])?;
-            println!("{answers}");
-            let kept = packing.join("verify.txt");
-            std::fs::write(&kept, answers).map_err(|e| at(&kept, e))?;
-            std::fs::remove_dir_all(&tree).map_err(|e| at(&tree, e))
+            release
+                .symlink_metadata()
+                .map(|_| ())
+                .map_err(|e| at(&release, e))
         }
+    }
+
+    /// osfact asks the files of the image; what it answered is kept beside the image.
+    pub fn the_root_is_its_composition(&self) -> impl FnOnce() -> Result<(), String> {
+        let v = self.clone();
+        move || {
+            let answers = v.osfact(&["verify", "--root", utf8(&v.tree()?)?])?;
+            println!("{answers}");
+            let kept = v.packing()?.join("verify.txt");
+            std::fs::write(&kept, answers).map_err(|e| at(&kept, e))
+        }
+    }
+
+    pub fn the_kernel_in_the_root_is_the_boot_images(&self) -> impl FnOnce() -> Result<(), String> {
+        let v = self.clone();
+        move || crate::kernel_in_root::holds(&v.tree()?)
     }
 
     /// `out/VERSION/`, VERSION the start of rootfs.img's sha256: the same root is kept once. osfact's build folder is
@@ -334,8 +351,9 @@ impl Root {
         let v = self.clone();
         move || {
             let packing = v.packing()?;
-            let work = packing.join("work");
-            std::fs::remove_dir_all(&work).map_err(|e| at(&work, e))?;
+            for read in [packing.join("work"), v.tree()?] {
+                std::fs::remove_dir_all(&read).map_err(|e| at(&read, e))?;
+            }
             let note = packing.join("NOTE");
             std::fs::write(&note, format!("{}\n", v.0.note)).map_err(|e| at(&note, e))?;
             let names = entries(&packing)?

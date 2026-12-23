@@ -3886,10 +3886,10 @@ Needs
 ### Surya's kernel package in the Debian root: a part that names linux-xiaomi-surya, its modules at the release the boot image starts
 
 Status
-: open
+: done
 
 Note
-: The trial root has no kernel modules, so on the phone no Wi-Fi, sound, modem or USB gadget would load. The package is made (research surya-kernel-is-a-deb; debian/pack-kernel.sh; kept in ~/.local/share/devlab/xiaomi-surya/packages). With [package_files]: name it by file and sha256, a part that names the package, and a test that the root's one release under usr/lib/modules is the release of the kernel in the boot image. Needed before the root for the phone, beside health. Installing a kernel package must write no boot partition: our empty zz-qcom-bootimg is in the calls part, and qcom-phone-utils is what brings the other.
+: Done 2026-12-23: parts/kernel.toml names linux-xiaomi-surya ([package_files] in device.toml, by sha256; the link build/packages) and places our empty zz-qcom-bootimg, moved from rootfs/calls so that it is in every root with a kernel package. procedures/pack-root.rs step 7 checks on the built root: its one module release is the boot image's kernel's (read from the Image), the package ran no maintainer script, the one kernel hook is ours, and [boot] cmdline has no mobile.model=. Packed twice equal, osfact verify passes (root b04c535651c4, a TRIAL: no health). Not shown: a start of this kernel from this package, on any machine; surya's storage was not touched.
 
 Blocked by
 : surya-osfact-pin-moves

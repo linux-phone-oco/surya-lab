@@ -43,7 +43,7 @@ apt-cache policy $(dpkg-query -W -f '${Package} ') 2>/dev/null | awk '/^[^ ]/{p=
 test "$(cut -d: -f1 /tmp/from-forky | sort | tr "\n" " ")" = "iio-sensor-proxy libssc2 rmtfs tqftpserv "   # those four and nothing else
 test "$(dpkg-query -W -f "\${Version}" rmtfs)" = 1.3-1
 echo "== our files"
-for part in sound calls modem sensors way-back; do
+for part in kernel sound calls modem sensors way-back; do
 	for top in usr etc; do [ ! -d "/check/rootfs/$part/$top" ] || cp -r --no-preserve=ownership "/check/rootfs/$part/$top" /; done
 done
 chmod 644 /etc/kernel/postinst.d/zz-qcom-bootimg

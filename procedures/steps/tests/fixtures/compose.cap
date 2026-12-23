@@ -18,6 +18,24 @@
       "health": []
     },
     {
+      "name": "kernel",
+      "origin": "device",
+      "proven": null,
+      "packages": [
+        {
+          "neutral": "linux-xiaomi-surya",
+          "names": [
+            "linux-xiaomi-surya"
+          ]
+        }
+      ],
+      "services": [],
+      "files": [
+        "etc/kernel/postinst.d/zz-qcom-bootimg"
+      ],
+      "health": []
+    },
+    {
       "name": "lab/usb-access",
       "origin": "device",
       "proven": null,
@@ -61,7 +79,15 @@
     "kmod",
     "openssh-server",
     "e2fsprogs",
+    "linux-xiaomi-surya",
     "dnsmasq"
+  ],
+  "package_files": [
+    {
+      "name": "linux-xiaomi-surya",
+      "sha256": "e4e8ef90522d50f10cff0807b83414bd4dc81ba438e7c35df6a9a116e98cc15b",
+      "may_be_passed_on": false
+    }
   ],
   "services": [
     {
@@ -85,6 +111,11 @@
     "systemd-networkd-wait-online"
   ],
   "files": [
+    {
+      "path": "etc/kernel/postinst.d/zz-qcom-bootimg",
+      "mode": "644",
+      "content": "#!/bin/sh\n# Does nothing, on purpose. Debian's qcom-phone-utils puts a hook here that writes the phone's boot partition when a kernel\n# package is installed. Surya has one boot partition and no second slot: only the lab machine writes it, with an image that has\n# started before. This file stands in the hook's place, and does nothing even if it is run.\nexit 0\n"
+    },
     {
       "path": "etc/dnsmasq.conf",
       "mode": "644",
@@ -118,7 +149,7 @@
     {
       "path": "usr/share/osfact/composition",
       "mode": "644",
-      "content": "kernel 29d92793b81fd563a875ab6d36c27cf0b852155f\npart core unproven\npart lab/usb-access unproven\npart way-back unproven\n"
+      "content": "kernel 29d92793b81fd563a875ab6d36c27cf0b852155f\npart core unproven\npart kernel unproven\npart lab/usb-access unproven\npart way-back unproven\n"
     }
   ],
   "ramdisk": {

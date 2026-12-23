@@ -233,6 +233,16 @@ pstore_now = "/sys/fs/pstore"
 pstore_kept = "/var/lib/systemd/pstore"
 back_wait = 240          # walleye's, until surya's first run
 
+# The packages that are files of the lab, named by sha256 (osfact reads them; debian/pack-kernel.sh makes the kernel's, research
+# surya-kernel-is-a-deb). `dir` is a link of this lab, out of git: ln -s ~/.local/share/devlab/xiaomi-surya/packages build/packages.
+# `may_be_passed_on` is left unsaid, which counts as may not: publishing the package is not decided.
+[package_files]
+dir = "build/packages"
+
+[package_files.debian.linux-xiaomi-surya]
+file = "linux-xiaomi-surya_7.1.0+fd78d17954a8.1_arm64.deb"
+sha256 = "e4e8ef90522d50f10cff0807b83414bd4dc81ba438e7c35df6a9a116e98cc15b"
+
 # The first Debian root (item surya-osfact-parts): the parts under parts/, built by osfact. A TRIAL, not the root for the
 # phone: that one carries the health check from its start, and `lab/health` (written, parts/lab/health.toml) joins when
 # lpoco-health's release carries its arm64 .deb and device.toml can name it ([package_files]: docs items
@@ -250,6 +260,9 @@ name = "way-back"
 [[composition.part]]
 name = "lab/usb-access"
 
+[[composition.part]]
+name = "kernel"
+
 # The root packed on the lab machine (procedures/pack-root.rs). THE PIN of the osfact that packs it, and why, stands here:
 # rhizoid moves it, run by orchestration on surya's word and for one named release at a time (docs' rhizoid.graph.toml says why it has no edge);
 # the two sums are then set from that release. The release after osfact's landing 4 moves commands (`osfact install` becomes its own tool):
@@ -262,4 +275,4 @@ osfact_sha256 = "6a5ed648dc2068de3ac7445f83a520a0a6d231c0501084bc2ea12a17f155d6d
 distribution_sha256 = "d176e73eaf3ff73abd7cba0a1027b69a5b2fd7b3b5930b546d8342325ae7400e"   # osfact/distributions/debian/distribution.toml at that tag
 out = "~/.local/share/devlab/xiaomi-surya/root"
 # written into each kept folder as NOTE
-note = "A TRIAL root, NOT for the phone: core, way-back and lab/usb-access, no health check. The root for the phone carries the health check from its start (item surya-osfact-parts)."
+note = "A TRIAL root, NOT for the phone: core, way-back, lab/usb-access and kernel, no health check. The root for the phone carries the health check from its start (item surya-osfact-parts)."
