@@ -1,5 +1,5 @@
--- An item of this device's work ahead, or done (an item of that id is replaced).
--- --id          string        a-short-name
+-- An item of work ahead, or done (an item of that id is replaced).
+-- --id          string        the purpose's name: two to four words in dashes, at most 24 characters - the one name its session, branch and brief carry (made from the title when not given)
 -- --title       string        what it is
 -- --status      string = open  open, in-progress, done, or dropped (closed without doing: the note says why, and whose word - the author's turn if he decided)
 -- --note        string?       where it stands, and the next step
@@ -8,7 +8,7 @@
 -- --hardware    string?       the hardware (ids of tad q hardware) it cannot be done without: it waits until each is owned and none refuted
 -- --about       string?       what it is about: a part of the device or a backlog item (tad q about lists them)
 -- --opened      date = today  when it was opened
--- --needs       string?       phone, research or build: the lane's queue of that kind (tad q phone-queue for the phone's)
+-- --needs       string?       phone, research or build: the lane's queue of that kind (tad q ready --for picks from it)
 -- --proof       string?       the test whose pass proves it done (a test id, or the test still to write)
 -- --rank        integer?      where it stands in the queue, by the author's order: 1 first
 -- --witness     string?       person: a step the author must see or hear - not ready for an unattended session unless a go is open (ikb backlog-go)
