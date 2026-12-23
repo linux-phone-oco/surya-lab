@@ -7,8 +7,8 @@
 
 use crate::keep::sha256_hex;
 use crate::ramdisk::{
-    declares_the_start, device_for_the_root, holds_what_its_name_says, image_name, modules_list,
-    petter_line, root_line, spec, Module, PETTER, RESTART2,
+    declares_the_start, device_for_the_root, hands_over, holds_what_its_name_says, image_name,
+    modules_list, petter_line, root_line, spec, Module, PETTER, RESTART2,
 };
 use crate::reach::{base, declared_path, manifest, run};
 use lpoco_attended::{dev, proc};
@@ -51,6 +51,8 @@ struct Image {
     root: Option<String>,
     /// the petter's line its init must run
     line: Vec<String>,
+    /// its init hands over to a root
+    hands_over: bool,
     /// the sha256 the program that starts it declares (`none` until the image is packed)
     declared: Option<String>,
 }
@@ -68,6 +70,8 @@ struct Facts {
     dtb: Kept,
     modules: Kept,
     release: String,
+    /// the version of `lpoco bringup` the images are made with
+    bringup: String,
     load: String,
     net: i64,
     out: String,
@@ -91,12 +95,14 @@ impl SmallImage {
                     name: proc("name").text(),
                     root: None,
                     line: line.clone(),
+                    hands_over: false,
                     declared: declared_sum("surya-start-from-memory"),
                 },
                 Image {
                     name: proc("root_name").text(),
                     line: root_line(&line, &mount),
                     root: Some(mount),
+                    hands_over: hands_over(&manifest()),
                     declared: declared_sum("surya-start-root-from-memory"),
                 },
             ],
@@ -105,6 +111,7 @@ impl SmallImage {
             dtb: Kept::declared("dtb"),
             modules: Kept::declared("modules"),
             release: proc("release").text(),
+            bringup: proc("bringup").text(),
             load: proc("load").text(),
             net: proc("net").int(),
             out: proc("out").text(),
@@ -206,6 +213,7 @@ impl SmallImage {
             if images.is_empty() {
                 return Ok(());
             }
+            the_declared_bringup(&lpoco(&["bringup", "--version"])?, &v.0.bringup)?;
             let busybox = v.busybox()?;
             images.iter().try_for_each(|image| {
                 v.packings(image)?.iter().try_for_each(|dir| {
@@ -350,6 +358,7 @@ impl SmallImage {
                     &unpacked.stdout,
                     &image.line,
                     v.starts()?,
+                    image.hands_over,
                     [(PETTER, &f.petter.sha256), (RESTART2, &f.restart2.sha256)],
                 )
             })
@@ -425,6 +434,17 @@ impl SmallImage {
     }
 }
 
+/// Another `lpoco bringup` writes another init and another image: `said` is what it answers to `--version`.
+fn the_declared_bringup(said: &str, declared: &str) -> Result<(), String> {
+    let want = format!("lpoco-bringup {declared}");
+    (said.trim() == want).then_some(()).ok_or_else(|| {
+        format!(
+            "lpoco bringup says '{}', not '{want}': nothing is packed",
+            said.trim()
+        )
+    })
+}
+
 /// A `sha256sum` list with `name`'s line set to `sum`, the others as they were.
 fn with_sum(list: &str, name: &str, sum: &str) -> String {
     let end = format!("  {name}");
@@ -477,6 +497,14 @@ mod tests {
     /// The small image that has started on the phone (research surya-first-from-ram; the go of item
     /// surya-small-image-started names it). It is neither packed again nor renamed.
     const STARTED: &str = "1bff0dfc5597e2d62d39883601a109bbfc80c396dce6f992dcf74b17b7aed7ca";
+
+    #[test]
+    fn another_bringup_than_the_declared_one_packs_nothing() {
+        the_declared_bringup("lpoco-bringup 0.65.0\n", "0.65.0").unwrap();
+        assert!(the_declared_bringup("lpoco-bringup 0.66.0\n", "0.65.0")
+            .unwrap_err()
+            .contains("nothing is packed"));
+    }
 
     #[test]
     fn the_small_image_that_has_started_is_still_the_declared_one() {

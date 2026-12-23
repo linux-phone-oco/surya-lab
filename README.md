@@ -37,7 +37,7 @@ lean on its shell's own services. Each part with its run and date: `tad q phone-
 
 Nothing more is tried on it (decision `2026-12-23-surya-old-system-gets-no-more-work`). It is replaced by a bare
 Debian without a shell, made by lab-tools' `osfact` from `device.toml` and declared parts, with a kernel assembled
-from topics. **Of it, only a trial root and the small image are here**, neither run on the phone. What is carried,
+from topics. **Of it, the root and the small image are here**; the root has not run on the phone. What is carried,
 replaced and dropped, and the steps in order: research row `surya-on-debian` in
 [linux-phone-oco/docs](https://github.com/linux-phone-oco/docs); the queue: `tad q next`.
 
@@ -84,7 +84,8 @@ linux-phone-oco/docs component, pass / fail / skip, a detail, and the run (devic
 shell) - and files it into this base's `test_results`, the evidence that `parts` and `steps` cite.
 `lpoco lab suite run` runs it now. A pass proves a part is there and set up; whether a person hears or
 sees it is a witnessed test (a question with buttons on the desktop and the board). The checks were written on the
-old system; making them Debian's is item `surya-health-checks-for-debian`.
+old system; making them Debian's is item `surya-health-checks-for-debian`. The new Debian root carries lpoco-health with
+those of the checks that are true of it (`parts/lab/health.toml`), run over ssh by `lpoco-health`.
 
 ## Licence
 

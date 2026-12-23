@@ -1,0 +1,17 @@
+#!/bin/busybox sh
+# VM ONLY, never in a phone's image: what the phone has that a virtual machine lacks. The e1000 card is named usb0 (no
+# USB controller here), and the PCI serial port stands in for surya's watchdog with its driver's name (qcom_wdt), so
+# every pet is a byte the host counts (lease-petter/tests/stand-in/init does the same). Then surya's released petter.
+ip link set eth0 name usb0 || echo "VM: eth0 did not become usb0" > /dev/kmsg
+for t in /sys/class/tty/ttyS*; do [ "$(cat "$t/type")" != 0 ] && break; done
+dev=$(cat "$t/dev")
+rm -f /dev/watchdog0
+mknod /dev/watchdog0 c "${dev%:*}" "${dev#*:}"
+w=/sys/class/watchdog
+mount -t tmpfs tmpfs $w
+mkdir -p $w/watchdog0 $w/.devices/stand-in $w/.drivers/qcom_wdt
+echo "$dev" > $w/watchdog0/dev
+ln -s ../.devices/stand-in $w/watchdog0/device
+ln -s ../../.drivers/qcom_wdt $w/.devices/stand-in/driver
+echo "VM: /dev/watchdog0 is ${t##*/} ($dev), a stand-in" > /dev/kmsg
+exec /bin/petter.real "$@"

@@ -5,12 +5,16 @@ The course and the letters of the run that enters the Debian root (item `surya-b
 
     lpoco lab keeper take surya-keeper && rust-script --force procedures/start-root-from-memory.rs; lpoco lab keeper release surya-keeper
 
-It gives no phone a start until three things are so, and says which is not under (g): the second image is declared by
-its sum (`[procedures.surya-start-root-from-memory] image_sha256`); its init hands over (lab-tools `[boot]
-hand_over`: once the installed lpoco has it, `root_hand_over = "yes"`, pack-small-image, the sum, pack-root, then `set` and
-`root_sha256`); and the packed root carries `lab/health`. A root without the health check is a trial, and no phone is
-given one. Rehearsed whole in a virtual machine (research `surya-root-run-rehearsed`), with the lease and receiver of
-that day.
+It is run as it stands, never under `nice` or idle I/O: the host's lease writes must not wait for the machine's other
+work. The program says its nice value and ends on (g) if it is above 0.
+
+It gives no phone a start unless three things are so, and says which is not under (g): the second image is declared by
+its sum (`[procedures.surya-start-root-from-memory] image_sha256`); its init hands over (`[procedures.surya-pack-small-image]
+root_hand_over = "yes"`, which writes lab-tools' `[boot] hand_over` into the declaration the second image's init is made
+from and nowhere else: device.toml never holds the key); and the packed root carries `lab/health`. A root without the
+health check is a trial, and no phone is given one. After a change to the image or the root: pack-small-image, the sum,
+pack-root, then `set` and `root_sha256`. Rehearsed whole in a virtual machine with the phone's own files (research
+`surya-root-start-rehearsed`).
 
 ## The course
 

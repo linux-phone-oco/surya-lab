@@ -31,7 +31,7 @@ The root: trixie as of `snapshot.debian.org` 20261218T000000Z, the day osfact's 
 | the sensor files' writable copy | `/var/lib/hexagonrpcd-sensors` is there, owned by `fastrpc` (only with the firmware package) |
 | the cable | `usb0` is 172.16.44.1 and the lab machine gets its address: after how many seconds each. NetworkManager lists `usb0` as unmanaged; `systemd-networkd-wait-online` holds nothing |
 | the way-back settings | `kernel.panic` 5, `kernel.panic_on_rcu_stall` 1 |
-| the health report is written | lpoco-health's file; what needs the phone says **not measured**, never passed or failed |
+| the health report is written | by the one command `lpoco-health` over ssh, once the root has come up (nothing schedules it yet: item `surya-health-scheduled`); `/var/lib/lpoco-health/latest.jsonl`. A part the root has not says `skip`; what the root should have can fail |
 | nothing can write the boot partition | the command line holds no `mobile.model=`, and `osfact verify --root` finds our empty `zz-qcom-bootimg` |
 
 Units that fail in the machine, seen at both starts: `tqftpserv`, because Debian's cloud kernel has no QRTR at all (so nothing of the modem's

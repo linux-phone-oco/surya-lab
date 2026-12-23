@@ -111,11 +111,32 @@ fn walk(part: &Path, dir: &Path, found: &mut Vec<Ours>) -> Result<(), String> {
     Ok(())
 }
 
-/// The part that carries the phone's own health checks and `health.env`. Not in the composition until a root can be
-/// built with lpoco-health (device.toml says why); it is composed here so that its files are held all the same.
+/// The part that carries the health check, surya's own checks and `health.env`. Every root has it from its first start.
 const HEALTH: &str = "lab/health";
 
-/// What `lab/health` must place: each check of `[health] checks` where the suite looks for a device's own, and
+fn carries_the_health_check(composed: &Composed) -> Result<(), String> {
+    composed
+        .parts
+        .iter()
+        .any(|p| p.name == HEALTH)
+        .then_some(())
+        .ok_or_else(|| {
+            format!("the composition has no part {HEALTH}: the root has no health check")
+        })
+}
+
+/// The checks of `[health] checks` that are in the root (`[procedures.surya-pack-root] root_checks`, `LAYER/NAME.sh`).
+fn root_checks(device: &str) -> Result<Vec<String>, String> {
+    let file: toml::Value = toml::from_str(device).map_err(|e| e.to_string())?;
+    file.get("procedures")
+        .and_then(|t| t.get("surya-pack-root"))
+        .and_then(|t| t.get("root_checks"))
+        .and_then(toml::Value::as_str)
+        .map(|words| words.split_whitespace().map(String::from).collect())
+        .ok_or_else(|| "device.toml has no [procedures.surya-pack-root] root_checks".into())
+}
+
+/// What `lab/health` must place: each of the root's checks where the suite looks for a device's own, and
 /// `health.env` as lpoco-manifest writes device.toml's `[health]` and `[hear]` (PIECE_FILES: the checks, as
 /// lab-tools' `suite put` lists them; this root has no other piece).
 fn health_files(lab: &Path) -> Result<Vec<Ours>, String> {
@@ -133,21 +154,14 @@ fn health_files(lab: &Path) -> Result<Vec<Ours>, String> {
         .as_ref()
         .ok_or("device.toml has no [health] checks")?;
     let mut files = Vec::new();
-    for layer in ["base", "shell", "telephony"] {
-        let dir = lab.join(checks).join(layer);
-        // as `suite put` takes them
-        for path in entries(&dir)?
-            .into_iter()
-            .filter(|p| p.extension().is_some_and(|e| e == "sh"))
-        {
-            let name = utf8(path.file_name().map(Path::new).unwrap_or(&path))?;
-            files.push(Ours {
-                part: HEALTH.into(),
-                path: format!("usr/lib/lpoco-health/device/{layer}/{name}"),
-                text: std::fs::read_to_string(&path).map_err(|e| at(&path, e))?,
-                executable: false,
-            });
-        }
+    for check in root_checks(&text)? {
+        let path = lab.join(checks).join(&check);
+        files.push(Ours {
+            part: HEALTH.into(),
+            path: format!("usr/lib/lpoco-health/device/{check}"),
+            text: std::fs::read_to_string(&path).map_err(|e| at(&path, e))?,
+            executable: false,
+        });
     }
     let mut pieces: Vec<String> = files.iter().map(|f| format!("/{}", f.path)).collect();
     pieces.sort();
@@ -189,6 +203,8 @@ struct Facts {
     osfact: String,
     osfact_sha256: String,
     distribution_sha256: String,
+    /// lab-tools' `parts/health/awake.toml` at the osfact tag, the one commons part the composition takes
+    awake_sha256: String,
     image_install: String,
     image_install_sha256: String,
     /// the image's name in the set, the one whose lease `[install.lease]` declares
@@ -208,6 +224,7 @@ impl Root {
             osfact: proc("osfact").text(),
             osfact_sha256: proc("osfact_sha256").text(),
             distribution_sha256: proc("distribution_sha256").text(),
+            awake_sha256: proc("awake_sha256").text(),
             image_install: proc("image_install").text(),
             image_install_sha256: proc("image_install_sha256").text(),
             image: proc("image").text(),
@@ -232,6 +249,11 @@ impl Root {
 
     fn distribution(&self) -> Result<PathBuf, String> {
         Ok(self.tools()?.join("debian.toml"))
+    }
+
+    /// The commons folder: `parts/` with the parts of lab-tools the composition takes, fetched at the osfact tag.
+    fn commons(&self) -> Result<PathBuf, String> {
+        Ok(self.tools()?.join("commons"))
     }
 
     fn packing(&self) -> Result<PathBuf, String> {
@@ -271,6 +293,15 @@ impl Root {
                 ),
                 &f.distribution_sha256,
                 &v.distribution()?,
+            )?;
+            let awake = v.commons()?.join("parts/health/awake.toml");
+            if let Some(folder) = awake.parent() {
+                std::fs::create_dir_all(folder).map_err(|e| at(folder, e))?;
+            }
+            fetch(
+                &format!("{SOURCES}/osfact-v{}/parts/health/awake.toml", f.osfact),
+                &f.awake_sha256,
+                &awake,
             )?;
             let mut ask = Command::new(v.program()?);
             ask.arg("--version");
@@ -339,7 +370,9 @@ impl Root {
         cmd.current_dir(base())
             .args(verb)
             .args(["--device", "device.toml", "--distro"])
-            .arg(self.distribution()?);
+            .arg(self.distribution()?)
+            .arg("--commons")
+            .arg(self.commons()?);
         said(cmd)
     }
 
@@ -353,9 +386,10 @@ impl Root {
     pub fn the_parts_carry_rootfs_own_files(&self) -> impl FnOnce() -> Result<(), String> {
         let v = self.clone();
         move || {
-            let answer = v.osfact(&["compose", "--with", HEALTH, "--format", "json"])?;
+            let answer = v.osfact(&["compose", "--format", "json"])?;
             let composed: Composed =
                 serde_json::from_str(&answer).map_err(|e| format!("osfact compose: {e}"))?;
+            carries_the_health_check(&composed)?;
             let mut ours = our_files(&base().join("rootfs"))?;
             ours.extend(health_files(&base())?);
             let found = disagreements(&composed, &ours);
@@ -576,6 +610,13 @@ mod tests {
         serde_json::from_str(COMPOSED).expect("osfact's answer")
     }
 
+    #[test]
+    fn the_root_keeps_the_phone_awake_and_has_its_health_check() {
+        let names: Vec<String> = composed().parts.iter().map(|p| p.name.clone()).collect();
+        assert!(names.iter().any(|n| n == "health/awake"), "{names:?}");
+        carries_the_health_check(&composed()).unwrap();
+    }
+
     fn way_back(text: &str, path: &str, executable: bool) -> Ours {
         Ours {
             part: "way-back".into(),
@@ -709,16 +750,26 @@ mod tests {
     }
 
     #[test]
-    fn health_is_every_check_and_the_env_of_device_toml() {
+    fn health_is_the_roots_checks_and_the_env_of_device_toml() {
         let files = health_files(&base()).expect("health");
         let env = &files.last().expect("health.env").text;
         assert!(env.contains("DEVICE='xiaomi-surya'\n"), "{env}");
         assert!(env.contains("GAPS='fingerprint camera-rear camera-front'\n"));
-        assert!(env.contains("TEST_VOLUME='20%'\n"));
-        assert!(env.contains("/usr/lib/lpoco-health/device/base/amplifiers.sh"));
-        assert!(files
-            .iter()
-            .any(|f| f.path == "usr/lib/lpoco-health/device/telephony/call-echo.sh"));
+        // nothing is expected of parts this root has not
+        assert!(env.contains("ABSENT='wifi modem bluetooth sensors touchscreen jack'\n"));
+        assert!(env.contains("SOUND_CARDS=''\nREMOTEPROCS=''\n"));
+        assert!(env.contains("/usr/lib/lpoco-health/device/base/boot-basics.sh"));
+        assert!(!env.contains("amplifiers.sh"));
+        assert_eq!(files.len(), 6, "five checks and health.env");
+    }
+
+    #[test]
+    fn a_composition_without_the_health_check_is_refused() {
+        let mut without = composed();
+        without.parts.retain(|p| p.name != HEALTH);
+        assert!(carries_the_health_check(&without)
+            .unwrap_err()
+            .contains("lab/health"));
     }
 
     #[test]

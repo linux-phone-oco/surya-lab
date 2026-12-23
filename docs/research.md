@@ -2268,3 +2268,47 @@ About
 
 Material
 : research/surya-bare-root-first-boot/2026-12-23-root-rehearsal/
+
+
+<a id="surya-root-health-vm"></a>
+### surya-root-health-vm
+
+Date
+: 2026-12-23
+
+Brief
+: In a virtual machine lpoco-health ran in surya's packed root and said storage-untouched pass, then fail with a loop device mounted; its other fails are hardware the machine lacks
+
+Question
+: Does the health check run in the packed root, and can its storage line fail?
+
+Found
+: SHOWN in qemu with Debian's cloud kernel, root 27a8f900236f: lpoco-health 0.64.2 ran over ssh by the one command and wrote /var/lib/lpoco-health/latest.jsonl; storage-untouched passed with nothing from /dev mounted and failed with /dev/loop0 on /mnt. The fails were of hardware the machine lacks (panel, haptics, NFC, USB, PMIC, buttons, battery, thermal, ramoops, watchdog), the known gaps, and the keep-awake service, which that root did not have. NOT SHOWN: surya's kernel, the phone.
+
+About
+: surya-bare-root-first-boot
+
+Material
+: research/surya-bare-root-first-boot/2026-12-23-root-health-vm/
+
+
+<a id="surya-root-start-rehearsed"></a>
+### surya-root-start-rehearsed
+
+Date
+: 2026-12-23
+
+Brief
+: The root's start, whole, with the phone's own files in a virtual machine: handed over, running, restarted, and a let-lapse lease restarts it; it ends (n) only by health lines the machine lacks
+
+Question
+: Do the program, the second image, the packed root and the plan work as one, and does a lapsed lease bring the root back?
+
+Found
+: SHOWN with boot-surya-root.img d1b32c25, root.tar.gz 7f90ec9c, image-install 0.1.0 and surya's kernel: the program accepted the files, pushed after GUARDED and the log's reader, unpacked, handed over, read systemd running with no failed unit and nothing of a disk mounted, ran the health check, restarted the root and saw the old system (stand-in). It ended (n) only because the health check fails lines of hardware the machine lacks. Let lapse, the petter restarted the machine at 220 s uptime, 111 s after the hand-over was asked. One earlier run ended (j) on image-install's 60 s for the unpack, a busy emulating host. Waits widened in the rehearsal only. NOT SHOWN: USB gadget, real watchdog, restart2, the phone.
+
+About
+: surya-bare-root-first-boot
+
+Material
+: research/surya-bare-root-first-boot/2026-12-23-vm-rehearsal/

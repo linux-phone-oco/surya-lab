@@ -45,15 +45,19 @@ name = "heard-right"
 channel = "right"
 freq = 1000
 
-# what the phone's own health suite expects (lpoco lab suite put now; lab-tools/health)
+# What the health check asks of surya AS ITS ROOT IS: written into the root as health.env (parts/lab/health.toml). It has no
+# firmware, sound, modem, calls or sensors parts, so what rests on them is `absent`: not measured. The part that brings one
+# takes its name out of `absent` and adds what it expects (sound_cards, [health.remoteprocs], suspend_stop).
 [health]
 # no start from memory below this battery voltage (procedures/start-from-memory.rs), read in fastboot by `getvar
 # battery-voltage`. walleye-lab device.toml [health] battery_floor_mv (its coordinator: a margin above the bootloader's own
 # low-battery stop). Not measured, on walleye or on surya.
 battery_floor_mv = 3700
 battery_source = "fastboot-getvar"
-sound_cards = ["POCO X3"]
-checks = "tests/health"   # surya's own: the speaker amplifiers, the microphones, the earpiece, the call audio path
+checks = "tests/health"   # surya's own; which of them are in the root: [procedures.surya-pack-root] root_checks
+absent = [                 # the suite's names (lab-tools health/suite/checks); touchscreen and Wi-Fi wait for the firmware package
+  "wifi", "modem", "bluetooth", "sensors", "touchscreen", "jack",
+]
 data_budget_mb = 250       # mobile data the checks may spend a month (the telephony layer's mobile-data, lab-tools):
                           # the author gave a SIM with 3 GB for tests; ~150 kB a boot and 5 MB a week stay under it
 gaps = [                  # never had working on surya: measured every run, not ill health
@@ -61,22 +65,12 @@ gaps = [                  # never had working on surya: measured every run, not 
   "camera-rear",          # no driver exists for any of the 5 sensors
   "camera-front",
 ]
-known_failed_units = [
-  "qbootctl.service",     # marks an A/B slot good; surya has no A/B slots ("No slots found"), so it always fails
-]
-suspend_stop = [          # stopped before lpoco-health's suspend cycle, started after: the ADSP crashes on resume with sensorspd attached
-  "hexagonrpcd-adsp-sensorspd.service",
-]
 known_warnings = [
   "drivers/soc/qcom/rpmh-rsc.c:451",  # a TCS completion with no request: the bootloader's leftover traffic
   "drivers/clk/clk.c:1188",           # dsi0_phy_pll_out_dsiclk already disabled: the display clock the bootloader
   "drivers/clk/clk.c:1048",           #   left running, released while the DSI PHY re-parents it
 ]
 
-[health.remoteprocs]   # the signal processors, and what rests on each
-adsp = "audio-speaker"
-cdsp = "kernel"
-modem = "modem-data"
 
 # paths lpoco lab refuses to carry to the phone (lpoco lab guard): reading them can hang the phone
 [[hazard]]
@@ -188,9 +182,13 @@ sha256 = "7593d31b555f67d197296966c05f8474be4e8f073ff4e39ba72aa50476d32ad2"
 name = "surya-small"
 root_name = "surya-root"
 root_mount = "/mm"
-# "yes" once the installed lpoco's init hands over (lab-tools `[boot] hand_over`): the second image's init is then
-# made with it, its image_sha256 is "none" for that packing, and the root is packed again
-root_hand_over = "no"
+# "yes": the installed lpoco's init hands over (lab-tools `[boot] hand_over`), and the second image's init is made with
+# it, in the derived declaration that init is made from and nowhere else: the key is never in this file, where the pinned
+# reader would refuse it, and the kept small image is not changed. `bringup`: the version of `lpoco bringup` the images
+# are made with; another one stops the packing, so that a later release on the lab host does not make another image
+# silently.
+bringup = "0.65.0"
+root_hand_over = "yes"
 kernel_dir = "~/.local/share/devlab/xiaomi-surya/kernel/running-fd78d17954a8-1"
 kernel = "Image.gz"
 kernel_sha256 = "6375f99d3de18f922a301f65d7c9f908132cd6706673757c9d53c80e3ed08d8b"
@@ -258,10 +256,10 @@ back_wait = 240          # walleye's, until surya's first run
 # `image_sha256`: `none` until the second image is packed with the released hand-over; then the packed file's.
 [procedures.surya-start-root-from-memory]
 image = "~/.local/share/devlab/xiaomi-surya/small-image/boot-surya-root.img"
-image_sha256 = "none"
+image_sha256 = "d1b32c25e960de0612efffe6ae7ed54f79a1c5b54b8633a257e87fe0448e9bd9"
 # the pack of procedures/pack-root.rs that is pushed (its folder) and its root.tar.gz
-set = "~/.local/share/devlab/xiaomi-surya/root/3a360b511ba6"
-root_sha256 = "aaa139092e1ed2e4e4183506eb64e691f085544f770fd3dd72726e25819a9bdf"
+set = "~/.local/share/devlab/xiaomi-surya/root/0efddbdceda9"
+root_sha256 = "7f90ec9c029238921a55cfebbe93d1a99e5a7b8483e5fb9170c648c8c01348e2"
 log_port = 9002          # the port the image's shell sends its kernel log on
 
 # The packages that are files of the lab, named by sha256 (osfact reads them; debian/pack-kernel.sh makes the kernel's, research
@@ -274,11 +272,20 @@ dir = "build/packages"
 file = "linux-xiaomi-surya_7.1.0+fd78d17954a8.1_arm64.deb"
 sha256 = "e4e8ef90522d50f10cff0807b83414bd4dc81ba438e7c35df6a9a116e98cc15b"
 
-# The first Debian root (item surya-osfact-parts): the parts under parts/, built by osfact. A TRIAL, not the root for the
-# phone: that one carries the health check from its start, and `lab/health` (written, parts/lab/health.toml) joins when
-# lpoco-health's release carries its arm64 .deb and device.toml can name it ([package_files]: docs items
-# lpoco-health-release-carries-arm64-debs and osfact-takes-a-package-the-lab-keeps-to-itself). No part has run on the
-# phone, so none names a run. Sound, modem, calls and sensors come one part each, as rootfs/README.md and debian/README.md say.
+# lpoco-health 0.64.2, the arm64 .deb of lab-tools release lpoco-health-v0.64.2 (health/README.md, "The arm64 .debs on a
+# release"), fetched into build/packages beside the others; its sum is the release's own .deb.sha256. Ours, 0BSD.
+# lpoco-console-scale of the same release is not taken: the health check only reads with modetest what it would set, and
+# no line of debian/first-start.md asks for a console font.
+[package_files.debian.lpoco-health]
+file = "lpoco-health_0.64.2_arm64.deb"
+sha256 = "648a0d92aab185efa543136ab624b3410a2af5cd08751aeed16d7029802ee5cf"
+may_be_passed_on = true
+
+# The first Debian root (item surya-osfact-parts): the parts under parts/, built by osfact. It carries the health check
+# from its first start (part lab/health: run by hand over ssh, `lpoco-health`; no schedule yet, item
+# surya-health-scheduled). Whether this root is for the phone is surya's coordinator's word (NOTE below). No part has
+# run on the phone, so none names a run. Sound, modem, calls and sensors come one part each, as rootfs/README.md and
+# debian/README.md say.
 [[composition]]
 distribution = "debian"
 
@@ -299,6 +306,13 @@ name = "no-storage"
 
 [[composition.part]]
 name = "lab/words-to-the-kernel-log"
+
+[[composition.part]]
+name = "lab/health"
+
+# lab-tools's own part (parts/health/awake.toml at the osfact tag): the keep-awake service, as on every phone of a lab
+[[composition.part]]
+name = "health/awake"
 
 # How the root packed above is put in the started image's RAM and entered, nothing written to the phone (linux-phone-oco/lab-tools
 # image-install; research surya-way-into-root). image-install reads this, [device] and [boot] back_wait. The key is the lab's test-image
@@ -365,6 +379,7 @@ hard_limit = 900
 osfact = "0.60.0"
 osfact_sha256 = "2c6ce66ad4809658caefc6a240f42f7fabf4f8ac2deb4a02a2c5ec6a33ccef57"   # the release's asset osfact-x86_64, its own .sha256
 distribution_sha256 = "d176e73eaf3ff73abd7cba0a1027b69a5b2fd7b3b5930b546d8342325ae7400e"   # osfact/distributions/debian/distribution.toml at that tag
+awake_sha256 = "97da6ef87c88096e9efb78c1d707957c291adb3b11110a52402b90f6f2688849"   # parts/health/awake.toml of lab-tools at the same tag, the commons of the composition
 # lab-tools' image-install, which reads [install] and makes its plan: a first declaration, its moves are rhizoid's as osfact's are
 image_install = "0.1.0"
 image_install_sha256 = "2176b7551cedc8c7bcd42228693af9569642e7a3cb7e0faf15c4f05af1f7c848"
@@ -372,4 +387,7 @@ image_install_sha256 = "2176b7551cedc8c7bcd42228693af9569642e7a3cb7e0faf15c4f05a
 image = "surya-root"
 out = "~/.local/share/devlab/xiaomi-surya/root"
 # written into each kept folder as NOTE
-note = "A TRIAL, NOT for the phone: core, way-back, lab/usb-access, kernel and no-storage, no health check, and boot.img is the second small image, whose init has no released hand-over yet. The root for the phone carries the health check from its start (item surya-osfact-parts)."
+note = "For the phone, by the lane coordinator's go only: core, way-back, lab/usb-access, kernel, no-storage, lab/words-to-the-kernel-log, lab/health (lpoco-health 0.64.2 with surya's checks and health.env, run over ssh, no schedule) and health/awake; boot.img is the second small image, whose init hands over."
+# the checks of [health] `checks` that the part lab/health puts in this root: those that are true of it as it is composed.
+# The others wait for their parts and for a sound server (item surya-health-checks-for-debian). Words apart.
+root_checks = "base/boot-basics.sh base/buttons-rtc-sim.sh base/pon-reason.sh base/power-radios-basics.sh base/sleep-way-back.sh"

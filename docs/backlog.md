@@ -3568,16 +3568,10 @@ Status
 : open
 
 Note
-: The declaring half of step 7 of docs' research surya-on-debian. First core, lab/usb-access, lab/health: enough for the first boot; then firmware, sound, modem, calls, sensors, one part each, as rootfs/README.md and debian/README.md say. START FROM docs research/osfact-debian-root-starts-in-a-virtual-machine/2026-12-23/parts: trial parts that carry our files as they were and compose; a root of them started. AGREED WITH OSFACT'S BUILDER: [[network]] usb0 172.16.44.1/24; dnsmasq in the part, range 172.16.44.2,172.16.44.2,255.255.255.0, and dhcp-leasefile=/run/dnsmasq.leases (the shared lab/usb-access carries walleye's range: it takes the device's value, or surya's says its own). services_off = ["qbootctl", "NetworkManager-wait-online"]; NOT the package qrtr-tools (research surya-modem-units-read). The boot-image hook is our empty file, 0644. Four packages from forky by name: tqftpserv, rmtfs, iio-sensor-proxy, libssc2; wireless-regdb joins. WHEN osfact-networkmanager-leaves-the-set-interface is released, rootfs/modem's 50-surya-usb0.conf goes.
-
-2026-12-23, DECLARED AND A TRIAL ROOT PACKED (procedures/pack-root.rs, osfact 0.54.0): parts core, way-back, lab/usb-access in the composition; parts/lab/health.toml written and held equal, out of the composition. The trial is NOT for the phone: it has no health check. LEFT, when docs lpoco-health-release-carries-arm64-debs and osfact-takes-a-package-the-lab-keeps-to-itself are there: take that osfact release on purpose (device.toml [procedures.surya-pack-root]), name the .deb by [package_files] with may_be_passed_on = true, add the runner to lab/health (needs health/suite, lab-tools' parts/ as --commons), health into the composition, pack twice, start in the virtual machine again, and only then a root for the phone. After that the parts sound, modem, calls, sensors.
-
-The trial root started in a virtual machine 2026-12-23 (research surya-first-root-starts). parts/core.toml names udev because osfact's distributions/debian 0.54.0 has none: take it out when osfact's Debian carries it.
-
-2026-12-23: part no-storage joined the composition (research surya-root-enters-ram); the trial root is packed by osfact pack. parts/lab/health.toml still waits out of the composition for lpoco-health's arm64 .deb.
+: DECLARED, AND THE ROOT WITH ITS HEALTH CHECK PACKED (2026-12-23, osfact 0.60.0): parts core, way-back, lab/usb-access, kernel, no-storage, lab/words-to-the-kernel-log, lab/health (lpoco-health 0.64.2 by [package_files], surya's checks and health.env) and lab-tools' health/awake; packed twice equal as root/0efddbdceda9, osfact verify passes every line. The check runs over ssh, not by itself (item surya-health-scheduled). LEFT: the parts sound, modem, calls, sensors, one at a time, as rootfs/README.md and debian/README.md say (item surya-bare-root-to-baseline).
 
 Waits
-: lpoco-health's arm64 .deb in a release (docs lpoco-health-release-carries-arm64-debs)
+: the first start on the phone (surya-bare-root-first-boot)
 
 Waits kind
 : none
@@ -3602,11 +3596,7 @@ Status
 : open
 
 Note
-: Step 7 of docs' research surya-on-debian (2026-12-22). core, usb access and health only, no shell. What the root must show when it first starts in the virtual machine is debian/first-start.md: read it before the start and mark each line. Needs lab-tools' osfact-debian-root-starts-in-a-virtual-machine (docs' backlog); no new boot format is needed. The kernel to pack: surya-kernel-topics-built; the image that names it publishes its tag. Look whether the small image's ramdisk needs the USB gadget modules (CONFIG_USB_CONFIGFS). The virtual machine does not show the phone's kernel or firmware. Making the images uses nothing of the writing side.
-
-2026-12-23, HALF DONE: the root side, as a TRIAL not for the phone (core, way-back, lab/usb-access; no health check): `rust-script --force procedures/pack-root.rs` packs it twice equal and keeps it in ~/.local/share/devlab/xiaomi-surya/root/VERSION/; started in a virtual machine, research surya-first-root-starts. Left: the root for the phone (health in it: item surya-osfact-parts), the boot image (after surya's small image has started on the phone), and entering the root as something to start.
-
-2026-12-23, THE ROOT SIDE DONE AS A TRIAL: parts no-storage (the GPT generator masked) and pm8916_wdt blacklisted in kernel; procedures/pack-root.rs packs with osfact pack (rootfs.img, boot.img = the small image 1bff0dfc, root.tar.gz 97 MB; twice equal), holds the root to touching no storage and plans the install with image-install 0.1.0 from [install]; kept c6120bb17c78. Entered from tmpfs in a virtual machine, research surya-root-enters-ram, debian/first-start.md marked. NOT for the phone. Left: the health check (item surya-osfact-parts), the second boot image boot-surya-root.img (petter --root /mm) and the init's hand-over to switch_root (lab-tools).
+: Step 7 of docs' research surya-on-debian. DONE 2026-12-23: boot image and root packed twice, equal (osfact 0.60.0, root/0efddbdceda9): the second small image whose init hands over, the root with its health check and health/awake, started in a virtual machine by the real program (research surya-root-start-rehearsed). LEFT: what the start on the phone shows (item surya-bare-root-first-boot).
 
 Blocked by
 : surya-osfact-parts,surya-kernel-in-the-root
@@ -3702,7 +3692,7 @@ Waits kind
 : direction
 
 Blocked by
-: surya-bare-root-to-baseline,surya-read-off-before-the-wipe,surya-stock-image-second-copy
+: surya-bare-root-to-baseline,surya-read-off-before-the-wipe,surya-stock-image-second-copy,surya-health-scheduled
 
 Opened
 : 2026-12-22
@@ -4120,20 +4110,26 @@ Status
 : open
 
 Note
-: Step 9 of docs' research surya-on-debian. The course and the letters: procedures/first-root-from-memory.md; the program: procedures/start-root-from-memory.rs (on main, rehearsed in a virtual machine, research surya-root-run-rehearsed). No person is asked for: a keeper runs it (decision 2026-12-23-surya-runs-its-own-phone-steps). It writes nothing on the phone, so it does not wait for the second copy of the way back; only the wipe does. If the bootloader refuses, only boot is written, on the author's go, never the wipe first.
-
-BEFORE THE GO, by a builder, on the lab machine: (1) lab-tools' hand-over ([boot] hand_over) released and in the installed lpoco; root_hand_over = "yes", image_sha256 = "none", pack-small-image, then the packed boot-surya-root.img's sha256 as image_sha256. (2) lab/health in the composition (another surya builder), pack-root, its folder as set and its root.tar.gz sum as root_sha256. (3) rehearsed again. The program refuses the phone until then: (g).
+: Step 9 of docs' research surya-on-debian. The course and the letters: procedures/first-root-from-memory.md; the program: procedures/start-root-from-memory.rs; rehearsed whole with the files below (research surya-root-start-rehearsed). No person is asked for: a keeper runs it (decision 2026-12-23-surya-runs-its-own-phone-steps). It writes nothing on the phone, so it does not wait for the second copy of the way back; only the wipe does. If the bootloader refuses, only boot is written, on the author's go, never the wipe first.
 
 THE NEXT RUN'S GO, written by the builder; NOT OPEN until surya's lane coordinator writes here: opened by the lane coordinator.
-A keeper's run, no person. OPEN ONLY when also: the dry run from main passed that day, walleye's coordinator has agreed the time, and the image below is named by its sha256.
-WHAT, from main, once: `lpoco lab keeper take surya-keeper && rust-script --force procedures/start-root-from-memory.rs; lpoco lab keeper release surya-keeper`, the image boot-surya-root.img with the sha256 [procedures.surya-start-root-from-memory] image_sha256 names (NONE YET) and no other, restart2 sha256 7ef0d1055fe31da1f32ddc80cf4f9d6b79c455719107aec570d9a03db7951fdd. A refused lease take is no fault by itself (lpoco-host follow can hold it under a minute): take it again a minute later. The phone may be on its old system or at its fastboot screen. From memory only: no flash, erase, format, slot or oem command; every fastboot call with serial fcbd04b4; the other phone on the bus is not touched.
-CONDITIONS, measured by the program before anything is sent: the second image, its hand-over and --root, the pushed root's sum and its lab/health part, image-install's plan and dry run (boot and reboot only, no slot step); then the lease is surya-keeper's; on the old system, surya by its device tree and the battery at least 3700 mV; in fastboot, product surya, battery-voltage at least 3700 mV (walleye's value, not measured) and battery-soc-ok not no.
-OUTCOMES, the letter in the last lines and outcome.txt (the exit status says nothing); of several, the first of f h d g b e c j k l m i n a: (a) the root as it should be, restarted, old system back -> its root.txt into the record. (b) restart2 did not reach fastboot -> as after the start from memory. (c) petter UNGUARDED -> read kernel-stream.txt. (d) refused -> nothing written; the lane coordinator decides. (e) image not seen -> read kernel-stream.txt, usb.txt. (f) nothing answers -> nothing more sent; tell the lane coordinator: one key press from the author. (g) a condition not met -> put right. (h) outlives window or lease -> the petter's fault. (i) cut short or other -> read the folder; no other start. (j) root not put into memory -> install.txt, install.log. (k) no hand-over -> switch_root's words in install.txt. (l) Debian silent -> kernel-stream.txt, usb.txt. (m) Debian answered then ended -> the petter's words and lease. (n) up, not as it should be, or the health check fails -> root.txt, health.txt; the part is changed and the root packed again.
+A keeper's run, no person. OPEN ONLY when also: the dry run from main passed that day, walleye's coordinator has agreed the time.
+WHAT, from main, once, from a shell as it stands, never under nice or ionice (the program says its nice value and ends on (g) above 0): `lpoco lab keeper take surya-keeper && rust-script --force procedures/start-root-from-memory.rs; lpoco lab keeper release surya-keeper`. A refused lease take is no fault by itself (lpoco-host follow can hold it under a minute): take it again a minute later.
+THE FILES, these and no other, by sha256:
+  boot-surya-root.img d1b32c25e960de0612efffe6ae7ed54f79a1c5b54b8633a257e87fe0448e9bd9 (~/.local/share/devlab/xiaomi-surya/small-image/, and the same bytes as boot.img of the set)
+  root.tar.gz 7f90ec9c029238921a55cfebbe93d1a99e5a7b8483e5fb9170c648c8c01348e2 (~/.local/share/devlab/xiaomi-surya/root/0efddbdceda9/)
+  image-set.json 0efddbdceda936053923b95ae3f42cb4b4d03c4f3d412351bea17dd8802c1997 (the same folder)
+  the plan install.toml d0ef616ebdac212ce76cb06fd0134e5da2b95203e68d7ef32e60e0984de87a14 (the same folder; the program makes it again from main's device.toml, the same bytes)
+  restart2 7ef0d1055fe31da1f32ddc80cf4f9d6b79c455719107aec570d9a03db7951fdd
+  lpoco-lease-petter 9f8bacebc59466122eec47c5459dded4ee4d4c0b8bf07d70dd538a67c4fab894 (in the image's ramdisk)
+The phone may be on its old system or at its fastboot screen. From memory only: no flash, erase, format, slot or oem command; every fastboot call with serial fcbd04b4; the other phone on the bus is not touched.
+CONDITIONS, measured by the program before anything is sent: its nice value; the booted file the plan names, its hand-over and --root, the pushed root's sum and its lab/health part, image-install's plan and dry run (boot and reboot only, no slot step); then the lease is surya-keeper's; on the old system, surya by its device tree and the battery at least 3700 mV; in fastboot, product surya, battery-voltage at least 3700 mV (walleye's value, not measured) and battery-soc-ok not no.
+OUTCOMES, the letter in the last lines and outcome.txt (the exit status says nothing); of several, the first of f h d g b e c j k l m i n a: (a) the root as it should be, restarted, old system back -> its root.txt into the record. (b) restart2 did not reach fastboot -> as after the start from memory. (c) petter UNGUARDED -> read kernel-stream.txt. (d) refused -> nothing written; the lane coordinator decides. (e) image not seen -> read kernel-stream.txt, usb.txt. (f) nothing answers -> nothing more sent; tell the lane coordinator: one key press from the author. (g) a condition not met -> put right. (h) outlives window or lease -> the petter's fault. (i) cut short, or an end none names, or the old system came back later than the restart asked explains -> read the folder; no other start. (j) root not put into memory -> install.txt, install.log. (k) no hand-over -> switch_root's words in install.txt. (l) Debian silent -> kernel-stream.txt, usb.txt. (m) Debian answered then ended -> the petter's words and lease. (n) up, not as it should be, or the health check fails -> root.txt, health.txt: on the phone's first run some health lines may fail for what the root has not or the phone does not show this way (the console's name, the pstore and watchdog lines); each is read, and the root packed again only for a fault of ours.
 AFTER, in every case but (f) and (h): surya runs its old system and charges, not left in fastboot; the lease released and read back as free; the run's folder kept (kernel-stream.txt and usb.txt are private, never into git); the outcome by its letter.
-The lease across the hand-over is worked out in procedures/first-root-from-memory.md ("in numbers"): the petter keeps the furthest deadline it has read, the root's lease reaches 115 s. NOT MEASURED on surya, and could make (l): how long Debian takes to its sshd after the hand-over. If the phone leaves fastboot by itself about 30 s after restart2, the ending says it fits the fuse.
+NOT MEASURED on surya, and could make (l): how long Debian takes to its sshd after the hand-over (procedures/first-root-from-memory.md, "in numbers").
 
 Waits
-: lab-tools' hand-over released; lab/health in the packed root; the lane coordinator's word on the go
+: the lane coordinator's word on the go
 
 Waits kind
 : none
@@ -4476,3 +4472,47 @@ Needs
 
 Rank
 : 27
+
+
+<a id="surya-health-scheduled"></a>
+### surya's root runs its health check by itself after each boot: health/suite taken again and its timer enabled
+
+Status
+: open
+
+Note
+: Why it is not there: osfact's systemd adapter (seen on 0.57.0, nothing in the changelog up to 0.60.0 changes it) writes enable lpoco-health.service for the commons part health/suite, but that unit has no [Install] (lpoco-health.timer carries it), so osfact verify --root refuses the root and nothing would run the check. So parts/lab/health.toml names the package itself and enables nothing; the check is run over ssh with the command lpoco-health (health/awake is taken: its unit has [Install]). Decided by surya's coordinator 2026-12-23: not worked round, and to be done before the root is ever written to the phone. Passed to lab-tools. Next, once released: the osfact pin moves by rhizoid, lab/health says needs = health/suite again.
+
+Waits
+: an osfact release that can enable a timer on systemd (lab-tools: parts/health/suite)
+
+Waits kind
+: none
+
+About
+: surya-osfact-parts
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+
+<a id="surya-storage-check-wider"></a>
+### storage-untouched says only what is mounted or swapped now
+
+Status
+: open
+
+Note
+: Review of 2026-12-23: a raw write to a partition, or a mount and unmount, passes it; and an awk that fails leaves both values empty, which passes. Next: also 0 sectors written in /sys/block/sd*/stat (field 7), fail where awk fails, a test of the swap case; the root packed again. Also from that review: the nice refusal has no test of its own, and the lpoco-health library fixture is not held to the version device.toml names.
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Rank
+: 26

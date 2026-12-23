@@ -1,33 +1,22 @@
 #:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/osfact-v0.60.0/osfact/schema/part.schema.json
-# NOT IN THE COMPOSITION (device.toml says why): ready for the day a root is built with lpoco-health. The lab's part of
-# the phone's health: surya's own checks (tests/health/) and health.env, device.toml's [health] and [hear] as
-# lab-tools' `suite put` writes them. Copies, as osfact takes a part's file as text only; procedures/pack-root.rs holds
-# them equal (`--stage parts`, in CI). Left to do when the part is taken: the runner itself (`needs = ["health/suite"]`
-# with lab-tools' parts/ as --commons, and the .deb by [package_files]) - item surya-osfact-parts.
-for = "the lab's part of the phone's health: surya's own checks and the manifest's [health]"
-
-[[file]]
-path = "usr/lib/lpoco-health/device/base/amplifiers.sh"
-content = '''
-# surya's speaker amplifiers (two TAS2562 on i2c bus 9, 0x4c left and 0x4d right): each fed its own
-# channel, and not muted at the chip - the amp volume bug left the digital volume at -110 dB
-. /usr/lib/lpoco-health/lib.sh
-sel="$(amixer -c 0 sget 'Left ASI1 Sel' 2>/dev/null | grep -o "Item0: '[A-Za-z0-9 ]*'") / $(amixer -c 0 sget 'Right ASI1 Sel' 2>/dev/null | grep -o "Item0: '[A-Za-z0-9 ]*'")"
-case "$sel" in *Left*/*Right*) say amp-channels audio-speaker pass "$sel" ;; *) say amp-channels audio-speaker fail "$sel" ;; esac
-command -v i2cget >/dev/null || { say amp-volume audio-speaker skip "no i2c-tools on the phone"; exit 0; }
-for a in 0x4c 0x4d; do
-	v=$(i2cset -f -y 9 $a 0x00 0x02 && i2cget -f -y 9 $a 0x0c; i2cset -f -y 9 $a 0x00 0x00)
-	check amp-volume-$a audio-speaker "$([ -n "$v" ] && [ "$v" != 0x00 ] && echo true)" "chip $a digital volume high byte ${v:-unread} (0x00: -110 dB, silent)"
-done
-'''
+# The phone's health in surya's root: the package lpoco-health (device.toml [package_files]), surya's own checks that are
+# true of this root ([procedures.surya-pack-root] root_checks, from tests/health/) and health.env, device.toml's [health]
+# and [hear] as lab-tools writes them. Copies, as osfact takes a part's file as text only; procedures/pack-root.rs holds
+# them equal (`--stage parts`, in CI).
+# It does NOT say `needs = ["health/suite"]` and enables nothing: the check runs when somebody asks, `lpoco-health` over
+# ssh, and not by itself after a boot. osfact (0.57.0, and no change up to 0.60.0) cannot take the commons part on a systemd root: it enables
+# lpoco-health.service, which has no [Install]; lpoco-health.timer carries it. Item surya-health-scheduled takes the
+# commons part again, before the root is ever written to the phone.
+for = "surya's health check: the runner and its generic checks, surya's own checks of this root and the manifest's [health]"
+packages = ["lpoco-health"]
 
 [[file]]
 path = "usr/lib/lpoco-health/device/base/boot-basics.sh"
 content = '''
 # Read-only checks of the first steps of daily-usable-phone: the kernel runs, the console is active, the USB
-# gadget is enumerated by the host, the PMIC is bound, storage reads. Nothing is changed.
+# gadget is enumerated by the host, the PMIC is bound, no storage is touched. Nothing is changed.
 # Each pass proves "present and answering" only, not that the part works end to end.
-. /usr/lib/lpoco-health/lib.sh
+. "${LPOCO_HEALTH_LIB:-/usr/lib/lpoco-health/lib.sh}"
 k=$(uname -r); up=$(cut -d. -f1 /proc/uptime)
 check linux-runs kernel "$([ -n "$k" ] && [ "${up:-0}" -gt 0 ] && echo true)" "kernel $k, up ${up:-?} s (this check runs in it)"
 con=$(cat /sys/class/tty/console/active 2>/dev/null)
@@ -38,30 +27,16 @@ n=$(ls /sys/bus/spmi/devices 2>/dev/null | wc -l)
 b=$(for x in /sys/bus/spmi/devices/*; do [ -e "$x/driver" ] && echo y; done | wc -l)
 u=$(for x in /sys/bus/spmi/devices/*; do [ -e "$x/driver" ] || echo "${x##*/}"; done | tr '\n' ' ')
 check pmic-bound power "$([ "$n" -gt 0 ] && [ "$b" -gt 0 ] && echo true)" "$n SPMI devices, $b with a driver bound; unbound: ${u:-none}"
-r=$(awk '$2=="/" && $1 ~ /^\/dev\//{print $1" "$4; exit}' /proc/mounts)
-src=${r%% *}; sz=$(blockdev --getsz "$src" 2>/dev/null); mid=$(( ${sz:-0} / 16 ))
-rd=$([ "$mid" -gt 0 ] && dd if="$src" of=/dev/null bs=4k skip=$mid count=16 iflag=direct 2>/dev/null && echo true)
-check storage-readonly storage "$rd" "root ${r:-unknown} (a loop image, not the physical flash): 64 KiB read from its middle, direct, nothing written"
-'''
-
-[[file]]
-path = "usr/lib/lpoco-health/device/base/bt-suspend.sh"
-content = '''
-# Bluetooth survives suspend (backlog bt-suspend-proof): after any s2idle the QCA controller on
-# serial@88c000 (hci0) is up and was never rescued - no irq 157 storm, no controller crash (SSR), no
-# qca_suspend timeout, no rfkill stuck on the misc_open mutex. Reads only; the cycles that make it
-# meaningful are suspend cycles with the serial's wakeup left ON; nothing runs them on surya yet (surya-sleep-is-safe-on-debian).
-. /usr/lib/lpoco-health/lib.sh
-log="$(dmesg 2>/dev/null)"
-n=$(printf '%s\n' "$log" | grep -c "irq 157: nobody cared")
-check bt-no-irq-storm bluetooth "$([ "$n" = 0 ] && echo true)" "irq 157 'nobody cared' $n time(s) since boot"
-n=$(printf '%s\n' "$log" | grep -cE "SSR or FW download time out|qca_suspend|hci0: .*(timeout|crash)|Frame reassembly failed|Bluetooth: hci0: command .* tx timeout")
-check bt-no-controller-crash bluetooth "$([ "$n" = 0 ] && echo true)" "controller crash or qca_suspend timeout lines: $n"
-check bt-hci0-up bluetooth "$(hciconfig hci0 2>/dev/null | grep -q 'UP RUNNING' && echo true)" "$(hciconfig hci0 2>&1 | sed -n 2p)"
-d=$(ps -eo stat,comm | awk '$1 ~ /^D/ && $2 == "rfkill"' | wc -l)
-check bt-rfkill-not-stuck bluetooth "$([ "$d" = 0 ] && echo true)" "rfkill processes in D state: $d"
-w=$(cat /sys/bus/platform/devices/88c000.serial/power/wakeup 2>/dev/null)
-check bt-serial-wakeup-on bluetooth "$([ "$w" = enabled ] && echo true)" "88c000.serial power/wakeup: ${w:-unread} (a suspend test's switch must not be left off)"
+# the root lives in memory (part no-storage): nothing mounted from a device of /dev, no swap. A file that cannot be read
+# fails: nothing is shown by it. The check leaves with that part, when the root moves to the storage.
+R="${LPOCO_HEALTH_ROOT:-}"
+if [ -r "$R/proc/mounts" ] && [ -r "$R/proc/swaps" ]; then
+	m=$(awk '$1 ~ /^\/dev\//{printf "%s on %s ", $1, $2}' "$R/proc/mounts")
+	s=$(awk 'NR>1{printf "%s ", $1}' "$R/proc/swaps")
+	check storage-untouched storage "$([ -z "$m$s" ] && echo true)" "mounted from /dev: ${m:-none}; swap: ${s:-none}"
+else
+	say storage-untouched storage fail "/proc/mounts or /proc/swaps cannot be read"
+fi
 '''
 
 [[file]]
@@ -70,7 +45,7 @@ content = '''
 # Read-only checks of three more steps of daily-usable-phone: the buttons are input devices that can report keys,
 # the RTC reads a sane time and offers an alarm, the SIM state is read. Nothing is changed.
 # Each pass proves "present and answering" only: no key was pressed, no alarm was set, no wake was proven.
-. /usr/lib/lpoco-health/lib.sh
+. "${LPOCO_HEALTH_LIB:-/usr/lib/lpoco-health/lib.sh}"
 have=""; miss=""
 for n in pm8941_pwrkey pm8941_resin gpio-keys; do
 	d=$(grep -l -x "$n" /sys/class/input/input*/name 2>/dev/null | head -1)
@@ -78,78 +53,12 @@ for n in pm8941_pwrkey pm8941_resin gpio-keys; do
 done
 check buttons-report input "$([ -z "$miss" ] && echo true)" "key-capable input devices:${have:- none}; missing:${miss:- none} (no key pressed: the report of a press is not proven here)"
 rtc=/sys/class/rtc/rtc0; y=$(date -d "@$(cat $rtc/since_epoch 2>/dev/null)" +%Y 2>/dev/null)
-check rtc-alarm-present sleep "$([ -r $rtc/wakealarm ] && [ -n "$y" ] && echo true)" "$(cat $rtc/name 2>/dev/null): RTC date year ${y:-unreadable} (the time is kept by the shell, not by this RTC), wakealarm $([ -r $rtc/wakealarm ] && echo present || echo absent) (no alarm set; power-on by alarm is not proven)"
-if no_sim || mmcli -m any 2>/dev/null | grep -q "sim-missing"; then say sim-ready modem-sim skip "no SIM card"; else
+check rtc-alarm-present sleep "$([ -r $rtc/wakealarm ] && [ -n "$y" ] && echo true)" "$(cat $rtc/name 2>/dev/null): RTC date year ${y:-unreadable} (the time is not taken from this RTC), wakealarm $([ -r $rtc/wakealarm ] && echo present || echo absent) (no alarm set; power-on by alarm is not proven)"
+if absent modem; then say sim-ready modem-sim skip "no modem on this root"
+elif no_sim || mmcli -m any 2>/dev/null | grep -q "sim-missing"; then say sim-ready modem-sim skip "no SIM card"; else
 	s=$(mmcli -m any 2>/dev/null | awk -F': ' '/ state:/{gsub(/\033\[[0-9;]*m/,"",$2); print $2; exit}')
 	check sim-ready modem-sim "$(case $s in registered|connected|connecting|enabled|searching) echo true ;; esac)" "modem state ${s:-unknown} with a SIM present"
 fi
-'''
-
-[[file]]
-path = "usr/lib/lpoco-health/device/base/call-audio.sh"
-content = '''
-# surya's call audio path: on a modem call the audio DSP mixes the voice itself (q6voice: MVM, CVS, CVP
-# over APR) and the host only starts the ports. That needs, in the kernel, the q6voice drivers and a
-# hostless VoiceMMode1 link (a PCM q6voiced opens for every call), with the routing controls that put the
-# call on the speaker's TERT_MI2S_RX and take the uplink from the microphones' TX_CODEC_DMA_TX_3, the
-# way pulpoff/linux-surya carries calls on this phone. A pass proves the path is there, not that a
-# call carries sound: that is the echo call's (call-echo). Reads only; changes nothing.
-. /usr/lib/lpoco-health/lib.sh
-miss=""
-grep -q ': VoiceMMode1 ' /proc/asound/pcm 2>/dev/null || miss="$miss, no VoiceMMode1 PCM"
-for c in 'TERT_MI2S_RX Voice Mixer VoiceMMode1' 'VoiceMMode1 Capture Mixer TX_CODEC_DMA_TX_3'; do
-	amixer -c 0 cget name="$c" >/dev/null 2>&1 || miss="$miss, no control '$c'"
-done
-command -v q6voiced >/dev/null || miss="$miss, no q6voiced"
-if [ -z "$miss" ]; then
-	say call-audio-path modem-calls pass "the VoiceMMode1 PCM, its routing controls and q6voiced are there"
-else
-	say call-audio-path modem-calls fail "the DSP's voice path is missing (is q6voice in this kernel?)$miss"
-fi
-'''
-
-[[file]]
-path = "usr/lib/lpoco-health/device/base/microphone.sh"
-content = '''
-# surya's main microphone: an analog mic on the WCD9375 codec (ADC1), reached over the TX SoundWire bus,
-# the LPASS TX macro (DEC0) and the DSP's TX_CODEC_DMA_TX_3 into the MultiMedia2 PCM. Two seconds are
-# recorded; anything but digital silence in its last half second proves samples come back from the
-# microphone (a real ADC is never exactly 0).
-# This is the bottom mic (AMIC1); the top mic (AMIC3 on ADC2) is heard by mic-top-hears-speaker. surya has
-# no digital mics: the TX DMIC routes in Xiaomi's tree are its QRD reference board's (research-microphones).
-# The route is set for the recording only and the mixer is put back as it was.
-. /usr/lib/lpoco-health/lib.sh
-amixer -c 0 cget name='TX DEC0 MUX' >/dev/null 2>&1 ||
-	{ say mic-records audio-mic fail "no microphone route: the codec's TX controls (TX DEC0 MUX) are missing"; exit 0; }
-pcm=$(grep -m1 ': MultiMedia2 ' /proc/asound/pcm | cut -d: -f1)
-[ -n "$pcm" ] || { say mic-records audio-mic fail "no MultiMedia2 PCM to record from"; exit 0; }
-saved=$(mktemp) rec=$(mktemp)
-alsactl -f "$saved" store 0 2>/dev/null
-route() {
-	amixer -c 0 cset name='TX DEC0 MUX' "$1" &&
-		amixer -c 0 cset name='TX SMIC MUX0' "$2" &&
-		amixer -c 0 cset name='TX_AIF1_CAP Mixer DEC0' "$3" &&
-		amixer -c 0 cset name='ADC1_MIXER Switch' "$3" &&
-		amixer -c 0 cset name='ADC1 Switch' "$3" &&
-		amixer -c 0 cset name='MultiMedia2 Mixer TX_CODEC_DMA_TX_3' "$3"
-} >/dev/null 2>&1
-if ! route SWR_MIC ADC0 1; then
-	detail="the microphone route could not be set"
-elif ! err=$(arecord -q -D "hw:0,${pcm#00-}" -f S16_LE -r 48000 -c 1 -d 2 -t raw "$rec" 2>&1); then
-	detail="recording failed: $(printf '%s' "$err" | tail -n1)"
-fi
-alsactl -f "$saved" restore 0 >/dev/null 2>&1
-if [ -n "${detail:-}" ]; then
-	say mic-records audio-mic fail "$detail; kernel: $(klog | grep -iE 'soundwire|swrm|wcd' | tail -n1 | cut -c1-160)"
-else
-	# peak to peak of the last half second: the decimation filter rings for a few hundred ms after start
-	# even when no sample comes from the ADC (2026-11-17: -1774 settling to exact 0), so the start proves nothing
-	stats=$(od -An -v -td2 -w2 -j 144000 "$rec" | awk 'NR==1{lo=$1;hi=$1} {if($1<lo)lo=$1; if($1>hi)hi=$1; n++} END{printf "%d %d %d", n, lo, hi}')
-	set -- $stats
-	check mic-records audio-mic "$([ "${1:-0}" -gt 0 ] && [ $(($3 - $2)) -gt 4 ] && echo true)" \
-		"${1:-0} samples of the last 0.5 s from $pcm, from $2 to $3 (digital silence: 0 to 0)"
-fi
-rm -f "$saved" "$rec"
 '''
 
 [[file]]
@@ -223,239 +132,26 @@ check way-back-apss-watchdog-by-identity sleep "$([ -n "$a" ] && [ -c "/dev/$a" 
 '''
 
 [[file]]
-path = "usr/lib/lpoco-health/device/shell/earpiece.sh"
-content = '''
-# surya's earpiece plays: it is the top speaker (the TAS2564, left channel), which the UCM profile's Earpiece
-# device drives alone, both channels mixed, at -18 dB. With the card on "HiFi (Earpiece, TopMic)", a quiet
-# 1 kHz tone (TEST_TONE_DBFS, at twice TEST_VOLUME to make up the earpiece's -18 dB) is played as a mono stream, as a call would be, and the top
-# microphone beside the earpiece finds it with devlab-health tone find, 20 dB above the noise beside it.
-# The author heard the top speaker as the earpiece (2026-11-17); the phone decides, nobody listens.
-. /usr/lib/lpoco-health/lib.sh
-[ -n "$(session_user)" ] || { say earpiece-heard audio-earpiece skip "no graphical session: no sound server"; exit 0; }
-card=alsa_card.platform-sound
-# as_user runs its words through su -c, so a profile name is quoted once more for that shell
-as_user pactl set-card-profile $card "'HiFi (Earpiece, TopMic)'" 2>/dev/null ||
-	{ say earpiece-heard audio-earpiece fail "the card has no HiFi (Earpiece, TopMic) profile: the UCM profile has no Earpiece"; exit 0; }
-sleep 1
-level=${TEST_TONE_DBFS:--40} volume=${TEST_VOLUME:-25%}
-# the Earpiece device is 18 dB below the speaker: twice the volume (about +18 dB on the sound server's cubic
-# curve) makes this beep as loud as the speaker checks' - the level the author approved - from the earpiece
-v=${volume%\%}; volume=$(( v * 2 > 100 ? 100 : v * 2 ))%
-tone=$(mktemp)
-devlab-health tone make --raw --freq 1000 --secs 1 --level "$level" "$tone"
-chmod 644 "$tone"
-sink=alsa_output.platform-sound.HiFi__Earpiece__sink
-was=$(as_user pactl get-sink-volume $sink | grep -o '[0-9]*%' | head -n1)
-as_user pactl set-sink-volume $sink "$volume"
-rec=$(as_user mktemp)
-as_user timeout 3 parecord --raw --format=s16le --rate=48000 --channels=1 --device=alsa_input.platform-sound.HiFi__TopMic__source "$rec" &
-sleep 0.6
-played=$(as_user pacat --playback --raw --format=s16le --rate=48000 --channels=1 --device=$sink "$tone" && echo yes || echo no)
-wait
-as_user pactl set-sink-volume $sink "${was:-$volume}"
-as_user pactl set-card-profile $card "'HiFi (Mic, Speaker)'" 2>/dev/null
-# only the second while the tone sounds (0.9 s to 1.8 s): not the pop of the profile switch
-said=$(devlab-health tone find --freq 1000 --min-snr 20 --rate 48000 --from 0.9 --to 1.8 "$rec")
-rm -f "$tone" "$rec"
-n=$(json_field samples "$said") t=$(json_field level_dbfs "$said") z=$(json_field noise_dbfs "$said")
-check earpiece-heard audio-earpiece "$(json_field found "$said")" \
-	"1 kHz at $level dBFS, volume $volume, mono through the Earpiece (played: $played): the top mic heard it at $t dBFS against $z dBFS of noise beside it, ${n:-0} samples"
-'''
-
-[[file]]
-path = "usr/lib/lpoco-health/device/shell/microphone-hears.sh"
-content = '''
-# surya's two microphones hear its own speaker, through the sound server as any application records: a 1 kHz
-# tone played quietly through the speakers at the manifest's level (TEST_TONE_DBFS, TEST_VOLUME - the author
-# heard -6 dBFS at 20% as a soft beep) is recorded from the default source - the UCM profile's Mic (bottom,
-# WCD9375 ADC1) - and again from its TopMic (ADC2 at INP3), and found in each recording by devlab-health tone find
-# (lab-tools' tone crate: a Goertzel at 1 kHz against six frequencies beside it). PulseAudio makes the two conflicting UCM devices two
-# card profiles, so the top mic is reached by switching the card to "HiFi (Speaker, TopMic)" and back. No mixer is set by hand: a pass proves the
-# microphone and its UCM capture profile work (20 dB above the noise). The phone decides; nobody listens.
-. /usr/lib/lpoco-health/lib.sh
-[ -n "$(session_user)" ] || { say mic-hears-speaker audio-mic skip "no graphical session: no sound server"; exit 0; }
-src=$(as_user pactl get-default-source)
-case $src in
-	*HiFi__Mic__source*) ;;
-	*) say mic-hears-speaker audio-mic fail "the default source is ${src:-none}, not the UCM profile's Mic"; exit 0 ;;
-esac
-level=${TEST_TONE_DBFS:--40} volume=${TEST_VOLUME:-25%}
-# a second of tone, raw s16le mono as pacat plays it: made by devlab-health from lab-tools' tone crate
-tone=$(mktemp)
-devlab-health tone make --raw --freq 1000 --secs 1 --level "$level" "$tone"
-chmod 644 "$tone"
-was=$(as_user pactl get-sink-volume @DEFAULT_SINK@ | grep -o '[0-9]*%' | head -n1)
-as_user pactl set-sink-volume @DEFAULT_SINK@ "$volume"
-# record the source while the tone plays; print whether it played and devlab-health's finding (one JSON line)
-listen() {
-	rec=$(as_user mktemp)
-	as_user timeout 3 parecord --raw --format=s16le --rate=48000 --channels=1 --device="$1" "$rec" &
-	sleep 0.6
-	played=$(as_user pacat --playback --raw --format=s16le --rate=48000 --channels=1 "$tone" && echo yes || echo no)
-	wait
-	printf '%s %s\n' "$played" "$(devlab-health tone find --freq 1000 --min-snr 20 --rate 48000 "$rec")"
-	rm -f "$rec"
-}
-verdict() { # TEST MIC "PLAYED JSON"
-	played=${3%% *} said=${3#* }
-	n=$(json_field samples "$said") t=$(json_field level_dbfs "$said") z=$(json_field noise_dbfs "$said")
-	check "$1" audio-mic "$(json_field found "$said")" \
-		"$2 mic through the sound server; 1 kHz at $level dBFS, volume $volume (played: ${played:-no}): heard at $t dBFS against $z dBFS of noise beside it, ${n:-0} samples"
-}
-bottom=$(listen "$src"); verdict mic-hears-speaker bottom "$bottom"
-card=alsa_card.platform-sound
-# as_user runs its words through su -c, so a profile name is quoted once more for that shell
-if as_user pactl set-card-profile $card "'HiFi (Speaker, TopMic)'" 2>/dev/null; then
-	sleep 1
-	top=$(listen alsa_input.platform-sound.HiFi__TopMic__source); verdict mic-top-hears-speaker top "$top"
-	as_user pactl set-card-profile $card "'HiFi (Mic, Speaker)'" 2>/dev/null
-else
-	say mic-top-hears-speaker audio-mic fail "the card has no HiFi (Speaker, TopMic) profile"
-fi
-as_user pactl set-sink-volume @DEFAULT_SINK@ "${was:-$volume}"
-rm -f "$tone"
-'''
-
-[[file]]
-path = "usr/lib/lpoco-health/device/shell/speaker-stereo.sh"
-content = '''
-# surya's speakers are stereo: the UCM profile (rootfs/sound: Xiaomi/surya/HiFi.conf) gives the speaker device two
-# channels, the top amplifier left and the bottom right; a sound server that opened it in mono would play
-# both amplifiers the same signal (carried over from the retired tests/automatic/checks.sh)
-. /usr/lib/lpoco-health/lib.sh
-[ -n "$(session_user)" ] || { say speaker-stereo audio-speaker skip "no graphical session: the base alone"; exit 0; }
-sink=$(as_user pactl list short sinks | awk '/HiFi__Speaker__sink/{print $2; exit}')
-[ -n "$sink" ] || { say speaker-stereo audio-speaker fail "no HiFi Speaker sink: the UCM profile is not in use"; exit 0; }
-spec=$(as_user pactl list sinks | awk -v s="$sink" '$1=="Name:"{n=($2==s)} n && /Sample Specification:/{sub(/.*: /,""); print; exit}')
-case $spec in
-	*2ch*) say speaker-stereo audio-speaker pass "$sink: $spec" ;;
-	*) say speaker-stereo audio-speaker fail "$sink: ${spec:-no sample specification}" ;;
-esac
-'''
-
-[[file]]
-path = "usr/lib/lpoco-health/device/telephony/call-echo.sh"
-content = '''
-# A call carries sound both ways: once a day the phone calls blueSIP's echo line (+49 89 721010 99701, a
-# Munich landline that plays back what it hears), waits out its announcement (about 19 s), plays a 1 s tone
-# on the earpiece and records the microphone through the call (devlab-call-uplink). The tone goes up, comes
-# back from the echo line, plays again, is heard again: 1 to 2 s after the tone ended it is still there,
-# which only the echo can make. devlab-health tone find decides (20 dB above the noise). ~30 s of a call a
-# day; other runs that day skip ("ran today"). Skipped without registration or a sound server.
-. /usr/lib/lpoco-health/lib.sh
-num=${CALL_ECHO_NUMBER:-+498972101099701}
-no_sim && { say call-echo modem-calls skip "no SIM card"; exit 0; }   # before the day is marked: a skip costs nothing
-# the telephony layer: once a day (lib.sh); other runs that day measure nothing and say so
-once_a_day call-echo || { say call-echo modem-calls skip "ran today"; exit 0; }
-[ -n "$(session_user)" ] || { say call-echo modem-calls skip "no graphical session: no sound server"; exit 0; }
-state=$(mmcli -m any 2>/dev/null | awk -F': ' '/ state:/{gsub(/\033\[[0-9;]*m/,"",$2); print $2; exit}')
-case $state in registered|connected) ;; *) say call-echo modem-calls skip "modem state ${state:-unknown}"; exit 0 ;; esac
-card=alsa_card.platform-sound level=${TEST_TONE_DBFS:--40} volume=${TEST_VOLUME:-25%}
-v=${volume%\%}; volume=$(( v * 2 > 100 ? 100 : v * 2 ))%   # the earpiece is 18 dB below the speaker
-tone=$(mktemp); devlab-health tone make --raw --freq 1500 --secs 1 --level "$level" "$tone"; chmod 644 "$tone"
-raw=/run/devlab/call-uplink.raw; mkdir -p /run/devlab; rm -f "$raw"; touch /run/devlab/call-uplink.want
-# the voice profile before dialing: the DSP builds its voice processor at the first call with what is set then
-as_user pactl set-card-profile $card "'Voice Call (Earpiece, Mic)'" 2>/dev/null
-was=$(as_user pactl get-sink-volume @DEFAULT_SINK@ | grep -o '[0-9]*%' | head -n1)
-as_user pactl set-sink-volume @DEFAULT_SINK@ "$volume"
-c=$(mmcli -m any --voice-create-call="number=$num" 2>/dev/null | grep -o '/Call/[0-9]*'); c=${c##*/}
-detail="" t0=""
-if [ -z "$c" ] || ! mmcli -o "$c" --start >/dev/null 2>&1; then
-	detail="the call could not be placed"
-else
-	i=0; while [ $i -lt 30 ] && ! mmcli -o "$c" 2>/dev/null | grep -q "state: active"; do sleep 1; i=$((i + 1)); done
-	if ! mmcli -o "$c" 2>/dev/null | grep -q "state: active"; then
-		detail="the echo line did not answer within 30 s"
-	else
-		sleep 20
-		t0=$(stat -c %s "$raw" 2>/dev/null); t0=$(awk -v b="${t0:-0}" 'BEGIN { printf "%.2f", b / 96000 }')
-		as_user pacat --playback --raw --format=s16le --rate=48000 --channels=1 "$tone"
-		sleep 4
-	fi
-	mmcli -o "$c" --hangup >/dev/null 2>&1; sleep 1; mmcli -m any --voice-delete-call="$c" >/dev/null 2>&1
-fi
-as_user pactl set-sink-volume @DEFAULT_SINK@ "${was:-30%}"
-as_user pactl set-card-profile $card "'HiFi (Mic, Speaker)'" 2>/dev/null
-rm -f /run/devlab/call-uplink.want "$tone"; mkdir -p /var/lib/devlab
-if [ -z "$detail" ]; then
-	direct=$(devlab-health tone find --freq 1500 --rate 48000 --from "$(awk -v t="$t0" 'BEGIN{print t + 0.2}')" --to "$(awk -v t="$t0" 'BEGIN{print t + 0.9}')" "$raw")
-	echo=$(devlab-health tone find --freq 1500 --min-snr 20 --rate 48000 --from "$(awk -v t="$t0" 'BEGIN{print t + 2}')" --to "$(awk -v t="$t0" 'BEGIN{print t + 3}')" "$raw")
-	found=$(json_field found "$echo")
-	detail="tone played at $(json_field level_dbfs "$direct") dBFS at the mic; 1-2 s after it ended, $(json_field level_dbfs "$echo") dBFS against $(json_field noise_dbfs "$echo") dBFS of noise (the echo)"
-	outcome=fail; [ "$found" = true ] && outcome=pass
-else
-	outcome=fail
-fi
-rm -f "$raw"
-say call-echo modem-calls "$outcome" "$detail"
-'''
-
-[[file]]
-path = "usr/lib/lpoco-health/device/telephony/sms-loopback.sh"
-content = '''
-# SMS goes out and comes in: the phone texts its own number (kept privately on the phone in
-# /etc/devlab/private/own-number, never in a repository) a unique token, and finds it among the received
-# messages within 90 s (or in Sxmo's own log, if the shell took it first); both copies and the pop-up are cleared.
-# One SMS a day at most: other runs that day skip ("ran today"). Skipped without the number or a registration.
-. /usr/lib/lpoco-health/lib.sh
-num=$(cat /etc/devlab/private/own-number 2>/dev/null)
-[ -n "$num" ] || { say sms-loopback modem-sms skip "no own number on the phone (/etc/devlab/private/own-number)"; exit 0; }
-no_sim && { say sms-loopback modem-sms skip "no SIM card"; exit 0; }
-state=$(mmcli -m any 2>/dev/null | awk -F': ' '/ state:/{gsub(/\033\[[0-9;]*m/,"",$2); print $2; exit}')
-case $state in registered|connected|connecting) ;; *) say sms-loopback modem-sms skip "modem state ${state:-unknown}"; exit 0 ;; esac
-# the telephony layer: once a day (lib.sh); other runs that day measure nothing and say so
-once_a_day sms-loopback || { say sms-loopback modem-sms skip "ran today"; exit 0; }
-token="devlab-$(date +%Y%m%d%H%M%S)-$$"
-sent=$(mmcli -m any --messaging-create-sms="text='$token',number='$num'" 2>/dev/null | grep -o '/SMS/[0-9]*' | head -n1)
-[ -n "$sent" ] || { say sms-loopback modem-sms fail "the SMS could not be created"; exit 0; }
-start=$(date +%s)
-if ! mmcli -s "${sent##*/}" --send >/dev/null 2>&1; then
-	mmcli -m any --messaging-delete-sms="${sent##*/}" >/dev/null 2>&1
-say sms-loopback modem-sms fail "the SMS could not be sent"; exit 0
-fi
-got=""; i=0
-while [ $i -lt 45 ] && [ -z "$got" ]; do
-	sleep 2; i=$((i + 1))
-	for p in $(mmcli -m any --messaging-list-sms 2>/dev/null | awk '/received/{print $1}' | grep -o '[0-9]*$'); do
-		mmcli -s "$p" 2>/dev/null | grep -q "$token" && got=$p
-	done
-	# a shell may take the message first: Sxmo files it in its own log and deletes it from ModemManager
-	[ -z "$got" ] && grep -qs "$token" /home/*/.local/share/sxmo/modem/*/sms.txt && got=sxmo
-done
-took=$(( $(date +%s) - start ))
-mmcli -m any --messaging-delete-sms="${sent##*/}" >/dev/null 2>&1
-[ -n "$got" ] && [ "$got" != sxmo ] && mmcli -m any --messaging-delete-sms="$got" >/dev/null 2>&1
-# the shell's pop-up for the test message is cleared: a test is not news
-for n in $(grep -ls "$token" /home/*/.local/share/sxmo/notifications/* 2>/dev/null); do rm -f "$n"; done
-mkdir -p /var/lib/devlab
-if [ -n "$got" ]; then
-say sms-loopback modem-sms pass "sent to itself and received in ${took} s"
-else
-say sms-loopback modem-sms fail "sent, not received within ${took} s"
-fi
-'''
-
-[[file]]
 path = "etc/lpoco-health/health.env"
 content = """
 # written by devlab from the device's manifest ([health]) - do not edit here
 DEVICE='xiaomi-surya'
-SOUND_CARDS='POCO X3'
-REMOTEPROCS='adsp:audio-speaker cdsp:kernel modem:modem-data'
+SOUND_CARDS=''
+REMOTEPROCS=''
 KNOWN_WARNINGS='drivers/soc/qcom/rpmh-rsc.c:451 drivers/clk/clk.c:1188 drivers/clk/clk.c:1048'
-KNOWN_FAILED_UNITS='qbootctl.service'
-ABSENT=''
+KNOWN_FAILED_UNITS=''
+ABSENT='wifi modem bluetooth sensors touchscreen jack'
 GAPS='fingerprint camera-rear camera-front'
 DATA_BUDGET_MB='250'
 SUSPEND_IRQ_MAX=''
 SUSPEND_GUARD=''
 SUSPEND_QUIET=''
-SUSPEND_STOP='hexagonrpcd-adsp-sensorspd.service'
+SUSPEND_STOP=''
 SUSPEND_TRACE_DYNDBG=''
 SUSPEND_TRACE_IRQ=''
 AWAKE_GATES=''
 COMPOSED_KERNEL_MARK=''
 TEST_TONE_DBFS='-6'
 TEST_VOLUME='20%'
-PIECE_FILES='/usr/lib/lpoco-health/device/base/amplifiers.sh /usr/lib/lpoco-health/device/base/boot-basics.sh /usr/lib/lpoco-health/device/base/bt-suspend.sh /usr/lib/lpoco-health/device/base/buttons-rtc-sim.sh /usr/lib/lpoco-health/device/base/call-audio.sh /usr/lib/lpoco-health/device/base/microphone.sh /usr/lib/lpoco-health/device/base/pon-reason.sh /usr/lib/lpoco-health/device/base/power-radios-basics.sh /usr/lib/lpoco-health/device/base/sleep-way-back.sh /usr/lib/lpoco-health/device/shell/earpiece.sh /usr/lib/lpoco-health/device/shell/microphone-hears.sh /usr/lib/lpoco-health/device/shell/speaker-stereo.sh /usr/lib/lpoco-health/device/telephony/call-echo.sh /usr/lib/lpoco-health/device/telephony/sms-loopback.sh'
+PIECE_FILES='/usr/lib/lpoco-health/device/base/boot-basics.sh /usr/lib/lpoco-health/device/base/buttons-rtc-sim.sh /usr/lib/lpoco-health/device/base/pon-reason.sh /usr/lib/lpoco-health/device/base/power-radios-basics.sh /usr/lib/lpoco-health/device/base/sleep-way-back.sh'
 """

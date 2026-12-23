@@ -22,8 +22,8 @@ equal): `rootfs.img`, `boot.img` (the second small image) and `root.tar.gz`, the
 into the phone's memory, asked against its composition and against touching the storage, kept with their sums in
 `~/.local/share/devlab/xiaomi-surya/root/VERSION/`, VERSION the start of image-set.json's sha256, and their install
 planned by the pinned image-install (`install.toml`, never run): `rust-script --force procedures/pack-root.rs`;
-`--stage parts` builds nothing (CI). It needs the small images packed first. Today's is a trial, not for the phone
-(device.toml says why).
+`--stage parts` builds nothing (CI). It needs the small images packed first. The root for the phone carries the health check and keeps
+the phone awake; it is given to a phone by the lane coordinator's go only.
 
 `way-back-to-the-kept-image.md`: the reflash of the system surya had before Debian, by a person at the lab machine.
 
