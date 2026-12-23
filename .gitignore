@@ -1,2 +1,3 @@
 .oco/
 *.log
+build/images
