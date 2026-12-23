@@ -545,9 +545,15 @@ fn lay_out(file: &toml::Value, built: &Path) -> Result<(), String> {
             .then_some(bytes)
             .ok_or_else(|| format!("{} has not the sha256 declared for it", path.display()))
     };
-    let kernel_dir = declared_path(small("kernel_dir")?)?;
-    let mut kernel = held(&kernel_dir.join(small("kernel")?), small("kernel_sha256")?)?;
-    kernel.extend(held(&kernel_dir.join(small("dtb")?), small("dtb_sha256")?)?);
+    let kernel_dir = declared_path(small("root_kernel_dir")?)?;
+    let mut kernel = held(
+        &kernel_dir.join(small("kernel")?),
+        small("root_kernel_sha256")?,
+    )?;
+    kernel.extend(held(
+        &kernel_dir.join(small("dtb")?),
+        small("root_dtb_sha256")?,
+    )?);
     let out = declared_path(small("out")?)?;
     let name = format!("ramdisk-{}.gz", small("root_name")?);
     let sums = out.join("SHA256SUMS");
@@ -662,7 +668,7 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("Image.gz"), b"another kernel").unwrap();
         let text = format!(
-            "[procedures.surya-pack-small-image]\nkernel_dir = {:?}\nkernel = \"Image.gz\"\nkernel_sha256 = \"00\"\n",
+            "[procedures.surya-pack-small-image]\nroot_kernel_dir = {:?}\nkernel = \"Image.gz\"\nroot_kernel_sha256 = \"00\"\n",
             dir.display().to_string()
         );
         let said = lay_out(&toml::from_str(&text).unwrap(), &dir.join("built"));
@@ -678,9 +684,18 @@ mod tests {
         let install = &file["install"];
         let start = &file["procedures"]["surya-start-from-memory"];
         let lease = &install["lease"]["surya-root"];
-        for (ours, theirs) in [("path", "lease"), ("hard_limit", "hard_limit")] {
-            assert_eq!(lease[ours], start[theirs], "{ours}");
-        }
+        assert_eq!(lease["path"], start["lease"]);
+        // the second image's hard limit is its own: the root is held for an hour
+        assert_eq!(
+            lease["hard_limit"],
+            file["procedures"]["surya-pack-small-image"]["root_hard_limit"]
+        );
+        // the image declared for the lease is the one the run is given (its root_sha256 is the root image's, rootfs.img,
+        // which the packer holds; the run's is the pushed root.tar.gz's)
+        assert_eq!(
+            file["images"]["surya-root"]["sha256"],
+            file["procedures"]["surya-start-root-from-memory"]["image_sha256"]
+        );
         // the new root's own reach and period: the petter takes no deadline further ahead than its lease_ahead, and
         // image-install does not ask that one lost write (10 s) and two periods fit short of the reach
         let secs = |key: &str| lease[key].as_integer().unwrap();

@@ -95,9 +95,27 @@ pub fn declares_the_start(device: &toml::Value) -> Result<bool, String> {
     Ok(true)
 }
 
-/// The second image's petter line: the one line of the start, told where the pushed root will be mounted
-/// (lab-tools lease-petter/README.md `--root`: it enters it once something is mounted there and reads the lease there
-/// too).
+/// The second image's petter line as device.toml makes it: the start's one line with the second image's own hard
+/// limit (`[procedures.surya-pack-small-image] root_hard_limit`; the root is held for an hour, the small image's
+/// start is not), told where the root will be mounted.
+pub fn second_line(device: &toml::Value, mount: &str) -> Result<Vec<String>, String> {
+    let limit = device
+        .get("procedures")
+        .and_then(|p| p.get("surya-pack-small-image"))
+        .and_then(|p| p.get("root_hard_limit"))
+        .and_then(toml::Value::as_integer)
+        .ok_or("device.toml says no root_hard_limit for the second image's petter")?;
+    let mut line = petter_line(device)?;
+    let at = line
+        .iter()
+        .position(|w| w == "--hard-limit")
+        .ok_or("the petter's line has no --hard-limit")?;
+    line[at + 1] = limit.to_string();
+    Ok(root_line(&line, mount))
+}
+
+/// A petter line told where the pushed root will be mounted (lab-tools lease-petter/README.md `--root`: it enters it
+/// once something is mounted there and reads the lease there too).
 pub fn root_line(line: &[String], mount: &str) -> Vec<String> {
     let mut with = line.to_vec();
     with.extend(["--root".to_string(), mount.to_string()]);
@@ -122,7 +140,7 @@ pub fn hands_over(device: &toml::Value) -> bool {
 /// [`root_line`], everything else as declared. One list in device.toml starts every program it names, so the second
 /// line cannot stand in it beside the first.
 pub fn device_for_the_root(device: &toml::Value, mount: &str) -> Result<toml::Value, String> {
-    let line = root_line(&petter_line(device)?, mount);
+    let line = second_line(device, mount)?;
     let program = format!("/bin/{PETTER}");
     let mut changed = device.clone();
     let entry = changed
@@ -421,9 +439,20 @@ on_exit = "restart"
         out
     }
 
+    /// `device(START)` with the second image's table as given.
+    fn with_the_second(table: &str) -> toml::Value {
+        let mut file = device(START);
+        let table = toml::from_str(table).unwrap();
+        file["procedures"]
+            .as_table_mut()
+            .unwrap()
+            .insert("surya-pack-small-image".into(), table);
+        file
+    }
+
     #[test]
     fn the_second_images_init_is_told_where_the_root_is_and_nothing_else_changes() {
-        let declared = device(START);
+        let declared = with_the_second("root_hard_limit = 4500");
         let changed = device_for_the_root(&declared, "/mm").unwrap();
         let run: Vec<&str> = changed["boot"]["start"][0]["run"]
             .as_array()
@@ -431,17 +460,18 @@ on_exit = "restart"
             .iter()
             .filter_map(|w| w.as_str())
             .collect();
-        assert_eq!(run, root_line(&petter_line(&declared).unwrap(), "/mm"));
+        let mut start = petter_line(&declared).unwrap();
+        assert_eq!(start[3..5], ["--hard-limit", "900"]);
+        start[4] = "4500".into();
+        assert_eq!(run, root_line(&start, "/mm"));
         assert_eq!(&run[run.len() - 2..], ["--root", "/mm"]);
+        assert!(device_for_the_root(&device(START), "/mm")
+            .unwrap_err()
+            .contains("root_hard_limit"));
         assert_eq!(changed["procedures"], declared["procedures"]);
         // the init hands over only where it is said that the installed lpoco knows the key
         assert!(changed["boot"].get("hand_over").is_none());
-        let mut released = declared.clone();
-        let table = toml::from_str("root_hand_over = \"yes\"").unwrap();
-        released["procedures"]
-            .as_table_mut()
-            .unwrap()
-            .insert("surya-pack-small-image".into(), table);
+        let released = with_the_second("root_hand_over = \"yes\"\nroot_hard_limit = 4500");
         let changed = device_for_the_root(&released, "/mm").unwrap();
         assert_eq!(changed["boot"]["hand_over"].as_bool(), Some(true));
         assert!(device_for_the_root(&device(""), "/mm").is_err());

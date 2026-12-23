@@ -100,12 +100,13 @@ pub(crate) fn said<'a>(
         })
 }
 
-/// The kernel of the boot image, as `[procedures.surya-pack-small-image]` declares it, held to its sha256 and unpacked.
+/// The kernel of the boot image (the second small image's, `root_*` of `[procedures.surya-pack-small-image]`), held to
+/// its sha256 and unpacked.
 fn boot_images_kernel(file: &toml::Value) -> Result<Vec<u8>, String> {
     let table = ["procedures", "surya-pack-small-image"];
     let kernel =
-        declared_path(said(file, &table, "kernel_dir")?)?.join(said(file, &table, "kernel")?);
-    if sha256_hex(&read(&kernel)?) != said(file, &table, "kernel_sha256")? {
+        declared_path(said(file, &table, "root_kernel_dir")?)?.join(said(file, &table, "kernel")?);
+    if sha256_hex(&read(&kernel)?) != said(file, &table, "root_kernel_sha256")? {
         return Err(format!(
             "{} has not the sha256 device.toml declares",
             kernel.display()

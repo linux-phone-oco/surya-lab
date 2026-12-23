@@ -2516,3 +2516,25 @@ About
 
 Material
 : research/surya-bare-root-default/2026-12-24/
+
+
+<a id="surya-proven-1-packed"></a>
+### surya-proven-1-packed
+
+Date
+: 2026-12-24
+
+Brief
+: proven/1 is built and packed: kernel fd78d17954a8 alone, set f83094bc77fd, differing from root 1 in the kernel package only; its twin 2790cb36b5cd was rehearsed; not started on the phone
+
+Question
+: What is proven/1 made of, and does its root differ from root 1 in anything but the kernel?
+
+Found
+: Tag int/surya/proven/fd78d17954a8/1 (rhizoid 0.5.2, local, reproduces=equal): commit fd78d17954a86ea6ceb0c535e618ea129e09f8dd, tree 2834969df75bc757786ccc57c89169f5d03c67d6. kernel/surya.config sha256 3eafa3c2a496087ce223c8867cf7cc5cf654e2b9405fc2ae68430b2ce0e102a9; clang and LLD 23.1.7, make LOCALVERSION=, fixed build user, host and date; no warning; release 7.1.0-sm7150-proven-1. Against running's .config only CONFIG_LOCALVERSION and the two Q6VOICE lines differ. Image.gz a9f6bcb1c4cb68436c48cfc458c654013907318b4615389b49eed8ab003fcc61; package 7.1.0+fd78d17954a8.2 a92d1b09c9b3effd7ee7d4685a92532102cc460186032e492e0b2cf36f965b02; second image d6096c402ff2401c663aafd634d4f8f4eb63fb9503075e3cb576078d8d5b501c (lpoco-bringup 0.65.0, petter hard limit 4500 s); set f83094bc77fd: rootfs.img 000e0ee2f3f0b15c639764832faf766bf085f8c4aaf6807f5d3bbfc789eec2f3 (packed twice equal), root.tar.gz 3b796bef55a5899e3167c3b7e05bdd59b70b425a1e32fa379c0eadec4473414e. Against root 1's package list only linux-xiaomi-surya differs. Rehearsal: see the folder. Measured, not proven: the three starts and the hour are still to come.
+
+About
+: surya-kernel-proven
+
+Material
+: research/surya-kernel-proven/2026-12-24/

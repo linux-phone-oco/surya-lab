@@ -55,6 +55,9 @@ freq = 1000
 # low-battery stop). Not measured, on walleye or on surya.
 battery_floor_mv = 3700
 battery_source = "fastboot-getvar"
+# The release of surya's one kernel ends in this mark and the number N of its proven list's tag (kernel/surya.config
+# CONFIG_LOCALVERSION, [layer.kernel] tag): 96-composed-base.sh holds the running kernel and the root's composition to it.
+composed_kernel_mark = "-proven-"
 checks = "tests/health"   # surya's own; which of them are in the root: [procedures.surya-pack-root] root_checks
 absent = [                 # the suite's names (lab-tools health/suite/checks); touchscreen and Wi-Fi wait for the firmware package
   "wifi", "modem", "bluetooth", "sensors", "touchscreen", "jack",
@@ -91,8 +94,8 @@ name = "xiaomi-surya"
 
 [layer.kernel]
 tree = "https://github.com/linux-phone-oco/linux"
-tag = "29d92793b81fd563a875ab6d36c27cf0b852155f"   # the running 7.1.0-sm7150-calls+. int/surya/running/fd78d17954a8/1 (kernel/topics.toml) has the same tree and takes this place when it is published, with the first image that names it (surya-bare-root-packed)
-config = "kernel/surya.config"   # the running kernel config, minimal defconfig form
+tag = "int/surya/proven/fd78d17954a8/1"   # proven/1: the base alone, commit fd78d17954a86ea6ceb0c535e618ea129e09f8dd, tree 2834969df75bc757786ccc57c89169f5d03c67d6, 7.1.0-sm7150-proven-1 (kernel/topics.toml); a local tag, as the running list's
+config = "kernel/surya.config"   # minimal defconfig form
 dtbs = ["qcom/sm7150-xiaomi-surya-huaxing.dtb", "qcom/sm7150-xiaomi-surya-tianma.dtb"]
 
 # The way back to the old system, until the wipe (item surya-bare-root-default): the kept files, read-only. `dir` is a link of this lab, out of git, to the folder that holds them:
@@ -115,10 +118,11 @@ path = "u-boot-sm7150-xiaomi-surya-tianma.img"
 sha256 = "452d55e3008b571c332589c7537a14a9ed31b4c9a156181f7b1d33e5d4b45545"
 
 # The image the root is entered from, named for [install.lease.surya-root] (lpoco-lab reads a lease only of an image declared here).
-# The small image with its petter given `--root /mm` (procedures/pack-small-image.rs). Not declared by sum yet: it is
-# packed again with the released hand-over.
+# The small image of kernel proven/1 with its petter given `--root /mm` (procedures/pack-small-image.rs).
 [images.surya-root]
 path = "boot-surya-root.img"   # in the small image packer.s out folder
+sha256 = "d6096c402ff2401c663aafd634d4f8f4eb63fb9503075e3cb576078d8d5b501c"
+root_sha256 = "000e0ee2f3f0b15c639764832faf766bf085f8c4aaf6807f5d3bbfc789eec2f3"   # its root image, rootfs.img, as the packer makes it twice
 
 # The read-off before the wipe (procedures/read-off-before-the-wipe.rs, item surya-read-off-before-the-wipe): where the
 # old system keeps what only the phone holds, as docs' research surya-on-debian lists it. Lists are words apart.
@@ -207,6 +211,15 @@ petter = "lpoco-lease-petter-aarch64-unknown-linux-gnu"
 petter_sha256 = "9f8bacebc59466122eec47c5459dded4ee4d4c0b8bf07d70dd538a67c4fab894"
 restart2 = "restart2-aarch64-unknown-linux-gnu"
 restart2_sha256 = "7ef0d1055fe31da1f32ddc80cf4f9d6b79c455719107aec570d9a03db7951fdd"
+# The second image's own: kernel proven/1 (the files' names as above), and the petter's hard limit, long enough for
+# the hour its root is held (item surya-root-hour); [install.lease.surya-root] says the same. The keys above are the
+# start from memory's image, kept with the old kernel.
+root_kernel_dir = "~/.local/share/devlab/xiaomi-surya/kernel/proven-fd78d17954a8-1"
+root_kernel_sha256 = "a9f6bcb1c4cb68436c48cfc458c654013907318b4615389b49eed8ab003fcc61"
+root_dtb_sha256 = "a43d069d0a49adcd3c6ba5e589940c91677c24f5a152d161ce1d1a5b6eb7a0dc"
+root_modules_sha256 = "269540be620d550263f17a97666333516260ce1fcfc115be6eb5b27547371823"
+root_release = "7.1.0-sm7150-proven-1"
+root_hard_limit = 4500
 
 # surya's small image started from memory (procedures/start-from-memory.rs; procedures/first-start-from-memory.md).
 # Nothing is written to the phone. The image's address, name, release, log word, the phone's serial and compatible and
@@ -257,10 +270,10 @@ back_wait = 240          # walleye's, until surya's first run
 # `image_sha256`: `none` until the second image is packed with the released hand-over; then the packed file's.
 [procedures.surya-start-root-from-memory]
 image = "~/.local/share/devlab/xiaomi-surya/small-image/boot-surya-root.img"
-image_sha256 = "d1b32c25e960de0612efffe6ae7ed54f79a1c5b54b8633a257e87fe0448e9bd9"
+image_sha256 = "d6096c402ff2401c663aafd634d4f8f4eb63fb9503075e3cb576078d8d5b501c"
 # the pack of procedures/pack-root.rs that is pushed (its folder) and its root.tar.gz
-set = "~/.local/share/devlab/xiaomi-surya/root/2b73dc6f4951"
-root_sha256 = "08f53e9ddf8bc94e73384aaf470d1af58646aa8c07e37a2da961d45e3b5e3235"
+set = "~/.local/share/devlab/xiaomi-surya/root/f83094bc77fd"
+root_sha256 = "3b796bef55a5899e3167c3b7e05bdd59b70b425a1e32fa379c0eadec4473414e"
 log_port = 9002          # the port the image's shell sends its kernel log on
 
 # The packages that are files of the lab, named by sha256 (osfact reads them; debian/pack-kernel.sh makes the kernel's, research
@@ -270,8 +283,8 @@ log_port = 9002          # the port the image's shell sends its kernel log on
 dir = "build/packages"
 
 [package_files.debian.linux-xiaomi-surya]
-file = "linux-xiaomi-surya_7.1.0+fd78d17954a8.1_arm64.deb"
-sha256 = "e4e8ef90522d50f10cff0807b83414bd4dc81ba438e7c35df6a9a116e98cc15b"
+file = "linux-xiaomi-surya_7.1.0+fd78d17954a8.2_arm64.deb"
+sha256 = "a92d1b09c9b3effd7ee7d4685a92532102cc460186032e492e0b2cf36f965b02"
 
 # lpoco-health 0.64.2, the arm64 .deb of lab-tools release lpoco-health-v0.64.2 (health/README.md, "The arm64 .debs on a
 # release"), fetched into build/packages beside the others; its sum is the release's own .deb.sha256. Ours, 0BSD.
@@ -285,7 +298,7 @@ may_be_passed_on = true
 # The first Debian root (item surya-osfact-parts): the parts under parts/, built by osfact. It carries the health check
 # from its first start (part lab/health, whose `health/suite` runs it by a timer once after every boot).
 # Whether this root is for the phone is surya's coordinator's word (NOTE below). `run`: the test run that proved the part, as it then was, on this
-# phone (research surya-root-from-memory); a part without one is unproven, as no-storage and lab/health are since they changed.
+# phone (research surya-root-from-memory); a part without one is unproven.
 # Sound, modem, calls and sensors come one part each, as rootfs/README.md and
 # debian/README.md say.
 [[composition]]
@@ -293,34 +306,41 @@ distribution = "debian"
 
 [[composition.part]]
 name = "core"
-run = "20261223-195612"
+run = "20261223-210618"
 
 [[composition.part]]
 name = "way-back"
-run = "20261223-195612"
+run = "20261223-210618"
 
 [[composition.part]]
 name = "lab/usb-access"
-run = "20261223-195612"
+run = "20261223-210618"
 
 [[composition.part]]
 name = "kernel"
-run = "20261223-195612"
+run = "20261223-210618"
 
 [[composition.part]]
 name = "no-storage"
+run = "20261223-210618"
 
 [[composition.part]]
 name = "lab/words-to-the-kernel-log"
-run = "20261223-195612"
+run = "20261223-210618"
 
 [[composition.part]]
 name = "lab/health"
+run = "20261223-210618"
+
+# lab-tools' part that lab/health takes (`needs`), named so that its run is said: else it stands unproven in the root
+[[composition.part]]
+name = "health/suite"
+run = "20261223-210618"
 
 # lab-tools's own part (parts/health/awake.toml at the osfact tag): the keep-awake service, as on every phone of a lab
 [[composition.part]]
 name = "health/awake"
-run = "20261223-195612"
+run = "20261223-210618"
 
 # How the root packed above is put in the started image's RAM and entered, nothing written to the phone (linux-phone-oco/lab-tools
 # image-install; research surya-way-into-root). image-install reads this, [device] and [boot] back_wait. The key is the lab's test-image
@@ -366,14 +386,15 @@ root_command = "reboot"   # the root's systemd; the storage still holds the old 
 back_on = ["lpoco", "lab", "--device", "/home/mll/Projects/linux-phone-oco/surya-lab/device.toml", "phone", "find"]   # the old system answers at [connection]; the path, so that no other phone's lab is asked
 
 # the lease the host keeps while the steps run, and the start program after them: the new root's own, not the kept small
-# image's (procedures/first-root-from-memory.md, "The lease across the hand-over, in numbers"). The path and the hard limit
-# are [procedures.surya-start-from-memory]'s, as the image's petter line has them; reach is short of its lease_ahead (120),
+# image's (procedures/first-root-from-memory.md, "The lease across the hand-over, in numbers"). The path
+# is [procedures.surya-start-from-memory]'s, the hard limit the second image's own (root_hard_limit), as its petter line
+# has them; reach is short of its lease_ahead (120),
 # and reaches from the last write of the image's shell to the first in the root.
 [install.lease.surya-root]
 path = "/run/surya/lease"
 reach = 115
 period = 10
-hard_limit = 900
+hard_limit = 4500
 
 # The root packed on the lab machine (procedures/pack-root.rs). THE PIN of the osfact that packs it, and why, stands here:
 # rhizoid moves it, run by orchestration on surya's word and for one named release at a time (docs' rhizoid.graph.toml says why it has no edge);

@@ -29,7 +29,7 @@ may sit in fastboot beside it: only the one with device.toml's serial is spoken 
   The root is asked over ssh what it shows, its health check, run by its own timer, is waited for (at most 360 s), then it is told to restart; the
   old system is awaited.
   No person is asked anything. However the run ends, the last lines and outcome.txt give its letter, what was seen
-  and where the phone is left. No image lives past 900 s.
+  and where the phone is left. No image lives past 4500 s.
 ";
 
 fn main() {

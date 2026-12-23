@@ -488,8 +488,7 @@ pub fn read(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Result
     }
 }
 
-/// Seconds the health check is waited for, from when the root was read: it starts only at 120 s of uptime. A quarter
-/// of an hour is the image's hard limit, and the start had its share.
+/// Seconds the health check is waited for, from when the root was read: it starts only at 120 s of uptime.
 const HEALTH_S: u64 = 360;
 
 /// Seconds between two looks at the health check: each renews the lease, so well short of its reach.
