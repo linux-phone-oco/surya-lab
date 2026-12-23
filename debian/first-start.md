@@ -34,17 +34,22 @@ The root: trixie as of `snapshot.debian.org` 20261218T000000Z, the day osfact's 
 | the health report is written | lpoco-health's file; what needs the phone says **not measured**, never passed or failed |
 | nothing can write the boot partition | the command line holds no `mobile.model=`, and `osfact verify --root` finds our empty `zz-qcom-bootimg` |
 
-Units that fail in the machine for want of the phone, seen at the first start: `tqftpserv` (no modem bus) and `qcom-modem-setup` (waits 45 s for a
-modem). `rmtfs` stays inactive (its memory device is absent) and `q6voiced` runs. Any other failed unit is a finding. `qrtr-ns` failed
-too, why was not read; it is left out for another reason (rootfs/README.md).
+Units that fail in the machine, seen at both starts: `tqftpserv`, because Debian's cloud kernel has no QRTR at all (so nothing of the modem's
+services is tested there), and `qcom-modem-setup` (waits 45 s for a modem). `rmtfs` stays inactive (its memory device is absent) and
+`q6voiced` runs. Any other failed unit is a finding.
 
 ## Seen so far
 
-2026-12-23, a root osfact packed from trial parts carrying our files, without our two packages (docs research
-`debian-root-first-start-in-a-virtual-machine`): every line above held but three. Host keys were not made (an osfact fix, on its way); the health
-report said `fail` 19 times for hardware the machine has not (docs item `lpoco-health-says-skip-for-hardware-a-machine-has-not`); the lab machine got no
-address when it came back with another MAC, cured by keeping the lease in `/run`. The cable's address came after 22.5 s of emulation.
-Not tried yet: the sensor unit with its writable copy, the two copies side by side, a real USB gadget, `NetworkManager-wait-online` off.
+Twice on 2026-12-23, roots osfact packed from trial parts carrying our files (docs research
+`debian-root-first-start-in-a-virtual-machine`). In the second, the whole root with our two packages, every line of this page held but one, and of the
+two lists below too: the health report says `fail` for hardware the machine has not (docs item
+`lpoco-health-says-skip-for-hardware-a-machine-has-not`). The host keys needed a fix in osfact, on its way to a release. The lab machine's address
+came 24.6 s after power-on, under emulation.
+
+Not shown by any virtual start: the modem's services, a real USB gadget, the cable while Wi-Fi is being joined, and everything of the phone.
+
+Missing for a real root: osfact takes no package that is only a file on the lab machine (docs item
+`osfact-takes-a-package-the-lab-keeps-to-itself`). The trial's root names 127.0.0.1 as a source, so it is not to be used on a phone.
 
 ## The second start, same disk
 
