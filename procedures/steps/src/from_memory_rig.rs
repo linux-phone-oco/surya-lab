@@ -13,6 +13,7 @@ use osfact::device::Live;
 use osfact::install::{Connection, Device};
 use osfact::lease::{HandedOver, Keeper};
 use std::cell::{OnceCell, RefCell};
+use std::os::unix::process::CommandExt;
 use std::path::PathBuf;
 use std::process::Command;
 use std::rc::Rc;
@@ -148,6 +149,31 @@ mod tests {
     use crate::petter::{last_word, Word};
 
     #[test]
+    fn the_lab_is_held_awake_only_while_the_run_lives() {
+        // a process of our own to be held for: the hold ends when it does
+        let mut run = Command::new("sleep").arg("2").spawn().unwrap();
+        let mut hold = awake_command(run.id()).spawn().unwrap();
+        std::thread::sleep(Duration::from_millis(500));
+        // where the lock is refused (CI's runner is no local session) systemd-inhibit has ended by now
+        let held = hold.try_wait().unwrap().is_none();
+        let listed = Command::new("systemd-inhibit")
+            .arg("--list")
+            .output()
+            .unwrap();
+        let listed = String::from_utf8_lossy(&listed.stdout).into_owned();
+        run.wait().unwrap();
+        let start = Instant::now();
+        while hold.try_wait().unwrap().is_none() {
+            assert!(
+                start.elapsed() < Duration::from_secs(10),
+                "the hold outlived the run"
+            );
+            std::thread::sleep(Duration::from_millis(100));
+        }
+        assert!(!held || listed.contains("surya start"), "{listed}");
+    }
+
+    #[test]
     fn only_serials_in_fastboot_are_listed() {
         let devices = "fcbd04b4\tfastboot\nFA81N1A00790\tfastboot\nx\tsideload\n";
         assert_eq!(in_fastboot(devices), ["fcbd04b4", "FA81N1A00790"]);
@@ -263,6 +289,46 @@ fn lab_fastboot(limit: &str, args: &[&str]) -> Result<String, String> {
             text.trim()
         )
     })
+}
+
+/// The command that holds the lab machine awake while the process `pid` runs: a suspended lab machine stops renewing
+/// the lease and seeing the phone, and the run is lost. It ends by itself when that process does.
+pub fn awake_command(pid: u32) -> Command {
+    let mut cmd = Command::new("systemd-inhibit");
+    cmd.args([
+        "--what=sleep:idle",
+        "--who=surya start from memory",
+        "--why=a phone is being started",
+        "tail",
+        &format!("--pid={pid}"),
+        "-f",
+        "/dev/null",
+    ]);
+    // a group of its own: Ctrl-C or a closed terminal must not end the hold while the run is still ending
+    cmd.process_group(0);
+    cmd
+}
+
+/// Held for this run; where it cannot be, it is said and the run goes on.
+fn keep_the_lab_awake(pid: u32) {
+    let not_held = |why: String| {
+        println!(
+            "  the lab machine is NOT held awake ({why}): do not let it suspend during the run"
+        )
+    };
+    // what systemd-inhibit says when it is refused stays on the terminal
+    let mut hold = awake_command(pid);
+    hold.stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null());
+    match hold.spawn() {
+        Err(e) => not_held(e.to_string()),
+        Ok(mut child) => {
+            std::thread::sleep(Duration::from_millis(500));
+            if let Ok(Some(status)) = child.try_wait() {
+                not_held(format!("systemd-inhibit ended: {status}"));
+            }
+        }
+    }
 }
 
 /// The serials `fastboot devices` lists in fastboot.
@@ -419,7 +485,9 @@ impl Start {
                     "{} is not there: without the phone user's password the old system cannot be seen coming back",
                     password.display()
                 )
-            })
+            })?;
+            keep_the_lab_awake(std::process::id());
+            Ok(())
         }
     }
 
