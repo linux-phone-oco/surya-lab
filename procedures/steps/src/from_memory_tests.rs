@@ -49,6 +49,7 @@ fn facts() -> Facts {
         answer_wait: 60,
         hold_until: 240,
         lapse_wait: 150,
+        window_slack: 30,
         restart: "sync; echo b > /proc/sysrq-trigger".into(),
         to_bootloader: "systemctl reboot --reboot-argument=bootloader".into(),
         bootloader_wait: 60,
@@ -83,6 +84,11 @@ struct Course {
     /// the image is gone the moment the renewals stop: not the lease's doing
     dies_at_once: bool,
     comes_back_to_fastboot: bool,
+    watchdog_unreadable: bool,
+    /// the image ends at this uptime by something that is not its petter
+    ends_at: Option<u64>,
+    /// seconds the watchdog's reading takes beyond a command's one
+    slow_watchdog_read: u64,
 }
 
 fn accepted() -> Course {
@@ -99,6 +105,9 @@ fn accepted() -> Course {
         holds_watchdog: true,
         dies_at_once: false,
         comes_back_to_fastboot: false,
+        watchdog_unreadable: false,
+        ends_at: None,
+        slow_watchdog_read: 0,
     }
 }
 
@@ -117,6 +126,7 @@ struct State {
     image_ran: bool,
     marks: String,
     booted: u32,
+    holds: u32,
     asked: Vec<String>,
     kept: Vec<(String, String)>,
 }
@@ -136,6 +146,7 @@ impl Stand {
                 holding: false,
                 image_ran: false,
                 booted: 0,
+                holds: 0,
                 asked: vec![],
                 marks: String::new(),
                 kept: vec![],
@@ -150,7 +161,8 @@ impl Stand {
             let mut s = self.state.borrow_mut();
             s.clock += 1;
             let now = s.clock;
-            let holding = s.holding && !self.course.refuses_the_lease;
+            // with no watchdog held the petter does not read the lease at all
+            let holding = s.holding && self.course.holds_watchdog && !self.course.refuses_the_lease;
             match &mut s.phone {
                 Phone::Image { since, deadline } => {
                     let up = now - *since;
@@ -158,7 +170,7 @@ impl Stand {
                         *deadline = up + lease.reach;
                     }
                     let lapsed = up >= lease.window && up > *deadline && !self.course.stays;
-                    if lapsed || up >= lease.hard_limit {
+                    if lapsed || up >= self.course.ends_at.unwrap_or(lease.hard_limit) {
                         s.phone = Phone::Restarting { old_at: now + 40 };
                     }
                 }
@@ -245,6 +257,9 @@ impl Rig for Stand {
         Ok(())
     }
     fn shell(&self, command: &str, _wait: u64) -> Result<String, String> {
+        if command == watchdog_command("/dev/watchdog0") {
+            self.pass(self.course.slow_watchdog_read);
+        }
         self.pass(1);
         let mut s = self.state.borrow_mut();
         let Phone::Image { since, .. } = s.phone else {
@@ -263,6 +278,9 @@ impl Rig for Stand {
                 s.clock - since
             )
         } else if command == watchdog_command("/dev/watchdog0") {
+            if self.course.watchdog_unreadable {
+                return Err("the shell did not end in time".into());
+            }
             if self.course.holds_watchdog {
                 // no capture of a held qcom_wdt exists yet: the two lines the command writes
                 "@driver=qcom_wdt\n@holders=1\n".into()
@@ -278,6 +296,7 @@ impl Rig for Stand {
         })
     }
     fn hold(&self) -> Result<(), String> {
+        self.state.borrow_mut().holds += 1;
         self.state.borrow_mut().holding = true;
         self.pass(1);
         Ok(())
@@ -368,7 +387,7 @@ fn accepted_both_starts_pass_and_nobody_is_asked() {
     assert!(matches!(
         verdict,
         Ok(Verdict::Started {
-            no_watchdog: None,
+            watchdog: Watchdog::Held,
             ..
         })
     ));
@@ -600,7 +619,111 @@ fn a_start_without_a_watchdog_held_says_so_as_a_finding() {
     assert!(text.starts_with("started from memory"), "{text}");
     assert!(text.contains("FINDING: no watchdog held"), "{text}");
     // the wrong driver held open is no watchdog either: the petter does not open it
-    assert!(watchdog_finding("@driver=pm8916_wdt\n@holders=1\n", "qcom_wdt").is_some());
+    assert!(matches!(
+        Watchdog::read("@driver=pm8916_wdt\n@holders=1\n", "qcom_wdt"),
+        Watchdog::NotHeld { .. }
+    ));
+    assert!(matches!(
+        Watchdog::read("@driver=qcom_wdt\n", "qcom_wdt"),
+        Watchdog::NotKnown(_)
+    ));
+}
+
+#[test]
+fn with_no_watchdog_held_the_second_start_renews_nothing_and_waits_for_the_window() {
+    let stand = Stand::new(Course {
+        holds_watchdog: false,
+        ..accepted()
+    });
+    let why = second_start(&stand, &facts()).unwrap_err();
+    assert!(
+        why.contains("the image ended by its own window, as it must; the lease was not tried"),
+        "{why}"
+    );
+    assert!(why.contains("processes holding it: 0"), "{why}");
+    assert!(why.contains("the watchdog's name or module"), "{why}");
+    assert!(!why.contains("lapsed"), "{why}");
+    assert_eq!(stand.state.borrow().holds, 0);
+    assert!(stand.asked().is_empty(), "{:?}", stand.asked());
+}
+
+#[test]
+fn an_end_before_the_window_is_not_called_the_window() {
+    // a panic at 160 s, which `panic=5` restarts: the petter never ends a boot sooner than its window
+    let stand = Stand::new(Course {
+        holds_watchdog: false,
+        ends_at: Some(160),
+        ..accepted()
+    });
+    let why = second_start(&stand, &facts()).unwrap_err();
+    assert!(why.contains("sooner than its 180 s window"), "{why}");
+}
+
+#[test]
+fn a_slow_watchdog_reading_does_not_hide_an_image_that_outstayed_its_window() {
+    let stand = Stand::new(Course {
+        holds_watchdog: false,
+        stays: true,
+        ends_at: Some(222),
+        slow_watchdog_read: 14,
+        ..accepted()
+    });
+    let why = second_start(&stand, &facts()).unwrap_err();
+    assert!(why.contains("a fault of the petter"), "{why}");
+}
+
+#[test]
+fn what_was_found_stays_said_when_the_person_had_to_be_asked() {
+    let stand = Stand::new(Course {
+        holds_watchdog: false,
+        old: Back::AfterThePerson,
+        ..accepted()
+    });
+    let why = second_start(&stand, &facts()).unwrap_err();
+    assert!(why.contains("the lease was not tried"), "{why}");
+    assert!(why.contains("came only after you were asked"), "{why}");
+}
+
+#[test]
+fn an_image_past_its_window_with_no_watchdog_held_is_the_petters_fault() {
+    let stand = Stand::new(Course {
+        holds_watchdog: false,
+        stays: true,
+        ..accepted()
+    });
+    let why = second_start(&stand, &facts()).unwrap_err();
+    assert!(why.contains("a fault of the petter"), "{why}");
+    assert_eq!(stand.state.borrow().holds, 0);
+    assert!(
+        stand.asked().is_empty(),
+        "told to restart: {:?}",
+        stand.asked()
+    );
+}
+
+#[test]
+fn a_watchdog_reading_that_fails_is_said_to_be_not_known_and_nothing_is_guessed() {
+    let stand = Stand::new(Course {
+        watchdog_unreadable: true,
+        refuses_the_lease: true,
+        ..accepted()
+    });
+    let why = second_start(&stand, &facts()).unwrap_err();
+    assert!(
+        why.contains("Whether a watchdog is held is not known"),
+        "{why}"
+    );
+    assert!(why.contains("neither is the cause"), "{why}");
+    assert!(!why.contains("the lease lapsed while"), "{why}");
+    // held past the window all the same: it passes, and the failed reading is still said
+    let stand = Stand::new(Course {
+        watchdog_unreadable: true,
+        ..accepted()
+    });
+    second_start(&stand, &facts()).unwrap();
+    let kept = &stand.state.borrow().kept;
+    assert!(kept.iter().any(|(name, text)| name == "second-verdict.txt"
+        && text.contains("Whether a watchdog is held is not known")));
 }
 
 #[test]
@@ -682,6 +805,7 @@ fn this_bases_device_toml_holds_a_set_that_holds() {
         },
         hold_until: secs("hold_until"),
         lapse_wait: secs("lapse_wait"),
+        window_slack: secs("window_slack"),
         ..facts()
     };
     f.check().unwrap();

@@ -257,6 +257,8 @@ reach = 90
 period = 30
 hold_until = 240          # the second start is held to this uptime, past the window
 lapse_wait = 150          # after the last renewal the image restarts within reach; this is the bound
+# with no watchdog held the petter never reads the lease: the image ends at its window, at most this much later
+window_slack = 30
 restart = "sync; echo b > /proc/sysrq-trigger"   # no driver shutdown, as the petter's own restart
 to_bootloader = "systemctl reboot --reboot-argument=bootloader"   # NOT KNOWN YET on surya: else the person is asked
 bootloader_wait = 60
