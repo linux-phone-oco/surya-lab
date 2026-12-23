@@ -391,4 +391,4 @@ out = "~/.local/share/devlab/xiaomi-surya/root"
 note = "For the phone, by the lane coordinator's go only: core, way-back, lab/usb-access, kernel, no-storage, lab/words-to-the-kernel-log, lab/health (lpoco-health 0.64.2 with surya's checks and health.env, run over ssh, no schedule) and health/awake; boot.img is the second small image, whose init hands over."
 # the checks of [health] `checks` that the part lab/health puts in this root: those that are true of it as it is composed.
 # The others wait for their parts and for a sound server (item surya-health-checks-for-debian). Words apart.
-root_checks = "base/boot-basics.sh base/buttons-rtc-sim.sh base/pon-reason.sh base/power-radios-basics.sh base/sleep-way-back.sh"
+root_checks = "base/boot-basics.sh base/clock-rests-on.sh base/buttons-rtc-sim.sh base/pon-reason.sh base/power-radios-basics.sh base/sleep-way-back.sh"

@@ -760,7 +760,7 @@ mod tests {
         assert!(env.contains("SOUND_CARDS=''\nREMOTEPROCS=''\n"));
         assert!(env.contains("/usr/lib/lpoco-health/device/base/boot-basics.sh"));
         assert!(!env.contains("amplifiers.sh"));
-        assert_eq!(files.len(), 6, "five checks and health.env");
+        assert_eq!(files.len(), 7, "six checks and health.env");
     }
 
     #[test]
