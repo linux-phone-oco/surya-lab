@@ -3651,8 +3651,10 @@ Status
 Note
 : Step 13 of docs' research surya-on-debian (2026-12-22), on the installed system. Last passes 2026-11-17 (runs 20261117-094741 and 20261117-124832). The SIM has been out since. SMS and calls cost money: once a day at most.
 
+One card for both lanes, agreed with walleye's coordinator on 2026-12-23: it goes into the Pixel 2 first (walleye can use it at once: google-walleye-lab walleye-modem-first-card-run, -sim-registers, -call-signalling), stays there until those are done, and moves to surya in the same visit as the cable in the headphone jack and the hand over the proximity sensor. Walleye's coordinator says when it is free. Nobody asks the author for the SIM on surya's behalf before both hold: the card is free, and surya's Debian is written.
+
 Waits
-: one moment of the author's hands, for three things together: the SIM in, a cable in the headphone jack, a hand over the top of the phone
+: one moment of the author's hands, for three things together, after walleye is done with the one SIM: the card moved from the Pixel 2 into surya, a cable in the headphone jack, a hand over the top of the phone
 
 Waits kind
 : hands
