@@ -13,8 +13,8 @@ NOT WRITTEN yet: it waits on lab-tools' hand-over in the generated init and on t
 3. The lease is held; surya is at its fastboot screen or goes there from its old system by `restart2`
    (first-start-from-memory.md).
 4. In fastboot: surya by its product and serial, the battery enough. Then at once, nothing slow between:
-5. `image-install run now`: `fastboot boot` of `boot-surya-root.img` (NOT YET: pack-root still takes the small image), the lease from the first answer of its shell, the
-   root pushed, checked, unpacked into memory and handed over to. Its receiver is to wait (NOT YET) for the petter's `GUARDED` line
+5. `image-install run now`: `fastboot boot` of `boot-surya-root.img`, the lease from the first answer of its shell, the
+   root pushed, checked, unpacked into memory and handed over to. Its receiver waits for the petter's `GUARDED` line
    before it listens, so nothing is pushed to an unguarded image. The run follows the kernel log from the first answer
    (below) and takes the lab machine's own USB log.
 6. Over ssh, the lease renewed before each question: `systemctl is-system-running --wait`, failed units, the lines of

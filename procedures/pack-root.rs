@@ -6,7 +6,7 @@
 //! rootfs/'s own files (CI runs it). `--dry-run` walks every step and does nothing. The values: device.toml
 //! [[composition]], [install] and [procedures.surya-pack-root]; the steps: procedures/steps (root.rs, storage.rs). The
 //! images and their sums go to [procedures.surya-pack-root] out, in a folder named by the root image's sum, never into
-//! a repository. The boot image in them is the small image, which enters no root.
+//! a repository. The boot image in them is the second small image, whose petter is told where the root is mounted.
 //!
 //! ```cargo
 //! [dependencies]
