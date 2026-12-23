@@ -1,7 +1,7 @@
 # What surya's Debian root must show when it first starts, in a virtual machine
 
 Step 4 and the second half of step 7 of docs' research `surya-on-debian`: read this before a start, and mark each line from what the
-root itself says. Written 2026-12-23, before any start. The machine is qemu's, with Debian's own arm64 kernel: it shows
+root itself says. Written 2026-12-23, before any start; the first one was the same day (below). The machine is qemu's, with Debian's own arm64 kernel: it shows
 what Debian adds, not surya's kernel, firmware or drivers.
 
 The root: trixie as of `snapshot.debian.org` 20261218T000000Z, the day osfact's trial roots were built from (docs research
@@ -15,7 +15,7 @@ The root: trixie as of `snapshot.debian.org` 20261218T000000Z, the day osfact's 
 | no `/etc/ssh/ssh_host_*` | Debian makes them when `openssh-server` is installed, so a packed root would carry the same keys to every phone |
 | `/etc/machine-id` empty | the same reason |
 | no password hash that lets anyone in; the lab's public key in place | login is by key |
-| `qbootctl.service` off | surya has no slots, and Debian enables it |
+| `qbootctl`, `NetworkManager-wait-online` off, `qrtr-tools` not there | rootfs/README.md says why |
 | package versions equal the pinned list | the root is the one that was built |
 | the firmware package only in images kept on the lab machine | it may not be passed on, so a root on CI goes without it |
 
@@ -34,8 +34,17 @@ The root: trixie as of `snapshot.debian.org` 20261218T000000Z, the day osfact's 
 | the health report is written | lpoco-health's file; what needs the phone says **not measured**, never passed or failed |
 | nothing can write the boot partition | the command line holds no `mobile.model=`, and `osfact verify --root` finds our empty `zz-qcom-bootimg` |
 
-Units that need the phone and may fail in the machine: not known yet for `rmtfs`, `tqftpserv`, `qcom-modem-setup` and `q6voiced`.
-The first start lists them; each is then written here with its reason, and any other failed unit is a finding.
+Units that fail in the machine for want of the phone, seen at the first start: `tqftpserv` (no modem bus) and `qcom-modem-setup` (waits 45 s for a
+modem). `rmtfs` stays inactive (its memory device is absent) and `q6voiced` runs. Any other failed unit is a finding. `qrtr-ns` failed
+too, why was not read; it is left out for another reason (rootfs/README.md).
+
+## Seen so far
+
+2026-12-23, a root osfact packed from trial parts carrying our files, without our two packages (docs research
+`debian-root-first-start-in-a-virtual-machine`): every line above held but three. Host keys were not made (an osfact fix, on its way); the health
+report said `fail` 19 times for hardware the machine has not (docs item `lpoco-health-says-skip-for-hardware-a-machine-has-not`); the lab machine got no
+address when it came back with another MAC, cured by keeping the lease in `/run`. The cable's address came after 22.5 s of emulation.
+Not tried yet: the sensor unit with its writable copy, the two copies side by side, a real USB gadget, `NetworkManager-wait-online` off.
 
 ## The second start, same disk
 

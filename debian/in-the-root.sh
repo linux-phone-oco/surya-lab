@@ -30,11 +30,11 @@ Pin-Priority: 900
 S
 apt-get update -qq
 apt-get install -y -qq --no-install-recommends systemd systemd-sysv dbus udev kmod /check/packages/*.deb firmware-qcom-soc \
-	firmware-atheros alsa-ucm-conf alsa-utils qcom-phone-utils network-manager modemmanager rmtfs qrtr-tools tqftpserv \
+	firmware-atheros alsa-ucm-conf alsa-utils qcom-phone-utils network-manager modemmanager rmtfs tqftpserv \
 	iio-sensor-proxy wireless-regdb openssh-server >/tmp/apt.log 2>&1 || { tail -40 /tmp/apt.log; exit 1; }
 echo "== installed"
 dpkg-query -W -f '${Package} ${Version} ${db:Status-Status}\n' firmware-xiaomi-surya hexagonrpcd-sns tqftpserv iio-sensor-proxy \
-	libssc2 modemmanager rmtfs qrtr-tools qcom-phone-utils alsa-ucm-conf firmware-atheros firmware-qcom-soc network-manager systemd
+	libssc2 modemmanager rmtfs qcom-phone-utils alsa-ucm-conf firmware-atheros firmware-qcom-soc network-manager systemd
 test -z "$(dpkg --audit)"
 test -s /etc/ssh/ssh_host_ed25519_key.pub   # Debian makes host keys at install: a packed root must drop them (first-start.md)
 echo "== what testing brought"
@@ -71,5 +71,7 @@ test -z "$(grep -vE "^(#|exit 0$)" /etc/kernel/postinst.d/zz-qcom-bootimg)"
 test -z "$(run-parts --test /etc/kernel/postinst.d | grep qcom)"
 # NetworkManager reads that usb0 is not its own; that it keeps off a real usb0 is for the first virtual start
 NetworkManager --print-config | grep "^unmanaged-devices=interface-name:usb0"
+test ! -e /usr/bin/qrtr-ns   # our kernel has the name service built in; this one would only sleep
+test ! -e /etc/systemd/system/multi-user.target.wants/rmtfs-dir.service   # it would serve copies in place of the partitions
 echo "== enabled"; systemctl --root=/ list-unit-files --state=enabled --no-legend --no-pager | awk '{print $1}' | tr '\n' ' '; echo
 echo "all checks passed"
