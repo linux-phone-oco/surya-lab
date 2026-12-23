@@ -27,7 +27,7 @@ restart, and none of them needs a word from the author. The state of each point 
 | 6 | Debian holds for an hour, falls back when its lease lapses, refuses a password | `surya-root-hour` | the run's lines for each | a keeper |
 | 7 | Touch, with the marked firmware package | `surya-part-touch` | `touch-device` passes | a surya builder, then a keeper |
 | 8 | Sensors | `surya-part-sensors` | `motion-and-light` passes, no crash of the ADSP | the same |
-| 9 | Sound | `surya-part-sound` | the lab's microphone hears it; needs lab-tools' sound checks without a session | the same, and lab-tools |
+| 9 | Sound | `surya-part-sound` | surya's own microphones hear its speaker and earpiece, and hear nothing with the amplifiers off (no microphone is plugged into the lab machine); needs lab-tools' sound checks without a session | the same, and lab-tools |
 | 10 | Wi-Fi and Bluetooth, nothing written to storage | `surya-part-wifi` | both checks pass, a scan sees networks, the counters of point 4 | the same |
 | 11 | The modem seen, without a SIM, nothing written to storage | `surya-part-modem` | `modem-seen` passes | the same |
 | 12 | Debian written to a named partition and read back | `surya-write-read-back` | whole on a virtual machine's disks laid out as surya's, wrong names and sizes refused | lab-tools (docs `osfact-writes-a-phone-without-slots`), tried by surya |
@@ -35,6 +35,7 @@ restart, and none of them needs a word from the author. The state of each point 
 | 14 | The way back rehearsed as far as it goes without a write | `surya-way-back-rehearsed` | its dry run lists exactly two writes; sizes and sums read; whole on a virtual machine's disks | a surya builder, then a keeper |
 | 15 | The kernel's proven list: each topic with the check that covers it | `surya-kernel-proven` | `kernel/topics.toml` has the list, and the kernel to be written is assembled from it | a surya builder |
 | 16 | The recovery partition looked at as a second start | `surya-recovery-second` | what is on it, its size, and what is known of the bootloader's way into it, by reading only | a keeper |
+| 17 | The console's font readable, by the shared part | `surya-part-console` | `console-readable` passes; no hand and no radio needed, so it comes right after 1 to 4 | a surya builder, then a keeper |
 
 Points 12 to 14 need nothing from 7 to 11 and go beside them. If 10 or 11 turns out to need a write to the modem's
 partitions, that is asked by itself and holds up no other point.

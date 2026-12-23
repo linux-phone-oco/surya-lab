@@ -2474,7 +2474,7 @@ Status
 : open
 
 Note
-: Microphones and earpiece are measured since; the jack's detector is there, its sound was never heard. A cable from the jack to the lab machine's input, plugged once, lets the program play a tone and measure it, so nobody has to listen. Not known yet: whether the lab machine has a free line input; if not, a pair of earphones laid on the lab's microphone (lpoco-lab hear).
+: Microphones and earpiece are measured since; the jack's detector is there, its sound was never heard. A cable from the phone's jack to the lab machine's analogue line input, plugged once, lets the program play a tone and find it in the recording: no microphone and no listener. The lab machine has such an input (ALC887, `arecord -l`, 2026-12-23); its line socket read empty that day (amixer: Line Jack off), as did both microphone sockets. No microphone is plugged into the lab machine, so there is no other way there.
 
 Waits
 : one moment of the author's hands, for three things together: the SIM in, a cable in the headphone jack, a hand over the top of the phone
@@ -3630,7 +3630,7 @@ Waits kind
 : none
 
 Blocked by
-: surya-bare-root-first-boot,surya-part-touch,surya-part-sensors,surya-part-sound,surya-part-wifi,surya-part-modem
+: surya-bare-root-first-boot,surya-part-touch,surya-part-sensors,surya-part-sound,surya-part-wifi,surya-part-modem,surya-part-console
 
 Opened
 : 2026-12-22
@@ -4624,13 +4624,15 @@ Rank
 
 
 <a id="surya-part-sound"></a>
-### Sound in the Debian root, heard by the lab's microphone
+### Sound in the Debian root, heard by surya's own microphones
 
 Status
 : open
 
 Note
-: From memory, one part: the ADSP's audio services, the card's UCM profile (rootfs/sound), the PD mapper's order. Count the starts without a card (surya-adsp-audio-boot-race). Proof: health's sound-card passes and the lab's microphone hears speaker, earpiece and both microphones by ALSA alone (docs health-sound-checks-without-a-graphical-session, lab-tools').
+: From memory, one part: the ADSP's audio services, the card's UCM profile (rootfs/sound), the PD mapper's order. Count the starts without a card (surya-adsp-audio-boot-race).
+Who hears it: NO microphone is plugged into the lab machine (walleye's steward looked, 2026-12-23), so surya hears itself, as it does in a call: a quiet tone on the speaker, recorded by its own two microphones, then on the earpiece, by ALSA alone (docs health-sound-checks-without-a-graphical-session, lab-tools'). Shown for each: the tone's frequency in the recording, well above the same recording without a tone, and the left and right speaker told apart by two frequencies. One limit to say in the result: a speaker and a microphone of the same phone can also share a fault in the same digital path; the recording with the amplifiers off, where the tone must be gone, shows that it went through the air. The Pixel 2's microphone is a second ear, agreed with walleye's coordinator, if surya's own leaves a doubt. Low level: device.toml [hear], the author's word.
+Proof: health's sound-card passes; the tone found in the recording, and not found with the amplifiers off.
 
 Blocked by
 : surya-part-touch
@@ -4728,6 +4730,8 @@ Status
 
 Note
 : surya has one boot and one userdata, no second slot. A finished image is written to a NAMED partition and read back by sha256, and the tool refuses to write unless it is given the way back's files with their sums and has checked them. fastboot cannot read a partition back; our image started from memory can write and read over the cable, and it is also how the way back would be written if fastboot's own flashing failed. The tool's home is lab-tools (docs osfact-writes-a-phone-without-slots; image-install writes only NAME_{other} today). Not to be written a second time here. Proof: in a virtual machine with disks laid out as surya's (sizes from the read-off): both written, both read back equal; a wrong name, a wrong size, a missing way back and a short write each refused or seen.
+
+A partition is named by its PARTLABEL only, looked up at the moment of the write: the sdX letters are not stable across starts (boot, dtbo and vbmeta on sde in the read-off, on sdf on 2026-12-23, read by the keeper). A name such as /dev/sdf45 is refused; the label must exist exactly once and have the size expected.
 
 About
 : surya-bare-root-default
@@ -4831,3 +4835,25 @@ Needs
 
 Rank
 : 20
+
+
+<a id="surya-part-console"></a>
+### The console's font readable on surya's screen, by the shared part
+
+Status
+: open
+
+Note
+: The author's word of 2026-12-23 names it as what every phone should have (docs decision 2026-12-23-the-default-is-the-newest-proven-composition). lab-tools' shared part console/readable with the font scale, taken as it is; its package lpoco-console-scale has an arm64 .deb in lpoco-health's releases. What it lacks for Debian goes into lab-tools' part, not into ours. device.toml's reason for leaving it out goes. No hand and no radio needed. Proof: console-readable passes in the health check on the phone (first Debian run: not measured, no modetest).
+
+About
+: surya-bare-root-default
+
+Opened
+: 2026-12-23
+
+Needs
+: phone
+
+Rank
+: 14
