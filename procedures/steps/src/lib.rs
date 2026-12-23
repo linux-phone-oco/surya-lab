@@ -3,7 +3,6 @@
 //! in lpoco-attended's step library. Nothing here reads like a procedure; the procedure file does.
 
 pub mod checks;
-pub mod from_memory;
 pub mod keep;
 pub mod reach;
 pub mod read_off;

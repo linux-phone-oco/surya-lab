@@ -324,12 +324,6 @@ pub fn read_off(
     Ok(report)
 }
 
-/// The phone's serial as its chip says it, a decimal number.
-pub fn chip_serial(phone: &dyn Phone) -> Option<u64> {
-    let said = phone.root("cat /sys/devices/soc0/serial_number\n").ok()?;
-    said.out.trim().parse().ok()
-}
-
 /// The phone that answers is the one this lab is for: another can sit on the same USB address.
 pub fn is_this_phone(phone: &dyn Phone, compatible: &str) -> Result<(), String> {
     let said = phone.root("tr '\\0' '\\n' < /proc/device-tree/compatible\n")?;

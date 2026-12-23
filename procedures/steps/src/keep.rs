@@ -14,6 +14,13 @@ pub fn sha256_hex(bytes: &[u8]) -> String {
         .collect()
 }
 
+/// Whether a partition begins with an image of this length and checksum.
+pub fn begins_with(partition: &[u8], image_len: usize, image_sha256: &str) -> bool {
+    partition
+        .get(..image_len)
+        .is_some_and(|head| sha256_hex(head) == image_sha256)
+}
+
 /// A read-off folder of its own.
 #[derive(Debug, Clone)]
 pub struct Folder(PathBuf);
@@ -123,6 +130,17 @@ mod tests {
 
     fn mode(p: &Path) -> u32 {
         std::fs::metadata(p).unwrap().permissions().mode() & 0o777
+    }
+
+    #[test]
+    fn a_partition_is_compared_over_the_length_of_the_image() {
+        let image = b"ANDROID!u-boot";
+        let mut partition = image.to_vec();
+        partition.extend_from_slice(&[0; 100]);
+        assert!(begins_with(&partition, image.len(), &sha256_hex(image)));
+        partition[9] ^= 1;
+        assert!(!begins_with(&partition, image.len(), &sha256_hex(image)));
+        assert!(!begins_with(b"AN", image.len(), &sha256_hex(image)));
     }
 
     #[test]

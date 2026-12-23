@@ -171,7 +171,6 @@ calls4_modules_sha256 = "245512bf460e6ebf54b4a04095313827f04c6c22b7f6e909ac9cbb0
 # old system keeps what only the phone holds, as docs' research surya-on-debian lists it. Lists are words apart.
 [procedures.surya-read-off]
 compatible = "xiaomi,surya"       # linux-phone-oco/linux arch/arm64/boot/dts/qcom/sm7150-xiaomi-surya-huaxing.dts
-fastboot_product = "surya"        # the codename without its maker; not yet read from this phone's bootloader
 own_number = "/etc/devlab/private/own-number"   # research surya-on-debian
 connections = "/etc/NetworkManager/system-connections /var/lib/iwd /etc/wpa_supplicant"
 host_keys = "/etc/ssh"
