@@ -68,6 +68,36 @@ fn the_written_question_names_what_was_written_and_says_when_nothing_was_read() 
     std::fs::remove_dir_all(class).unwrap();
 }
 
+/// The question itself, run by `sh` with a `systemctl` that shows what systemd does: a service that has not run or
+/// is running has no exit moment; one that ended has, and its status.
+#[test]
+fn the_health_question_tells_an_ended_check_from_one_that_has_not() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = std::env::temp_dir().join(format!("surya-health-status-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let answer = |exited: &str, status: &str| {
+        let stub = dir.join("systemctl");
+        let script = format!(
+            "#!/bin/sh\ncase \"$*\" in *Timestamp*) echo {exited} ;; *ExecMainStatus*) echo {status} ;; esac\n"
+        );
+        std::fs::write(&stub, script).unwrap();
+        std::fs::set_permissions(&stub, std::fs::Permissions::from_mode(0o755)).unwrap();
+        let path = format!("{}:{}", dir.display(), std::env::var("PATH").unwrap());
+        let out = std::process::Command::new("sh")
+            .args(["-c", HEALTH_STATUS])
+            .env("PATH", path)
+            .output()
+            .unwrap();
+        String::from_utf8(out.stdout).unwrap().trim().to_string()
+    };
+    assert_eq!(answer("0", "0"), "@health=");
+    assert_eq!(answer("''", "0"), "@health=");
+    assert_eq!(answer("134000000", "0"), "@health=0");
+    assert_eq!(answer("134000000", "1"), "@health=1");
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
 /// The stand-in lab machine's time of day.
 const NOW: u64 = 1_798_000_000;
 
@@ -353,11 +383,13 @@ impl RootRig for Stand {
             out,
             err: String::new(),
         };
-        if script.contains("lpoco-health run") {
+        // the check is the root's own timer's: the run only asks whether it has ended
+        assert!(
+            !script.contains("lpoco-health run") && !script.contains("systemctl start"),
+            "a second check beside the timer's: {script}"
+        );
+        if script.contains("@health=") {
             self.call("health");
-            return Ok(said(String::new()));
-        }
-        if script.contains("surya-health.status\"") || script.contains("@health=") {
             return Ok(said(format!("@health={}\n", self.course.health)));
         }
         if script.contains("lpoco-health latest") {

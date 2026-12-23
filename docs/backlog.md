@@ -4463,10 +4463,10 @@ Rank
 ### surya's root runs its health check by itself after each boot: health/suite taken again and its timer enabled
 
 Status
-: open
+: in-progress
 
 Note
-: Why it is not there: osfact's systemd adapter (seen on 0.57.0, nothing in the changelog up to 0.60.0 changes it) writes enable lpoco-health.service for the commons part health/suite, but that unit has no [Install] (lpoco-health.timer carries it), so osfact verify --root refuses the root and nothing would run the check. So parts/lab/health.toml names the package itself and enables nothing; the check is run over ssh with the command lpoco-health (health/awake is taken: its unit has [Install]). Decided by surya's coordinator 2026-12-23: not worked round, and to be done before the root is ever written to the phone. Passed to lab-tools. Next, once released: the osfact pin moves by rhizoid, lab/health says needs = health/suite again.
+: osfact 0.61.0 switches a timed service on by its timer: lab/health takes health/suite again (needs), packed with the next root. The start program no longer runs the check itself: it waits for the timer's run (lpoco-health.service, 120 s after the kernel began) and keeps the timer's last trigger in health.txt. Proof left: the timer fires in the root on the phone.
 
 Waits
 : an osfact release that can enable a timer on systemd (lab-tools: parts/health/suite)

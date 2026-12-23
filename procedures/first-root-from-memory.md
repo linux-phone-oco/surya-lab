@@ -35,7 +35,8 @@ pack-root, then `set` and `root_sha256`. Rehearsed whole in a virtual machine wi
    debian/first-start.md, `findmnt` with no `/dev` source, `/proc/swaps` empty, no block device with a sector written
    or discarded (asked again before the restart, `written.txt`; above 0 is (n) by the device's name, and no further run
    until it is explained), the petter's last word.
-7. The root's health check, started apart (`lpoco-health run`, at most 300 s, the lease renewed at each look), its
+7. The root's health check: its own timer starts it once, 120 s after the kernel began (part `health/suite`); the run
+   starts none beside it and waits for that one (at most 360 s, the lease renewed at each look). Its
    report kept as `health.txt`. Its own verdict counts: a `fail` line it holds against the phone is (n), a test not
    measured is not.
 8. The root restarts by command; the old system must come back.
@@ -68,8 +69,8 @@ whole userspace start was 43 s.
 
 The start program writes the same reach before each question (each at most 60 s) and every 20 s while the health check
 runs. The whole run in the hard limit of 900 s of uptime: the root pushed, unpacked and handed over to by about 30 s,
-sshd within 90 s, `is-system-running` within 180 s, the root read within 60 s, the health check within 300 s with its
-start and its report within 60 s each, the restart asked within 60 s: 840 s with every one of them at its bound, and up
+sshd within 90 s, `is-system-running` within 180 s, the root read within 60 s, the health check waited for 360 s, its
+report within 60 s, the restart asked within 60 s: 840 s with every one of them at its bound, and up
 to 80 s more where the health check's last look is slow too. So a run that is slow everywhere can meet the 900 s: the
 petter then restarts the phone, and the old system is back (h or m).
 

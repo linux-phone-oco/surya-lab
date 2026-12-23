@@ -203,8 +203,9 @@ struct Facts {
     osfact: String,
     osfact_sha256: String,
     distribution_sha256: String,
-    /// lab-tools' `parts/health/awake.toml` at the osfact tag, the one commons part the composition takes
+    /// lab-tools' commons parts the composition takes, `parts/health/awake.toml` and `suite.toml` at the osfact tag
     awake_sha256: String,
+    suite_sha256: String,
     image_install: String,
     image_install_sha256: String,
     /// the image's name in the set, the one whose lease `[install.lease]` declares
@@ -225,6 +226,7 @@ impl Root {
             osfact_sha256: proc("osfact_sha256").text(),
             distribution_sha256: proc("distribution_sha256").text(),
             awake_sha256: proc("awake_sha256").text(),
+            suite_sha256: proc("suite_sha256").text(),
             image_install: proc("image_install").text(),
             image_install_sha256: proc("image_install_sha256").text(),
             image: proc("image").text(),
@@ -294,15 +296,19 @@ impl Root {
                 &f.distribution_sha256,
                 &v.distribution()?,
             )?;
-            let awake = v.commons()?.join("parts/health/awake.toml");
-            if let Some(folder) = awake.parent() {
-                std::fs::create_dir_all(folder).map_err(|e| at(folder, e))?;
+            let commons = v.commons()?;
+            for (part, sha256) in [("awake", &f.awake_sha256), ("suite", &f.suite_sha256)] {
+                let part = format!("parts/health/{part}.toml");
+                let file = commons.join(&part);
+                if let Some(folder) = file.parent() {
+                    std::fs::create_dir_all(folder).map_err(|e| at(folder, e))?;
+                }
+                fetch(
+                    &format!("{SOURCES}/osfact-v{}/{part}", f.osfact),
+                    sha256,
+                    &file,
+                )?;
             }
-            fetch(
-                &format!("{SOURCES}/osfact-v{}/parts/health/awake.toml", f.osfact),
-                &f.awake_sha256,
-                &awake,
-            )?;
             let mut ask = Command::new(v.program()?);
             ask.arg("--version");
             let said = said(ask)?;

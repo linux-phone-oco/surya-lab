@@ -488,19 +488,20 @@ pub fn read(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Result
     }
 }
 
-/// Seconds the health check may take: a quarter of an hour is the image's hard limit, and the start had its share.
-const HEALTH_S: u64 = 300;
+/// Seconds the health check is waited for, from when the root was read: it starts only at 120 s of uptime. A quarter
+/// of an hour is the image's hard limit, and the start had its share.
+const HEALTH_S: u64 = 360;
 
 /// Seconds between two looks at the health check: each renews the lease, so well short of its reach.
 const HEALTH_EVERY_S: u64 = 20;
 
-/// The health check started apart from the connection, so that a long run holds no question open.
-const HEALTH_START: &str = "setsid sh -c 'lpoco-health run > /run/surya-health.txt 2>&1; echo $? > /run/surya-health.status' < /dev/null > /dev/null 2>&1 &";
+/// The root runs the check by itself: its timer starts lpoco-health.service once, 120 s after the kernel began
+/// (part health/suite). The run starts none of its own beside it, and waits for that one: a check the timer never
+/// started does not end. The exit status, once the service has ended.
+const HEALTH_STATUS: &str = "e=$(systemctl show -P ExecMainExitTimestampMonotonic lpoco-health.service); if [ \"${e:-0}\" -gt 0 ] 2>/dev/null; then echo \"@health=$(systemctl show -P ExecMainStatus lpoco-health.service)\"; else echo @health=; fi";
 
-const HEALTH_STATUS: &str = "echo \"@health=$(cat /run/surya-health.status 2>/dev/null)\"";
-
-/// What the check left: its own words, and its latest report, one JSON line a test.
-const HEALTH_REPORT: &str = "cat /run/surya-health.txt; lpoco-health latest";
+/// What the check left: when the timer fired, the service's own words, and the latest report, one JSON line a test.
+const HEALTH_REPORT: &str = "systemctl show -p LastTriggerUSec lpoco-health.timer; journalctl -u lpoco-health.service -o cat --no-pager; lpoco-health latest";
 
 /// The `fail` lines of a report: component, test and detail. A `skip` is a test not measured, and none of these.
 pub fn failed_tests(report: &str) -> Vec<String> {
@@ -515,7 +516,7 @@ pub fn failed_tests(report: &str) -> Vec<String> {
         .collect()
 }
 
-/// The root's health check, run in it and its report kept. Its verdict is its own exit: a known gap and a test not
+/// The root's health check, run by its timer, and its report kept. Its verdict is its own exit: a known gap and a test not
 /// measured make it no fail.
 pub fn health(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Result<(), String> {
     let gone = |tale: &mut RootTale, why: String| {
@@ -524,9 +525,6 @@ pub fn health(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Resu
             format!("the root ended under its health check: {why}"),
         ))
     };
-    if let Err(why) = rig.ask(&leased(facts, HEALTH_START)) {
-        return gone(tale, why);
-    }
     let began = rig.seconds();
     let status = loop {
         let said = match rig.ask(&leased(facts, HEALTH_STATUS)) {
