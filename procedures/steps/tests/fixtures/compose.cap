@@ -88,6 +88,18 @@
       "health": []
     },
     {
+      "name": "lab/words-to-the-kernel-log",
+      "origin": "device",
+      "proven": null,
+      "packages": [],
+      "services": [],
+      "files": [
+        "etc/systemd/journald.conf.d/surya-words-to-the-kernel-log.conf",
+        "etc/sysctl.d/surya-words-to-the-kernel-log.conf"
+      ],
+      "health": []
+    },
+    {
       "name": "no-storage",
       "origin": "device",
       "proven": null,
@@ -244,6 +256,16 @@
       "content": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINPiXRHWCoyiWqvqwgiUL38eTR9ZdmLCfkrdI0t8/NfC surya-test-image-key (replaceable)\n"
     },
     {
+      "path": "etc/systemd/journald.conf.d/surya-words-to-the-kernel-log.conf",
+      "mode": "644",
+      "content": "[Journal]\nForwardToKMsg=yes\n# the services' own output is logged at info; the default forwards notice and above only\nMaxLevelKMsg=info\n"
+    },
+    {
+      "path": "etc/sysctl.d/surya-words-to-the-kernel-log.conf",
+      "mode": "644",
+      "content": "# what a program writes to the kernel log is not held back after ten lines in five seconds\nkernel.printk_devkmsg = on\n"
+    },
+    {
       "path": "etc/systemd/system-generators/systemd-gpt-auto-generator",
       "mode": "644",
       "content": ""
@@ -271,7 +293,7 @@
     {
       "path": "usr/share/osfact/composition",
       "mode": "644",
-      "content": "kernel 29d92793b81fd563a875ab6d36c27cf0b852155f\npart core unproven\npart kernel unproven\npart lab/health unproven\npart lab/usb-access unproven\npart no-storage unproven\npart way-back unproven\n"
+      "content": "kernel 29d92793b81fd563a875ab6d36c27cf0b852155f\npart core unproven\npart kernel unproven\npart lab/health unproven\npart lab/usb-access unproven\npart lab/words-to-the-kernel-log unproven\npart no-storage unproven\npart way-back unproven\n"
     }
   ],
   "ramdisk": {

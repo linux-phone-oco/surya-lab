@@ -440,9 +440,6 @@ impl Root {
             for read in [packing.join("work"), v.tree()?, v.built()?] {
                 std::fs::remove_dir_all(&read).map_err(|e| at(&read, e))?;
             }
-            // osfact's own plan names the files where they were packed: image-install's is made once they are kept
-            let plan = packing.join("install.toml");
-            std::fs::remove_file(&plan).map_err(|e| at(&plan, e))?;
             let note = packing.join("NOTE");
             std::fs::write(&note, format!("{}\n", v.0.note)).map_err(|e| at(&note, e))?;
             let names = entries(&packing)?

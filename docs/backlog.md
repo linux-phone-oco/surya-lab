@@ -4038,7 +4038,7 @@ Status
 : open
 
 Note
-: Read its changelog first; taken on purpose, by rhizoid through orchestration. Beside the pin: procedures/steps/Cargo.toml's osfact library (tag osfact-v0.48.0) gives the start program the started image's shell and its lease keeper; that code moves into the crate image-install, so this dependency changes to it (orchestration, 2026-12-23). Then the rehearsals and the emulated start of start-from-memory again: it is what speaks to the phone.
+: The binary pin crossed it: osfact 0.60.0 (from 0.59.0 osfact makes images only, image-install puts them on the device; surya's root pack reads [install] with image-install 0.1.0). Left: the library of procedures/steps/Cargo.toml, still osfact-v0.48.0, whose started image shell and lease keeper moved into the crate image-install; taken on purpose, by rhizoid through orchestration, then the rehearsals and the emulated start of start-from-memory again: it is what speaks to the phone.
 
 About
 : surya-osfact-parts
