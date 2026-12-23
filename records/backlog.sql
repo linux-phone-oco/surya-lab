@@ -4,6 +4,7 @@
 -- --status      string = open  open, in-progress, done, or dropped (closed without doing: the note says why, and whose word - the author's turn if he decided)
 -- --note        string?       where it stands, and the next step
 -- --waits       string?       what it waits on that is outside this base: the author, a SIM card, hardware (never an item: blocked-by)
+-- --waits-kind  string?       with --waits: hands (only his body can do it, on hardware), money, post (a post in his name), direction (a choice only he makes), or none (not the author: a SIM card, a part)
 -- --blocked-by  string?       the items of this base it waits on, ids comma-separated: it is clear once each is done
 -- --hardware    string?       the hardware (ids of tad q hardware) it cannot be done without: it waits until each is owned and none refuted
 -- --about       string?       what it is about: a part of the device or a backlog item (tad q about lists them)
@@ -82,6 +83,16 @@ SELECT
 
 SELECT
   CASE
+    WHEN $waits IS NOT NULL
+    AND $waits_kind IS NULL THEN error(
+      'a wait names its kind: --waits-kind hands, money, post, direction or none (an agent does not wait on the author for what it can look into, decide or build)'
+    )
+    WHEN $waits IS NULL
+    AND $waits_kind IS NOT NULL THEN error('--waits-kind goes with --waits')
+  END;
+
+SELECT
+  CASE
     WHEN $status = 'dropped'
     AND $note IS NULL THEN error(
       'a dropped item needs its note: why it was dropped, and whose word'
@@ -99,6 +110,7 @@ INSERT INTO
     status,
     note,
     waits,
+    waits_kind,
     blocked_by,
     hardware,
     about,
@@ -115,6 +127,7 @@ VALUES
     $status,
     $note,
     $waits,
+    $waits_kind,
     $blocked_by,
     $hardware,
     $about,

@@ -37,6 +37,12 @@ name = "waits"
 type = "string"
 pattern = "^(?s).+$"
 
+# what kind of wait it is when the item waits on something outside this base: hands (only his body can do it, on hardware), money, post (a post in his name), direction (a choice only he makes), or none (it is not the author: a SIM card, a part). A wait on the author is one of the first four, never another; an item with waits and no kind shows in `tad q author-waits` until it is put right.
+[[tables.backlog.fields]]
+name = "waits_kind"
+type = "string"
+enum = ["hands", "money", "post", "direction", "none"]
+
 # what the item waits on that is another item of this base: ids, comma-separated. It is clear when each is done - read off the data. waits stays for what is outside (the author, hardware).
 [[tables.backlog.fields]]
 name = "blocked_by"
@@ -605,10 +611,6 @@ type = "string"
 name = "checked_on"
 type = "date"
 required = true
-
-[[rules.references]]
-field = "hardware.about"
-to = ["backlog"]
 
 
 # What a thing is and what it answers (one-research: seven kinds of thing, eleven questions each owes). kinds and
