@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/osfact-v0.57.0/osfact/schema/part.schema.json
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/osfact-v0.60.0/osfact/schema/part.schema.json
 # Sources: osfact/docs/design.md section 3 (the base kernel config is named by the core part); the file is [layer.kernel] config.
 for = "surya's base kernel config: what every image of the device needs beyond [boot]"
 

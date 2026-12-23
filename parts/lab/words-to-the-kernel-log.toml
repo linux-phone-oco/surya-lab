@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/osfact-v0.57.0/osfact/schema/part.schema.json
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/osfact-v0.60.0/osfact/schema/part.schema.json
 # The lab's own: the run that starts the root from memory reads its kernel log over the cable, from the image's first
 # answer until systemd's shutdown (research surya-kmsg-outlives-the-switch); no words are kept over a restart on surya.
 # journald's words are on that log only when it forwards them. Set here and not on the command line, which the small

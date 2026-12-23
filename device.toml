@@ -355,13 +355,15 @@ hard_limit = 900
 
 # The root packed on the lab machine (procedures/pack-root.rs). THE PIN of the osfact that packs it, and why, stands here:
 # rhizoid moves it, run by orchestration on surya's word and for one named release at a time (docs' rhizoid.graph.toml says why it has no edge);
-# the two sums are then set from that release. The release after osfact's landing 4 moves commands (`osfact install` becomes its own tool):
-# it is taken only by item surya-osfact-landing-4.
-# (procedures/steps/Cargo.toml's osfact tag is another thing: the library the small image's lease is kept with.)
+# the two sums are then set from that release. From 0.59.0 osfact makes images only and writes no install plan: the plan
+# is image-install's, made from [install]. A file of the lab that may not be passed on is marked so beside itself in
+# OUT/kept (0.58.0).
+# (procedures/steps/Cargo.toml's osfact tag is another thing: the library the small image's lease is kept with, still
+# osfact-v0.48.0; it moves to image-install's by item surya-osfact-landing-4.)
 # The distribution is osfact's reference Debian, as that release's tag holds it.
 [procedures.surya-pack-root]
-osfact = "0.57.0"
-osfact_sha256 = "6a5ed648dc2068de3ac7445f83a520a0a6d231c0501084bc2ea12a17f155d6de"   # the release's asset osfact-x86_64, its own .sha256
+osfact = "0.60.0"
+osfact_sha256 = "2c6ce66ad4809658caefc6a240f42f7fabf4f8ac2deb4a02a2c5ec6a33ccef57"   # the release's asset osfact-x86_64, its own .sha256
 distribution_sha256 = "d176e73eaf3ff73abd7cba0a1027b69a5b2fd7b3b5930b546d8342325ae7400e"   # osfact/distributions/debian/distribution.toml at that tag
 # lab-tools' image-install, which reads [install] and makes its plan: a first declaration, its moves are rhizoid's as osfact's are
 image_install = "0.1.0"
