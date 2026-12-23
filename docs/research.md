@@ -2004,3 +2004,22 @@ About
 
 Material
 : research/surya-bare-root-first-boot/2026-12-23-petter-started/
+
+
+<a id="surya-first-from-ram"></a>
+### surya-first-from-ram
+
+Date
+: 2026-12-23
+
+Brief
+: Surya's small image starts from memory and is guarded; the old system's reboot to bootloader did not reach fastboot in 60 s, so the lease lapse was not tried (outcome b)
+
+Question
+: Does surya's small image start from memory, come back, and restart itself when its lease lapses?
+
+Found
+: Run of 2026-12-23 14:52-14:54 by surya-keeper, program start-from-memory.rs at 9140f8c, outcome (b), used the go of item surya-small-image-started. Measured (the program's lines and the run's files): battery as the bootloader said it 3757 mV at the lease step and 3751 mV before the start, soc-ok yes, floor 3700; left fastboot 3 s after the start, on USB as 1d6b:0104 after 9 s; answered on 172.16.44.1 3 s after fastboot boot returned, 8 s after its kernel began, as surya-small 7.1.0-sm7150-calls+; petter GUARDED on /dev/watchdog0, driver qcom_wdt (17c10000.watchdog), at 5.0 s of its uptime; lease written once; image restarted by command; old system's words read by 14:53:14, and /sys/fs/pstore and /var/lib/systemd/pstore gave no file, so the last start's words are not kept; then systemctl reboot --reboot-argument=bootloader and no fastboot serial within 60 s; old system seen by ssh at 14:54:15. Kernel log of the image: arm-smmu context faults (SID 0x800) between 2.3 and 3.2 s, DSI PLL lock failed, a630_sqe.fw and touch firmware not found. Read on the lab machine, not on the phone: the running kernel's DTBs declare mode-bootloader 0x02 on qcom,pm8998-pon and its config has POWER_RESET_QCOM_PON=y. Not known: whether the old system restarted at all after that command (the program keeps neither the command's answer nor a boot id), why it did not reach fastboot, and why pstore was empty.
+
+About
+: surya-bare-root-first-boot

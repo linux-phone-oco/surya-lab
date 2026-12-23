@@ -3136,3 +3136,21 @@ Rejected
 
 About
 : surya-bare-root-default
+
+---
+
+
+<a id="2026-12-23-1500-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-23
+
+Done
+: surya runs its old system (kernel 7.1.0-sm7150-calls+), seen by ssh at 14:54 after one start of the small image from memory; nothing written to the phone; battery 3751 mV at the last reading in the bootloader before the start, not read since; this keeper ran no health suite; lease released, read back free. In hand: nothing. Run folder on the lab machine: ~/.local/share/devlab/xiaomi-surya/start-from-memory/2026-12-23/.
+
+Considered
+: next: item surya-small-image-started; the old system did not reach the bootloader by command in this run, so the next start needs another way there or a person's keys.
+
+About
+: surya-bare-root-first-boot

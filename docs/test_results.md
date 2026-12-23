@@ -381641,3 +381641,96 @@ Kernel
 
 Shell
 : swmo
+
+
+<a id="20261223-145219-kernel-small-image-from-memory"></a>
+### 20261223-145219-kernel-small-image-from-memory
+
+Run
+: 20261223-145219
+
+Device id
+: xiaomi-surya
+
+Component id
+: kernel
+
+Test
+: small-image-from-memory
+
+Outcome
+: pass
+
+Detail
+: fastboot boot of boot-surya-small.img (sha256 1bff0dfc...): answered 3 s after the command returned, 8 s after its kernel began; petter GUARDED on qcom_wdt; nothing written
+
+Run at
+: 2026-12-23 14:52:19
+
+Kernel
+: 7.1.0-sm7150-calls+
+
+Shell
+: none
+
+
+<a id="20261223-145219-kernel-lease-lapse-restarts"></a>
+### 20261223-145219-kernel-lease-lapse-restarts
+
+Run
+: 20261223-145219
+
+Device id
+: xiaomi-surya
+
+Component id
+: kernel
+
+Test
+: lease-lapse-restarts
+
+Outcome
+: skip
+
+Detail
+: second start not made: the run ended on (b) before it; the lease was written once and the image was restarted by command
+
+Run at
+: 2026-12-23 14:52:19
+
+Kernel
+: 7.1.0-sm7150-calls+
+
+Shell
+: none
+
+
+<a id="20261223-145219-power-old-system-reboots-to-bootloader"></a>
+### 20261223-145219-power-old-system-reboots-to-bootloader
+
+Run
+: 20261223-145219
+
+Device id
+: xiaomi-surya
+
+Component id
+: power
+
+Test
+: old-system-reboots-to-bootloader
+
+Outcome
+: fail
+
+Detail
+: systemctl reboot --reboot-argument=bootloader: the serial did not show in fastboot within 60 s; the phone was on its old system after; whether it restarted is not known
+
+Run at
+: 2026-12-23 14:52:19
+
+Kernel
+: 7.1.0-sm7150-calls+
+
+Shell
+: none
