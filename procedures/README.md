@@ -16,11 +16,11 @@ it is sent to fastboot by `restart2`): our small image started from memory once,
 the old system seen back; nothing is written and no person is asked; each ending has a letter: `rust-script --force procedures/start-from-memory.rs`.
 
 `pack-root.rs`: on the lab machine, no phone: the Debian root and its images packed by the pinned osfact (built twice,
-equal): `rootfs.img`, `boot.img` (today the small image, which enters no root) and `root.tar.gz`, the root as it is pushed
+equal): `rootfs.img`, `boot.img` (the second small image) and `root.tar.gz`, the root as it is pushed
 into the phone's memory, asked against its composition and against touching the storage, kept with their sums in
 `~/.local/share/devlab/xiaomi-surya/root/VERSION/`, VERSION the start of image-set.json's sha256, and their install
 planned by the pinned image-install (`install.toml`, never run): `rust-script --force procedures/pack-root.rs`;
-`--stage parts` builds nothing (CI). It needs the small image packed first. Today's is a trial, not for the phone
+`--stage parts` builds nothing (CI). It needs the small images packed first. Today's is a trial, not for the phone
 (device.toml says why).
 
 `way-back-to-the-kept-image.md`: the reflash of the system surya had before Debian, by a person at the lab machine.

@@ -496,9 +496,9 @@ impl Root {
     }
 }
 
-/// The boot image's kernel with its device tree appended and the small image's ramdisk, as `built/kernel` and
-/// `built/ramdisk`: the kernel and the tree held to the sums `[procedures.surya-pack-small-image]` declares, the
-/// ramdisk to the sum its packer kept beside it.
+/// The boot image's kernel with its device tree appended and the ramdisk of the second small image (`root_name`, the
+/// one a pushed root is entered from), as `built/kernel` and `built/ramdisk`: the kernel and the tree held to the
+/// sums `[procedures.surya-pack-small-image]` declares, the ramdisk to the sum its packer kept beside it.
 fn lay_out(file: &toml::Value, built: &Path) -> Result<(), String> {
     let table = ["procedures", "surya-pack-small-image"];
     let small = |key: &str| crate::kernel_in_root::said(file, &table, key);
@@ -512,7 +512,7 @@ fn lay_out(file: &toml::Value, built: &Path) -> Result<(), String> {
     let mut kernel = held(&kernel_dir.join(small("kernel")?), small("kernel_sha256")?)?;
     kernel.extend(held(&kernel_dir.join(small("dtb")?), small("dtb_sha256")?)?);
     let out = declared_path(small("out")?)?;
-    let name = format!("ramdisk-{}.gz", small("name")?);
+    let name = format!("ramdisk-{}.gz", small("root_name")?);
     let sums = out.join("SHA256SUMS");
     let sums = std::fs::read_to_string(&sums).map_err(|e| at(&sums, e))?;
     let sum = sum_of(&sums, &name).ok_or_else(|| format!("no sum of {name} is kept"))?;
@@ -654,6 +654,18 @@ mod tests {
         assert_eq!(install["connection"]["shell_port"], start["shell_port"]);
         assert_eq!(install["way_back"]["command"], start["restart"]);
         assert_eq!(file["boot"]["back_wait"], start["back_wait"]);
+        // the root is read before it is restarted, by the run and not by image-install
+        assert_eq!(install["after"].as_str(), Some("stay"));
+        assert_eq!(
+            install["root"]["path"],
+            file["procedures"]["surya-pack-small-image"]["root_mount"]
+        );
+        // nothing is pushed to an image whose petter holds no watchdog, by the petter's own words
+        let receive = install["root"]["receive"].as_str().unwrap();
+        assert!(receive.contains(crate::petter::GUARDED), "{receive}");
+        // a degraded root goes through, to be judged by what it says
+        let check = install["root"]["check"].as_str().unwrap();
+        assert!(check.contains("degraded"), "{check}");
     }
 
     #[test]

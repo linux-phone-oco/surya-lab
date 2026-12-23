@@ -3,7 +3,7 @@
 //! not released yet). One is written at every change and again once a minute; the last of the two is the truth.
 
 /// Searched from the program's name: a bare `GUARDED` is inside `UNGUARDED` too.
-const GUARDED: &str = "lpoco-lease-petter: GUARDED: ";
+pub(crate) const GUARDED: &str = "lpoco-lease-petter: GUARDED: ";
 const UNGUARDED: &str = "lpoco-lease-petter: UNGUARDED: ";
 /// What follows the reason in the unguarded line.
 const UNGUARDED_TAIL: &str = " - no watchdog guards the boot and the lease is not read";

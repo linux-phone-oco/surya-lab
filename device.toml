@@ -290,12 +290,17 @@ name = "kernel"
 [[composition.part]]
 name = "no-storage"
 
+[[composition.part]]
+name = "lab/words-to-the-kernel-log"
+
 # How the root packed above is put in the started image's RAM and entered, nothing written to the phone (linux-phone-oco/lab-tools
 # image-install; research surya-way-into-root). image-install reads this, [device] and [boot] back_wait. The key is the lab's test-image
 # key of surya (parts/lab/usb-access.toml lets it in), a mode-600 file outside git. NOT YET A RUN: the generated init has no
-# released hand-over for switch_root (lab-tools), and pack-root does not take the second image yet.
+# released hand-over for switch_root (lab-tools).
 [install]
-after = "way-back"
+# the run reads the root itself and restarts it (procedures/start-root-from-memory.rs): image-install leaves it up, the
+# lease lapsing 90 s after its last write
+after = "stay"
 
 [install.connection]
 address = "172.16.44.1"   # [boot]'s small image: its address and its telnet shell
@@ -304,15 +309,18 @@ wait = 60
 
 [install.root]
 port = 9001
-receive = "nc -l -p 9001"   # busybox's, walleye's form
+# busybox's, walleye's form, behind a wait: it listens only once the petter has said GUARDED, at most 60 s, so nothing is
+# pushed to an image no watchdog guards
+receive = """sh -c 'n=0; until dmesg | grep -q "lpoco-lease-petter: GUARDED: "; do n=$((n+1)); [ $n -lt 60 ] || exit 3; sleep 1; done; exec nc -l -p 9001'"""
 to = "/tmp/root.tar.gz"
 wait = 180   # NOT MEASURED on surya's USB; walleye pushed 194 MB in about 81 s
 path = "/mm"
 size_mib = 1024
 how = "switch-root"
 command = "/sbin/init"
-# told to the root over ssh: it is up with no failed unit, and nothing of the storage is mounted or swapped on
-check = "systemctl is-system-running --wait && findmnt / >/dev/null && ! findmnt -rno SOURCE | grep '^/dev/' && test \"$(wc -l < /proc/swaps)\" -le 1"
+# told to the root over ssh: it has come up, with failed units or without; what it then shows is judged by the run. The
+# wait is bounded below the 60 s image-install gives one call, and below the lease's reach
+check = """s=$(timeout 50 systemctl is-system-running --wait); [ "$s" = running ] || [ "$s" = degraded ]"""
 check_wait = 180
 
 [install.root_connection]
@@ -351,4 +359,4 @@ image_install_sha256 = "2176b7551cedc8c7bcd42228693af9569642e7a3cb7e0faf15c4f05a
 image = "surya-root"
 out = "~/.local/share/devlab/xiaomi-surya/root"
 # written into each kept folder as NOTE
-note = "A TRIAL, NOT for the phone: core, way-back, lab/usb-access, kernel and no-storage, no health check, and boot.img is the small image, which enters no root. The root for the phone carries the health check from its start (item surya-osfact-parts)."
+note = "A TRIAL, NOT for the phone: core, way-back, lab/usb-access, kernel and no-storage, no health check, and boot.img is the second small image, whose init has no released hand-over yet. The root for the phone carries the health check from its start (item surya-osfact-parts)."
