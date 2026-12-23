@@ -2312,3 +2312,52 @@ About
 
 Material
 : research/surya-bare-root-first-boot/2026-12-23-vm-rehearsal/
+
+
+<a id="surya-root-from-memory"></a>
+### surya-root-from-memory
+
+Date
+: 2026-12-23
+
+Brief
+: surya's Debian root started from memory by a keeper: running, 0 health fail, restarted, old system back (outcome a); nothing written
+
+Question
+: Does surya's Debian root, started from memory and handed over to, come up, answer, pass its health check and restart?
+
+Found
+: Run of 2026-12-23 20:56-20:58 CET from main ac83a71, outcome (a), test run 20261223-195612. Read: push 3.4 s, unpack 3.3 s, hand-over at uptime 16.9 s, systemd at 20.1 s, sshd at 24.1 s, running with no failed unit; health 35 pass, 3 known gaps, 18 not measured, 0 fail; USB gadget, usb0 and the kernel log stream stayed through switch_root; petter GUARDED on qcom_wdt; old system back. Two faults: lab-pieces asks apk only and says lpoco-health missing; the root has no time source. Not shown: the lease lapsing in the root, anything past uptime 50 s, a password login refused.
+
+About
+: surya-bare-root-first-boot
+
+Material
+: research/surya-bare-root-first-boot/2026-12-23-root-from-memory/
+
+
+<a id="surya-how-it-stands"></a>
+### surya-how-it-stands
+
+Date
+: 2026-12-23
+
+Brief
+: surya's Debian root has started from memory once (outcome a); the storage still holds the old system; the wipe waits on the author
+
+Question
+: Where does surya's move to Debian stand, what is next, and what must never be done?
+
+Found
+: WHERE IT STANDS, 2026-12-23, 21:00 CET. The Debian root started from memory on the phone once, outcome (a) (surya-root-from-memory); the small image before it (surya-first-from-ram, surya-lease-lapse). The storage holds the old system, which surya runs now; nothing was written. The phone's lease is free. The way back lies on two devices (surya-way-back-two-places).
+NEXT: surya-osfact-parts (surya's parts in the root: call uplink, q6voiced, sensors, firmware); surya-pieces-on-debian; surya-root-clock; surya-health-checks-for-debian; surya-health-scheduled before the root is written.
+WAITS ON THE AUTHOR: the wipe (surya-bare-root-default), with a tool that writes a finished image to a named place.
+NOT SHOWN: a lapsed lease bringing the Debian root back; anything past uptime 50 s; the petter after 180 s in the root; whether the fuse stays armed in the bootloader; the watchdog's bite.
+SEEN: the old system's USB gadget goes and comes back once about 11 s after it first appears (surya-lease-lapse, surya-root-from-memory).
+NEVER: a 180 degree sensor rule beside firmware 971dfbf; mobile.model= on the command line; surya-audio/image/ as a way back; the nopetter image on the phone; opening a watchdog whose driver is not qcom_wdt; the start program under nice or ionice.
+
+About
+: surya-debian-packages-and-files
+
+Supersedes
+: surya-debian-how-it-stands

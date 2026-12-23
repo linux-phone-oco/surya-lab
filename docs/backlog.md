@@ -4107,29 +4107,12 @@ Rank
 ### Surya's Debian root started from memory by a keeper, after the small image has shown that it can
 
 Status
-: open
+: done
 
 Note
-: Step 9 of docs' research surya-on-debian. The course and the letters: procedures/first-root-from-memory.md; the program: procedures/start-root-from-memory.rs; rehearsed whole with the files below (research surya-root-start-rehearsed). No person is asked for: a keeper runs it (decision 2026-12-23-surya-runs-its-own-phone-steps). It writes nothing on the phone, so it does not wait for the second copy of the way back; only the wipe does. If the bootloader refuses, only boot is written, on the author's go, never the wipe first.
+: DONE 2026-12-23, RUN 1 (test run 20261223-195612, research surya-root-from-memory): outcome (a), all 9 steps passed: the Debian root started from memory, running with no failed unit, health 0 fail, restarted by command, old system back; nothing written. Proof linux-runs: passed in the root (that line alone would pass on any Linux; the run shows it was this root: / on tmpfs, nothing from /dev, systemd deb13u1, another boot id). The go was opened by the lane coordinator, 2026-12-23 (given as 21:00 CET; lease taken 20:56:11 CET), for this one run; it is USED. Lease released, read back free; surya on its old system. NEXT: surya-osfact-parts; surya-pieces-on-debian, surya-root-clock. The wipe (surya-bare-root-default) still waits on the author.
 
-THE NEXT RUN'S GO, written by the builder; NOT OPEN until surya's lane coordinator writes here: opened by the lane coordinator.
-A keeper's run, no person. OPEN ONLY when also: the dry run from main passed that day, walleye's coordinator has agreed the time.
-WHAT, from main, once, from a shell as it stands, never under nice or ionice (the program says its nice value and ends on (g) above 0): `lpoco lab keeper take surya-keeper && rust-script --force procedures/start-root-from-memory.rs; lpoco lab keeper release surya-keeper`. A refused lease take is no fault by itself (lpoco-host follow can hold it under a minute): take it again a minute later.
-THE FILES, these and no other, by sha256:
-  boot-surya-root.img d1b32c25e960de0612efffe6ae7ed54f79a1c5b54b8633a257e87fe0448e9bd9 (~/.local/share/devlab/xiaomi-surya/small-image/, and the same bytes as boot.img of the set)
-  root.tar.gz 7f90ec9c029238921a55cfebbe93d1a99e5a7b8483e5fb9170c648c8c01348e2 (~/.local/share/devlab/xiaomi-surya/root/0efddbdceda9/)
-  image-set.json 0efddbdceda936053923b95ae3f42cb4b4d03c4f3d412351bea17dd8802c1997 (the same folder)
-  the plan install.toml d0ef616ebdac212ce76cb06fd0134e5da2b95203e68d7ef32e60e0984de87a14 (the same folder; the program makes it again from main's device.toml, the same bytes)
-  restart2 7ef0d1055fe31da1f32ddc80cf4f9d6b79c455719107aec570d9a03db7951fdd
-  lpoco-lease-petter 9f8bacebc59466122eec47c5459dded4ee4d4c0b8bf07d70dd538a67c4fab894 (in the image's ramdisk)
-The phone may be on its old system or at its fastboot screen. From memory only: no flash, erase, format, slot or oem command; every fastboot call with serial fcbd04b4; the other phone on the bus is not touched.
-CONDITIONS, measured by the program before anything is sent: its nice value; the booted file the plan names, its hand-over and --root, the pushed root's sum and its lab/health part, image-install's plan and dry run (boot and reboot only, no slot step); then the lease is surya-keeper's; on the old system, surya by its device tree and the battery at least 3700 mV; in fastboot, product surya, battery-voltage at least 3700 mV (walleye's value, not measured) and battery-soc-ok not no.
-OUTCOMES, the letter in the last lines and outcome.txt (the exit status says nothing); of several, the first of f h d g b e c j k l m i n a: (a) the root as it should be, restarted, old system back -> its root.txt into the record. (b) restart2 did not reach fastboot -> as after the start from memory. (c) petter UNGUARDED -> read kernel-stream.txt. (d) refused -> nothing written; the lane coordinator decides. (e) image not seen -> read kernel-stream.txt, usb.txt. (f) nothing answers -> nothing more sent; tell the lane coordinator: one key press from the author. (g) a condition not met -> put right. (h) outlives window or lease -> the petter's fault. (i) cut short, or an end none names, or the old system came back later than the restart asked explains -> read the folder; no other start. (j) root not put into memory -> install.txt, install.log. (k) no hand-over -> switch_root's words in install.txt. (l) Debian silent -> kernel-stream.txt, usb.txt. (m) Debian answered then ended -> the petter's words and lease. (n) up, not as it should be, or the health check fails -> root.txt, health.txt: on the phone's first run some health lines may fail for what the root has not or the phone does not show this way (the console's name, the pstore and watchdog lines); each is read, and the root packed again only for a fault of ours.
-AFTER, in every case but (f) and (h): surya runs its old system and charges, not left in fastboot; the lease released and read back as free; the run's folder kept (kernel-stream.txt and usb.txt are private, never into git); the outcome by its letter.
-NOT MEASURED on surya, and could make (l): how long Debian takes to its sshd after the hand-over (procedures/first-root-from-memory.md, "in numbers").
-
-Waits
-: the lane coordinator's word on the go
+The course: procedures/first-root-from-memory.md; the program: procedures/start-root-from-memory.rs. Files run: boot-surya-root.img d1b32c25, root.tar.gz 7f90ec9c, pack 0efddbdceda9.
 
 Waits kind
 : none
@@ -4516,3 +4499,47 @@ Needs
 
 Rank
 : 26
+
+
+<a id="surya-pieces-on-debian"></a>
+### The health suite's lab-pieces check reads a Debian root's packages too, and says not known rather than missing
+
+Status
+: open
+
+Note
+: Seen on surya's Debian root (research surya-root-from-memory): apk fails, the check says piece-packages skip and then still 'lpoco-health missing' as a pass, since the emptied list falls back to its default. The package is installed by dpkg. A shared-suite fault (lab-tools), sent through the lane coordinator.
+
+Waits
+: lab-tools: health/suite/checks/base/94-lab-pieces.sh
+
+Waits kind
+: none
+
+About
+: surya-bare-root-first-boot
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+
+<a id="surya-root-clock"></a>
+### surya's Debian root knows the time, so its health reports carry the right date
+
+Status
+: open
+
+Note
+: First start (research surya-root-from-memory): the root's clock was 2026-04-13T19:38 (systemd's built-in epoch); the RTC reads 1970 and there is no network. Every report stamp is wrong, and runs are filed by date. Not decided how: the old system's way is to be read first.
+
+About
+: surya-bare-root-first-boot
+
+Opened
+: 2026-12-23
+
+Needs
+: research
