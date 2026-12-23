@@ -185,3 +185,48 @@ health_reports = "/var/lib/lpoco-health /var/lib/devlab"   # lab-tools health/sr
 journal = "/var/log/journal /run/log/journal"
 crash_logs = "/sys/fs/pstore /var/lib/systemd/pstore /var/lib/systemd/coredump"
 partitions = "persist modemst1 modemst2 fsg fsc dtbo vbmeta boot recovery"   # recovery: the item's note (the e/OS recovery)
+
+# surya's small image (procedures/small-image.md), packed by procedures/pack-small-image.rs with lab-tools' `lpoco bringup`.
+# The header facts are those of the U-Boot image the phone starts today (`lpoco bringup image info` of it, kept in way-back);
+# msm_id is what the appended device tree must carry; partition_size is the size of boot as read off on 2026-12-23.
+[boot]
+header_version = 0
+base = 0x0
+kernel_offset = 0x8000
+ramdisk_offset = 0x1000000
+tags_offset = 0x100
+pagesize = 4096
+cmdline = "clk_ignore_unused panic=5 sysctl.kernel.panic_on_rcu_stall=1 ignore_loglevel"
+partition_size = 134217728
+msm_id = [0x16d, 0x0]
+
+# How the small image names itself on the cable: never the old system's 18d1:d001 / postmarketOS.
+[boot.gadget]
+serial = "surya-small-image"
+product = "POCO X3 NFC surya small image from memory"
+label = "surya-small"
+rndis = false
+
+# The ramdisk's shell: the static busybox of lab-tools' pinned nixpkgs (lab-tools README, static_builds).
+[static_builds.busybox]
+nixpkgs = "busybox"
+bin = "busybox"
+sha256 = "7593d31b555f67d197296966c05f8474be4e8f073ff4e39ba72aa50476d32ad2"
+
+# The image: the kernel's files by sha256 (their folder's SHA256SUMS; research surya-kernel-topics-built), the modules
+# in the order of loading (the watchdog first, then the USB gadget: ECM, the one network lab-tools' init raises), and
+# the address 172.16.NET.1. The image's name is marked `-nopetter` while the init starts no petter.
+[procedures.surya-pack-small-image]
+name = "surya-small"
+kernel_dir = "~/.local/share/devlab/xiaomi-surya/kernel/running-fd78d17954a8-1"
+kernel = "Image.gz"
+kernel_sha256 = "6375f99d3de18f922a301f65d7c9f908132cd6706673757c9d53c80e3ed08d8b"
+dtb = "sm7150-xiaomi-surya-huaxing.dtb"
+dtb_sha256 = "ed6fce646306e519585a6721afcd949a885286baf57050d85e3a5cefa63a7107"
+modules = "modules.tgz"
+modules_sha256 = "8c8e29876de3bc8079cd42b8c155f1a54a0ad81f976067db9a2cce863f19e355"
+release = "7.1.0-sm7150-calls+"
+load = "drivers/watchdog/qcom-wdt drivers/usb/gadget/libcomposite drivers/usb/gadget/function/u_serial drivers/usb/gadget/function/usb_f_acm drivers/usb/gadget/function/u_ether drivers/usb/gadget/function/usb_f_ecm"
+net = 44
+busybox = "busybox"
+out = "~/.local/share/devlab/xiaomi-surya/small-image"

@@ -4,6 +4,9 @@
 
 `first-start-from-memory.md`, `small-image.md`: the plan of the first start of our own, and what its image holds.
 
+`pack-small-image.rs`: on the lab machine, no phone: the small image packed twice from the kept kernel:
+`rust-script --force procedures/pack-small-image.rs`.
+
 `way-back-to-the-kept-image.md`: the reflash of the system surya had before Debian, by a person at the lab machine.
 
 `read-off-before-the-wipe.rs`: by a person with the phone on USB, everything only the phone holds read off it; it only

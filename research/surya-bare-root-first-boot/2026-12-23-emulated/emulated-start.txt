@@ -1,0 +1,45 @@
+1:=== 1: the image's own init
+236:surya-small: up, kernel 7.1.0-sm7150-calls+
+237:[    2.740393] surya-small: up, kernel 7.1.0-sm7150-calls+
+239:surya-small: NO UDC after 60 s: the USB controller did not probe
+240:[   64.968804] surya-small: NO UDC after 60 s: the USB controller did not probe
+242:surya-small: usb0 did not come up
+243:[   85.814966] surya-small: usb0 did not come up
+244:surya-small: telnetd on 172.16.44.1:23
+245:[   85.866897] surya-small: telnetd on 172.16.44.1:23
+246:surya-small: ready
+247:[   85.886183] surya-small: ready
+248:qemu-system-aarch64: terminating on signal 15 from pid 586 (timeout)
+249:qemu ended with 124
+250:=== 2: the same init run from a shell, then what it made
+488:~ # surya-small: up, kernel 7.1.0-sm7150-calls+
+489:[   19.672600] surya-small: up, kernel 7.1.0-sm7150-calls+
+490:surya-small: NO UDC after 60 s: the USB controller did not probe
+491:[   81.950574] surya-small: NO UDC after 60 s: the USB controller did not probe
+493:surya-small: usb0 did not come up
+494:[  102.564720] surya-small: usb0 did not come up
+495:surya-small: telnetd on 172.16.44.1:23
+496:[  102.585021] surya-small: telnetd on 172.16.44.1:23
+497:surya-small: ready
+498:[  102.595493] surya-small: ready
+502:--- modules
+503:usb_f_ecm
+504:u_ether
+505:usb_f_acm
+506:u_serial
+507:libcomposite
+508:qcom_wdt
+509:--- gadget
+510:[1;34macm.usb0[m  [1;34mecm.usb0[m
+513:linux-phone-oco
+514:POCO X3 NFC surya small image from memory
+515:surya-small-image
+516:--- image
+517:surya-small-nopetter
+518:7.1.0-sm7150-calls+
+519:118.23 228.32
+520:~ # --- storage; grep -E "sd[a-z]|ufs" /proc/mounts || echo "nothing of the stor
+523:nothing of the storage is mounted
+524:--- end
+
+[exited with code 0]
