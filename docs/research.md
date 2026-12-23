@@ -2024,6 +2024,9 @@ Found
 About
 : surya-bare-root-first-boot
 
+Material
+: research/surya-bare-root-first-boot/2026-12-23-first-run/
+
 
 <a id="surya-word-misses-abl"></a>
 ### surya-word-misses-abl
@@ -2065,3 +2068,93 @@ Not tried: a warm restart. On this chip a warm reset with the download flag set 
 
 About
 : surya-small-image-started
+
+
+<a id="surya-to-fastboot-emulated"></a>
+### surya-to-fastboot-emulated
+
+Date
+: 2026-12-23
+
+Brief
+: Emulated, the released restart2 says its dry run word for word and restarts; the kept image's one start runs through the program and ends unguarded (c)
+
+Question
+: Does the program for the way to fastboot and the lease start hold against the released restart2 and the kept image, without a phone?
+
+Found
+: Yes, for what can be asked there. The released restart2 in the kept image answered --dry-run with 'restart2: dry run: sync, then reboot(RESTART2, "bootloader")', the words the program requires, and restarted the machine. The one start of the program on the kept image ran through: started, UNGUARDED (no watchdog there), the image's log kept at each look, ended at its window, outcome (c), two kernel starts. Not shown: the phone's bootloader reading the word, the remount of surya's own root, busybox or the old system's sh running the send script.
+
+About
+: surya-small-image-started
+
+Material
+: research/surya-bare-root-first-boot/2026-12-23-to-fastboot-emulated/
+
+
+<a id="surya-way-into-root"></a>
+### surya-way-into-root
+
+Date
+: 2026-12-23
+
+Brief
+: Surya's root is entered from memory by osfact's pack and image-install's run into a tmpfs; one gap: the generated init has no hand-over to switch_root
+
+Question
+: How is surya's Debian root entered from memory with nothing written to the phone's storage?
+
+Found
+: The way in is a declared plan of the existing tools, no program of ours: surya's device.toml gets [install]; `osfact pack now` (0.57.0, the pin unchanged) writes boot.img, root.tar.gz and image-set.json; `image-install plan now`, then `run` boots the image from memory, pushes root.tar.gz into RAM, unpacks it into a tmpfs and enters it by switch_root. Nothing is written to the phone's storage. No overlay and no overlayfs module: a root that is pushed lives in the tmpfs itself. The petter is started by the image's init with `--root /mm`, stays alive over the switch and holds the watchdog; image-install keeps its lease (reach 90, period 30, hard limit 900) and lets it lapse at the plan's end. The root is up when root's sshd answers on 172.16.44.1; the run ends by `reboot` over ssh, or the lapse, and the old system comes back. One gap in the shared tools: the init `lpoco bringup` generates has no hand-over, and the telnet shell is not PID 1. Not run on any phone.
+
+About
+: surya-bare-root-first-boot
+
+Material
+: research/surya-bare-root-first-boot/2026-12-23/
+
+
+<a id="surya-lease-lapse"></a>
+### surya-lease-lapse
+
+Date
+: 2026-12-23
+
+Brief
+: surya's small image from memory, lease held past its window and let go, restarts by itself and the old system comes back (outcome a)
+
+Question
+: Does surya's small image restart itself when its lease lapses, and does restart2 bring the old system to fastboot?
+
+Found
+: Run of 2026-12-23 14:56:53-15:04:05 UTC by surya-keeper, start-from-memory.rs at dac261c, outcome (a), test run 20261223-145653. Read: restart2 behind a 30 s fuse brought the phone to fastboot about 11 s after the send; battery 3831 mV (old system), 3813 mV (bootloader); the image answered 8 s after its kernel began, petter GUARDED on qcom_wdt; the lease was written 9 times and held it to uptime 249 s; 95 s after the renewals stopped it stopped answering; the old system was on USB 12 s after the image's gadget left. pstore gave no words after the petter's own restart either. So the layer 'the image restarts itself when the lab machine goes quiet' is shown on surya. Not shown: a kernel or petter that hangs (the watchdog's bite), the 900 s hard limit, whether the fuse stays armed in the bootloader.
+
+About
+: surya-small-image-started
+
+Material
+: research/surya-bare-root-first-boot/2026-12-23-lease-lapse/
+
+
+<a id="surya-restart2-reaches"></a>
+### surya-restart2-reaches
+
+Date
+: 2026-12-23
+
+Brief
+: restart2 reaches surya's fastboot where systemctl's bootloader order did not; why systemctl's word was lost is still not known
+
+Question
+: Why does surya's restart not reach its bootloader by command, and what else could?
+
+Found
+: SHOWN, 2026-12-23, the same old system and day: restart2 --command bootloader (reboot(2) RESTART2 with the word, after a sync and a read-only root) reached fastboot about 11 s after the send (run 20261223-145653, research surya-lease-lapse); systemctl reboot --reboot-argument=bootloader restarted it into the old system (run 20261223-145219, and a later try measured by boot time, 34 s from the order). PMIC 0x88f read 00 before the restart2 send. So the bootloader can be reached by command: neither the IMEM word nor the keys are needed for this way.
+NOT SHOWN: why systemctl's word was lost. 0x88f was not read while the word was in it, in either way, nor after the restart2 one. restart2 also differs from systemd's order in more than the call: no services are stopped, and a watchdog fuse was armed (fastboot was reached before it could run out). Which difference matters is not known.
+From the sources (surya-word-misses-abl): systemd 261 writes the word to /run/systemd/reboot-param and calls RESTART2 with it; our kernel writes the same 0x88f bits as Xiaomi's, which also writes 0x77665500 to IMEM at 0x65c and resets by PS_HOLD.
+
+About
+: surya-small-image-started
+
+Supersedes
+: surya-word-misses-abl
