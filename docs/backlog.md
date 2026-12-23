@@ -4541,6 +4541,8 @@ Status
 Note
 : In memory the root has nowhere to keep an offset (RTC reads 1970, systemd starts at its build's date): the start program gives it the lab machine's time over ssh before anything is read or stamped, and judges what it says back. The old system (keeper, 2026-12-23): systemd's kept timesync/clock, then swclock-offset-boot's RTC + offset file, then timesyncd. After the wipe, without a lab machine: the RTC counts over a restart, so an offset file on userdata written at shutdown plus systemd-timesyncd; Debian has no swclock-offset package (packages.debian.org, 2026-12-23), so that is a unit of ours, written with the root on userdata. Proof left: a report stamped with the right date on the phone.
 
+Decided 2026-12-23, after the author's ruling that the composition keeps no state outside itself (being landed in docs as a correction to 2026-12-23-the-default-is-the-newest-proven-composition): no offset is kept. The clock never starts before the root's own build date; in a run from memory the lab machine sets it over ssh as soon as sshd answers; by itself, timesyncd at each start once there is a network. The old system's way (RTC at 1970 plus an offset in /var/cache/swclock-offset, written at a clean shutdown) is not taken: it is kept state.
+
 About
 : surya-bare-root-first-boot
 
@@ -4555,13 +4557,15 @@ Rank
 
 
 <a id="surya-root-hour"></a>
-### Debian holds for an hour, falls back when its lease lapses, and refuses a password
+### Debian holds for an hour and over three starts, falls back when its lease lapses, refuses a password
 
 Status
 : open
 
 Note
 : Three things the first start (2026-12-23, up for 48 s) did not show, in one or two runs from memory: (1) Debian up for an hour, sleep held off by health/awake, its lease renewed by the lab machine; the health check at the start and the end, no new fail, no failed unit, memory and temperature read each minute. The image's hard limit is 900 s, so this needs a petter line with a longer one for this run, set on purpose. (2) The lease let go inside Debian: the phone restarts by itself and the old system is back, the seconds read. (3) A login by password refused over ssh, for root and for a made-up name; the key works. Proof: the run's lines for each.
+
+(4) More than one start: docs decision 2026-12-23-the-default-is-the-newest-proven-composition proves a composition by its health over a stated time AND more than one start, held against the last one. So the root that is to be written passes three starts from memory in a row, each with its health check held against the first's, one of them for the hour.
 
 About
 : surya-bare-root-default
@@ -4753,7 +4757,7 @@ Status
 : open
 
 Note
-: Written to boot, our image has no lab machine beside it. To design and prove before the wipe: it finds the root on userdata by its label and enters it; the petter holds the watchdog until the root says it is up (health's boot check, not a lease from the lab machine); when Debian does not come up in time, the phone goes to the BOOTLOADER by restart2's word (proven from the old system, not from our image), not round in circles; a count of failed starts kept where it is not lost (what survives a restart: surya-kept-words-when; else a small file on userdata). What a Debian upgrade may never touch: the boot partition (our empty zz-qcom-bootimg hook), no `mobile.model=`. Proof in a virtual machine: a good root starts by itself with no lab machine; a root whose init fails, one that hangs, and one without sshd each end at the bootloader's stand-in. On the phone, from memory, before the wipe: our image reaches fastboot by the word.
+: Written to boot, our image has no lab machine beside it. To design and prove before the wipe: it finds the root on userdata by its label and enters it; the petter holds the watchdog until the root says it is up (health's boot check, not a lease from the lab machine); when Debian does not come up in time, the phone goes to the BOOTLOADER by restart2's word (proven from the old system, not from our image), not round in circles; no count of failed starts is kept (the author's ruling of 2026-12-23: nothing is kept across starts), so ONE start that does not come up in time goes to the bootloader, where the lab or a person takes it from there; whether that is too strict for a phone in a pocket is said in the question to the author, not decided here. What a Debian upgrade may never touch: the boot partition (our empty zz-qcom-bootimg hook), no `mobile.model=`. Proof in a virtual machine: a good root starts by itself with no lab machine; a root whose init fails, one that hangs, and one without sshd each end at the bootloader's stand-in. On the phone, from memory, before the wipe: our image reaches fastboot by the word.
 
 About
 : surya-bare-root-default

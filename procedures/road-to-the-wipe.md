@@ -20,11 +20,11 @@ restart, and none of them needs a word from the author. The state of each point 
 | | Point | Item | Proof | Who |
 |---|---|---|---|---|
 | 1 | The health check runs by itself after each start | `surya-health-scheduled` | its timer fires in the root on the phone | a surya builder, then a keeper |
-| 2 | The root knows the time | `surya-root-clock` | a report stamped with the right date, with no network but the cable | a surya builder, then a keeper |
+| 2 | The root knows the time, with nothing kept across starts | `surya-root-clock` | a report stamped with the right date, the time given by the lab machine; never earlier than the root's own build date | a surya builder, then a keeper |
 | 3 | The suite reads Debian's packages | `surya-pieces-on-debian` | `lab-pieces` names what dpkg has, and says "not known" where it cannot ask | lab-tools |
 | 4 | A write to the phone's storage would be seen | `surya-storage-check-wider` | the written-sectors counters equal before and after each run | a surya builder |
 | 5 | The old system read as the reference | `surya-old-as-reference` | the numbers Debian's parts are compared with, in research | a keeper, by reading only |
-| 6 | Debian holds for an hour, falls back when its lease lapses, refuses a password | `surya-root-hour` | the run's lines for each | a keeper |
+| 6 | Debian holds for an hour and over three starts in a row, falls back when its lease lapses, refuses a password | `surya-root-hour` | the run's lines for each | a keeper |
 | 7 | Touch, with the marked firmware package | `surya-part-touch` | `touch-device` passes | a surya builder, then a keeper |
 | 8 | Sensors | `surya-part-sensors` | `motion-and-light` passes, no crash of the ADSP | the same |
 | 9 | Sound | `surya-part-sound` | surya's own microphones hear its speaker and earpiece, and hear nothing with the amplifiers off (no microphone is plugged into the lab machine); needs lab-tools' sound checks without a session | the same, and lab-tools |
