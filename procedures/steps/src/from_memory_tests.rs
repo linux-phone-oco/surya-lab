@@ -15,13 +15,14 @@ const REFUSED: &str = include_str!(
 // captured from this ramdisk's shell under QEMU: research surya-start-shell-emulated
 const WHO_SAID: &str =
     include_str!("../../../research/surya-bare-root-first-boot/2026-12-23-start-shell/who.txt");
-const NO_WATCHDOG_SAID: &str = include_str!(
-    "../../../research/surya-bare-root-first-boot/2026-12-23-start-shell/watchdog.txt"
-);
 // the kernel log of this ramdisk: research surya-small-image-emulated
 const KERNEL_WORDS: &str = include_str!(
     "../../../research/surya-bare-root-first-boot/2026-12-23-emulated/emulated-start.txt"
 );
+// the petter's two records word for word (lab-tools lease-petter/tests/klog.rs at a9110915), as `dmesg` shows them
+const GUARDED_LINE: &str =
+    "[    4.100000] lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17c10000.watchdog";
+const UNGUARDED_LINE: &str = "[    4.000000] lpoco-lease-petter: UNGUARDED: no watchdog at /dev/watchdog0: there is no such device - no watchdog guards the boot and the lease is not read: it ends at the window unless a watchdog is taken first; asked again every beat";
 
 const SURYA: &str = "fcbd04b4";
 const WALLEYE: &str = "FA81N1A00790";
@@ -44,7 +45,6 @@ fn facts() -> Facts {
             reach: 90,
             period: 30,
         },
-        watchdog: "/dev/watchdog0".into(),
         watchdog_driver: "qcom_wdt".into(),
         answer_wait: 60,
         hold_until: 240,
@@ -57,6 +57,19 @@ fn facts() -> Facts {
         pstore_now: "/sys/fs/pstore".into(),
         pstore_kept: "/var/lib/systemd/pstore".into(),
     }
+}
+
+/// What the stand-in petter says, and so whether it reads the lease.
+#[derive(Clone, Copy, PartialEq)]
+enum Petter {
+    Guarded(&'static str),
+    Unguarded,
+    /// unguarded, and a watchdog taken on a beat at this uptime
+    GuardedFrom(u64),
+    /// neither line, though it reads the lease
+    Silent,
+    /// the kernel log cannot be read
+    Unreadable,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -80,15 +93,18 @@ struct Course {
     stays: bool,
     old: Back,
     reboots_to_bootloader: bool,
-    holds_watchdog: bool,
+    petter: Petter,
     /// the image is gone the moment the renewals stop: not the lease's doing
     dies_at_once: bool,
     comes_back_to_fastboot: bool,
-    watchdog_unreadable: bool,
     /// the image ends at this uptime by something that is not its petter
     ends_at: Option<u64>,
-    /// seconds the watchdog's reading takes beyond a command's one
-    slow_watchdog_read: u64,
+    /// seconds the kernel log's reading takes beyond a command's one
+    slow_log_read: u64,
+    /// the old system has already moved the last start's words out of its pstore
+    moved_to_archive: bool,
+    /// the old system's pstore also holds an older start's oops
+    old_oops: bool,
 }
 
 fn accepted() -> Course {
@@ -102,12 +118,13 @@ fn accepted() -> Course {
         stays: false,
         old: Back::Itself,
         reboots_to_bootloader: true,
-        holds_watchdog: true,
+        petter: Petter::Guarded("qcom_wdt"),
         dies_at_once: false,
         comes_back_to_fastboot: false,
-        watchdog_unreadable: false,
         ends_at: None,
-        slow_watchdog_read: 0,
+        slow_log_read: 0,
+        moved_to_archive: false,
+        old_oops: false,
     }
 }
 
@@ -126,6 +143,7 @@ struct State {
     image_ran: bool,
     marks: String,
     booted: u32,
+    last_up: u64,
     holds: u32,
     asked: Vec<String>,
     kept: Vec<(String, String)>,
@@ -146,6 +164,7 @@ impl Stand {
                 holding: false,
                 image_ran: false,
                 booted: 0,
+                last_up: 0,
                 holds: 0,
                 asked: vec![],
                 marks: String::new(),
@@ -161,12 +180,19 @@ impl Stand {
             let mut s = self.state.borrow_mut();
             s.clock += 1;
             let now = s.clock;
-            // with no watchdog held the petter does not read the lease at all
-            let holding = s.holding && self.course.holds_watchdog && !self.course.refuses_the_lease;
+            // unguarded the petter does not read the lease at all
+            let reads = |up| match self.course.petter {
+                Petter::Unguarded => false,
+                Petter::GuardedFrom(at) => up >= at,
+                _ => true,
+            };
+            let holding = s.holding && !self.course.refuses_the_lease;
+            let mut up_now = None;
             match &mut s.phone {
                 Phone::Image { since, deadline } => {
                     let up = now - *since;
-                    if holding {
+                    up_now = Some(up);
+                    if holding && reads(up) {
                         *deadline = up + lease.reach;
                     }
                     let lapsed = up >= lease.window && up > *deadline && !self.course.stays;
@@ -181,6 +207,9 @@ impl Stand {
                 }
                 _ => {}
             }
+            if let Some(up) = up_now {
+                s.last_up = up;
+            }
         }
     }
 
@@ -191,6 +220,18 @@ impl Stand {
     fn booted(&self) -> u32 {
         self.state.borrow().booted
     }
+
+    /// The kernel log at this uptime: the captured one of the ramdisk and the petter's lines.
+    fn log(&self, up: u64) -> String {
+        let lines = match self.course.petter {
+            Petter::Guarded(driver) => GUARDED_LINE.replace("qcom_wdt", driver),
+            Petter::Unguarded => UNGUARDED_LINE.into(),
+            Petter::GuardedFrom(at) if up >= at => format!("{UNGUARDED_LINE}\n{GUARDED_LINE}"),
+            Petter::GuardedFrom(_) => UNGUARDED_LINE.into(),
+            Petter::Silent | Petter::Unreadable => String::new(),
+        };
+        format!("{KERNEL_WORDS}{lines}\n")
+    }
 }
 
 impl Rig for Stand {
@@ -200,7 +241,12 @@ impl Rig for Stand {
     fn pause(&self, seconds: u64) {
         self.pass(seconds);
     }
-    fn say(&self, _line: &str) {}
+    fn say(&self, line: &str) {
+        self.state
+            .borrow_mut()
+            .kept
+            .push(("said".into(), line.into()));
+    }
     fn keep(&self, name: &str, text: &str) -> Result<(), String> {
         self.state
             .borrow_mut()
@@ -257,8 +303,8 @@ impl Rig for Stand {
         Ok(())
     }
     fn shell(&self, command: &str, _wait: u64) -> Result<String, String> {
-        if command == watchdog_command("/dev/watchdog0") {
-            self.pass(self.course.slow_watchdog_read);
+        if command == "dmesg" {
+            self.pass(self.course.slow_log_read);
         }
         self.pass(1);
         let mut s = self.state.borrow_mut();
@@ -271,22 +317,17 @@ impl Rig for Stand {
             };
             return Err("the shell closed the connection".into());
         }
+        let up = s.clock - since;
         Ok(if command == WHO {
             format!(
-                "@name={}\n@release={RELEASE}\n@uptime={}\n",
-                self.course.answers_as,
-                s.clock - since
+                "@name={}\n@release={RELEASE}\n@uptime={up}\n",
+                self.course.answers_as
             )
-        } else if command == watchdog_command("/dev/watchdog0") {
-            if self.course.watchdog_unreadable {
+        } else if command == "dmesg" {
+            if self.course.petter == Petter::Unreadable {
                 return Err("the shell did not end in time".into());
             }
-            if self.course.holds_watchdog {
-                // no capture of a held qcom_wdt exists yet: the two lines the command writes
-                "@driver=qcom_wdt\n@holders=1\n".into()
-            } else {
-                NO_WATCHDOG_SAID.into()
-            }
+            self.log(up)
         } else {
             if command.starts_with("echo 'surya-run ") {
                 s.marks
@@ -332,11 +373,25 @@ impl Rig for Stand {
             String::new()
         } else {
             let words = if s.image_ran {
-                format!("{KERNEL_WORDS}{}", s.marks)
+                format!("{}{}", self.log(s.last_up), s.marks)
             } else {
                 String::new()
             };
-            format!("@now\n{words}\n@kept\n")
+            // an earlier start's words in the archive
+            let earlier = format!("surya-small: up\n{GUARDED_LINE}\n");
+            let console = "/sys/fs/pstore/console-ramoops-0";
+            let kept = "/var/lib/systemd/pstore/1/console-ramoops-0";
+            let oops = if self.course.old_oops {
+                // a record of an older start's oops, listed after the console's
+                format!("@now /sys/fs/pstore/dmesg-ramoops-0\n{GUARDED_LINE}\n")
+            } else {
+                String::new()
+            };
+            if self.course.moved_to_archive {
+                format!("\n@kept {kept}.old\n{earlier}\n@kept {kept}\n{words}\n")
+            } else {
+                format!("\n@now {console}\n{words}\n{oops}\n@kept {kept}\n{earlier}\n")
+            }
         };
         Ok(Said {
             ok: true,
@@ -387,7 +442,7 @@ fn accepted_both_starts_pass_and_nobody_is_asked() {
     assert!(matches!(
         verdict,
         Ok(Verdict::Started {
-            watchdog: Watchdog::Held,
+            guard: Ok(Word::Guarded { .. }),
             ..
         })
     ));
@@ -479,7 +534,7 @@ fn a_refused_renewal_is_a_lapsed_lease_and_not_the_phones_fault() {
         why.contains("the lease lapsed while it was being renewed"),
         "{why}"
     );
-    assert!(why.contains("the phone itself is not at fault"), "{why}");
+    assert!(why.contains("not a fault of the phone"), "{why}");
     assert!(stand.asked().is_empty(), "{:?}", stand.asked());
 }
 
@@ -610,37 +665,47 @@ fn without_a_reboot_word_the_person_brings_the_phone_to_fastboot() {
 }
 
 #[test]
-fn a_start_without_a_watchdog_held_says_so_as_a_finding() {
+fn an_unguarded_start_says_so_as_a_finding_in_the_petters_words() {
     let (_, verdict) = first(Course {
-        holds_watchdog: false,
+        petter: Petter::Unguarded,
         ..accepted()
     });
     let text = verdict.unwrap().text();
     assert!(text.starts_with("started from memory"), "{text}");
-    assert!(text.contains("FINDING: no watchdog held"), "{text}");
-    // the wrong driver held open is no watchdog either: the petter does not open it
-    assert!(matches!(
-        Watchdog::read("@driver=pm8916_wdt\n@holders=1\n", "qcom_wdt"),
-        Watchdog::NotHeld { .. }
-    ));
-    assert!(matches!(
-        Watchdog::read("@driver=qcom_wdt\n", "qcom_wdt"),
-        Watchdog::NotKnown(_)
-    ));
+    assert!(
+        text.contains("FINDING: no watchdog guards the start, by the petter's word: no watchdog at /dev/watchdog0"),
+        "{text}"
+    );
 }
 
 #[test]
-fn with_no_watchdog_held_the_second_start_renews_nothing_and_waits_for_the_window() {
+fn a_guarded_start_says_what_the_petter_does_and_no_more() {
+    let (_, verdict) = first(accepted());
+    let text = verdict.unwrap().text();
+    assert!(
+        text.contains(
+            "the petter holds /dev/watchdog0 (driver qcom_wdt, 17c10000.watchdog) and pets it"
+        ),
+        "{text}"
+    );
+    assert!(!text.contains("FINDING"), "{text}");
+}
+
+#[test]
+fn unguarded_the_second_start_renews_nothing_and_waits_for_the_window() {
     let stand = Stand::new(Course {
-        holds_watchdog: false,
+        petter: Petter::Unguarded,
         ..accepted()
     });
     let why = second_start(&stand, &facts()).unwrap_err();
     assert!(
-        why.contains("the image ended by its own window, as it must; the lease was not tried"),
+        why.contains("the image ended by its own window, as it must with nothing renewed; the lease was not tried"),
         "{why}"
     );
-    assert!(why.contains("processes holding it: 0"), "{why}");
+    assert!(
+        why.contains("UNGUARDED: no watchdog at /dev/watchdog0"),
+        "{why}"
+    );
     assert!(why.contains("the watchdog's name or module"), "{why}");
     assert!(!why.contains("lapsed"), "{why}");
     assert_eq!(stand.state.borrow().holds, 0);
@@ -648,10 +713,30 @@ fn with_no_watchdog_held_the_second_start_renews_nothing_and_waits_for_the_windo
 }
 
 #[test]
+fn a_watchdog_taken_on_a_later_beat_is_no_lost_renewal() {
+    let stand = Stand::new(Course {
+        petter: Petter::GuardedFrom(60),
+        ..accepted()
+    });
+    let why = second_start(&stand, &facts()).unwrap_err();
+    assert!(why.contains("later it said GUARDED"), "{why}");
+    assert!(why.contains("this is no lost renewal"), "{why}");
+    assert!(why.contains("why the watchdog was taken so late"), "{why}");
+    assert!(!why.contains("lapsed"), "{why}");
+    assert_eq!(stand.state.borrow().holds, 0);
+    // taken before the hold is judged: the last word is GUARDED and the start runs its whole course
+    let stand = Stand::new(Course {
+        petter: Petter::GuardedFrom(3),
+        ..accepted()
+    });
+    second_start(&stand, &facts()).unwrap();
+}
+
+#[test]
 fn an_end_before_the_window_is_not_called_the_window() {
     // a panic at 160 s, which `panic=5` restarts: the petter never ends a boot sooner than its window
     let stand = Stand::new(Course {
-        holds_watchdog: false,
+        petter: Petter::Unguarded,
         ends_at: Some(160),
         ..accepted()
     });
@@ -660,12 +745,12 @@ fn an_end_before_the_window_is_not_called_the_window() {
 }
 
 #[test]
-fn a_slow_watchdog_reading_does_not_hide_an_image_that_outstayed_its_window() {
+fn a_slow_log_reading_does_not_hide_an_image_that_outstayed_its_window() {
     let stand = Stand::new(Course {
-        holds_watchdog: false,
+        petter: Petter::Unguarded,
         stays: true,
         ends_at: Some(222),
-        slow_watchdog_read: 14,
+        slow_log_read: 14,
         ..accepted()
     });
     let why = second_start(&stand, &facts()).unwrap_err();
@@ -675,7 +760,7 @@ fn a_slow_watchdog_reading_does_not_hide_an_image_that_outstayed_its_window() {
 #[test]
 fn what_was_found_stays_said_when_the_person_had_to_be_asked() {
     let stand = Stand::new(Course {
-        holds_watchdog: false,
+        petter: Petter::Unguarded,
         old: Back::AfterThePerson,
         ..accepted()
     });
@@ -685,9 +770,9 @@ fn what_was_found_stays_said_when_the_person_had_to_be_asked() {
 }
 
 #[test]
-fn an_image_past_its_window_with_no_watchdog_held_is_the_petters_fault() {
+fn an_image_past_its_window_with_nothing_renewed_is_the_petters_fault() {
     let stand = Stand::new(Course {
-        holds_watchdog: false,
+        petter: Petter::Unguarded,
         stays: true,
         ..accepted()
     });
@@ -702,28 +787,162 @@ fn an_image_past_its_window_with_no_watchdog_held_is_the_petters_fault() {
 }
 
 #[test]
-fn a_watchdog_reading_that_fails_is_said_to_be_not_known_and_nothing_is_guessed() {
+fn without_the_petters_line_nothing_is_guessed() {
+    for (petter, said) in [
+        (Petter::Silent, "holds neither of the petter's two lines"),
+        (Petter::Unreadable, "the kernel log was not read"),
+    ] {
+        let stand = Stand::new(Course {
+            petter,
+            refuses_the_lease: true,
+            ..accepted()
+        });
+        let why = second_start(&stand, &facts()).unwrap_err();
+        assert!(why.contains("guards the start is not known"), "{why}");
+        assert!(why.contains(said), "{why}");
+        assert!(why.contains("neither is the cause"), "{why}");
+        assert!(!why.contains("the lease lapsed while"), "{why}");
+        // held past the window all the same: it passes, and that it is not known stays said
+        let stand = Stand::new(Course {
+            petter,
+            ..accepted()
+        });
+        second_start(&stand, &facts()).unwrap();
+        let kept = &stand.state.borrow().kept;
+        assert!(kept.iter().any(|(name, text)| name == "second-verdict.txt"
+            && text.contains("guards the start is not known")));
+    }
+}
+
+#[test]
+fn another_driver_than_the_declared_one_is_a_finding() {
+    let (_, verdict) = first(Course {
+        petter: Petter::Guarded("pm8916-wdt"),
+        ..accepted()
+    });
+    let text = verdict.unwrap().text();
+    assert!(
+        text.contains("FINDING: the petter holds /dev/watchdog0"),
+        "{text}"
+    );
+    assert!(text.contains("its driver is not \"qcom_wdt\""), "{text}");
+}
+
+#[test]
+fn a_start_that_never_answered_still_has_the_petters_last_word() {
+    let (_, verdict) = first(Course {
+        image_answers: false,
+        petter: Petter::Unguarded,
+        ..accepted()
+    });
+    let text = verdict.unwrap().text();
+    assert!(
+        text.contains("the petter's last word in them: UNGUARDED: no watchdog at /dev/watchdog0"),
+        "{text}"
+    );
+    // the same where the old system has moved the words to its archive: this start's file is found by its mark, and
+    // the earlier start's GUARDED beside it is not taken
+    let (stand, verdict) = first(Course {
+        moved_to_archive: true,
+        petter: Petter::Unguarded,
+        ..accepted()
+    });
+    verdict.unwrap();
+    let kept = &stand.state.borrow().kept;
+    let said = kept
+        .iter()
+        .find(|(name, text)| name == "said" && text.contains("hold its mark"))
+        .map(|(_, text)| text.as_str())
+        .unwrap();
+    assert!(said.contains("last word in them: UNGUARDED"), "{said}");
+}
+
+#[test]
+fn an_earlier_starts_word_in_the_archive_is_not_reported_as_this_ones() {
+    let (stand, verdict) = first(Course {
+        image_answers: false,
+        petter: Petter::Silent,
+        ..accepted()
+    });
+    let text = verdict.unwrap().text();
+    assert!(!text.contains("the petter's last word"), "{text}");
+    let kept = &stand.state.borrow().kept;
+    assert!(kept
+        .iter()
+        .any(|(name, words)| name == "first-last-words.txt" && words.contains("@kept ")));
+}
+
+#[test]
+fn never_answered_and_moved_to_the_archive_no_word_is_taken_and_that_is_said() {
+    let (_, verdict) = first(Course {
+        image_answers: false,
+        petter: Petter::Unguarded,
+        moved_to_archive: true,
+        ..accepted()
+    });
+    let text = verdict.unwrap().text();
+    assert!(!text.contains("the petter's last word"), "{text}");
+    assert!(text.contains("no word of the petter is taken"), "{text}");
+}
+
+#[test]
+fn an_older_oops_record_beside_the_console_does_not_give_its_word_for_this_start() {
+    let (_, verdict) = first(Course {
+        image_answers: false,
+        petter: Petter::Unguarded,
+        old_oops: true,
+        ..accepted()
+    });
+    let text = verdict.unwrap().text();
+    assert!(
+        text.contains("the petter's last word in them: UNGUARDED"),
+        "{text}"
+    );
+}
+
+#[test]
+fn the_pstore_script_gives_each_file_by_itself() {
+    // run by the lab machine's own sh on folders made here: files without a last line end, one in a subfolder
+    let at = std::env::temp_dir().join(format!("surya-pstore-{}", std::process::id()));
+    let (now, kept) = (at.join("now"), at.join("kept"));
+    std::fs::create_dir_all(&now).unwrap();
+    std::fs::create_dir_all(kept.join("1")).unwrap();
+    std::fs::write(now.join("console-ramoops-0"), "of this boot").unwrap();
+    std::fs::write(now.join("dmesg-ramoops-0"), "an oops\n").unwrap();
+    std::fs::write(kept.join("1/console-ramoops-0"), "earlier").unwrap();
+    let mut sh = std::process::Command::new("sh");
+    sh.arg("-s");
+    let script = pstore_script(now.to_str().unwrap(), kept.to_str().unwrap());
+    let said = crate::reach::run(sh, &script).unwrap();
+    std::fs::remove_dir_all(&at).unwrap();
+    assert!(said.ok, "{}", said.err);
+    let files: Vec<(bool, &str, String)> = pstore_files(&said.out)
+        .iter()
+        .map(|f| {
+            let name = f.name.rsplit('/').next().unwrap();
+            (f.now, name, f.text.trim().to_string())
+        })
+        .collect();
+    assert_eq!(
+        files,
+        [
+            (true, "console-ramoops-0", "of this boot".into()),
+            (true, "dmesg-ramoops-0", "an oops".into()),
+            (false, "console-ramoops-0", "earlier".into()),
+        ]
+    );
+}
+
+#[test]
+fn a_guarded_image_lost_before_its_window_is_not_called_a_lapsed_lease() {
     let stand = Stand::new(Course {
-        watchdog_unreadable: true,
-        refuses_the_lease: true,
+        ends_at: Some(100),
         ..accepted()
     });
     let why = second_start(&stand, &facts()).unwrap_err();
-    assert!(
-        why.contains("Whether a watchdog is held is not known"),
-        "{why}"
-    );
-    assert!(why.contains("neither is the cause"), "{why}");
-    assert!(!why.contains("the lease lapsed while"), "{why}");
-    // held past the window all the same: it passes, and the failed reading is still said
-    let stand = Stand::new(Course {
-        watchdog_unreadable: true,
-        ..accepted()
-    });
-    second_start(&stand, &facts()).unwrap();
-    let kept = &stand.state.borrow().kept;
-    assert!(kept.iter().any(|(name, text)| name == "second-verdict.txt"
-        && text.contains("Whether a watchdog is held is not known")));
+    assert!(why.contains("before its 180 s window"), "{why}");
+    assert!(why.contains("not shown to be the lease's doing"), "{why}");
+    assert!(!why.contains("the lease lapsed"), "{why}");
 }
 
 #[test]

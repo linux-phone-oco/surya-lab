@@ -242,11 +242,11 @@ product = "surya"
 shell_port = 23
 answer_wait = 60
 # the petter's line in the image and the host's lease, one set of values (walleye's proven ones; the contract:
-# docs' item lease-petter-shared): /bin/lpoco-lease-petter --window W --hard-limit H --lease-ahead A --lease LEASE
-# --watchdog WATCHDOG --watchdog-driver DRIVER. The host writes a deadline `reach` ahead every `period`. reach <
-# lease_ahead: the petter refuses a deadline further ahead than lease_ahead and never weighs it again. It opens the
-# watchdog only when sysfs names this driver (opening arms it); qcom_wdt is our kernel's module name, not yet read
-# on the phone.
+# lab-tools lease-petter/README.md, not released yet): /bin/lpoco-lease-petter --window W --hard-limit H
+# --lease-ahead A --lease LEASE --watchdog WATCHDOG --watchdog-driver DRIVER. No --root: the image enters no root.
+# The host writes a deadline `reach` ahead every `period`. reach < lease_ahead: the petter refuses a deadline
+# further ahead than lease_ahead. It opens the watchdog only when sysfs names this driver (opening arms it);
+# qcom_wdt is our kernel's module name, not yet read on the phone. What it holds is read from its own log line.
 watchdog = "/dev/watchdog0"
 watchdog_driver = "qcom_wdt"
 lease = "/run/surya/lease"
@@ -257,7 +257,7 @@ reach = 90
 period = 30
 hold_until = 240          # the second start is held to this uptime, past the window
 lapse_wait = 150          # after the last renewal the image restarts within reach; this is the bound
-# with no watchdog held the petter never reads the lease: the image ends at its window, at most this much later
+# unguarded the petter never reads the lease: the image ends at its window, at most this much later
 window_slack = 30
 restart = "sync; echo b > /proc/sysrq-trigger"   # no driver shutdown, as the petter's own restart
 to_bootloader = "systemctl reboot --reboot-argument=bootloader"   # NOT KNOWN YET on surya: else the person is asked

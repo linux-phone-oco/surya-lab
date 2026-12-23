@@ -6,6 +6,7 @@ pub mod checks;
 pub mod from_memory;
 pub mod from_memory_rig;
 pub mod keep;
+pub mod petter;
 pub mod ramdisk;
 pub mod reach;
 pub mod read_off;
