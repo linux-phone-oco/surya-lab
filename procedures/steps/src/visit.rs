@@ -2,11 +2,10 @@
 //! device come from device.toml.
 
 use crate::keep::{begins_with, sha256_hex, Folder, Report};
-use crate::reach::{run, Lab};
+use crate::reach::{base, home, run, Lab};
 use crate::read_off::{is_this_phone, missing, pieces, read_off, words, Places};
 use lpoco_attended::{dev, proc, retry};
 use std::cell::RefCell;
-use std::path::PathBuf;
 use std::process::Command;
 use std::rc::Rc;
 
@@ -18,10 +17,6 @@ pub struct Facts {
     images_dir: String,
     image: String,
     image_sha256: String,
-}
-
-fn base() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
 impl Facts {
@@ -216,12 +211,6 @@ fn panel_note(folder: &Folder) -> String {
         Some(line) => format!("panel: {}", line.trim_matches('\0')),
         None => "panel: not read".into(),
     }
-}
-
-fn home() -> Result<PathBuf, String> {
-    std::env::var_os("HOME")
-        .map(PathBuf::from)
-        .ok_or_else(|| "HOME is not set".into())
 }
 
 fn which(program: &str) -> Result<(), String> {

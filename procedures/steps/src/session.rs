@@ -2,8 +2,8 @@
 //! host's side) and returns a Result that stops the run. Nothing here reads like the procedure; main does.
 
 use crate::checks::*;
+use crate::reach::base as base_root;
 use lpoco_attended::{phone, proc, retry};
-use std::path::{Path, PathBuf};
 use std::process::Command;
 
 /// the boot entry NAME of the kernel carrying pm8916_wdt (patch 6/6): plain, lpoco refuses a "+"; the release inside it keeps its +
@@ -11,11 +11,6 @@ pub const PMICWDT_KERNEL: &str = "calls4";
 /// the sysfs name of the PMIC watchdog driver: a hyphen (the module is pm8916_wdt)
 const WDT_DRIVER: &str = "pm8916-wdt";
 const RUN_ID: &str = "attended";
-
-/// The base this program lives in: every relative path (sleep/way-back.sh, device.toml) is read from here, whatever the cwd.
-fn base_root() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
-}
 
 fn lab(args: &[&str]) -> Result<String, String> {
     let out = Command::new("lpoco")

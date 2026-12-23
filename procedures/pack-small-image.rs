@@ -1,0 +1,39 @@
+#!/usr/bin/env -S rust-script --force
+//! surya's small image (procedures/small-image.md), packed on the lab machine. No phone is asked anything.
+//!   rust-script --force procedures/pack-small-image.rs
+//! `--dry-run` walks every step and does nothing. The values: device.toml [boot], [boot.gadget],
+//! [static_builds.busybox], [procedures.surya-pack-small-image]; the steps: procedures/steps (small_image.rs).
+//! The image and its sums go to [procedures.surya-pack-small-image] out, never into a repository.
+//!
+//! ```cargo
+//! [dependencies]
+//! surya-steps = { path = "steps" }
+//! ```
+
+use surya_steps::lpoco_attended::prelude::*;
+use surya_steps::small_image::SmallImage;
+
+fn main() {
+    let _run = procedure("surya pack small image", "xiaomi-surya");
+    let image = SmallImage::from_device();
+    step(
+        "the kernel's files are the declared ones",
+        image.the_kernel_files_are_the_declared_ones(),
+    );
+    step(
+        "pack the ramdisk and the boot image, twice",
+        image.pack_twice(),
+    );
+    step(
+        "the header is what [boot] declares",
+        image.the_header_is_what_boot_declares(),
+    );
+    step(
+        "both packings are the same bytes",
+        image.both_packings_are_the_same_bytes(),
+    );
+    step(
+        "keep them with their sums",
+        image.keep_them_with_their_sums(),
+    );
+}

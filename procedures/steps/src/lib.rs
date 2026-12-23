@@ -4,9 +4,11 @@
 
 pub mod checks;
 pub mod keep;
+pub mod ramdisk;
 pub mod reach;
 pub mod read_off;
 pub mod session;
+pub mod small_image;
 pub mod visit;
 
 /// The runner the entry files are written on, at the one release this crate's Cargo.toml pins.

@@ -10,3 +10,7 @@ lpoco-attended = { git = "https://github.com/linux-phone-oco/lab-tools", tag = "
 # bytes come off the phone as text
 base64 = "0.22"
 sha2 = "0.11"
+# device.toml read in the tests
+
+[dev-dependencies]
+toml = "0.8"

@@ -5,6 +5,26 @@ use std::io::Write;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 
+/// The lab's folder, where device.toml and every relative path lie, whatever the cwd.
+pub(crate) fn base() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
+}
+
+/// The lab user's home.
+pub(crate) fn home() -> Result<PathBuf, String> {
+    std::env::var_os("HOME")
+        .map(PathBuf::from)
+        .ok_or_else(|| "HOME is not set".into())
+}
+
+/// A declared folder or file, `~/` the lab user's home.
+pub(crate) fn declared_path(text: &str) -> Result<PathBuf, String> {
+    match text.strip_prefix("~/") {
+        Some(rest) => home().map(|h| h.join(rest)),
+        None => Ok(PathBuf::from(text)),
+    }
+}
+
 /// What a program said on each of its two streams.
 #[derive(Debug, Default, Clone, PartialEq)]
 pub struct Said {
