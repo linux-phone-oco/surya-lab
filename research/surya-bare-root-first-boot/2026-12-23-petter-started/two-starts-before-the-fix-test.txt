@@ -1,0 +1,30 @@
+running 1 test
+test from_memory_rig::petter_emulated::the_start_programs_two_starts_on_the_packed_image has been running for over 60 seconds
+  the image answers: surya-small 7.1.0-sm7150-calls+
+  the lease /run/surya/lease was written 1 times; it is no longer renewed: the device falls back by itself within 90 s
+  started from memory: the image answered 0 s after `fastboot boot` returned, 63 s after its kernel began
+FINDING: no watchdog guards the start, by the petter's word: no watchdog at /dev/watchdog0: there is no such device: the start is without that last way back
+  the old system kept this start's words: they hold its mark (first-last-words.txt)
+the petter's last word in them: UNGUARDED: no watchdog at /dev/watchdog0: there is no such device
+FIRST: started from memory: the image answered 0 s after `fastboot boot` returned, 63 s after its kernel began
+FINDING: no watchdog guards the start, by the petter's word: no watchdog at /dev/watchdog0: there is no such device: the start is without that last way back
+  a fault of the petter: nothing was renewed (the petter's last word before the hold: UNGUARDED: no watchdog at /dev/watchdog0: there is no such device), and the image did not end at its 180 s window: it still answered past uptime 210 s. It was told to restart
+  the old system kept this start's words: they hold its mark (second-last-words.txt)
+the petter's last word in them: UNGUARDED: no watchdog at /dev/watchdog0: there is no such device
+SECOND: Err("a fault of the petter: nothing was renewed (the petter's last word before the hold: UNGUARDED: no watchdog at /dev/watchdog0: there is no such device), and the image did not end at its 180 s window: it still answered past uptime 210 s. It was told to restart\nthe old system kept this start's words: they hold its mark (second-last-words.txt)\nthe petter's last word in them: UNGUARDED: no watchdog at /dev/watchdog0: there is no such device")
+
+thread 'from_memory_rig::petter_emulated::the_start_programs_two_starts_on_the_packed_image' (2995174) panicked at src/petter_emulated.rs:463:5:
+a fault of the petter: nothing was renewed (the petter's last word before the hold: UNGUARDED: no watchdog at /dev/watchdog0: there is no such device), and the image did not end at its 180 s window: it still answered past uptime 210 s. It was told to restart
+the old system kept this start's words: they hold its mark (second-last-words.txt)
+the petter's last word in them: UNGUARDED: no watchdog at /dev/watchdog0: there is no such device
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test from_memory_rig::petter_emulated::the_start_programs_two_starts_on_the_packed_image ... FAILED
+
+failures:
+
+failures:
+    from_memory_rig::petter_emulated::the_start_programs_two_starts_on_the_packed_image
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 88 filtered out; finished in 327.69s
+
+error: test failed, to rerun pass `--lib`

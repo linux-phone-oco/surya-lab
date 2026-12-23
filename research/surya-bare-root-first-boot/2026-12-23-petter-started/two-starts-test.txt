@@ -1,0 +1,26 @@
+running 1 test
+  the image answers: surya-small 7.1.0-sm7150-calls+
+  the lease /run/surya/lease was written 1 times; it is no longer renewed: the device falls back by itself within 90 s
+  started from memory: the image answered 0 s after `fastboot boot` returned, 66 s after its kernel began
+FINDING: no watchdog guards the start, by the petter's word: no watchdog at /dev/watchdog0: there is no such device: the start is without that last way back
+  the old system kept this start's words: they hold its mark (first-last-words.txt)
+the petter's last word in them: UNGUARDED: no watchdog at /dev/watchdog0: there is no such device
+FIRST: started from memory: the image answered 0 s after `fastboot boot` returned, 66 s after its kernel began
+FINDING: no watchdog guards the start, by the petter's word: no watchdog at /dev/watchdog0: there is no such device: the start is without that last way back
+test from_memory_rig::petter_emulated::the_start_programs_two_starts_on_the_packed_image has been running for over 60 seconds
+  the image ended by its own window, as it must with nothing renewed; the lease was not tried (the petter's last word before the hold: UNGUARDED: no watchdog at /dev/watchdog0: there is no such device). Not a pass of the lease: the next step is the watchdog's name or module
+  the old system kept this start's words: they hold its mark (second-last-words.txt)
+the petter's last word in them: UNGUARDED: no watchdog at /dev/watchdog0: there is no such device
+SECOND: Err("the image ended by its own window, as it must with nothing renewed; the lease was not tried (the petter's last word before the hold: UNGUARDED: no watchdog at /dev/watchdog0: there is no such device). Not a pass of the lease: the next step is the watchdog's name or module\nthe old system kept this start's words: they hold its mark (second-last-words.txt)\nthe petter's last word in them: UNGUARDED: no watchdog at /dev/watchdog0: there is no such device")
+kept first-init-began.txt: ~ # dmesg | grep -m1 'surya-small: up'
+[    1.418007] surya-small: up, kernel 7.1.0-sm7150-calls+
+~ # printf '\n__OS''FACT %s\n' "$?"
+
+
+kept first-verdict.txt: started from memory: the image answered 0 s after `fastboot boot` returned, 66 s after its kernel began
+FINDING: no watchdog guards the start, by the petter's word: no watchdog at /dev/watchdog0: there is no such device: the start is without that last way back
+kept second-verdict.txt: the image ended by its own window, as it must with nothing renewed; the lease was not tried (the petter's last word before the hold: UNGUARDED: no watchdog at /dev/watchdog0: there is no such device). Not a pass of the lease: the next step is the watchdog's name or module
+test from_memory_rig::petter_emulated::the_start_programs_two_starts_on_the_packed_image ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 89 filtered out; finished in 302.04s
+

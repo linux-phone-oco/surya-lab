@@ -3,7 +3,8 @@
 //! `lpoco lab`. What is decided with what they say is in from_memory.rs. Values come from device.toml.
 
 use crate::from_memory::{
-    first_start, phone_is_this, second_start, to_bootloader, Facts, Lease, Rig, Verdict,
+    battery_allows, first_start, phone_is_this, second_start, to_bootloader, Facts, Lease, Rig,
+    Verdict,
 };
 use crate::keep::Folder;
 use crate::reach::{base, declared_path, home, run, Lab, Phone, Said};
@@ -383,10 +384,11 @@ impl Start {
             facts.image_is_declared(|| std::fs::read(&facts.image).ok())
         }
     }
-
+    /// Everything on the lab machine that would otherwise fail a run half way: the programs, a `lpoco lab` that reads
+    /// this device.toml, and the old system's password.
     pub fn the_lab_machine_is_ready(&self) -> impl FnOnce() -> Result<(), String> {
         || {
-            ["lpoco", "fastboot", "timeout", "date"]
+            ["lpoco", "fastboot", "timeout", "date", "ssh", "sshpass"]
                 .into_iter()
                 .try_for_each(|program| {
                     std::env::var_os("PATH")
@@ -395,13 +397,38 @@ impl Start {
                         })
                         .then_some(())
                         .ok_or_else(|| format!("{program} is not on the path"))
-                })
+                })?;
+            let mut check = Command::new("timeout");
+            check
+                .args(["60", "lpoco", "lab", "manifest", "check"])
+                .current_dir(base());
+            let said = run(check, "")?;
+            if !said.ok {
+                return Err(format!(
+                    "`lpoco lab` here does not read this device.toml (it must be as new as the file asks: \
+                     `lpoco --version`): {}{}",
+                    said.out, said.err
+                ));
+            }
+            let password = home()?
+                .join(".config/devlab")
+                .join(dev("device.codename").text())
+                .join("password");
+            password.is_file().then_some(()).ok_or_else(|| {
+                format!(
+                    "{} is not there: without the phone user's password the old system cannot be seen coming back",
+                    password.display()
+                )
+            })
         }
     }
 
     pub fn the_phone_in_fastboot_is_this_one(&self) -> impl FnOnce() -> Result<(), String> {
         let s = self.clone();
-        move || phone_is_this(s.bench.as_ref(), &s.bench.facts)
+        move || {
+            phone_is_this(s.bench.as_ref(), &s.bench.facts)?;
+            battery_allows(s.bench.as_ref())
+        }
     }
 
     pub fn start_once_and_read(&self) -> impl FnOnce() -> Result<(), String> {

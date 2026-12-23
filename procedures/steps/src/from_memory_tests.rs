@@ -90,6 +90,8 @@ struct Course {
     refuses_the_lease: bool,
     /// the image does not restart when its lease lapses
     stays: bool,
+    /// the restarted phone is the image once more, before it is the old system
+    comes_again: bool,
     old: Back,
     reboots_to_bootloader: bool,
     petter: Petter,
@@ -104,6 +106,8 @@ struct Course {
     moved_to_archive: bool,
     /// the old system's pstore also holds an older start's oops
     old_oops: bool,
+    /// what the bootloader says of `battery-soc-ok`
+    battery: Option<&'static str>,
 }
 
 fn accepted() -> Course {
@@ -124,6 +128,8 @@ fn accepted() -> Course {
         slow_log_read: 0,
         moved_to_archive: false,
         old_oops: false,
+        comes_again: false,
+        battery: Some("yes"),
     }
 }
 
@@ -143,6 +149,7 @@ struct State {
     marks: String,
     booted: u32,
     last_up: u64,
+    came_again: bool,
     holds: u32,
     asked: Vec<String>,
     kept: Vec<(String, String)>,
@@ -164,6 +171,7 @@ impl Stand {
                 image_ran: false,
                 booted: 0,
                 last_up: 0,
+                came_again: false,
                 holds: 0,
                 asked: vec![],
                 marks: String::new(),
@@ -187,6 +195,8 @@ impl Stand {
             };
             let holding = s.holding && !self.course.refuses_the_lease;
             let mut up_now = None;
+            let came_again = s.came_again;
+            let mut comes = false;
             match &mut s.phone {
                 Phone::Image { since, deadline } => {
                     let up = now - *since;
@@ -195,17 +205,34 @@ impl Stand {
                         *deadline = up + lease.reach;
                     }
                     let lapsed = up >= lease.window && up > *deadline && !self.course.stays;
-                    if lapsed || up >= self.course.ends_at.unwrap_or(lease.hard_limit) {
+                    // the second life is kept short, so that the old system is back within its bound
+                    if lapsed
+                        || (came_again && up >= 60)
+                        || up >= self.course.ends_at.unwrap_or(lease.hard_limit)
+                    {
                         s.phone = Phone::Restarting { old_at: now + 40 };
                     }
                 }
+                // as on an emulated machine that boots the same image again: a new boot answers at the address
                 Phone::Restarting { old_at }
-                    if now >= *old_at && self.course.old == Back::Itself =>
+                    if now >= *old_at + 20 && self.course.comes_again && !came_again =>
+                {
+                    comes = true;
+                    s.phone = Phone::Image {
+                        since: now,
+                        deadline: 0,
+                    };
+                }
+                Phone::Restarting { old_at }
+                    if now >= *old_at
+                        && self.course.old == Back::Itself
+                        && (!self.course.comes_again || came_again) =>
                 {
                     s.phone = Phone::Old;
                 }
                 _ => {}
             }
+            s.came_again |= comes;
             if let Some(up) = up_now {
                 s.last_up = up;
             }
@@ -267,6 +294,10 @@ impl Rig for Stand {
         match name {
             "product" => Ok(self.course.product.into()),
             "serialno" => Ok(SURYA.into()),
+            "battery-soc-ok" => match self.course.battery {
+                Some(said) => Ok(said.into()),
+                None => Err("FAILED (remote: 'GetVar Variable Not found')".into()),
+            },
             other => Err(format!("no variable {other}")),
         }
     }
@@ -445,6 +476,40 @@ fn accepted_both_starts_pass_and_nobody_is_asked() {
             ..
         })
     ));
+}
+
+#[test]
+fn a_battery_the_bootloader_calls_too_low_starts_nothing() {
+    let low = Stand::new(Course {
+        battery: Some("no"),
+        ..accepted()
+    });
+    assert!(battery_allows(&low).unwrap_err().contains("charge"));
+    // a bootloader that does not say does not stop the run
+    let silent = Stand::new(Course {
+        battery: None,
+        ..accepted()
+    });
+    battery_allows(&silent).unwrap();
+    battery_allows(&Stand::new(accepted())).unwrap();
+}
+
+/// Seen on the emulated machine, which boots the same image again: the new boot answered before three probes of the
+/// ended one had failed, and was taken for the image staying up.
+#[test]
+fn a_new_boot_of_the_image_at_the_same_address_is_not_the_boot_that_ended() {
+    let unguarded = Stand::new(Course {
+        petter: Petter::Unguarded,
+        comes_again: true,
+        ..accepted()
+    });
+    let why = second_start(&unguarded, &facts()).unwrap_err();
+    assert!(why.contains("the image ended by its own window"), "{why}");
+    let guarded = Stand::new(Course {
+        comes_again: true,
+        ..accepted()
+    });
+    second_start(&guarded, &facts()).unwrap();
 }
 
 #[test]
