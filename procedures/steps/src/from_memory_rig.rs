@@ -46,7 +46,6 @@ impl Facts {
                 reach: secs("reach"),
                 period: secs("period"),
             },
-            watchdog: proc("watchdog").text(),
             watchdog_driver: proc("watchdog_driver").text(),
             answer_wait: secs("answer_wait"),
             hold_until: secs("hold_until"),
@@ -139,7 +138,8 @@ impl Image {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::from_memory::{identity, watchdog_command, Watchdog, WHO};
+    use crate::from_memory::{identity, WHO};
+    use crate::petter::{last_word, Word};
 
     #[test]
     fn only_serials_in_fastboot_are_listed() {
@@ -187,18 +187,28 @@ mod tests {
             .unwrap()
             .parse()
             .unwrap();
-        // the holder count on a case known to be held: init's children have /dev/null open; no watchdog there
-        let null = image.shell(&watchdog_command("/dev/null"), 10).unwrap();
-        println!("@@null\n{null}@@end");
-        assert!(!null.contains("@holders=0"), "{null}");
-        let none = image
-            .shell(&watchdog_command("/dev/watchdog0"), 10)
-            .unwrap();
-        println!("@@watchdog\n{none}@@end");
-        let read = Watchdog::read(&none, "qcom_wdt");
+        // the petter's lines through this kernel's log and this shell: none yet, then each written as the petter
+        // writes it (lab-tools lease-petter/tests/klog.rs at a9110915); the petter itself is not released
+        let log = image.shell("dmesg", 10).unwrap();
+        println!("@@dmesg-without\n{log}@@end");
+        assert_eq!(last_word(&log), None);
+        for record in [
+            "<4>lpoco-lease-petter: UNGUARDED: no watchdog at /dev/watchdog0: there is no such device - no watchdog guards the boot and the lease is not read: it ends at the window unless a watchdog is taken first; asked again every beat",
+            "<4>lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17c10000.watchdog",
+        ] {
+            image
+                .shell(&format!("echo '{record}' > /dev/kmsg"), 10)
+                .unwrap();
+        }
+        let log = image.shell("dmesg", 10).unwrap();
+        let tail: Vec<&str> = log
+            .lines()
+            .filter(|l| l.contains("lpoco-lease-petter"))
+            .collect();
+        println!("@@dmesg-petter\n{}\n@@end", tail.join("\n"));
         assert!(
-            matches!(read, Watchdog::NotHeld { holders: 0, .. }),
-            "{none}"
+            matches!(last_word(&log), Some(Ok(Word::Guarded { .. }))),
+            "{tail:?}"
         );
         // renewed after the first write: further ahead than the first deadline was
         assert!(deadline > before.uptime + 90 + 20, "{deadline} {before:?}");

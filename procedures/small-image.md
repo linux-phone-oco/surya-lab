@@ -58,18 +58,24 @@ As agreed (docs' item `lease-petter-shared`), its values those of device.toml `[
     /bin/lpoco-lease-petter --window 180 --hard-limit 900 --lease-ahead 120 --lease /run/surya/lease \
         --watchdog /dev/watchdog0 --watchdog-driver qcom_wdt
 
-It reads the driver from sysfs before it opens the watchdog (opening arms it). Another name: nothing is opened, it says so, and the start
-still ends by its window. `qcom_wdt` is our kernel module's name, not yet read on the phone.
-With no watchdog held (another driver, no driver link, no device) it does not read the lease at all: the boot ends at `--window`.
+No `--root`: this image enters no root. `/proc`, `/sys` and `/dev` are mounted before it starts, and a petter that ends must be followed
+by the init's own restart on the same line. It reads the driver from sysfs before it opens the watchdog (opening arms it); another name,
+and nothing is opened. `qcom_wdt` is our kernel module's name, not yet read on the phone. Unguarded, it does not read the lease at all:
+the boot ends at `--window`, unless a watchdog is taken first on a later beat.
+
+It says which on the kernel log, at every change and once a minute, and **the last of the two is the truth**:
+
+    lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17c10000.watchdog
+    lpoco-lease-petter: UNGUARDED: <why> - no watchdog guards the boot and the lease is not read: ...
 
 ## What the run reads
 
 - from the image: that it answered, after how many seconds, the release `7.1.0-sm7150-calls+`, the kernel's complaints and log, and when
   init began
-- the watchdog: the driver behind `watchdog0` and whether a process holds it open. **Not held is a finding of its own**: the start worked,
-  but without its last way back. The kernel has no watchdog attributes in sysfs (`CONFIG_WATCHDOG_SYSFS` is not set), so its name and
-  time cannot be asked there; the time is in the petter's own words, if it says it
-- after the restart, from the old system: the last start's words in `/sys/fs/pstore`, also when the image never answered
+- the watchdog: the petter's last line in the kernel log. Guarded says that the petter holds that watchdog and pets it, **not** that its
+  bite has reset this phone. Unguarded, another driver than `qcom_wdt`, and neither line (not known) are findings of their own
+- after the restart, from the old system: the last start's words in `/sys/fs/pstore`, the petter's last line among them, also when the
+  image never answered
 
 ## What is checked without the phone, and what is not
 

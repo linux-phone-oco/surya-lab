@@ -3,6 +3,7 @@
 //! reached is behind [`Rig`], so every course is rehearsed without a phone. Nothing here flashes, erases or writes.
 
 use crate::keep::sha256_hex;
+use crate::petter::{last_word, Word};
 use crate::ramdisk::lacks_petter;
 use crate::reach::Said;
 use std::path::PathBuf;
@@ -71,8 +72,7 @@ pub struct Facts {
     /// the word the image's kernel log lines start with
     pub label: String,
     pub lease: Lease,
-    /// the watchdog the image's petter is told to hold, and the driver it must have
-    pub watchdog: String,
+    /// the driver the watchdog the image's petter holds must have
     pub watchdog_driver: String,
     pub answer_wait: u64,
     /// the uptime up to which the second start is held
@@ -253,8 +253,9 @@ pub enum Verdict {
     Started {
         answered_after: u64,
         uptime: u64,
-        /// its finding, where it is not held, stands on its own: the start worked, without its last way back
-        watchdog: Watchdog,
+        /// the petter's word, and the driver device.toml declares
+        guard: Guard,
+        driver: String,
     },
     Refused(String),
     NotSeen(String),
@@ -266,16 +267,13 @@ impl Verdict {
             Verdict::Started {
                 answered_after,
                 uptime,
-                watchdog,
-            } => {
-                let started = format!(
-                    "started from memory: the image answered {answered_after} s after `fastboot boot` returned, {uptime} s after its kernel began"
-                );
-                match watchdog.finding() {
-                    Some(finding) => format!("{started}\nFINDING: {finding}"),
-                    None => started,
-                }
-            }
+                guard,
+                driver,
+            } => format!(
+                "started from memory: the image answered {answered_after} s after `fastboot boot` returned, {uptime} s after \
+                 its kernel began\n{}",
+                said_of(guard, driver)
+            ),
             Verdict::Refused(words) => format!(
                 "refused, with the bootloader's words: {words}\nThe plan (procedures/first-start-from-memory.md, \"It refuses\"): \
                  writing comes first then, but not the wipe - only `boot` is written, with the same small image, whose fall back \
@@ -355,10 +353,7 @@ fn last_words(
     file: &str,
     mark: Option<&str>,
 ) -> Result<String, String> {
-    let script = format!(
-        "echo @now; cat {}/* 2>/dev/null; echo; echo @kept; find {} -type f -exec cat {{}} + 2>/dev/null; true\n",
-        facts.pstore_now, facts.pstore_kept
-    );
+    let script = pstore_script(&facts.pstore_now, &facts.pstore_kept);
     let said = match rig.old(&script) {
         Ok(said) if said.ok => said.out,
         Ok(said) => {
@@ -370,19 +365,87 @@ fn last_words(
         Err(why) => return Ok(format!("the old system's words were not read: {why}")),
     };
     rig.keep(file, &said)?;
-    let (now, kept) = said.split_once("\n@kept\n").unwrap_or((&said, ""));
+    let files = pstore_files(&said);
+    // the console's record of a boot, the file the petter's lines of that boot are in order in
+    let console = |f: &&Kept| f.name.contains("console-ramoops");
     let up = format!("{}: up", facts.label);
-    Ok(if mark.is_some_and(|m| said.contains(m)) {
+    let holds_up = |now: bool| files.iter().any(|f| f.now == now && f.text.contains(&up));
+    let marked = mark.and_then(|m| {
+        let with = || files.iter().filter(|f| f.text.contains(m));
+        with().find(console).or_else(|| with().next())
+    });
+    let kept_words = if marked.is_some() {
         format!("the old system kept this start's words: they hold its mark ({file})")
-    } else if now.contains(&up) {
+    } else if holds_up(true) {
         format!("the old system kept the last start's words and they hold `{up}`: its kernel and init ran ({file})")
-    } else if kept.contains(&up) {
+    } else if holds_up(false) {
         format!(
             "`{up}` is only in the old system's archive, which may be of an earlier start ({file})"
         )
     } else {
         format!("the old system's kept words hold no `{up}` ({file})")
+    };
+    // the petter's word of this start, also of one that never answered: from the file with its mark, else from the
+    // console record of the boot before; never from a file that may be an earlier start's
+    let of_this = marked.or_else(|| files.iter().filter(|f| f.now).find(console));
+    Ok(match of_this.and_then(|f| last_word(&f.text)) {
+        Some(word) => format!(
+            "{kept_words}\nthe petter's last word in them: {}",
+            match word {
+                Ok(Word::Guarded {
+                    device,
+                    driver,
+                    node,
+                }) => format!("GUARDED: {device} {driver} {node}"),
+                Ok(Word::Unguarded { why }) => format!("UNGUARDED: {why}"),
+                Err(why) => why,
+            }
+        ),
+        None if marked.is_none() && files.iter().any(|f| !f.now) => format!(
+            "{kept_words}\nno word of the petter is taken: the archive's files may be of earlier starts"
+        ),
+        None => kept_words,
     })
+}
+
+/// The script that reads the old system's pstore. It only reads: each file by itself under its name, with a line end
+/// before the next.
+fn pstore_script(now: &str, kept: &str) -> String {
+    format!(
+        "for f in {now}/*; do echo; echo \"@now $f\"; cat \"$f\" 2>/dev/null; done; \
+         for f in $(find {kept} -type f 2>/dev/null); do echo; echo \"@kept $f\"; cat \"$f\"; done; true\n"
+    )
+}
+
+/// One file of the old system's pstore, as [`pstore_script`] gives them.
+struct Kept<'a> {
+    /// of the boot before the old system, not moved to its archive
+    now: bool,
+    name: &'a str,
+    text: String,
+}
+
+fn pstore_files(said: &str) -> Vec<Kept<'_>> {
+    let mut files: Vec<Kept> = Vec::new();
+    for line in said.lines() {
+        let head = line
+            .strip_prefix("@now ")
+            .map(|name| (true, name))
+            .or_else(|| line.strip_prefix("@kept ").map(|name| (false, name)));
+        match (head, files.last_mut()) {
+            (Some((now, name)), _) => files.push(Kept {
+                now,
+                name,
+                text: String::new(),
+            }),
+            (None, Some(file)) => {
+                file.text.push_str(line);
+                file.text.push('\n');
+            }
+            (None, None) => {}
+        }
+    }
+    files
 }
 
 /// The image of this start, started once: it answers as itself, or why not.
@@ -453,74 +516,40 @@ fn come_up(rig: &dyn Rig, facts: &Facts, file: &str) -> Result<Came, String> {
     })
 }
 
-/// Which driver `watchdog0` has and how many processes hold the node open. The kernel has no watchdog sysfs
-/// attributes (CONFIG_WATCHDOG_SYSFS is not set), so this is read from the device's link and the open files.
-pub fn watchdog_command(node: &str) -> String {
-    format!(
-        "echo \"@driver=$(basename \"$(readlink /sys/class/watchdog/watchdog0/device/driver)\")\"; \
-         echo \"@holders=$(ls -l /proc/[0-9]*/fd 2>/dev/null | grep -c ' {node}$')\""
-    )
+/// Whether a watchdog guards the start: the petter's word, or why it is not known.
+pub type Guard = Result<Word, String>;
+
+/// The image's kernel log, where the petter says it.
+const KERNEL_LOG: &str = "dmesg";
+
+fn read_guard(rig: &dyn Rig) -> Guard {
+    let log = rig
+        .shell(KERNEL_LOG, SHELL_S)
+        .map_err(|why| format!("the kernel log was not read: {why}"))?;
+    last_word(&log)
+        .unwrap_or_else(|| Err("the kernel log holds neither of the petter's two lines".into()))
 }
 
-/// Whether the declared driver's watchdog is held, as the image says it.
-#[derive(Debug, Clone, PartialEq)]
-pub enum Watchdog {
-    Held,
-    NotHeld {
-        driver: String,
-        holders: u32,
-    },
-    /// the reading failed: nothing is guessed from it
-    NotKnown(String),
-}
-
-impl Watchdog {
-    /// What [`watchdog_command`] said. The last such line counts: the shell's echo of the command comes first.
-    pub fn read(said: &str, want: &str) -> Watchdog {
-        let field = |key: &str| {
-            said.lines()
-                .rev()
-                .find_map(|l| l.trim().strip_prefix(key))
-                .map(str::to_string)
-        };
-        let holders = field("@holders=").and_then(|n| n.parse::<u32>().ok());
-        match (field("@driver="), holders) {
-            (Some(driver), Some(holders)) if driver == want && holders > 0 => Watchdog::Held,
-            (Some(driver), Some(holders)) => Watchdog::NotHeld { driver, holders },
-            _ => Watchdog::NotKnown(format!("the shell did not say both lines: {said:?}")),
-        }
-    }
-
-    /// The driver and holders seen, where none is held.
-    fn seen(&self) -> String {
-        match self {
-            Watchdog::NotHeld { driver, holders } => {
-                format!("watchdog0's driver: {driver:?}; processes holding it: {holders}")
+/// The petter's word as the report says it; a `FINDING` where it is not the declared watchdog held. Held is what the
+/// petter does: that this watchdog's bite resets the phone is not shown by it.
+pub fn said_of(guard: &Guard, want: &str) -> String {
+    match guard {
+        Ok(Word::Guarded {
+            device,
+            driver,
+            node,
+        }) => {
+            let held = format!("the petter holds {device} (driver {driver}, {node}) and pets it");
+            if driver == want {
+                held
+            } else {
+                format!("FINDING: {held}, but its driver is not {want:?}, which device.toml declares")
             }
-            Watchdog::Held => "held".into(),
-            Watchdog::NotKnown(why) => why.clone(),
         }
-    }
-
-    /// The finding of its own on a start that worked: none when the watchdog is held.
-    pub fn finding(&self) -> Option<String> {
-        match self {
-            Watchdog::Held => None,
-            Watchdog::NotHeld { .. } => Some(format!(
-                "no watchdog held ({}): the start worked, but without its last way back",
-                self.seen()
-            )),
-            Watchdog::NotKnown(why) => Some(format!(
-                "whether a watchdog is held is not known: it could not be read ({why})"
-            )),
-        }
-    }
-}
-
-fn watchdog(rig: &dyn Rig, facts: &Facts) -> Watchdog {
-    match rig.shell(&watchdog_command(&facts.watchdog), SHELL_S) {
-        Ok(said) => Watchdog::read(&said, &facts.watchdog_driver),
-        Err(why) => Watchdog::NotKnown(why),
+        Ok(Word::Unguarded { why }) => format!(
+            "FINDING: no watchdog guards the start, by the petter's word: {why}: the start is without that last way back"
+        ),
+        Err(why) => format!("FINDING: whether a watchdog guards the start is not known: {why}"),
     }
 }
 
@@ -556,7 +585,7 @@ pub fn first_start(rig: &dyn Rig, facts: &Facts) -> Result<Verdict, String> {
             if let Err(why) = rig.hold() {
                 rig.say(&format!("  the lease is not kept: {why}"));
             }
-            let watchdog = watchdog(rig, facts);
+            let guard = read_guard(rig);
             for (name, command) in readings(&facts.label) {
                 let read = rig
                     .shell(&command, SHELL_S)
@@ -568,7 +597,8 @@ pub fn first_start(rig: &dyn Rig, facts: &Facts) -> Result<Verdict, String> {
             let verdict = Verdict::Started {
                 answered_after,
                 uptime: is.uptime,
-                watchdog,
+                guard,
+                driver: facts.watchdog_driver.clone(),
             };
             (verdict, Some(mark))
         }
@@ -593,35 +623,59 @@ pub fn first_start(rig: &dyn Rig, facts: &Facts) -> Result<Verdict, String> {
 }
 
 /// Hold the image past its window, let the lease go, and see the image restart by itself.
-fn held_and_let_go(rig: &dyn Rig, facts: &Facts, watchdog: &Watchdog) -> Result<(), String> {
+fn held_and_let_go(
+    rig: &dyn Rig,
+    facts: &Facts,
+    guard: &Guard,
+    read: (u64, u64),
+) -> Result<(), String> {
     rig.hold()?;
     let mut seen = 0;
     let mut unanswered = 0;
+    // the image's uptime and the lab machine's clock when it was last read, and the uptime of the first silence
+    let mut last = read;
+    let mut quiet_at = 0;
     while seen < facts.hold_until {
         rig.pause(facts.lease.period.min(10));
+        let asked_at = last.0 + (rig.seconds() - last.1);
         match who(rig) {
             Ok(is) => {
                 seen = is.uptime;
+                last = (is.uptime, rig.seconds());
                 unanswered = 0;
             }
-            Err(_) if unanswered < 2 => unanswered += 1,
+            Err(_) if unanswered < 2 => {
+                if unanswered == 0 {
+                    quiet_at = asked_at;
+                }
+                unanswered += 1;
+            }
             Err(why) => {
+                let window = facts.lease.window;
                 let gone = format!(
-                    "the image stopped answering after uptime {seen} s, though held to {} s",
+                    "the image stopped answering at about uptime {quiet_at} s, though held to {} s",
                     facts.hold_until
                 );
-                let cause = match watchdog {
-                    Watchdog::NotKnown(unread) => format!(
-                        "{gone}. Whether a watchdog is held is not known ({unread}), so neither is the cause: with none held \
-                         the petter never reads the lease and the boot ends at its window; with one held a renewal was \
-                         refused or lost"
-                    ),
-                    // the petter restarted a boot whose lease it did not have: a renewal refused or lost, not the phone
-                    _ => format!(
-                        "the lease lapsed while it was being renewed: {gone}. A renewal was refused (more than lease_ahead \
-                         {} s ahead) or did not arrive; the phone itself is not at fault",
-                        facts.lease.lease_ahead
-                    ),
+                let cause = if quiet_at + EARLY_S < window {
+                    format!(
+                        "{gone}, before its {window} s window: the petter never ends a boot sooner, so this is not shown to \
+                         be the lease's doing (a crash or a lost link looks the same)"
+                    )
+                } else {
+                    match guard {
+                        Err(unread) => format!(
+                            "{gone}. Whether a watchdog guards the start is not known ({unread}), so neither is the cause: \
+                             unguarded, the petter never reads the lease and the boot ends at its window; guarded, a \
+                             renewal was refused or lost"
+                        ),
+                        // the petter restarted a boot whose lease it did not have
+                        Ok(_) => format!(
+                            "the lease lapsed while it was being renewed: {gone}. A renewal was refused (more than \
+                             lease_ahead {} s ahead) or did not arrive: not a fault of the phone, unless the kept words \
+                             show a panic (a crash after the window looks the same)",
+                            facts.lease.lease_ahead
+                        ),
+                    }
                 };
                 return Err(format!("{cause}. {} ({why})", rig.let_go()));
             }
@@ -669,20 +723,22 @@ fn held_and_let_go(rig: &dyn Rig, facts: &Facts, watchdog: &Watchdog) -> Result<
 enum Second {
     /// the lease held the image past its window and letting it go restarted it
     Passed(String),
-    /// no watchdog held and the image ended by its own window: as it must, and no pass of the lease
+    /// unguarded, and the image ended by its own window: as it must, and no pass of the lease
     NotTried(String),
     Failed(String),
 }
 
-/// With no watchdog held the petter never reads the lease: nothing is renewed, and the image ends at its window.
-/// `read` is the image's uptime and the lab machine's clock when it was read.
-fn ended_by_its_window(rig: &dyn Rig, facts: &Facts, read: (u64, u64), seen: &Watchdog) -> Second {
+/// With no watchdog guarding the petter never reads the lease: nothing is renewed, and the image ends at its window.
+/// `read` is the image's uptime and the lab machine's clock when it was read; `why` the petter's own.
+fn ended_by_its_window(rig: &dyn Rig, facts: &Facts, read: (u64, u64), why: &str) -> Second {
     let window = facts.lease.window;
     let latest = window + facts.window_slack;
     // the image's uptime now, by what it last said and the time since
     let uptime = |(said, at): (u64, u64)| said + (rig.seconds() - at);
     let mut last = read;
     let (mut quiet, mut quiet_at) = (0, 0);
+    // a watchdog the petter takes on a later beat
+    let mut later = None;
     // three probes without an answer, each a pause apart, are waited for past the latest end
     let bound = latest.saturating_sub(uptime(last)) + 30;
     let gone = waited(rig, bound, 5, || {
@@ -690,6 +746,10 @@ fn ended_by_its_window(rig: &dyn Rig, facts: &Facts, read: (u64, u64), seen: &Wa
         if let Ok(is) = who(rig) {
             last = (is.uptime, rig.seconds());
             quiet = 0;
+            let guard = read_guard(rig);
+            if let Ok(Word::Guarded { .. }) = guard {
+                later = Some(said_of(&guard, &facts.watchdog_driver));
+            }
             return false;
         }
         if quiet == 0 {
@@ -698,41 +758,46 @@ fn ended_by_its_window(rig: &dyn Rig, facts: &Facts, read: (u64, u64), seen: &Wa
         quiet += 1;
         quiet >= 3
     });
-    let saw = seen.seen();
+    let mut saw = format!("the petter's last word before the hold: UNGUARDED: {why}");
+    if let Some(later) = &later {
+        saw.push_str(&format!(
+            "; later it said GUARDED ({later}), and nothing was renewed: this is no lost renewal"
+        ));
+    }
     if !gone || quiet_at > latest {
         return Second::Failed(format!(
-            "a fault of the petter: no watchdog held ({saw}), and the image did not end at its {window} s window: it still \
-             answered past uptime {latest} s. It was told to restart"
+            "a fault of the petter: nothing was renewed ({saw}), and the image did not end at its {window} s window: it \
+             still answered past uptime {latest} s. It was told to restart"
         ));
     }
     if quiet_at + EARLY_S < window {
         return Second::Failed(format!(
-            "no watchdog held ({saw}), and the image stopped answering at uptime {quiet_at} s, sooner than its {window} s \
-             window: not shown to be the window"
+            "no watchdog guarded the start ({saw}), and the image stopped answering at uptime {quiet_at} s, sooner than \
+             its {window} s window: not shown to be the window"
         ));
     }
+    let next = if later.is_some() {
+        "why the watchdog was taken so late"
+    } else {
+        "the watchdog's name or module"
+    };
     Second::NotTried(format!(
-        "no watchdog held: the image ended by its own window, as it must; the lease was not tried ({saw}). Not a pass of \
-         the lease: the next step is the watchdog's name or module"
+        "the image ended by its own window, as it must with nothing renewed; the lease was not tried ({saw}). Not a \
+         pass of the lease: the next step is {next}"
     ))
 }
 
-/// The second start's course, by whether a watchdog is held, read before anything is judged.
+/// The second start's course, by the petter's last word before the hold, read before anything is judged.
 fn tried(rig: &dyn Rig, facts: &Facts, read: (u64, u64)) -> Second {
-    let watchdog = watchdog(rig, facts);
-    if let Watchdog::NotHeld { .. } = watchdog {
-        return ended_by_its_window(rig, facts, read, &watchdog);
+    let guard = read_guard(rig);
+    if let Ok(Word::Unguarded { why }) = &guard {
+        return ended_by_its_window(rig, facts, read, why);
     }
-    match held_and_let_go(rig, facts, &watchdog) {
-        Ok(()) => {
-            let held = "the lease held the image, and letting it go restarted it";
-            Second::Passed(match watchdog {
-                Watchdog::NotKnown(why) => format!(
-                    "{held}. Whether a watchdog is held is not known: it could not be read ({why})"
-                ),
-                _ => held.into(),
-            })
-        }
+    match held_and_let_go(rig, facts, &guard, read) {
+        Ok(()) => Second::Passed(format!(
+            "the lease held the image, and letting it go restarted it\n{}",
+            said_of(&guard, &facts.watchdog_driver)
+        )),
         Err(why) => Second::Failed(why),
     }
 }
