@@ -8,7 +8,7 @@
 //! on one, healthy, with the lease released. The bite arms the PMIC watchdog (15 s) and the APSS one (20 s); the check reads
 //! POFF_REASON1 PMIC_WD from pon-reason.sh.
 //! The keeper runs what is not risky without the author: `--until FIRST_PROMPT` (the boot of the pmicwdt kernel
-//! and the probes, stopping at the first prompt) and `--part calls-plus` (the checks that need neither the bite
+//! and the probes, stopping at the first prompt) and `--stage calls-plus` (the checks that need neither the bite
 //! nor the cable). Only the with(&facts, bite), the restart after it, wake in suspend and the unplug wait for the author.
 //! A rerun does not repeat what is done: `--from STEP` resumes at a step (the printed `--until` stop names it); a step whose
 //! state already holds is skipped and said: the pmicwdt kernel already running (no install, no boot), the three files already on
@@ -25,6 +25,12 @@ use surya_steps::lpoco_attended::prelude::*;
 use surya_steps::lpoco_attended::steps::{boot_once, wait_for_phone};
 use surya_steps::session::*;
 
+// where the checks' expectations come from: research rows of this base
+const PMIC_WDT: &str = "research:2026-11-19-calls4-boot-nothing-arms-pmic-wdt";
+const WAY_BACK: &str = "research:2026-11-19-calls4-failed-boot-read";
+const PON: &str = "research:bite-pon-and-calls4-choice";
+const STANDBY: &str = "research:2026-11-17-floor-aop-view-and-standby";
+
 /// A step that needs the session's facts, which a step closure cannot read from the manifest itself.
 fn with(facts: &Facts, run: fn(&Facts) -> Result<(), String>) -> impl FnOnce() -> Result<(), String> {
     let facts = facts.clone();
@@ -34,10 +40,10 @@ fn with(facts: &Facts, run: fn(&Facts) -> Result<(), String>) -> impl FnOnce() -
 fn main() {
     let _run = procedure("surya attended session", "xiaomi-surya");
     let facts = Facts::from_device();
-    match part().as_deref() {
+    match stage().as_deref() {
         None => whole_session(facts),
         Some("calls-plus") => calls_plus(facts),
-        Some(other) => unknown_part(other, &["calls-plus"]),
+        Some(other) => unknown_stage(other, &["calls-plus"]),
     }
 }
 
@@ -50,8 +56,12 @@ fn whole_session(facts: Facts) {
     );
     run_step(boot_once(PMICWDT_KERNEL));
     run_step(wait_for_phone(40, 5));
-    check("the pmic watchdog is registered", read_probe);
-    check("the way back is in place", with(&facts, way_back_in_place));
+    check_from("the pmic watchdog is registered", PMIC_WDT, read_probe);
+    check_from(
+        "the way back is in place",
+        WAY_BACK,
+        with(&facts, way_back_in_place),
+    );
 
     confirm("the cable stays in, hands off the phone: it will restart by itself in about 30 s; not back in 3 min, hold power 15 s / ready");
     // The try boot above spent calls4's one try: kept as the default, the reset the bite causes boots it again.
@@ -62,10 +72,10 @@ fn whole_session(facts: Facts) {
         "the phone restarts on a pm8916_wdt kernel",
         wait_for_restart,
     );
-    check("the pon reason says a bite", with(&facts, pon_reason));
+    check_from("the pon reason says a bite", PON, with(&facts, pon_reason));
 
     step("wake in suspend", with(&facts, wake_in_suspend));
-    check("the step checks hold", step_checks);
+    check_from("the step checks hold", WAY_BACK, step_checks);
 
     step("start the standby current run", with(&facts, start_standby));
     unplug_usb("the host no longer lists the phone; leave the phone alone for the run");
@@ -80,10 +90,11 @@ fn whole_session(facts: Facts) {
 fn calls_plus(facts: Facts) {
     run_step(wait_for_phone(40, 5));
     step("way-back.sh is on the phone", with(&facts, put_way_back));
-    check("the pon reason is read", with(&facts, pon_reason_now));
-    check("the step checks hold", step_checks);
-    check(
+    check_from("the pon reason is read", PON, with(&facts, pon_reason_now));
+    check_from("the step checks hold", WAY_BACK, step_checks);
+    check_from(
         "the standby script is reachable as root",
+        STANDBY,
         with(&facts, standby_script_reachable),
     );
     step(
