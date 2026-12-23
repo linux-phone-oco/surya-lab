@@ -42,21 +42,41 @@ the whole way; then 7 to 11, once lab-tools has the shared parts they stand on. 
 | 17 | The console's font readable, by the shared part | `surya-part-console` | `console-readable` passes; no hand and no radio needed, so it comes right after 1 to 4 | a surya builder, then a keeper |
 
 Points 12 to 14 need nothing from 7 to 11 and go beside them. If 10 or 11 turns out to need a write to the modem's
-partitions, that is asked by itself and holds up no other point.
+partitions, that way is not taken (the gate, 5); it holds up no other point.
 
 **What is written at the end is the newest proven composition** (the author's word of 2026-12-23, docs decision
 `2026-12-23-the-default-is-the-newest-proven-composition`): it starts with the parts of the first Debian run and grows by
 one change per run from memory, each part naming in `device.toml` the run that proved it. A change that did not pass is not
 in it. After the wipe every later one goes the same way.
 
-## Then the one question
+## Then the gate
 
-When every item above is done, the author is asked once: **may surya's old system go?** With the question, on one page:
-- what is written: `boot` and `userdata`, the two files with their sums, nothing else;
+The first write is made when its quality is shown, not when somebody is asked (docs decision
+`2026-12-23-the-gate-to-the-first-write-is-quality`; the author's own word for erasing surya's old system when the gate is
+met: turn `2026-12-24-002000`). Any point not met stops the write.
+
+| | Point of the gate | Shown by |
+|---|---|---|
+| 1 | The composition is proven: 0 fail, three starts from memory, the hour, health at its end | points 15 and 6 above, then every later change's own |
+| 2 | The write shown whole on a virtual machine's disks laid out as surya's: by label, wrong names and sizes refused, read back | point 12 |
+| 3 | The start from storage and its fall-back shown there too: a good root, a failing one, a hanging one | point 13 |
+| 4 | The way back checked on the day: its files on two devices with equal sums, its dry run listing exactly its two writes | point 14, and that day's reading on the lab machine and the Pixel 2 |
+| 5 | The plan writes `boot` and `userdata` and nothing else: not the boot chain, the table, calibration, radio or recovery | the plan itself, read line by line |
+| 6 | surya's lane coordinator and the Top have each read the evidence, not the report | both say so in the record of the write |
+
+Before the write, two things more: what the old `userdata` holds and nothing else does is found and copied
+(item `surya-old-userdata-kept`), and the battery is well above the floor.
+
+## Told to the author beforehand
+
+No answer is waited for; it is said so that the author can speak:
+- what is written: `boot` and `userdata`, the two files with their sums;
+- what goes for good: the old system, and everything in its `userdata` that is not on the list of what was copied;
+- the screen's interface goes with it. The Debian root has none: surya is then a phone for the lab until an interface is
+  chosen, and that choice is the author's;
 - what Debian does as well as the old system, what it does better, and what it does not do yet, by the numbers of point 5;
-- what will be gone: the screen's interface. The Debian root has none: after the wipe surya is a phone for the lab
-  until an interface is chosen, and that choice is the author's;
-- the way back, how long it takes, and what it cannot bring back: everything in the old system's `userdata`.
+- a start that does not come up goes to the bootloader and waits there for the lab machine;
+- the way back, how long it takes, and what it cannot bring back.
 
-After the go: the SIM back in, a cable in the headphone jack and a hand over the proximity sensor, in one moment
+After the write: the SIM back in, a cable in the headphone jack and a hand over the proximity sensor, in one moment
 (`surya-sim-back-measured`, `verify-headphone-mic-earpiece`, `sensors-proximity-cover-witnessed`).

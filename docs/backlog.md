@@ -3685,16 +3685,16 @@ Status
 : open
 
 Note
-: Step 12 of docs' research surya-on-debian (2026-12-22). The author turned down a system beside the old one (docs turn 2026-12-22-234219). userdata holds the Debian root, boot the Android boot image. Before it: every line of surya-read-off-before-the-wipe done and the copy of the way back checked. His go, with the image's sha256. After it, what was kept of the old system leaves this repository (surya-old-half-cleaned, 2026-12-23): device.toml [images] and [procedures.surya-read-off], the old system's [connection] (the new system's takes its place), procedures/way-back-to-the-kept-image.md, read-off-before-the-wipe.rs with its steps, and the pstore paths of the start from memory; off-state-charging is measured again on the new boot chain.
+: Step 12 of docs' research surya-on-debian (2026-12-22). The author turned down a system beside the old one (docs turn 2026-12-22-234219). userdata holds the Debian root, boot the Android boot image. Before it: every line of surya-read-off-before-the-wipe done and the copy of the way back checked. The gate of quality (docs decision 2026-12-23-the-gate-to-the-first-write-is-quality, six points) is met, with the two files' sha256; the author gave the word for exactly this, erasing surya's old system once the six points are met, on 2026-12-24 (turn 2026-12-24-002000). After it, what was kept of the old system leaves this repository (surya-old-half-cleaned, 2026-12-23): device.toml [images] and [procedures.surya-read-off], the old system's [connection] (the new system's takes its place), procedures/way-back-to-the-kept-image.md, read-off-before-the-wipe.rs with its steps, and the pstore paths of the start from memory; off-state-charging is measured again on the new boot chain.
 
 Waits
-: the author's go before anything is written to the phone, asked once, when every item it is blocked by is done (procedures/road-to-the-wipe.md)
+: a tool that writes a finished image to a named partition and reads it back (docs osfact-writes-a-phone-without-slots); then the gate's six points (procedures/road-to-the-wipe.md), no word of the author's
 
 Waits kind
-: direction
+: none
 
 Blocked by
-: surya-bare-root-to-baseline,surya-read-off-before-the-wipe,surya-stock-image-second-copy,surya-health-scheduled,surya-root-clock,surya-pieces-on-debian,surya-root-hour,surya-storage-check-wider,surya-old-as-reference,surya-write-read-back,surya-starts-from-boot,surya-way-back-rehearsed,surya-kernel-proven,surya-recovery-second
+: surya-bare-root-to-baseline,surya-read-off-before-the-wipe,surya-stock-image-second-copy,surya-health-scheduled,surya-root-clock,surya-pieces-on-debian,surya-root-hour,surya-storage-check-wider,surya-old-as-reference,surya-write-read-back,surya-starts-from-boot,surya-way-back-rehearsed,surya-kernel-proven,surya-recovery-second,surya-old-userdata-kept
 
 Opened
 : 2026-12-22
@@ -3704,9 +3704,6 @@ Needs
 
 Rank
 : 22
-
-Witness
-: person
 
 
 <a id="surya-kernel-supported-line"></a>
@@ -4675,7 +4672,7 @@ Status
 : open
 
 Note
-: From memory, one part. Wi-Fi (WCN3990) rests on the modem's processor. The line: nothing is written to the phone's storage; rmtfs normally writes modemst1 and modemst2, tqftpserv's helper mounts persist. The builder's research says whether it can be served from RAM or read-only. If it cannot, this part waits for the author's word, through the Top, and does not hold up the others. Proof: wifi-interface and bt-controller pass, a scan sees networks (no joining, no password), and the storage's written-sectors counters are the same before and after.
+: From memory, one part. Wi-Fi (WCN3990) rests on the modem's processor. The line: nothing is written to the phone's storage; rmtfs normally writes modemst1 and modemst2, tqftpserv's helper mounts persist. The builder's research says whether it can be served from RAM or read-only. It can: the old system runs rmtfs -r, and those partitions show no sector written. A way that would write them is not taken at all: the gate's fifth point keeps calibration and radio out of every plan. Proof: wifi-interface and bt-controller pass, a scan sees networks (no joining, no password), and the storage's written-sectors counters are the same before and after.
 
 Blocked by
 : surya-part-touch
@@ -4771,7 +4768,7 @@ Status
 : open
 
 Note
-: Written to boot, our image has no lab machine beside it. To design and prove before the wipe: it finds the root on userdata by its label and enters it; the petter holds the watchdog until the root says it is up (health's boot check, not a lease from the lab machine); when Debian does not come up in time, the phone goes to the BOOTLOADER by restart2's word (proven from the old system, not from our image), not round in circles; no count of failed starts is kept (the author's ruling of 2026-12-23: nothing is kept across starts), so ONE start that does not come up in time goes to the bootloader, where the lab or a person takes it from there; whether that is too strict for a phone in a pocket is said in the question to the author, not decided here. What a Debian upgrade may never touch: the boot partition (our empty zz-qcom-bootimg hook), no `mobile.model=`. Proof in a virtual machine: a good root starts by itself with no lab machine; a root whose init fails, one that hangs, and one without sshd each end at the bootloader's stand-in. On the phone, from memory, before the wipe: our image reaches fastboot by the word.
+: Written to boot, our image has no lab machine beside it. To design and prove before the wipe: it finds the root on userdata by its label and enters it; the petter holds the watchdog until the root says it is up (health's boot check, not a lease from the lab machine); when Debian does not come up in time, the phone goes to the BOOTLOADER by restart2's word (proven from the old system, not from our image), not round in circles; no count of failed starts is kept (the author's ruling of 2026-12-23: nothing is kept across starts), so ONE start that does not come up in time goes to the bootloader, where the lab or a person takes it from there; whether that is too strict for a phone in a pocket is said to the author beforehand, on the page of what changes, and holds up nothing. What a Debian upgrade may never touch: the boot partition (our empty zz-qcom-bootimg hook), no `mobile.model=`. Proof in a virtual machine: a good root starts by itself with no lab machine; a root whose init fails, one that hangs, and one without sshd each end at the bootloader's stand-in. On the phone, from memory, before the wipe: our image reaches fastboot by the word.
 FROM surya-recovery-second (2026-12-23), not known and not tried: does the bootloader start recovery by itself when boot fails, and does the restart word `recovery` reach it. The e/OS recovery there is also our one way out of a PMIC watchdog restart loop (its power-off): writing over it needs a replacement first.
 
 About
@@ -4901,3 +4898,25 @@ Opened
 
 Needs
 : build
+
+
+<a id="surya-old-userdata-kept"></a>
+### What only the old userdata holds is found and copied before it goes
+
+Status
+: open
+
+Note
+: What does the old userdata hold that exists nowhere else, above all things that belong to a person: photos, messages, contacts, notes, recordings, keys, own settings? The read-off of 2026-12-23 took partitions, journal, connections, ssh keys, packages and reports, but no home folder. A keeper compares by reading only, names kinds, counts and sizes, opens no private contents, and copies what is only there, unopened and checked by sha256, to the lab machine. Done when nothing in userdata that a person could miss is only on the phone.
+
+About
+: surya-bare-root-default
+
+Opened
+: 2026-12-23
+
+Needs
+: phone
+
+Rank
+: 10
