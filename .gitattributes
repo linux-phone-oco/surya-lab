@@ -1,0 +1,5 @@
+# idealkb:begin - kept by grenudi/ideal-knowledge-base at the release idealkb.toml names: change it there
+# a composed page is written whole by `ikb compose`, never merged by hand: a conflict in one is settled by taking main's
+# side and writing it again (land does it where the base declares make land-regen)
+docs/composed/** merge=binary linguist-generated=true
+# idealkb:end
