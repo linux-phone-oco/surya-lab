@@ -524,7 +524,6 @@ dependencies = [
  "base64",
  "lpoco-attended",
  "sha2",
- "toml",
 ]
 
 [[package]]
