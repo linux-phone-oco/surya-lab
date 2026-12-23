@@ -94,7 +94,7 @@ needs = ["qrtr", "rmtfs", "tqftpserv>=1.2", "hexagonrpcd", "q6voiced", "pd-mappe
 
 [layer.kernel]
 tree = "https://github.com/linux-phone-oco/linux"
-tag = "29d92793b81fd563a875ab6d36c27cf0b852155f"   # exact commit of the running 7.1.0-sm7150-calls+ (tip of test/surya-calls on 2026-11-19); a release tag replaces it
+tag = "29d92793b81fd563a875ab6d36c27cf0b852155f"   # the running 7.1.0-sm7150-calls+. int/surya/running/fd78d17954a8/1 (kernel/topics.toml) has the same tree and takes this place when it is published, with the first image that names it (surya-bare-root-packed)
 config = "kernel/surya.config"   # the running kernel config, minimal defconfig form
 dtbs = ["qcom/sm7150-xiaomi-surya-huaxing.dtb", "qcom/sm7150-xiaomi-surya-tianma.dtb"]
 
