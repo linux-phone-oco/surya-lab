@@ -2336,33 +2336,6 @@ Material
 : research/surya-bare-root-first-boot/2026-12-23-root-from-memory/
 
 
-<a id="surya-how-it-stands"></a>
-### surya-how-it-stands
-
-Date
-: 2026-12-23
-
-Brief
-: surya's Debian root has started from memory once (outcome a); the storage still holds the old system; the wipe waits on the author
-
-Question
-: Where does surya's move to Debian stand, what is next, and what must never be done?
-
-Found
-: WHERE IT STANDS, 2026-12-23, 21:00 CET. The Debian root started from memory on the phone once, outcome (a) (surya-root-from-memory); the small image before it (surya-first-from-ram, surya-lease-lapse). The storage holds the old system, which surya runs now; nothing was written. The phone's lease is free. The way back lies on two devices (surya-way-back-two-places).
-NEXT: surya-osfact-parts (surya's parts in the root: call uplink, q6voiced, sensors, firmware); surya-pieces-on-debian; surya-root-clock; surya-health-checks-for-debian; surya-health-scheduled before the root is written.
-WAITS ON THE AUTHOR: the wipe (surya-bare-root-default), with a tool that writes a finished image to a named place.
-NOT SHOWN: a lapsed lease bringing the Debian root back; anything past uptime 50 s; the petter after 180 s in the root; whether the fuse stays armed in the bootloader; the watchdog's bite.
-SEEN: the old system's USB gadget goes and comes back once about 11 s after it first appears (surya-lease-lapse, surya-root-from-memory).
-NEVER: a 180 degree sensor rule beside firmware 971dfbf; mobile.model= on the command line; surya-audio/image/ as a way back; the nopetter image on the phone; opening a watchdog whose driver is not qcom_wdt; the start program under nice or ionice.
-
-About
-: surya-debian-packages-and-files
-
-Supersedes
-: surya-debian-how-it-stands
-
-
 <a id="surya-firmware-radios"></a>
 ### surya-firmware-radios
 
@@ -2401,3 +2374,75 @@ VERDICT: by the sources Wi-Fi needs no write to storage, so it can go first. Cer
 
 About
 : surya-osfact-parts
+
+
+<a id="surya-old-as-reference"></a>
+### surya-old-as-reference
+
+Date
+: 2026-12-23
+
+Brief
+: Old system read before the wipe: suite as in run 20261119-174310; rmtfs -r holds no modem partition, 0 sectors written; time is RTC plus swclock-offset's file, then NTP
+
+Question
+: What does the old system show that Debian's parts are compared with, read without changing it?
+
+Found
+: Read 2026-12-23 under the lease; tables in the material (old-as-reference.md), whole captures private on the lab machine. WHAT DEBIAN IS COMPARED WITH: health 89 pass, 3 known gaps, 8 not measured, 0 fail (run 20261223-202146), test by test as run 20261119-174310. Processors: cdsp up 11.22 s, adsp 11.32 s, modem 13.41 s (started by rmtfs -s), Wi-Fi firmware WLAN.HL.3.2.2-00947, modem MPSS.AT.4.4.c6-00071. Storage: rmtfs -r -P -s holds no block device (opens O_RDONLY, reads to memory, closes); persist, modemst1, modemst2, fsg, fsc 0 sectors written over 1509 s with modem and Wi-Fi up, mounted nowhere; partition names by label, sd letters move. Time: RTC reads 1970; swclock-offset adds a kept offset (60 s short here), then timesyncd over Wi-Fi. Touch: firmware asked at 8.888 s and loaded from the initramfs, before the root. Sound: MultiMedia1..3 and VoiceMMode1, UCM HiFi and Voice Call. Sensors through libssc: light, accelerometer, proximity, compass. Power, USB 500 mA: into the battery 33 mA screen on, 110 mA off; battery 28 C; no draw on battery alone measured. Start: userspace 13.2 s to graphical.target. NOT READ: the mixer while a sound plays; sensor chip names.
+
+About
+: surya-bare-root-default
+
+Material
+: research/surya-bare-root-default/2026-12-23/
+
+
+<a id="surya-how-it-stands"></a>
+### surya-how-it-stands
+
+Date
+: 2026-12-23
+
+Brief
+: surya's Debian root has started from memory once (outcome a); the storage still holds the old system; the wipe waits on the author
+
+Question
+: Where does surya's move to Debian stand, what is next, and what must never be done?
+
+Found
+: WHERE IT STANDS, 2026-12-23, 21:00 CET. The Debian root started from memory on the phone once, outcome (a) (surya-root-from-memory); the small image before it (surya-first-from-ram, surya-lease-lapse). The storage holds the old system, which surya runs now; nothing was written. The phone's lease is free. The way back lies on two devices (surya-way-back-two-places).
+NEXT: surya-osfact-parts (surya's parts in the root: call uplink, q6voiced, sensors, firmware); surya-pieces-on-debian; surya-root-clock; surya-health-checks-for-debian; surya-health-scheduled before the root is written.
+WAITS ON THE AUTHOR: the wipe (surya-bare-root-default), with a tool that writes a finished image to a named place.
+NOT SHOWN: a lapsed lease bringing the Debian root back; anything past uptime 50 s; the petter after 180 s in the root; whether the fuse stays armed in the bootloader; the watchdog's bite.
+SEEN: the old system's USB gadget goes and comes back once about 11 s after it first appears (surya-lease-lapse, surya-root-from-memory).
+NEVER: a 180 degree sensor rule beside firmware 971dfbf; mobile.model= on the command line; surya-audio/image/ as a way back; the nopetter image on the phone; opening a watchdog whose driver is not qcom_wdt; the start program under nice or ionice.
+OLD SYSTEM AS REFERENCE (surya-keeper, 2026-12-23 21:25 CET): read, by reading only (surya-old-as-reference, surya-recovery-kind); health 89 pass, 3 known gaps, 0 fail (run 20261223-202146); screen left off (bl_power 4), lease free.
+
+About
+: surya-debian-packages-and-files
+
+Supersedes
+: surya-debian-how-it-stands
+
+
+<a id="surya-recovery-kind"></a>
+### surya-recovery-kind
+
+Date
+: 2026-12-23
+
+Brief
+: recovery holds /e/OS 3.1.4's recovery (boot header v2, 128 MiB as boot), misc has no command; its power-off is our one way out of a PMIC watchdog loop; fallback by the bootloader not known
+
+Question
+: Which recovery is on surya's recovery partition, and does misc hold a command for the bootloader?
+
+Found
+: Read only, not started (material: recovery-partition.md). recovery: 134217728 bytes (= boot), Android boot header v2, kernel 17777757 B, ramdisk 14344498 B, own dtb and recovery_dtbo, /e/OS 3.1.4 (LineageOS recovery, Android 15, userdebug, adb secured); copy in the read-off, sha256 equal to the partition. misc first 2048 bytes all zero. Its one use in our records: November 2026, started by hand by the author, its power-off ended a restart loop after a PMIC watchdog bite (item surya-pmic-wdt-proof): that way out needs a replacement before the partition is written; the start keys are in none of our records. Whether the bootloader starts it when boot fails, or the word recovery reaches it: not known, not tried (surya-starts-from-boot).
+
+About
+: surya-bare-root-default
+
+Material
+: research/surya-bare-root-default/2026-12-23/
