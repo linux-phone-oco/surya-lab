@@ -1,0 +1,4 @@
+~ # echo "@lease=$(cat /run/surya/lease)"
+@lease=368
+~ # printf '\n__OS''FACT %s\n' "$?"
+

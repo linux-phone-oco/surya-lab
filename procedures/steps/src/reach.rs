@@ -42,15 +42,17 @@ pub trait Phone {
 /// answers is handed back and never printed: a file off the phone can be a secret.
 pub struct Lab {
     pub base: PathBuf,
+    /// the seconds one call may take, as `timeout` reads them
+    pub limit: &'static str,
 }
 
-/// The longest one call may take: the journal and the largest partition go over USB as text.
-const CALL_LIMIT: &str = "1800";
+/// The longest a call of the read-off may take: the journal and the largest partition go over USB as text.
+pub const READ_OFF_LIMIT: &str = "1800";
 
 impl Phone for Lab {
     fn root(&self, script: &str) -> Result<Said, String> {
         let mut cmd = Command::new("timeout");
-        cmd.args([CALL_LIMIT, "lpoco", "lab", "phone", "root"])
+        cmd.args([self.limit, "lpoco", "lab", "phone", "root"])
             .current_dir(&self.base);
         run(cmd, script)
     }

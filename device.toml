@@ -230,3 +230,37 @@ load = "drivers/watchdog/qcom-wdt drivers/usb/gadget/libcomposite drivers/usb/ga
 net = 44
 busybox = "busybox"
 out = "~/.local/share/devlab/xiaomi-surya/small-image"
+
+# surya's small image started from memory (procedures/start-from-memory.rs; procedures/first-start-from-memory.md).
+# Nothing is written to the phone. The image's address, name, release, log word, the phone's serial and compatible and
+# read from the tables that own them.
+# `image_sha256 = "none"`: the image with the petter is not built yet, and the program stops at its first step.
+[procedures.surya-start-from-memory]
+image = "~/.local/share/devlab/xiaomi-surya/small-image/boot-surya-small.img"
+image_sha256 = "none"
+product = "surya"
+shell_port = 23
+answer_wait = 60
+# the petter's line in the image and the host's lease, one set of values (walleye's proven ones; the contract:
+# docs' item lease-petter-shared): /bin/lpoco-lease-petter --window W --hard-limit H --lease-ahead A --lease LEASE
+# --watchdog WATCHDOG --watchdog-driver DRIVER. The host writes a deadline `reach` ahead every `period`. reach <
+# lease_ahead: the petter refuses a deadline further ahead than lease_ahead and never weighs it again. It opens the
+# watchdog only when sysfs names this driver (opening arms it); qcom_wdt is our kernel's module name, not yet read
+# on the phone.
+watchdog = "/dev/watchdog0"
+watchdog_driver = "qcom_wdt"
+lease = "/run/surya/lease"
+window = 180
+hard_limit = 900
+lease_ahead = 120
+reach = 90
+period = 30
+hold_until = 240          # the second start is held to this uptime, past the window
+lapse_wait = 150          # after the last renewal the image restarts within reach; this is the bound
+restart = "sync; echo b > /proc/sysrq-trigger"   # no driver shutdown, as the petter's own restart
+to_bootloader = "systemctl reboot --reboot-argument=bootloader"   # NOT KNOWN YET on surya: else the person is asked
+bootloader_wait = 60
+# where the old system has the words of the boot before it, and where its systemd-pstore archives older ones
+pstore_now = "/sys/fs/pstore"
+pstore_kept = "/var/lib/systemd/pstore"
+back_wait = 240          # walleye's, until surya's first run

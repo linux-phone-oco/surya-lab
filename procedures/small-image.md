@@ -26,7 +26,7 @@ Two things that stop a mainline kernel on other phones are out of the way, read 
 | `qcom-wdt.ko` | loaded **first**: until then nothing watches the start |
 | `libcomposite.ko`, `u_ether.ko`, `usb_f_ecm.ko` | the network over USB. ECM, the one network lab-tools' init raises; the old system's ramdisk raises NCM with this kernel, so **ECM is not seen on surya yet** |
 | `u_serial.ko`, `usb_f_acm.ko` | a serial line beside it: the words of the start, if the network does not come |
-| `lpoco-lease-petter`, and the tool that restarts with a word (`bootloader`) | **not in it yet**: lab-tools' shared parts, not released; bounds in first-start-from-memory.md |
+| `lpoco-lease-petter`, and lab-tools' `restart2` (restart with the word `bootloader`) | **not in it yet**: lab-tools' shared parts, not released; bounds in first-start-from-memory.md |
 | `/etc/image-name`, `init` | the image's name, asked by the run; the order below |
 
 The modules are the ones built with the kernel (`modules.tgz` in the same folder), kept as `.zst`: the ramdisk's busybox hands them to the
@@ -47,14 +47,27 @@ It is `lpoco bringup initramfs init` from `[boot.gadget]`, so this is what that 
 5. A shell on the network (telnet, no password), open to the cable only, and on the serial line. It says nothing by itself: the run asks for
    the kernel's release, `/etc/image-name` and the uptime.
 
-**Lacking in the generated init, asked of lab-tools:** a line that starts the petter after `qcom-wdt` (with `--watchdog /dev/watchdog0`; it
-logs which watchdog it holds, and if the watchdog is missing the start still ends by its window); a number on each step's log line; it
+**Lacking in the generated init, asked of lab-tools** (docs' items `init-starts-a-program`, `init-says-ready-without-usb0`,
+`bringup-image-smaller-gaps`): a line that starts the petter after `qcom-wdt`; a number on each step's log line; it
 says `telnetd on ...` and `ready` also when the network did not come up.
+
+## The petter's line
+
+As agreed (docs' item `lease-petter-shared`), its values those of device.toml `[procedures.surya-start-from-memory]`:
+
+    /bin/lpoco-lease-petter --window 180 --hard-limit 900 --lease-ahead 120 --lease /run/surya/lease \
+        --watchdog /dev/watchdog0 --watchdog-driver qcom_wdt
+
+It reads the driver from sysfs before it opens the watchdog (opening arms it). Another name: nothing is opened, it says so, and the start
+still ends by its window. `qcom_wdt` is our kernel module's name, not yet read on the phone.
 
 ## What the run reads
 
-- from the image: that it answered, after how many seconds, the release `7.1.0-sm7150-calls+`, the watchdog's name and time, the kernel's
-  complaints, and the time until step 2, the only stretch nothing watches
+- from the image: that it answered, after how many seconds, the release `7.1.0-sm7150-calls+`, the kernel's complaints and log, and when
+  init began
+- the watchdog: the driver behind `watchdog0` and whether a process holds it open. **Not held is a finding of its own**: the start worked,
+  but without its last way back. The kernel has no watchdog attributes in sysfs (`CONFIG_WATCHDOG_SYSFS` is not set), so its name and
+  time cannot be asked there; the time is in the petter's own words, if it says it
 - after the restart, from the old system: the last start's words in `/sys/fs/pstore`, also when the image never answered
 
 ## What is checked without the phone, and what is not
@@ -69,5 +82,6 @@ there is no petter in it.
 
 | Needed | Whose |
 |---|---|
-| the petter and the restart tool, released | lab-tools (docs' items `lease-petter-shared`, `reboot-to-a-word-shared`); surya does not build walleye's meanwhile |
-| the petter's line in `lpoco bringup initramfs init` | lab-tools |
+| the petter and `restart2`, released | lab-tools (docs' items `lease-petter-shared`, `reboot-to-a-word-shared`); surya does not build walleye's meanwhile |
+| the petter's line in `lpoco bringup initramfs init` | lab-tools (docs' item `init-starts-a-program`) |
+| then: the image's sha256 in device.toml `image_sha256`, its name without `-nopetter` | surya |

@@ -8,6 +8,8 @@ license = "0BSD"
 [dependencies]
 lpoco-attended = { git = "https://github.com/linux-phone-oco/lab-tools", tag = "lpoco-attended-v0.47.44" }
 # bytes come off the phone as text
+# the started image's shell and its lease: osfact's own device and lease keeper
+osfact = { git = "https://github.com/linux-phone-oco/lab-tools", tag = "osfact-v0.48.0" }
 base64 = "0.22"
 sha2 = "0.11"
 # device.toml read in the tests

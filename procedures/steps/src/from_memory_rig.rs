@@ -1,0 +1,423 @@
+//! The real rig of `procedures/start-from-memory.rs` and its steps: the bootloader through `lpoco lab fastboot` (by
+//! the declared serial), the started image through osfact's shell and lease keeper, the old system through
+//! `lpoco lab`. What is decided with what they say is in from_memory.rs. Values come from device.toml.
+
+use crate::from_memory::{
+    first_start, phone_is_this, second_start, to_bootloader, Facts, Lease, Rig, Verdict,
+};
+use crate::keep::Folder;
+use crate::reach::{base, declared_path, home, run, Lab, Phone, Said};
+use lpoco_attended::{dev, proc};
+use osfact::device::Live;
+use osfact::install::{Connection, Device};
+use osfact::lease::{HandedOver, Keeper};
+use std::cell::{OnceCell, RefCell};
+use std::path::PathBuf;
+use std::process::Command;
+use std::rc::Rc;
+use std::time::{Duration, Instant};
+
+/// Seconds one script on the old system may take while it is waited for.
+const OLD_S: &str = "60";
+/// Seconds `lpoco lab fastboot boot` may take: it watches the phone for up to 180 s itself.
+const BOOT_S: &str = "300";
+
+impl Facts {
+    /// Read at the top of main, where a dry run finds a missing key. What another table owns is read from it.
+    pub fn from_device() -> Facts {
+        let secs = |key: &str| {
+            u64::try_from(proc(key).int()).unwrap_or_else(|_| panic!("{key} is negative"))
+        };
+        let image = proc("image").text();
+        let sha256 = proc("image_sha256").text();
+        Facts {
+            serial: dev("fastboot.serial").text(),
+            product: proc("product").text(),
+            compatible: dev("procedures.surya-read-off.compatible").text(),
+            image: declared_path(&image).unwrap_or_else(|_| PathBuf::from(&image)),
+            image_sha256: (sha256 != "none").then_some(sha256),
+            name: dev("procedures.surya-pack-small-image.name").text(),
+            release: dev("procedures.surya-pack-small-image.release").text(),
+            label: dev("boot.gadget.label").text(),
+            lease: Lease {
+                window: secs("window"),
+                hard_limit: secs("hard_limit"),
+                lease_ahead: secs("lease_ahead"),
+                reach: secs("reach"),
+                period: secs("period"),
+            },
+            watchdog: proc("watchdog").text(),
+            watchdog_driver: proc("watchdog_driver").text(),
+            answer_wait: secs("answer_wait"),
+            hold_until: secs("hold_until"),
+            lapse_wait: secs("lapse_wait"),
+            restart: proc("restart").text(),
+            to_bootloader: proc("to_bootloader").text(),
+            bootloader_wait: secs("bootloader_wait"),
+            back_wait: secs("back_wait"),
+            pstore_now: proc("pstore_now").text(),
+            pstore_kept: proc("pstore_kept").text(),
+        }
+    }
+}
+
+/// The started image's address: the net the image was packed for.
+pub fn image_connection(net: i64, shell_port: u16, wait: u32) -> Connection {
+    Connection {
+        address: format!("172.16.{net}.1"),
+        shell_port,
+        wait,
+        started_slot: None,
+    }
+}
+
+/// The image's shell and the lease kept on it, over osfact.
+pub struct Image {
+    serial: String,
+    connection: Connection,
+    lease: osfact::lease::Lease,
+    live: RefCell<Live>,
+    keeper: RefCell<Option<Keeper>>,
+}
+
+impl Image {
+    pub fn new(serial: &str, connection: Connection, lease: osfact::lease::Lease) -> Image {
+        Image {
+            live: RefCell::new(Live::new(serial.into(), Some(connection.clone()))),
+            serial: serial.into(),
+            connection,
+            lease,
+            keeper: RefCell::new(None),
+        }
+    }
+
+    pub fn answers(&self, wait: u64) -> Result<(), String> {
+        let mut live = Live::new(self.serial.clone(), Some(self.connection.clone()));
+        live.connect(u32::try_from(wait).map_err(|e| e.to_string())?)?;
+        *self.live.borrow_mut() = live;
+        Ok(())
+    }
+
+    /// One command; a shell that was lost is opened once more, so that a dropped line is not read as a dead image.
+    pub fn shell(&self, command: &str, wait: u64) -> Result<String, String> {
+        let wait = u32::try_from(wait).map_err(|e| e.to_string())?;
+        let first = self.live.borrow_mut().shell(command, wait);
+        let said = match first {
+            Ok(said) => said,
+            Err(why) => {
+                self.answers(3).map_err(|again| format!("{why}; {again}"))?;
+                self.live.borrow_mut().shell(command, wait)?
+            }
+        };
+        match said.status {
+            0 => Ok(said.text),
+            status => Err(format!(
+                "`{command}` ended with status {status}: {}",
+                said.text.trim()
+            )),
+        }
+    }
+
+    pub fn hold(&self) -> Result<(), String> {
+        self.lease.check()?;
+        let mut keeper = Keeper::of(Some(&self.lease), &mut *self.live.borrow_mut())?;
+        keeper.start(&HandedOver::default())?;
+        *self.keeper.borrow_mut() = Some(keeper);
+        Ok(())
+    }
+
+    pub fn let_go(&self) -> String {
+        self.keeper
+            .borrow_mut()
+            .take()
+            .and_then(|mut k| k.end())
+            .unwrap_or_else(|| "no lease was being kept".into())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::from_memory::{identity, watchdog_command, watchdog_finding, WHO};
+
+    #[test]
+    fn only_serials_in_fastboot_are_listed() {
+        let devices = "fcbd04b4\tfastboot\nFA81N1A00790\tfastboot\nx\tsideload\n";
+        assert_eq!(in_fastboot(devices), ["fcbd04b4", "FA81N1A00790"]);
+        assert!(in_fastboot("").is_empty());
+    }
+
+    /// The real shell and the real lease keeper against a running ramdisk, never a phone:
+    /// `SURYA_IMAGE_SHELL=127.0.0.1:PORT cargo test -- --ignored`, the ramdisk started as
+    /// research surya-start-shell-emulated says.
+    #[test]
+    #[ignore = "needs the ramdisk running under QEMU"]
+    fn the_shell_and_the_lease_on_the_running_ramdisk() {
+        let at = std::env::var("SURYA_IMAGE_SHELL").unwrap();
+        let (address, port) = at.split_once(':').unwrap();
+        assert_eq!(address, "127.0.0.1", "an emulated machine only");
+        let connection = Connection {
+            address: address.into(),
+            shell_port: port.parse().unwrap(),
+            wait: 60,
+            started_slot: None,
+        };
+        let lease = osfact::lease::Lease {
+            path: "/run/surya/lease".into(),
+            reach: 90,
+            period: 30,
+            hard_limit: 900,
+        };
+        let image = Image::new("no-phone", connection, lease);
+        image.answers(120).unwrap();
+        let said = image.shell(WHO, 10).unwrap();
+        println!("@@who\n{said}@@end");
+        let before = identity(&said).unwrap();
+        assert_eq!(before.name, "surya-small-nopetter");
+        image.hold().unwrap();
+        std::thread::sleep(Duration::from_secs(35));
+        let read = image
+            .shell("echo \"@lease=$(cat /run/surya/lease)\"", 10)
+            .unwrap();
+        println!("@@lease\n{read}@@end");
+        let deadline: u64 = read
+            .lines()
+            .find_map(|l| l.trim().strip_prefix("@lease="))
+            .unwrap()
+            .parse()
+            .unwrap();
+        // the holder count on a case known to be held: init's children have /dev/null open; no watchdog there
+        let null = image.shell(&watchdog_command("/dev/null"), 10).unwrap();
+        println!("@@null\n{null}@@end");
+        assert!(!null.contains("@holders=0"), "{null}");
+        let none = image
+            .shell(&watchdog_command("/dev/watchdog0"), 10)
+            .unwrap();
+        println!("@@watchdog\n{none}@@end");
+        assert!(watchdog_finding(&none, "qcom_wdt").is_some(), "{none}");
+        // renewed after the first write: further ahead than the first deadline was
+        assert!(deadline > before.uptime + 90 + 20, "{deadline} {before:?}");
+        let said = image.let_go();
+        println!("{said}");
+        assert!(said.contains("was written 2 times"), "{said}");
+        assert!(image.shell("false", 10).is_err());
+    }
+}
+
+/// This run on the lab machine.
+struct Bench {
+    facts: Facts,
+    image: Image,
+    start: Instant,
+    root: PathBuf,
+    folder: OnceCell<Folder>,
+}
+
+impl Bench {
+    fn folder(&self) -> Result<&Folder, String> {
+        if let Some(folder) = self.folder.get() {
+            return Ok(folder);
+        }
+        let mut date = Command::new("date");
+        date.arg("+%F");
+        let day = run(date, "")?.out.trim().to_string();
+        let folder = Folder::new_in(&self.root, &day)?;
+        println!("  what is read goes to {}", folder.path().display());
+        Ok(self.folder.get_or_init(|| folder))
+    }
+}
+
+/// `lpoco lab fastboot ARGS` in the lab's folder, within `limit` seconds: both of its streams.
+fn lab_fastboot(limit: &str, args: &[&str]) -> Result<String, String> {
+    let mut cmd = Command::new("timeout");
+    cmd.args([limit, "lpoco", "lab", "fastboot"])
+        .args(args)
+        .current_dir(base());
+    let said = run(cmd, "")?;
+    let text = format!("{}{}", said.out, said.err);
+    said.ok.then_some(text.clone()).ok_or_else(|| {
+        format!(
+            "lpoco lab fastboot {} failed: {}",
+            args.join(" "),
+            text.trim()
+        )
+    })
+}
+
+/// The serials `fastboot devices` lists in fastboot.
+pub fn in_fastboot(devices: &str) -> Vec<String> {
+    devices
+        .lines()
+        .filter_map(|l| {
+            let mut words = l.split_whitespace();
+            let serial = words.next()?;
+            (words.next() == Some("fastboot")).then(|| serial.to_string())
+        })
+        .collect()
+}
+
+impl Rig for Bench {
+    fn seconds(&self) -> u64 {
+        self.start.elapsed().as_secs()
+    }
+    fn pause(&self, seconds: u64) {
+        std::thread::sleep(Duration::from_secs(seconds));
+    }
+    fn say(&self, line: &str) {
+        println!("{line}");
+    }
+    fn keep(&self, name: &str, text: &str) -> Result<(), String> {
+        self.folder()?.put(name, text.as_bytes())
+    }
+    fn serials(&self) -> Result<Vec<String>, String> {
+        let mut cmd = Command::new("timeout");
+        cmd.args(["30", "fastboot", "devices"]);
+        Ok(in_fastboot(&run(cmd, "")?.out))
+    }
+    fn getvar(&self, name: &str) -> Result<String, String> {
+        lab_fastboot("90", &["getvar", name]).map(|said| said.trim().to_string())
+    }
+    fn boot(&self) -> Result<String, String> {
+        let image = self.facts.image.to_str().ok_or("the image's path")?;
+        lab_fastboot(BOOT_S, &["boot", "now", image]).map_err(|why| {
+            format!("{why}\nIf the image did start, it ends by its own window; the phone then comes back to the old system.")
+        })
+    }
+    fn answers(&self, wait: u64) -> Result<(), String> {
+        self.image.answers(wait)
+    }
+    fn shell(&self, command: &str, wait: u64) -> Result<String, String> {
+        self.image.shell(command, wait)
+    }
+    fn hold(&self) -> Result<(), String> {
+        self.image.hold()
+    }
+    fn let_go(&self) -> String {
+        self.image.let_go()
+    }
+    fn old(&self, script: &str) -> Result<Said, String> {
+        Lab {
+            base: base(),
+            limit: OLD_S,
+        }
+        .root(script)
+    }
+    fn ask_person(&self, what: &str) -> Result<(), String> {
+        lpoco_attended::steps::confirm(what).execute()
+    }
+    fn image(&self) -> Option<Vec<u8>> {
+        std::fs::read(&self.facts.image).ok()
+    }
+    fn stamp(&self) -> String {
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.as_nanos())
+            .to_string()
+    }
+}
+
+/// The steps of the entry file, and what they learned.
+#[derive(Clone)]
+pub struct Start {
+    bench: Rc<Bench>,
+    verdict: Rc<RefCell<Option<String>>>,
+}
+
+impl Start {
+    pub fn from_device() -> Start {
+        let facts = Facts::from_device();
+        let net = dev("procedures.surya-pack-small-image.net").int();
+        let port = u16::try_from(proc("shell_port").int())
+            .unwrap_or_else(|_| panic!("shell_port is no port"));
+        let wait = u32::try_from(facts.answer_wait).unwrap_or(u32::MAX);
+        let seconds = |v: u64| u32::try_from(v).unwrap_or(u32::MAX);
+        let lease = osfact::lease::Lease {
+            path: proc("lease").text(),
+            reach: seconds(facts.lease.reach),
+            period: seconds(facts.lease.period),
+            hard_limit: seconds(facts.lease.hard_limit),
+        };
+        let image = Image::new(&facts.serial, image_connection(net, port, wait), lease);
+        let root = home()
+            .unwrap_or_default()
+            .join(".local/share/devlab")
+            .join(dev("device.codename").text())
+            .join("start-from-memory");
+        Start {
+            bench: Rc::new(Bench {
+                facts,
+                image,
+                start: Instant::now(),
+                root,
+                folder: OnceCell::new(),
+            }),
+            verdict: Rc::default(),
+        }
+    }
+
+    pub fn the_image_is_built_and_declared(&self) -> impl FnOnce() -> Result<(), String> {
+        let s = self.clone();
+        move || {
+            let facts = &s.bench.facts;
+            facts.check()?;
+            facts.image_is_declared(|| std::fs::read(&facts.image).ok())
+        }
+    }
+
+    pub fn the_lab_machine_is_ready(&self) -> impl FnOnce() -> Result<(), String> {
+        || {
+            ["lpoco", "fastboot", "timeout", "date"]
+                .into_iter()
+                .try_for_each(|program| {
+                    std::env::var_os("PATH")
+                        .is_some_and(|p| {
+                            std::env::split_paths(&p).any(|d| d.join(program).is_file())
+                        })
+                        .then_some(())
+                        .ok_or_else(|| format!("{program} is not on the path"))
+                })
+        }
+    }
+
+    pub fn the_phone_in_fastboot_is_this_one(&self) -> impl FnOnce() -> Result<(), String> {
+        let s = self.clone();
+        move || phone_is_this(s.bench.as_ref(), &s.bench.facts)
+    }
+
+    pub fn start_once_and_read(&self) -> impl FnOnce() -> Result<(), String> {
+        let s = self.clone();
+        move || {
+            let verdict = first_start(s.bench.as_ref(), &s.bench.facts)?;
+            let text = verdict.text();
+            *s.verdict.borrow_mut() = Some(text.clone());
+            match verdict {
+                Verdict::Started { .. } => Ok(()),
+                _ => Err(text),
+            }
+        }
+    }
+
+    pub fn back_to_the_bootloader(&self) -> impl FnOnce() -> Result<(), String> {
+        let s = self.clone();
+        move || {
+            to_bootloader(s.bench.as_ref(), &s.bench.facts)?;
+            phone_is_this(s.bench.as_ref(), &s.bench.facts)
+        }
+    }
+
+    pub fn start_again_and_let_the_lease_go(&self) -> impl FnOnce() -> Result<(), String> {
+        let s = self.clone();
+        move || second_start(s.bench.as_ref(), &s.bench.facts)
+    }
+
+    pub fn the_report(&self) -> impl FnOnce() -> Result<(), String> {
+        let s = self.clone();
+        move || {
+            if let Some(verdict) = s.verdict.borrow().as_ref() {
+                println!("\n{verdict}");
+            }
+            println!("all of it: {}", s.bench.folder()?.path().display());
+            Ok(())
+        }
+    }
+}

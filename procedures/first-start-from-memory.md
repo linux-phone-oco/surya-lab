@@ -41,13 +41,15 @@ Every wait has an end, and the program says which one ran out. Walleye's numbers
 |---|---|
 | the image answers on USB after `fastboot boot` | 60 s, then "not seen", and the image's own window ends the start |
 | the image lives without a lease | 180 s |
-| a lease reaches ahead | 90 s, renewed every 30 s |
+| a lease reaches ahead | 90 s, renewed every 30 s; the image's petter takes a deadline at most 120 s ahead and never weighs a further one again |
 | any start, lease or not | 900 s |
 | the old system answers after a restart | 240 s, and only then is the person asked to hold the power key |
 
 Walleye's run 43 lost its start because the host set its own address 3 s late: the first contact waits for the host's
 address, not only for the USB device.
 
+`rust-script --force procedures/start-from-memory.rs` does all of this, with the values of device.toml
+`[procedures.surya-start-from-memory]`. Until the image with the petter is built it stops at its first step.
 ## Both ways after the question
 
 **It starts from memory.** The image answers, says its kernel, and restarts. Then the same again with the lease let go on purpose, to
