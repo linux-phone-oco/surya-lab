@@ -3593,7 +3593,7 @@ Rank
 ### Boot image and bare Debian root packed twice, equal, the root started in a virtual machine
 
 Status
-: open
+: done
 
 Note
 : Step 7 of docs' research surya-on-debian. DONE 2026-12-23: boot image and root packed twice, equal (osfact 0.60.0, root/0efddbdceda9): the second small image whose init hands over, the root with its health check and health/awake, started in a virtual machine by the real program (research surya-root-start-rehearsed). LEFT: what the start on the phone shows (item surya-bare-root-first-boot).
@@ -3630,7 +3630,7 @@ Waits kind
 : none
 
 Blocked by
-: surya-bare-root-first-boot
+: surya-bare-root-first-boot,surya-part-touch,surya-part-sensors,surya-part-sound,surya-part-wifi,surya-part-modem
 
 Opened
 : 2026-12-22
@@ -3686,13 +3686,13 @@ Note
 : Step 12 of docs' research surya-on-debian (2026-12-22). The author turned down a system beside the old one (docs turn 2026-12-22-234219). userdata holds the Debian root, boot the Android boot image. Before it: every line of surya-read-off-before-the-wipe done and the copy of the way back checked. His go, with the image's sha256. After it, what was kept of the old system leaves this repository (surya-old-half-cleaned, 2026-12-23): device.toml [images] and [procedures.surya-read-off], the old system's [connection] (the new system's takes its place), procedures/way-back-to-the-kept-image.md, read-off-before-the-wipe.rs with its steps, and the pstore paths of the start from memory; off-state-charging is measured again on the new boot chain.
 
 Waits
-: the author's go before anything is written to the phone; and a tool that writes a finished image to a named place on a device (docs osfact-writes-a-phone-without-slots)
+: the author's go before anything is written to the phone, asked once, when every item it is blocked by is done (procedures/road-to-the-wipe.md)
 
 Waits kind
 : direction
 
 Blocked by
-: surya-bare-root-to-baseline,surya-read-off-before-the-wipe,surya-stock-image-second-copy,surya-health-scheduled
+: surya-bare-root-to-baseline,surya-read-off-before-the-wipe,surya-stock-image-second-copy,surya-health-scheduled,surya-root-clock,surya-pieces-on-debian,surya-root-hour,surya-storage-check-wider,surya-old-as-reference,surya-write-read-back,surya-starts-from-boot,surya-way-back-rehearsed
 
 Opened
 : 2026-12-22
@@ -4481,6 +4481,9 @@ Opened
 Needs
 : build
 
+Rank
+: 10
+
 
 <a id="surya-storage-check-wider"></a>
 ### storage-untouched says only what is mounted or swapped now
@@ -4498,7 +4501,7 @@ Needs
 : build
 
 Rank
-: 26
+: 12
 
 
 <a id="surya-pieces-on-debian"></a>
@@ -4525,6 +4528,9 @@ Opened
 Needs
 : build
 
+Rank
+: 11
+
 
 <a id="surya-root-clock"></a>
 ### surya's Debian root knows the time, so its health reports carry the right date
@@ -4543,3 +4549,238 @@ Opened
 
 Needs
 : research
+
+Rank
+: 11
+
+
+<a id="surya-root-hour"></a>
+### Debian holds for an hour, falls back when its lease lapses, and refuses a password
+
+Status
+: open
+
+Note
+: Three things the first start (2026-12-23, up for 48 s) did not show, in one or two runs from memory: (1) Debian up for an hour, sleep held off by health/awake, its lease renewed by the lab machine; the health check at the start and the end, no new fail, no failed unit, memory and temperature read each minute. The image's hard limit is 900 s, so this needs a petter line with a longer one for this run, set on purpose. (2) The lease let go inside Debian: the phone restarts by itself and the old system is back, the seconds read. (3) A login by password refused over ssh, for root and for a made-up name; the key works. Proof: the run's lines for each.
+
+About
+: surya-bare-root-default
+
+Opened
+: 2026-12-23
+
+Needs
+: phone
+
+Rank
+: 14
+
+
+<a id="surya-part-touch"></a>
+### Touch in the Debian root: the panel's firmware from the marked package
+
+Status
+: open
+
+Note
+: The smallest part that carries firmware, so it comes first: it shows the marked firmware package in a root, with no remote processor and no storage in play. The first starts' kernel log: `nt36xxx-spi spi0.0: request fw fail name=qcom/sm7150/xiaomi/surya/novatek_ts_huaxing_fw.bin`, asked at 5 s and 9 s, before the root is entered. Look when the driver asks again, or whether the file must be in the ramdisk. Proof: health's touch-device passes; a touch seen by a hand belongs to the one moment of hands.
+
+About
+: surya-bare-root-default
+
+Opened
+: 2026-12-23
+
+Needs
+: phone
+
+Rank
+: 15
+
+
+<a id="surya-part-sensors"></a>
+### Sensors in the Debian root
+
+Status
+: open
+
+Note
+: From memory, one part: the ADSP's firmware, hexagonrpcd-sns with libssc2 and iio-sensor-proxy (rootfs/sensors, debian/hexagonrpcd-sns). NEVER a 180 degree udev rule beside firmware 971dfbf. Proof: health's motion-and-light passes; no ADSP crash in the run.
+
+Blocked by
+: surya-part-touch
+
+About
+: surya-bare-root-default
+
+Opened
+: 2026-12-23
+
+Needs
+: phone
+
+Rank
+: 16
+
+
+<a id="surya-part-sound"></a>
+### Sound in the Debian root, heard by the lab's microphone
+
+Status
+: open
+
+Note
+: From memory, one part: the ADSP's audio services, the card's UCM profile (rootfs/sound), the PD mapper's order. Count the starts without a card (surya-adsp-audio-boot-race). Proof: health's sound-card passes and the lab's microphone hears speaker, earpiece and both microphones by ALSA alone (docs health-sound-checks-without-a-graphical-session, lab-tools').
+
+Blocked by
+: surya-part-touch
+
+About
+: surya-bare-root-default
+
+Opened
+: 2026-12-23
+
+Needs
+: phone
+
+Rank
+: 17
+
+
+<a id="surya-part-wifi"></a>
+### Wi-Fi and Bluetooth in the Debian root, with nothing written to storage
+
+Status
+: open
+
+Note
+: From memory, one part. Wi-Fi (WCN3990) rests on the modem's processor. The line: nothing is written to the phone's storage; rmtfs normally writes modemst1 and modemst2, tqftpserv's helper mounts persist. The builder's research says whether it can be served from RAM or read-only. If it cannot, this part waits for the author's word, through the Top, and does not hold up the others. Proof: wifi-interface and bt-controller pass, a scan sees networks (no joining, no password), and the storage's written-sectors counters are the same before and after.
+
+Blocked by
+: surya-part-touch
+
+About
+: surya-bare-root-default
+
+Opened
+: 2026-12-23
+
+Needs
+: phone
+
+Rank
+: 18
+
+
+<a id="surya-part-modem"></a>
+### The modem seen in the Debian root, without a SIM
+
+Status
+: open
+
+Note
+: From memory, one part: ModemManager sees the modem, without a SIM (rootfs/modem, rootfs/calls with the empty boot-image hook). Same line as surya-part-wifi: nothing written to storage. Calls, SMS and data are measured after the wipe with the SIM back (surya-sim-back-measured). Proof: modem-seen passes, its firmware version read; IMEI and numbers go into no report in git.
+
+Blocked by
+: surya-part-wifi
+
+About
+: surya-bare-root-default
+
+Opened
+: 2026-12-23
+
+Needs
+: phone
+
+Rank
+: 19
+
+
+<a id="surya-old-as-reference"></a>
+### What Debian will be compared with, read off the old system before it goes
+
+Status
+: open
+
+Note
+: The old system is the only reference for this very phone, and the wipe ends it. Before that, read off it what Debian will be compared with: the health suite's full run once more on today's state (last baseline 20261119-174310), what each remote processor loads and in which order, the UCM state and mixer values while sound plays, the modem's and Wi-Fi's start as the kernel logs it, the time source it uses (for surya-root-clock), charging current and idle draw with the screen on and off, temperatures, loaded modules, units with their start times. By reading only, no experiments (decision 2026-12-23-surya-old-system-gets-no-more-work stands). Kept in a private folder; numbers without identities into research. Proof: each part's item above names the line of the old system it was compared with.
+
+About
+: surya-bare-root-default
+
+Opened
+: 2026-12-23
+
+Needs
+: phone
+
+Rank
+: 13
+
+
+<a id="surya-write-read-back"></a>
+### Debian's root and boot image written to named partitions and read back
+
+Status
+: open
+
+Note
+: surya has one boot and one userdata, no second slot. A finished image is written to a NAMED partition and read back by sha256, and the tool refuses to write unless it is given the way back's files with their sums and has checked them. fastboot cannot read a partition back; our image started from memory can write and read over the cable, and it is also how the way back would be written if fastboot's own flashing failed. The tool's home is lab-tools (docs osfact-writes-a-phone-without-slots; image-install writes only NAME_{other} today). Not to be written a second time here. Proof: in a virtual machine with disks laid out as surya's (sizes from the read-off): both written, both read back equal; a wrong name, a wrong size, a missing way back and a short write each refused or seen.
+
+About
+: surya-bare-root-default
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Rank
+: 20
+
+
+<a id="surya-starts-from-boot"></a>
+### Debian starts by itself from boot, and falls back to the bootloader when it does not come up
+
+Status
+: open
+
+Note
+: Written to boot, our image has no lab machine beside it. To design and prove before the wipe: it finds the root on userdata by its label and enters it; the petter holds the watchdog until the root says it is up (health's boot check, not a lease from the lab machine); when Debian does not come up in time, the phone goes to the BOOTLOADER by restart2's word (proven from the old system, not from our image), not round in circles; a count of failed starts kept where it is not lost (what survives a restart: surya-kept-words-when; else a small file on userdata). What a Debian upgrade may never touch: the boot partition (our empty zz-qcom-bootimg hook), no `mobile.model=`. Proof in a virtual machine: a good root starts by itself with no lab machine; a root whose init fails, one that hangs, and one without sshd each end at the bootloader's stand-in. On the phone, from memory, before the wipe: our image reaches fastboot by the word.
+
+About
+: surya-bare-root-default
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Rank
+: 20
+
+
+<a id="surya-way-back-rehearsed"></a>
+### The way back to the kept image, rehearsed as far as it goes without writing
+
+Status
+: open
+
+Note
+: procedures/way-back-to-the-kept-image.md has never been run in its present form. As far as it goes without a write: the files' sums on the lab machine; the copy fetched from the Pixel 2 and unpacked, its sums equal; in fastboot, by reading: product, unlocked, the size of boot and userdata against the files, max-download-size against how the image is split; the page made one program (nobody types a flash command by hand) whose dry run lists exactly two writes, boot and userdata, by surya's serial; the same two writes and a read-back done whole on a virtual machine's disks, and the old image seen starting from them as far as the machine allows. Proof: that dry run and those reads.
+
+About
+: surya-bare-root-default
+
+Opened
+: 2026-12-23
+
+Needs
+: phone
+
+Rank
+: 20
