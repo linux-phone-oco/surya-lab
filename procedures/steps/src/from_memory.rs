@@ -146,7 +146,7 @@ pub trait Rig {
     /// The serials in fastboot now, all of them.
     fn serials(&self) -> Result<Vec<String>, String>;
     /// One variable of the bootloader, asked of the declared serial.
-    fn getvar(&self, name: &str) -> Result<String, String>;
+    fn getvar(&self, name: &str) -> Result<Answer, String>;
     /// `lpoco lab fastboot boot now` of the image: what it said.
     fn boot(&self) -> Result<String, String>;
     /// The started image's shell answers within `wait` seconds.
@@ -166,7 +166,39 @@ pub trait Rig {
     fn stamp(&self) -> String;
 }
 
-/// The phone with the declared serial is in fastboot and its bootloader names the declared product and serial.
+/// What the bootloader said of one variable. A bootloader that answers nothing of it is not a phone that is gone:
+/// that one is an error.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Answer {
+    Said(String),
+    /// it answered without a value: its own words
+    NotSaid(String),
+}
+
+/// The answer of `lpoco lab fastboot getvar`: `ok` and `value` are its exit and standard output, `all` both its
+/// streams. Only the bootloader's own `FAILED (remote: ...)` is an answer among the failures: fastboot prints
+/// `Finished.` after a transfer that failed too, so anything else is a phone that is gone or does not answer.
+pub fn getvar_answer(ok: bool, value: &str, all: &str) -> Result<Answer, String> {
+    let value = value.trim();
+    if ok {
+        return Ok(if value.is_empty() {
+            Answer::NotSaid("it answered an empty value".into())
+        } else {
+            Answer::Said(value.into())
+        });
+    }
+    let words = all.trim().to_string();
+    if all.contains("(remote:") {
+        Ok(Answer::NotSaid(words))
+    } else {
+        Err(format!(
+            "the phone did not answer (gone from the cable, or fastboot ran out of time): {words}"
+        ))
+    }
+}
+
+/// The phone with the declared serial is in fastboot and its bootloader names the declared product. The serial is
+/// matched by the cable (`fastboot -s`); what the bootloader says of it stops the run only when it names another.
 /// Other phones in fastboot beside it are left alone.
 pub fn phone_is_this(rig: &dyn Rig, facts: &Facts) -> Result<(), String> {
     let serials = rig.serials()?;
@@ -182,30 +214,53 @@ pub fn phone_is_this(rig: &dyn Rig, facts: &Facts) -> Result<(), String> {
             }
         ));
     }
-    [("product", &facts.product), ("serialno", &facts.serial)]
-        .iter()
-        .try_for_each(|(name, want)| {
-            let said = rig.getvar(name)?;
-            (said == **want).then_some(()).ok_or_else(|| {
-                format!("the bootloader says {name} {said:?}, not {want:?}: nothing is started")
-            })
-        })
+    match rig.getvar("product")? {
+        Answer::Said(said) if said == facts.product => {}
+        Answer::Said(said) => {
+            return Err(format!(
+                "the bootloader says product {said:?}, not {:?}: nothing is started",
+                facts.product
+            ))
+        }
+        Answer::NotSaid(why) => {
+            return Err(format!(
+                "the bootloader does not say its product, so it is not known to be {:?}: nothing is started ({why})",
+                facts.product
+            ))
+        }
+    }
+    match rig.getvar("serialno")? {
+        Answer::Said(said) if !said.trim().eq_ignore_ascii_case(&facts.serial) => Err(format!(
+            "the bootloader says serialno {said:?}, not {:?}: nothing is started",
+            facts.serial
+        )),
+        Answer::Said(_) => Ok(()),
+        Answer::NotSaid(why) => {
+            rig.say(&format!(
+                "  the bootloader does not say its serialno ({why}); the cable's serial is {}",
+                facts.serial
+            ));
+            Ok(())
+        }
+    }
 }
 
-/// A phone whose bootloader says its battery is too low is not started: it could go out half way. A bootloader
-/// that does not say is said so, and the run goes on.
+/// A phone whose bootloader says its battery is too low is not started: it could go out half way. Only that "no"
+/// stops the run.
 pub fn battery_allows(rig: &dyn Rig) -> Result<(), String> {
-    match rig.getvar("battery-soc-ok") {
-        Ok(said) if said == "no" => Err(
+    match rig.getvar("battery-soc-ok")? {
+        Answer::Said(said) if said.trim().eq_ignore_ascii_case("no") => Err(
             "the bootloader says the battery is too low (battery-soc-ok: no): charge the phone first"
                 .into(),
         ),
-        Ok(said) => {
+        Answer::Said(said) => {
             rig.say(&format!("  the bootloader says battery-soc-ok: {said}"));
             Ok(())
         }
-        Err(_) => {
-            rig.say("  the bootloader does not say how full the battery is: have it charged");
+        Answer::NotSaid(why) => {
+            rig.say(&format!(
+                "  the bootloader does not say how full the battery is ({why}): have it charged"
+            ));
             Ok(())
         }
     }
@@ -266,6 +321,20 @@ pub fn identity(said: &str) -> Result<Identity, String> {
             .parse()
             .map_err(|_| format!("the shell's uptime is no number: {said:?}"))?,
     })
+}
+
+/// The first words asked of an image: a shell that has just opened may lose a command, and one lost answer is no
+/// reason to call the start unseen.
+fn who_at_first(rig: &dyn Rig) -> Result<Identity, String> {
+    let mut answer = who(rig);
+    for _ in 0..2 {
+        if answer.is_ok() {
+            break;
+        }
+        rig.pause(3);
+        answer = who(rig);
+    }
+    answer
 }
 
 fn who(rig: &dyn Rig) -> Result<Identity, String> {
@@ -531,7 +600,7 @@ fn come_up(rig: &dyn Rig, facts: &Facts, file: &str) -> Result<Came, String> {
         )));
     }
     let answered_after = rig.seconds() - left;
-    Ok(match who(rig) {
+    Ok(match who_at_first(rig) {
         Ok(is) if is.name == facts.name && is.release == facts.release => {
             let read_at = rig.seconds();
             let mark = format!("surya-run {}", rig.stamp());
