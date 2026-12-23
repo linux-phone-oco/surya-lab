@@ -345,6 +345,13 @@ on_exit = "restart"
     }
 
     #[test]
+    fn this_bases_device_toml_starts_the_petter_by_the_one_set_of_values() {
+        let text = std::fs::read_to_string(crate::reach::base().join("device.toml")).unwrap();
+        let file: toml::Value = toml::from_str(&text).unwrap();
+        assert_eq!(declares_the_start(&file), Ok(true));
+    }
+
+    #[test]
     fn an_image_is_startable_only_with_the_line_and_both_tools_in_it() {
         let line = petter_line(&device("")).unwrap();
         let (petter, restart2) = (sha256_hex(b"petter"), sha256_hex(b"restart2"));

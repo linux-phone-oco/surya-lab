@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/lpoco-lab-v0.61.6/manifest/device.schema.json
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/lpoco-lab-v0.63.0/manifest/device.schema.json
 # ^ the lpoco-lab release this file follows: editors complete and check from its schema.
 # The POCO X3 NFC as facts, read by linux-phone-oco/lab-tools (lpoco lab). Secrets and what is learned at
 # run time stay outside the repository: ~/.config/devlab/xiaomi-surya/ and ~/.local/state/devlab/xiaomi-surya/
@@ -207,6 +207,14 @@ product = "POCO X3 NFC surya small image from memory"
 label = "surya-small"
 rndis = false
 
+# The petter, started by the init once the watchdog's module is loaded (lpoco 0.63); when it ends the init restarts the
+# phone. Its values are those of [procedures.surya-start-from-memory] below, which the host's lease is written by. The
+# lease's folder is made by the petter and by each renewal.
+[[boot.start]]
+after = "qcom-wdt"
+run = ["/bin/lpoco-lease-petter", "--window", "180", "--hard-limit", "900", "--lease-ahead", "120", "--lease", "/run/surya/lease", "--watchdog", "/dev/watchdog0", "--watchdog-driver", "qcom_wdt"]
+on_exit = "restart"
+
 # The ramdisk's shell: the static busybox of lab-tools' pinned nixpkgs (lab-tools README, static_builds).
 [static_builds.busybox]
 nixpkgs = "busybox"
@@ -217,7 +225,7 @@ sha256 = "7593d31b555f67d197296966c05f8474be4e8f073ff4e39ba72aa50476d32ad2"
 # in the order of loading (the watchdog first, then the USB gadget: ECM, the one network lab-tools' init raises), and
 # the address 172.16.NET.1. lab-tools' petter and restart2 go into its /bin from `tools_dir`, a link out of git to
 # the folder their releases are kept in (ln -s ~/.local/share/devlab/xiaomi-surya/tools build/tools). The image's
-# name is marked `-petter-not-started` while the generated init starts no petter.
+# name is marked `-petter-not-started` where [[boot.start]] starts no petter.
 # The petter: lab-tools release lpoco-lease-petter-v0.1.0. restart2: tag lpoco-ffs-acm-v0.62.10, pinned to that one
 # file, as its sum moves with every release of the family.
 [procedures.surya-pack-small-image]
@@ -243,15 +251,16 @@ restart2_sha256 = "7ef0d1055fe31da1f32ddc80cf4f9d6b79c455719107aec570d9a03db7951
 # surya's small image started from memory (procedures/start-from-memory.rs; procedures/first-start-from-memory.md).
 # Nothing is written to the phone. The image's address, name, release, log word, the phone's serial and compatible and
 # read from the tables that own them.
-# `image_sha256 = "none"`: no image whose init starts the petter is built yet, and the program stops at its first step.
+# `image_sha256`: the image procedures/pack-small-image.rs packed with [[boot.start]] (lpoco 0.63.0, 2026-12-23); the
+# program stops at its first step unless the file has it.
 [procedures.surya-start-from-memory]
 image = "~/.local/share/devlab/xiaomi-surya/small-image/boot-surya-small.img"
-image_sha256 = "none"
+image_sha256 = "1bff0dfc5597e2d62d39883601a109bbfc80c396dce6f992dcf74b17b7aed7ca"
 product = "surya"
 shell_port = 23
 answer_wait = 60
-# the petter's line in the image and the host's lease, one set of values (walleye's proven ones; the contract:
-# lab-tools lease-petter/README.md, not released yet): /bin/lpoco-lease-petter --window W --hard-limit H
+# the petter's line in the image ([[boot.start]] above, held equal by a test) and the host's lease, one set of values (walleye's proven ones; the contract:
+# lab-tools lease-petter/README.md): /bin/lpoco-lease-petter --window W --hard-limit H
 # --lease-ahead A --lease LEASE --watchdog WATCHDOG --watchdog-driver DRIVER. No --root: the image enters no root.
 # The host writes a deadline `reach` ahead every `period`. reach < lease_ahead: the petter refuses a deadline
 # further ahead than lease_ahead. It opens the watchdog only when sysfs names this driver (opening arms it);
