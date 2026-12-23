@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/osfact-v0.54.0/osfact/schema/part.schema.json
+# Its schema is osfact's part.schema.json at the version device.toml pins. The #:schema line that names it comes back when rhizoid moves such lines with the pin (docs device-toml-schema-line-moved-by-rhizoid).
 # Sources: osfact/docs/design.md section 3 (the base kernel config is named by the core part); the file is [layer.kernel] config.
 # udev: osfact's Debian (distributions/debian, 0.54.0) holds only systemd-sysv, openssh-server and e2fsprogs, and Debian's
 # udev is a package of its own, so a root had no device units, no .link files and no libkmod (seen 2026-12-23 in the

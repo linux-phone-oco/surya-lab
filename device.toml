@@ -301,7 +301,7 @@ name = "lab/usb-access"
 # The distribution is osfact's reference Debian, as that release's tag holds it.
 [procedures.surya-pack-root]
 osfact = "0.54.0"
-osfact_sha256 = "5b9c76d0ecc33d1f6d00644c11a437535b0f23377550fdcbad2594bd0edaf789"   # asset osfact-x86_64 of osfact-v0.54.0, its own .sha256
+osfact_sha256 = "5b9c76d0ecc33d1f6d00644c11a437535b0f23377550fdcbad2594bd0edaf789"   # the release's asset osfact-x86_64, its own .sha256
 distribution_sha256 = "c5f6bbf1def3c3bbc0a6fec25b1442a1963a8e1d8069655dc480518acc929ef2"   # osfact/distributions/debian/distribution.toml at that tag
 out = "~/.local/share/devlab/xiaomi-surya/root"
 # written into each kept folder as NOTE
