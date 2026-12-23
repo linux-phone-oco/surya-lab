@@ -2538,3 +2538,25 @@ About
 
 Material
 : research/surya-kernel-proven/2026-12-24/
+
+
+<a id="surya-proven-first-start"></a>
+### surya-proven-first-start
+
+Date
+: 2026-12-23
+
+Brief
+: proven/1 (base-only kernel) started surya's root from memory: outcome a, 38 pass 0 fail, no new kernel error, nothing written
+
+Question
+: Does last night's root start and pass the same checks with the kernel changed to the proven base alone?
+
+Found
+: Yes, one start of 2026-12-24 from main 37a9d89, set f83094bc77fd, test run 20261223-234148: outcome (a), kernel 7.1.0-sm7150-proven-1, composed-base pass, 38 pass, 3 known gaps, 17 not measured, 0 fail; only composed-base changed against 20261223-210618. 81 block devices read-only, none written. Kernel log at error and above: no new line (82 against 83). Sound and calls have no check on Debian; step C (three starts and an hour) is open.
+
+About
+: surya-bare-root-default
+
+Material
+: research/surya-kernel-proven/2026-12-24-first-start/
