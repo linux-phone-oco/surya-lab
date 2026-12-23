@@ -1656,3 +1656,74 @@ About
 
 Material
 : research/deep-sleep/2026-11-19-bite-pon/
+
+
+<a id="surya-way-back-copied"></a>
+### surya-way-back-copied
+
+Date
+: 2026-12-23
+
+Brief
+: The kept image and both U-Boot images have a second, checked copy on the lab machine; it is on the same disk, the only one there
+
+Question
+: Is there a second, checked copy of surya's way back, and what does it guard against?
+
+Found
+: Copied on 2026-12-23 with cp --reflink=never (btrfs: a plain cp would share the original's blocks) to ~/.local/share/devlab/xiaomi-surya/way-back/, files read-only, SHA256SUMS beside them: the Nura image 20261030-1151 (202298d9...1c85), U-Boot huaxing (279902a1...e5e4) and tianma (452d55e3...5545). All three hashes OK read back from the disk; the image compared byte for byte with image-fresh-stock and shares no block with it; its huaxing device tree is a43d069d0a49adcd, the known one. The originals were only read.
+The copy in surya-audio/image/ under the same name is NOT a copy: f0261713..., written since its download.
+Bound: the lab machine has one disk (nvme0n1), so this guards against a deletion or a damaged file, not against the disk's loss. The image holds firmware with no licence to pass on, so it goes to no public place. A copy on another disk needs a person to plug one in.
+The reflash is written in procedures/way-back-to-the-kept-image.md, from the retired flash.sh and devlab's flash.rs: U-Boot to boot, the image to userdata, nothing else. Not run on the phone in this form.
+
+About
+: surya-stock-image-second-copy
+
+
+<a id="surya-kernel-topics-equal"></a>
+### surya-kernel-topics-equal
+
+Date
+: 2026-12-23
+
+Brief
+: Surya's running kernel is four topics on sm7150-mainline's tree; assembled, its tree equals 29d92793b
+
+Question
+: Which topics make surya's running kernel, and do they give the same source?
+
+Found
+: Four topics on fd78d17954a8 (the tip of sm7150-mainline's v7.2 branch when it was cut) take the place of the nine commits in a line up to 29d92793b: topic/surya-wcd9375-sound f80af642f (cadeb5a68, 7089300651, 12102e524, 413fc07dd, c93385cd9), topic/sm7150-lpass-lpi-swr-data f229a360f (35f292752), topic/tas2562-i2s-slot-and-volume 4f34c5fab (c2815377c, 2e6c6521d), topic/surya-voice-calls 8a91c800a (29d92793b, by pulpoff, on the first topic because it extends its device tree).
+rhizoid 0.4.0 assemble running --reproduces 29d92793b: reproduces=equal, tag int/surya/running/fd78d17954a8/1, commit f36afe6d2; both trees are af3dc60f6. Every commit has the same stable patch-id, author, author date and message as the one it stands for. None of the nine carries a Signed-off-by, so there was none to keep; one is needed before any goes upstream.
+The topics are pushed to linux-phone-oco/linux. The old branches (feat/, dt/, fix/, test/surya-*) are left.
+Not built yet at this record.
+
+About
+: surya-kernel-split-into-topics
+
+
+<a id="surya-debian-pieces-fit"></a>
+### surya-debian-pieces-fit
+
+Date
+: 2026-12-23
+
+Brief
+: Surya's firmware and sensor daemon are Debian packages; they and our files install and verify in an arm64 trixie root; the plan's 180 degree rule must not be carried
+
+Question
+: Do surya's packages and files fit Debian trixie on arm64, and what did the plan miss?
+
+Found
+: Built and checked on the lab machine, no phone (surya-lab debian/ and rootfs/).
+Packages, each built twice with the same bytes: firmware-xiaomi-surya 2026.05.17+git971dfbf-1 (sha256 10de51b8...7057, never published) and hexagonrpcd-sns 0.5.0+24.g40e5041-1 (69b1770a...4fee), kept in ~/.local/share/devlab/xiaomi-surya/packages/.
+debian/check.sh, from a fresh root of the official trixie arm64 image: both install beside Debian's packages; testing brings exactly tqftpserv 1.3-1, iio-sensor-proxy 3.9-1 and libssc2 0.4.4-2.1, no dependency of theirs from there; systemd-analyze verify is silent on our three units, q6voiced with our setting, and Debian's modem, sensor and network units; the udev rules verify; the writable sensor copy is made, owned by fastrpc, and a second start leaves what the DSP wrote; the daemon runs under emulation as far as its options. It ran in an unprivileged user namespace: nothing was registered on the lab machine.
+What the plan (docs research surya-on-debian) had otherwise, read from the kept image 20261030-1151:
+1. There is no 180 degree udev rule in the image. The turn is in the firmware's sensor registry, set by the firmware repository's newest commit 971dfbf ('Set mount matrix'); the image's surya files equal that commit byte for byte. Taking 971dfbf AND a rule would turn it twice. So: 971dfbf, no rule.
+2. A rule the plan did not list is needed: iio-sensor-proxy 3.9 asks a sensor hub only for light and compass; the image switches accelerometer and proximity on by a rule of postmarketos-base-ui. Ours: 90-surya-sensors.rules.
+3. wireless-regdb belongs in the root's packages: the image has it, no Debian package named so far brings it.
+4. qcom-phone-utils: q6voiced's device is set by a drop-in. qbootctl.service is enabled by Debian and must be switched off by the part. zz-qcom-bootimg writes the boot partition on a kernel install only if the command line holds mobile.model=: surya's must never.
+Not known yet: that any of it works on the phone; whether Debian's ath10k firmware-5.bin (fef6539e..., another file than the image's 0bf0888b...) works with surya's board file.
+
+About
+: surya-debian-packages-and-files

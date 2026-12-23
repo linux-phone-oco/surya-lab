@@ -11,22 +11,22 @@ Status
 : works
 
 Evidence
-: 20261117-185149
+: 20261119-174310
 
 Notes
 : Stereo, both speakers, verified by ear on 2026-11-09 through PipeWire (left-only tone from the top speaker, right-only from the bottom). Needs two fixes not yet upstream: the tas2562 amplifier driver set 32-bit I2S slots on a link clocked for 16-bit, so the right channel fell outside the frame (kernel patch on linux-phone-oco/linux branch fix/tas2562-i2s-slot-length); and the packaged UCM profile is mono with no amplifier channel setup (stereo profile in surya-lab ucm/). Also needs the ADSP sensors service off (adsp-sensor-crash-loop). Both fixes are installed on the test phone, over package files a system update would replace. Measured 2026-11-11 with a microphone placed at the bottom: the right channel is the bottom speaker (7 dB louder there).
 
 Updated
-: 2026-11-11
+: 2026-11-19
 
 Judged
 : works
 
 Measured
-: adsp-running pass (present) 20261117-185149, amp-channels pass (present) 20261117-185149, amp-volume-0x4c pass (present) 20261117-185149, amp-volume-0x4d pass (present) 20261117-185149, default-output pass (present) 20261117-185149, sound-card pass (present) 20261117-185149, speaker-stereo pass (present) 20261117-185149
+: adsp-running pass 20261119-174310, amp-channels pass 20261119-174310, amp-volume-0x4c pass 20261119-174310, amp-volume-0x4d pass 20261119-174310, default-output pass 20261119-174310, sound-card pass 20261119-174310, speaker-stereo pass 20261119-174310
 
 Measured run
-: 20261117-185149
+: 20261119-174310
 
 
 ### Row 2
@@ -38,22 +38,22 @@ Status
 : unknown
 
 Evidence
-: 20261117-185149
+: 20261119-174310
 
 Notes
 : The headset jack's detector is present. Sound through it needs a person and a pair of headphones: a witnessed test, not done yet.
 
 Updated
-: 2026-11-11
+: 2026-11-19
 
 Judged
 : unknown
 
 Measured
-: jack-detector pass (present) 20261117-185149
+: jack-detector pass 20261119-174310
 
 Measured run
-: 20261117-185149
+: 20261119-174310
 
 
 ### Row 3
@@ -65,22 +65,22 @@ Status
 : works
 
 Evidence
-: 20261117-185149
+: 20261119-174310
 
 Notes
 : Both microphones work on mainline (2026-11-17): the bottom one on WCD9375 ADC1, the top one on ADC2 at INP3, through the TX SoundWire bus and the DSP's TX_CODEC_DMA_TX_3, with the UCM profile's Mic and TopMic. The phone proves it after every boot: a soft 1 kHz beep through its speaker (-6 dBFS at 20%, which the author heard and approved) is found by each microphone through the sound server, 40-60 dB above the noise. Runs on the kept kernel linux-phone-oco/linux test/surya-mic (four WCD9375 fixes, PRs 3-6, queued for sm7150-mainline). The headset microphone is not yet tried.
 
 Updated
-: 2026-11-17
+: 2026-11-19
 
 Judged
 : works
 
 Measured
-: mic-hears-speaker pass (works) 20261117-185149, mic-records pass (present) 20261117-185149, mic-top-hears-speaker pass (works) 20261117-185149
+: mic-hears-speaker pass 20261119-174310, mic-records pass 20261119-174310, mic-top-hears-speaker pass 20261119-174310
 
 Measured run
-: 20261117-185149
+: 20261119-174310
 
 
 ### Row 4
@@ -92,22 +92,22 @@ Status
 : works
 
 Evidence
-: 20261117-185149
+: 20261119-174310
 
 Notes
 : The earpiece is the top speaker: the TAS2564 at 0x4d (left of the stereo pair), not the WCD9375's EAR amplifier, which is silent (the author listened, 2026-11-17). The UCM profile's Earpiece device plays through it alone at -18 dB, both channels mixed. The phone proves it after every boot: earpiece-heard - a soft tone through the Earpiece found by the top microphone, 50 dB above the noise.
 
 Updated
-: 2026-11-17
+: 2026-11-19
 
 Judged
 : works
 
 Measured
-: earpiece-heard pass (works) 20261117-185149
+: earpiece-heard pass 20261119-174310
 
 Measured run
-: 20261117-185149
+: 20261119-174310
 
 
 ### Row 5
@@ -119,22 +119,22 @@ Status
 : broken
 
 Evidence
-: 20261117-185149
+: 20261119-174310
 
 Notes
-: The camera pipeline and its three control buses work; the phone's description lists no image sensor, which alone is why the cameras are dark. The vendor's kernel gives the wiring of seven sensor slots and names no model. Next: power a slot and ask the chip what it is (surya-lab, research/cameras.md).
+: The camera pipeline and its three control buses work; the phone's description lists no image sensor, which alone is why the cameras are dark. The vendor's kernel gives the wiring of seven sensor slots and names no model. Next: power a slot and ask the chip what it is (surya-lab, research/cameras.md). Added 2026-12-22: others report all five cameras streaming on this phone, with new sensor drivers and one clock for every CSIPHY (pulpoff/linux-surya; docs research surya-beside-walleye); not measured here.
 
 Updated
-: 2026-11-11
+: 2026-11-19
 
 Judged
 : broken
 
 Measured
-: image-sensor fail (present) 20261117-185149
+: image-sensor fail 20261119-174310
 
 Measured run
-: 20261117-185149
+: 20261119-174310
 
 
 ### Row 6
@@ -146,22 +146,22 @@ Status
 : broken
 
 Evidence
-: 20261117-185149
+: 20261119-174310
 
 Notes
-: The camera pipeline and its three control buses work; the phone's description lists no image sensor, which alone is why the cameras are dark. The vendor's kernel gives the wiring of seven sensor slots and names no model. Next: power a slot and ask the chip what it is (surya-lab, research/cameras.md).
+: The camera pipeline and its three control buses work; the phone's description lists no image sensor, which alone is why the cameras are dark. The vendor's kernel gives the wiring of seven sensor slots and names no model. Next: power a slot and ask the chip what it is (surya-lab, research/cameras.md). Added 2026-12-22: others report all five cameras streaming on this phone, with new sensor drivers and one clock for every CSIPHY (pulpoff/linux-surya; docs research surya-beside-walleye); not measured here.
 
 Updated
-: 2026-11-11
+: 2026-11-19
 
 Judged
 : broken
 
 Measured
-: image-sensor fail (present) 20261117-185149
+: image-sensor fail 20261119-174310
 
 Measured run
-: 20261117-185149
+: 20261119-174310
 
 
 ### Row 7
@@ -173,22 +173,22 @@ Status
 : works
 
 Evidence
-: 20261117-185149
+: 20261119-174310
 
 Notes
 : Video-mode panel fixes and panel regulator/variant support landed (6.7.4, 6.13.2).
 
 Updated
-: 2026-11-04
+: 2026-11-19
 
 Judged
 : works
 
 Measured
-: backlight pass (present) 20261117-185149, panel-connected pass (present) 20261117-185149
+: backlight pass 20261119-174310, panel-connected pass 20261119-174310
 
 Measured run
-: 20261117-185149
+: 20261119-174310
 
 
 ### Row 8
@@ -200,22 +200,22 @@ Status
 : works
 
 Evidence
-: 20261117-185149
+: 20261119-174310
 
 Notes
 : nt36xxx touchscreen driver rewrite for xiaomi-surya landed (6.7.4).
 
 Updated
-: 2026-11-04
+: 2026-11-19
 
 Judged
 : works
 
 Measured
-: touch-device pass (present) 20261117-185149
+: touch-device pass 20261119-174310
 
 Measured run
-: 20261117-185149
+: 20261119-174310
 
 
 ### Row 9
@@ -224,25 +224,25 @@ Component
 : haptics
 
 Status
-: works
+: partial
 
 Evidence
-: 20261117-185149
+: 20261119-174310
 
 Notes
-: awinic,aw8624 haptics driver added (6.2.0).
+: The driver is bound and its input device present (run 20261119-174310); nobody has recorded feeling it. pulpoff/linux-surya reports that the driver runs but never moves the motor on this chip without a fix (read 2026-12-22, not measured here). Was 'works' on the word of the package's changelog.
 
 Updated
-: 2026-11-04
+: 2026-11-19
 
 Judged
-: works
+: partial
 
 Measured
-: vibrator pass (present) 20261117-185149
+: vibrator pass 20261119-174310
 
 Measured run
-: 20261117-185149
+: 20261119-174310
 
 
 ### Row 10
@@ -335,22 +335,22 @@ Status
 : works
 
 Evidence
-: 20261117-185149
+: 20261119-174310
 
 Notes
 : Joins a network, holds an address, and its gateway answers - checked after every start. Speed and the 5 GHz band are not measured.
 
 Updated
-: 2026-11-11
+: 2026-11-19
 
 Judged
 : works
 
 Measured
-: wifi-connected pass (works) 20261117-185149, wifi-interface pass (present) 20261117-185149, wifi-reaches-gateway pass (works) 20261117-185149
+: wifi-connected pass 20261119-174310, wifi-interface pass 20261119-174310, wifi-reaches-gateway pass 20261119-174310
 
 Measured run
-: 20261117-185149
+: 20261119-174310
 
 
 ### Row 14
@@ -362,22 +362,22 @@ Status
 : partial
 
 Evidence
-: 20261117-185149
+: 20261119-174310
 
 Notes
 : The adapter is powered and hears nearby devices (five on 2026-11-11) - checked after every start. Pairing, and sound over Bluetooth, have not been tried.
 
 Updated
-: 2026-11-11
+: 2026-11-19
 
 Judged
 : partial
 
 Measured
-: bt-controller pass (present) 20261117-185149, bt-powered pass (present) 20261117-185149
+: bt-controller pass 20261119-174310, bt-hci0-up pass 20261119-174310, bt-no-controller-crash pass 20261119-174310, bt-no-irq-storm pass 20261119-174310, bt-powered pass 20261119-174310, bt-rfkill-not-stuck pass 20261119-174310, bt-serial-wakeup-on pass 20261119-174310
 
 Measured run
-: 20261117-185149
+: 20261119-174310
 
 
 ### Row 15
@@ -386,25 +386,25 @@ Component
 : nfc
 
 Status
-: unknown
+: partial
 
 Evidence
-: 20261117-185149
+: 20261119-174310
 
 Notes
-: The controller is seen by the kernel. No tool on the phone reads a tag yet.
+: The controller is present as nfc0 (run 20261119-174310). No tag has been read.
 
 Updated
-: 2026-11-11
+: 2026-11-19
 
 Judged
-: unknown
+: partial
 
 Measured
-: nfc-device pass (present) 20261117-185149
+: nfc-device pass 20261119-174310
 
 Measured run
-: 20261117-185149
+: 20261119-174310
 
 
 ### Row 16
@@ -416,22 +416,22 @@ Status
 : broken
 
 Evidence
-: 20261117-185149
+: 20261119-174310
 
 Notes
 : No fingerprint reader is exposed by the kernel.
 
 Updated
-: 2026-11-11
+: 2026-11-19
 
 Judged
 : broken
 
 Measured
-: reader-exposed fail (present) 20261117-185149
+: reader-exposed fail 20261119-174310
 
 Measured run
-: 20261117-185149
+: 20261119-174310
 
 
 ### Row 17
@@ -440,25 +440,25 @@ Component
 : sensors
 
 Status
-: broken
+: works
 
 Evidence
-: 20261117-185149
+: 20261119-174310
 
 Notes
-: No motion, light or proximity sensor is exposed to the system. The sensor hub's service is masked on purpose: with it running, the audio processor crashed at every suspend.
+: Motion, ambient light and proximity answer through iio-sensor-proxy (run 20261119-174310: Accelerometer, AmbientLight, Proximity; proximity reads near 0). Not proven: a hand at the ear (sensors-proximity-cover-witnessed), and sleep with the sensor helper running (resume-stall-stop-clients).
 
 Updated
-: 2026-11-11
+: 2026-11-19
 
 Judged
-: broken
+: works
 
 Measured
-: motion-and-light fail (present) 20261117-185149, proximity-reads fail (present) 20261117-185149
+: motion-and-light pass 20261119-174310, proximity-reads pass 20261119-174310
 
 Measured run
-: 20261117-185149
+: 20261119-174310
 
 
 ### Row 18
@@ -467,25 +467,25 @@ Component
 : usb-otg
 
 Status
-: works
+: partial
 
 Evidence
-: 20261117-185149
+: 20261119-174310
 
 Notes
-: OTG support added (6.13.2).
+: The USB role switch is there (run 20261119-174310). No device plugged into the phone has been recorded as working; the package's changelog says OTG support was added (6.13.2).
 
 Updated
-: 2026-11-04
+: 2026-11-19
 
 Judged
-: works
+: partial
 
 Measured
-: usb-awake pass (works) 20261117-185149, usb-role pass (present) 20261117-185149
+: usb-awake pass 20261119-174310, usb-role pass 20261119-174310
 
 Measured run
-: 20261117-185149
+: 20261119-174310
 
 
 ### Row 19
@@ -531,3 +531,114 @@ Measured
 
 Measured run
 : 20261117-185149
+
+
+### Row 21
+
+Component
+: battery
+
+Status
+: works
+
+Evidence
+: 20261119-174310
+
+Notes
+: The gauge gives a capacity and the charger's online flag is read. Charging status reads Unknown at 100 %. Charging while off: off-state-charging.
+
+Updated
+: 2026-11-19
+
+Judged
+: works
+
+Measured
+: battery-gauge pass 20261119-174310, charger-online pass 20261119-174310
+
+Measured run
+: 20261119-174310
+
+
+### Row 22
+
+Component
+: buttons
+
+Status
+: partial
+
+Evidence
+: 20261119-174310
+
+Notes
+: The power, volume-down and gpio key devices are there; the check presses nothing. The volume-down key chatters (surya-key-chatter-resin in docs).
+
+Updated
+: 2026-11-19
+
+Judged
+: partial
+
+Measured
+: buttons-report pass 20261119-174310
+
+Measured run
+: 20261119-174310
+
+
+### Row 23
+
+Component
+: kernel
+
+Status
+: works
+
+Evidence
+: 20261119-174310
+
+Notes
+: 7.1.0-sm7150-calls+ (29d92793b, nine commits on the sm7150-mainline v7.2 line) boots and runs the suite. A test kernel once hung with no trace (surya-unreachable-after-calls4-try), and one reboot out of it froze.
+
+Updated
+: 2026-11-19
+
+Judged
+: works
+
+Measured
+: no-oops pass 20261119-174310, boot-warnings pass 20261119-174310
+
+Measured run
+: 20261119-174310
+
+
+### Row 24
+
+Component
+: gnss
+
+Status
+: unknown
+
+Notes
+: not known yet: no test exists here (gps-measurable). Others report a fix on this phone once the modem's position engine is unlocked by qmicli after each boot, with no kernel work (pulpoff/linux-surya, woodyst/surya-pmos; read 2026-12-22, not measured here).
+
+Updated
+: 2026-12-22
+
+
+### Row 25
+
+Component
+: gpu
+
+Status
+: unknown
+
+Notes
+: not known yet: no test of ours renders on the GPU (docs step gpu-renders). Phosh, which needs it, has run here (phosh-usb).
+
+Updated
+: 2026-12-22

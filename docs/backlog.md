@@ -121,10 +121,10 @@ Proof
 ### Telegram client at provisioning: uncomment telegram-desktop in provision/packages.txt
 
 Status
-: open
+: dropped
 
 Note
-: Alpine v3.24 telegram-desktop 6.8.5-r0 needs libada.so.3, gone with ada 4.0; edge 7.4.4-r0 is rebuilt. Check with: echo apk add --simulate telegram-desktop | devlab phone root. When it passes, uncomment the line and apk add it on the phone.
+: Dropped 2026-12-22 on the author's word (docs turn 2026-12-22-234219: a clean replacement, 'ditch the rest like sxmo, pmos and so on'; decision 2026-12-22-surya-debian-first-a-clean-replacement). Alpine's package, for a shell. Before: Alpine v3.24 telegram-desktop 6.8.5-r0 needs libada.so.3, gone with ada 4.0; edge 7.4.4-r0 is rebuilt. Check with: echo apk add --simulate telegram-desktop | devlab phone root. When it passes, uncomment the line and apk add it on the phone.
 
 Waits
 : Alpine v3.24 rebuilding telegram-desktop against ada 4 (libada.so.4)
@@ -2064,10 +2064,10 @@ Rank
 ### The test layer becomes surya's default boot (attended)
 
 Status
-: open
+: dropped
 
 Note
-: From orchestration, second of three: once surya-test-layer-entry is proven, make the multi-user.target entry the DEFAULT boot for the lab phone (the sxmo session then only on request), recorded in device.toml. It changes what the phone shows at power-on: attended window with the eOS-recovery power-off as the way back; plain-words ask through the coordinator first (witness=person).
+: Dropped 2026-12-22 on the author's word (docs turn 2026-12-22-234219: a clean replacement, 'ditch the rest like sxmo, pmos and so on'; decision 2026-12-22-surya-debian-first-a-clean-replacement). The bare system is the only one: surya-bare-root-default. Before: From orchestration, second of three: once surya-test-layer-entry is proven, make the multi-user.target entry the DEFAULT boot for the lab phone (the sxmo session then only on request), recorded in device.toml. It changes what the phone shows at power-on: attended window with the eOS-recovery power-off as the way back; plain-words ask through the coordinator first (witness=person).
 
 Waits
 : surya-test-layer-entry proven; the author's go (it changes what the phone boots by default)
@@ -2805,10 +2805,10 @@ Needs
 ### Under Phosh the PC loses the phone over USB
 
 Status
-: open
+: dropped
 
 Note
-: After switching to Phosh (2026-11-09) the PC showed no USB device for the phone, so no SSH over USB; the user saw the same before, in an earlier Phosh try. Unclear yet: Phosh changing the USB gadget, or the cable (EarPods were being plugged in that evening). To check: lsusb on the PC and the gadget state on the phone (via wifi or the console) while in Phosh.
+: Dropped 2026-12-22 on the author's word (docs turn 2026-12-22-234219: a clean replacement, 'ditch the rest like sxmo, pmos and so on'; decision 2026-12-22-surya-debian-first-a-clean-replacement). No shell is planned. Before: After switching to Phosh (2026-11-09) the PC showed no USB device for the phone, so no SSH over USB; the user saw the same before, in an earlier Phosh try. Unclear yet: Phosh changing the USB gadget, or the cable (EarPods were being plugged in that evening). To check: lsusb on the PC and the gadget state on the phone (via wifi or the console) while in Phosh.
 
 Opened
 : 2026-11-09
@@ -2821,10 +2821,10 @@ Needs
 ### Try every mobile shell with working sound
 
 Status
-: open
+: dropped
 
 Note
-: Switched in place with surya-lab ui/switch.sh (postmarketOS UI packages, tinydm for all; no reflash, the sound fixes stay). Phosh: runs, stereo verified by ear 2026-11-09. Next: Plasma Mobile, GNOME Mobile; Sxmo was the starting shell. Settled 2026-11-11: parked until the shells are cut and sound is complete.
+: Dropped 2026-12-22 on the author's word (docs turn 2026-12-22-234219: a clean replacement, 'ditch the rest like sxmo, pmos and so on'; decision 2026-12-22-surya-debian-first-a-clean-replacement). No shell is planned. Before: Switched in place with surya-lab ui/switch.sh (postmarketOS UI packages, tinydm for all; no reflash, the sound fixes stay). Phosh: runs, stereo verified by ear 2026-11-09. Next: Plasma Mobile, GNOME Mobile; Sxmo was the starting shell. Settled 2026-11-11: parked until the shells are cut and sound is complete.
 
 Opened
 : 2026-11-09
@@ -2837,10 +2837,10 @@ Needs
 ### A shell-free base for hardware tests
 
 Status
-: open
+: dropped
 
 Note
-: Proposed by the author after a day of faults that a shell's policy turned into loops: test the base - sound, modem, suspend, storage - on a console-only system, with no desktop or shell deciding when things happen, as the reference; then test each shell as a layer on top, so a failure points at one or the other. The lab's checks already run without a display; the image and the conveyor are to follow. 
+: Dropped 2026-12-22 on the author's word (docs turn 2026-12-22-234219: a clean replacement, 'ditch the rest like sxmo, pmos and so on'; decision 2026-12-22-surya-debian-first-a-clean-replacement). What it asked for is now the whole system: surya-bare-root-first-boot. Before: Proposed by the author after a day of faults that a shell's policy turned into loops: test the base - sound, modem, suspend, storage - on a console-only system, with no desktop or shell deciding when things happen, as the reference; then test each shell as a layer on top, so a failure points at one or the other. The lab's checks already run without a display; the image and the conveyor are to follow. 
 
 2026-11-17: the phone's health suite is layered - base checks first (hardware and system, no shell in the way), then the shell's - and each report line says its layer; on surya the base passes whole (29 of 29 outside the known gaps) under Sxmo. The console-only image is still to come.
 
@@ -3491,10 +3491,10 @@ Witness
 ### A second boot entry of the same Nura v26.06 image at multi-user.target (the hardware-test layer), through lpoco's test-kernel route with its fallback
 
 Status
-: open
+: dropped
 
 Note
-: 2026-11-19 keeper: lpoco lab kernel install refuses a second entry of the running kernel's release (modules would replace); needs lab-tools change (entry-only install with --cmdline) or a differently-versioned build; coordinator decides
+: Dropped 2026-12-22 on the author's word (docs turn 2026-12-22-234219: a clean replacement, 'ditch the rest like sxmo, pmos and so on'; decision 2026-12-22-surya-debian-first-a-clean-replacement). There is no second entry of the Nura image any more. Before: 2026-11-19 keeper: lpoco lab kernel install refuses a second entry of the running kernel's release (modules would replace); needs lab-tools change (entry-only install with --cmdline) or a differently-versioned build; coordinator decides
 
 2026-11-19: the wait is gone - 'kernel try --cmdline' landed in lab-tools #272 (lpoco family 0.32.1, on the host). The lane is paused by the author; next in the phone queue after the attended run.
 
@@ -3610,16 +3610,13 @@ Rank
 
 
 <a id="surya-kernel-split-into-topics"></a>
-### Split the running kernel 29d92793b (9 linear commits on v7.2) into about five topic/ branches, and prove it with rhizoid assemble --reproduces 29d92793b
+### The running kernel 29d92793b split into topic branches on its own base, proven by rhizoid assemble --reproduces 29d92793b
 
 Status
-: open
+: in-progress
 
 Note
-: From the Steward 2026-11-23 (docs MAP.md rule: topic/ITEM on a stated mainline tag, int/surya/LIST built from kernel/topics.toml). The running kernel 29d92793b is 9 linear commits on v7.2: split into about five topic/ branches (e.g. the PMIC watchdog series on grenudi/linux topic/pmic-wdt-wake-in-suspend is one), keep each carried patch's WORKAROUND(item) marker and --local-ref, and list them in surya-lab kernel/topics.toml. rhizoid assemble ... --reproduces 29d92793b says when the split is exact. The pin in device.toml [layer.kernel] stays on the commit until then (never moved under a running phone); config sha256 and the release string must match too.
-
-Waits
-: the author's resume of the surya lane; the rhizoid assemble --reproduces tool
+: The split is exact: kernel/topics.toml, list running, reproduces 29d92793b (research surya-kernel-topics-equal). Left: Image.gz and the device trees built from the tag int/surya/running/fd78d17954a8/1 with kernel/surya.config, in a window agreed with walleye's lane; then device.toml's pin moves from the commit to the tag. Packing is surya-bare-root-packed.
 
 About
 : deep-sleep
@@ -3648,3 +3645,314 @@ About
 
 Opened
 : 2026-11-23
+
+
+<a id="surya-stock-image-second-copy"></a>
+### A second, checked copy of the way back (the kept image and both U-Boot images), and the reflash written down
+
+Status
+: in-progress
+
+Note
+: Copied and checked on the lab machine (research surya-way-back-copied), the reflash written (procedures/way-back-to-the-kept-image.md). Left: the same files on another disk, compared by the SHA256SUMS beside them. The lab machine has one disk, so this copy does not outlive it.
+
+Waits
+: a disk or USB stick of the author's, 3 GB free, plugged into the lab machine
+
+Opened
+: 2026-12-22
+
+Needs
+: build
+
+
+<a id="surya-device-toml-as-walleye"></a>
+### device.toml cleaned: the old system's files, overlay and masks out; the kept images named with their hashes
+
+Status
+: done
+
+Note
+: Done 2026-12-23. Out of device.toml: the four sxmo user_config files, the Sxmo profile, the tas2562 module overlay, the Alpine edge list, both masks, firefox. In: arch, [images] with the kept image and both U-Boot images by sha256 (build/images links to ~/.local/share/devlab/xiaomi-surya/way-back). Read by lpoco-lab 0.61.6. Left on purpose: the overlays and enables of our own files, until surya-debian-packages-and-files gives each its package; [boot], [install], [[composition]] are surya-osfact-parts'. The way back to the old system uses the image as downloaded, so it needs nothing that left.
+
+Opened
+: 2026-12-22
+
+Needs
+: build
+
+
+<a id="surya-osfact-parts"></a>
+### Surya declared in osfact's new shape: its parts for Debian, its boot image, its first composition
+
+Status
+: open
+
+Note
+: The declaring half of step 7 of docs' research surya-on-debian; its table 'What surya asks of osfact' is the case the new shape is tested against. First core, lab/usb-access, lab/health: enough for the first boot; then firmware, sound, modem (the shared qcom/modem-userland), calls, sensors, one part each, carrying what surya-debian-packages-and-files made. Kept off: qbootctl and the zz-qcom-bootimg hook that qcom-phone-utils brings.
+
+Waits
+: osfact's new shape (docs' item our-tools-refactor-to-the-canon)
+
+Blocked by
+: surya-device-toml-as-walleye,surya-debian-packages-and-files
+
+Opened
+: 2026-12-22
+
+Needs
+: build
+
+
+<a id="surya-bare-root-packed"></a>
+### Boot image and bare Debian root packed twice, equal, the root started in a virtual machine
+
+Status
+: open
+
+Note
+: Step 7 of docs' research surya-on-debian (2026-12-22). core, usb access and health only, no shell. Needs lab-tools' osfact-debian-root-starts-in-a-virtual-machine (docs' backlog); no new boot format is needed. Look whether the small image's ramdisk needs the USB gadget modules (CONFIG_USB_CONFIGFS). The virtual machine shows systemd, the units, the keys, login and the report; not the phone's kernel or firmware. Making the images uses nothing of the writing side.
+
+Waits
+: osfact's new shape (docs' item our-tools-refactor-to-the-canon)
+
+Blocked by
+: surya-osfact-parts,surya-kernel-split-into-topics
+
+Opened
+: 2026-12-22
+
+Needs
+: build
+
+Proof
+: osfact verify on the packed image
+
+
+<a id="surya-bare-root-first-boot"></a>
+### First attended boot of surya's bare Debian root, from memory: first the small image alone, then the root
+
+Status
+: open
+
+Note
+: Step 9 of docs' research surya-on-debian (2026-12-22). Nothing is written. First fastboot boot of the small image: it answers on USB and shows that surya starts Linux straight from its bootloader (never tried on ours; others report memory starts on this model). Then the Debian root is pushed and entered, and the suite reports. Way back: the power key, then whatever is on the storage; if that is damaged, the reflash of step 1. If the bootloader refuses, say so and take docs' osfact-writes-a-phone-without-slots and the wipe first; osfact-efi-disk-image only if Linux does not start from the boot partition either. The person stays: in November one reboot froze and one trial boot hung.
+
+Waits
+: osfact's new shape (docs' item our-tools-refactor-to-the-canon), and the author at hand with surya on USB
+
+Blocked by
+: surya-bare-root-packed,surya-stock-image-second-copy,surya-read-off-before-the-wipe
+
+Opened
+: 2026-12-22
+
+Needs
+: phone
+
+Proof
+: linux-runs
+
+Witness
+: person
+
+
+<a id="surya-bare-root-to-baseline"></a>
+### Parts added to the bare root one at a time until it passes what run 20261119-174310 passed
+
+Status
+: open
+
+Note
+: Step 10 of docs' research surya-on-debian (2026-12-22). Still from memory, so a bad try costs a restart, not a reflash. One unproven part per image (docs decision 2026-12-01-bringup-on-the-composed-base): firmware with Wi-Fi and Bluetooth, sound, sensors, modem without a SIM. Each proven part goes into [[composition]] with its run. The kernel is the one run 20261119-174310 had, so what fails is the new system: say which service was missing. The speaker, earpiece, microphone and echo checks need lab-tools' health-sound-checks-without-a-graphical-session, or they are skipped.
+
+Waits
+: osfact's new shape (docs' item our-tools-refactor-to-the-canon), and the author at hand with surya on USB
+
+Blocked by
+: surya-bare-root-first-boot
+
+Opened
+: 2026-12-22
+
+Needs
+: phone
+
+
+<a id="surya-sim-back-measured"></a>
+### SIM back in: calls, SMS and data measured on the bare root
+
+Status
+: open
+
+Note
+: Step 13 of docs' research surya-on-debian (2026-12-22), on the installed system. Last passes 2026-11-17 (runs 20261117-094741 and 20261117-124832). The SIM has been out since. SMS and calls cost money: once a day at most.
+
+Waits
+: surya's lane is resumed by the author (paused, 2026-12-22)
+
+Blocked by
+: surya-bare-root-default
+
+Opened
+: 2026-12-22
+
+Needs
+: phone
+
+Proof
+: call-echo, sms-loopback, mobile-data
+
+Witness
+: person
+
+
+<a id="surya-bare-root-default"></a>
+### The wipe: Debian written to surya as its only system, the old one gone
+
+Status
+: open
+
+Note
+: Step 12 of docs' research surya-on-debian (2026-12-22). The author turned down a system beside the old one (docs turn 2026-12-22-234219). userdata holds the Debian root, boot the Android boot image. Before it: every line of surya-read-off-before-the-wipe done and the copy of the way back checked. His go, with the image's sha256. After it: ui/, provision/ and the old system's lines in README and AGENTS leave this repository; off-state-charging is measured again on the new boot chain.
+
+Waits
+: a tool that writes a finished image to a named place on a device (docs' osfact-writes-a-phone-without-slots; its home is the redesign's to say), and the author's go
+
+Blocked by
+: surya-bare-root-to-baseline,surya-read-off-before-the-wipe
+
+Opened
+: 2026-12-22
+
+Needs
+: phone
+
+Witness
+: person
+
+
+<a id="surya-kernel-supported-line"></a>
+### Surya's kernel on a supported line
+
+Status
+: open
+
+Note
+: Step 14 of docs' research surya-on-debian (2026-12-22). 7.1 has ended, and so has 7.2; neither 7.3 nor 7.4 has an sm7150 branch. The first boot and the baseline keep the same sources, because the comparison is with run 20261119-174310. Then: sm7150-mainline's newest branch if it is on a supported release, else 6.18, the long-term line (6.18.70 on 2026-12-20; sm7150-mainline has v6.18 and Mobian builds 6.18.51 for this chip), with our topics and the call driver brought back to it. The PMIC watchdog series (surya-kernel-pmic-wdt) is proven with it. Bringing the topics over to the new line needs neither osfact nor the phone and may go once the split is proven; the proof on the phone comes after surya-bare-root-default.
+
+Waits
+: its proof only: surya on Debian
+
+Blocked by
+: surya-kernel-split-into-topics
+
+Opened
+: 2026-12-22
+
+Needs
+: build
+
+
+<a id="surya-gps-first-fix"></a>
+### GPS: one attended try under open sky
+
+Status
+: open
+
+Note
+: Others report a fix with no kernel work: qmicli -d qrtr://0 -p --loc-set-engine-lock=none once a boot, then ModemManager (pulpoff/linux-surya; woodyst/surya-pmos keeps it in the modem's memory). Not measured here. Prefer the once-a-boot way: it changes nothing lasting. Whether it needs a SIM is not known yet. Can run on the present system, before the bare root.
+
+Waits
+: surya's lane is resumed by the author (paused, 2026-12-22)
+
+Blocked by
+: gps-measurable
+
+Opened
+: 2026-12-22
+
+Needs
+: phone
+
+Witness
+: person
+
+
+<a id="surya-cameras-from-public-work"></a>
+### The public camera work on surya read file by file: authors, licences, what to carry first
+
+Status
+: open
+
+Note
+: pulpoff/linux-surya reports all five sensors streaming (IMX682, S5K3T2, Hi-1337, Hi-259, OV02B1B), woodyst/surya-pmos the main and front ones; the CSIPHY clock is sm7150-mainline PR 71. Neither repository states a licence GitHub recognises: read each file's header and history before anything is carried. Ends in a list of topics, main and front camera first, and a health check that takes a frame. Replaces most of the guessing in camera-identify-slots: the models are named.
+
+Waits
+: surya's lane is resumed by the author (paused, 2026-12-22)
+
+Opened
+: 2026-12-22
+
+Needs
+: research
+
+
+<a id="surya-shutdown-hang-pr66"></a>
+### Does sm7150-mainline PR 66 end surya's frozen reboot?
+
+Status
+: open
+
+Note
+: PR 66 (aggre2_noc) fixes a hang at shutdown on this chip. That ours is the same hang is a guess. Try with surya-reboot-watchdog-bound's twenty reboots, with and without the patch.
+
+Waits
+: surya's lane is resumed by the author (paused, 2026-12-22)
+
+Opened
+: 2026-12-22
+
+Needs
+: phone
+
+
+<a id="surya-read-off-before-the-wipe"></a>
+### Everything only the phone holds is read off it; and one start from memory of the U-Boot image it already uses
+
+Status
+: open
+
+Note
+: Step 8 of docs' research surya-on-debian (2026-12-22), which lists them: own-number, saved connections, host keys, the sensor hub's written registry, health reports, journal and pstore, the package and unit lists, the EFI partition's test kernels by hash, the panel's name, the radio addresses; and the partitions persist, modemst1, modemst2, fsg, fsc, dtbo, vbmeta, boot, recovery. Reading only. It goes to the lab machine, mode 600, never into a repository: several of these name the phone or its owner. Also read here: whether the recovery partition still holds the e/OS recovery (off-state-charging used it), and the boot partition's size. THEN, in the same visit: when the boot partition's hash equals the kept U-Boot image's, start that same file from memory (fastboot boot). It adds nothing unknown and writes nothing, and answers whether this phone starts images from memory: the road of every later step. Free of osfact.
+
+Waits
+: the author at hand and surya on USB
+
+Blocked by
+: surya-stock-image-second-copy
+
+Opened
+: 2026-12-22
+
+Needs
+: phone
+
+Witness
+: person
+
+
+<a id="surya-debian-packages-and-files"></a>
+### What surya's parts will carry, as Debian packages and plain files
+
+Status
+: done
+
+Note
+: Done 2026-12-23 (research surya-debian-pieces-fit): debian/ builds the two packages, rootfs/ holds our files by part, debian/check.sh proves both in an arm64 trixie root. Not run on the phone. For surya-osfact-parts: rootfs/README.md says each part's units and packages, what must stay off (qbootctl, zz-qcom-bootimg), and wireless-regdb joins the packages.
+
+Opened
+: 2026-12-22
+
+Needs
+: build
