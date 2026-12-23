@@ -2227,3 +2227,22 @@ About
 
 Supersedes
 : surya-way-back-copied
+
+
+<a id="surya-unpack-time"></a>
+### surya-unpack-time
+
+Date
+: 2026-12-23
+
+Brief
+: Surya unpacks the 266 MB root in tmpfs in 3.2 s (8.6 s on one little core, 6.8 s on six) and takes its 93 MiB push in 3.3 s: far inside image-install's 60 s
+
+Question
+: How long do the push of surya's packed Debian root into memory and its unpacking by busybox take on the phone?
+
+Found
+: -
+
+About
+: surya-bare-root-first-boot
