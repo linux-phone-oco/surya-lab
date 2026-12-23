@@ -1,0 +1,33 @@
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/osfact-v0.54.0/osfact/schema/part.schema.json
+# The lab's own, never a distribution's: the cable's address, one DHCP lease for the lab machine and root's way in by the
+# lab's test-image key of surya's own (private half: ~/lab-material/surya/ on the lab machine, mode 600, never in git).
+# Sources: docs research osfact-debian-root-starts-in-a-virtual-machine (a lease file on disk gave a lab machine with a new
+# MAC address none for 12 hours, so it is in /run); dnsmasq(8) for the words of dnsmasq.conf. Not 172.16.42.1, the old system's.
+for = "the lab's way into the root: usb0 172.16.44.1/24, one DHCP lease for the lab machine, root's ssh key"
+packages = ["dnsmasq"]
+services = ["dnsmasq"]
+
+[[network]]
+interface = "usb0"
+address = "172.16.44.1/24"
+
+[[file]]
+path = "etc/dnsmasq.conf"
+content = """
+# usb0 only, DHCP only: one lease for the lab machine
+interface=usb0
+bind-dynamic
+port=0
+# no router and no DNS server offered: this cable is not the lab machine's way out
+dhcp-option=3
+dhcp-option=6
+dhcp-range=172.16.44.2,172.16.44.2,255.255.255.0,12h
+dhcp-leasefile=/run/dnsmasq.leases
+"""
+
+[[file]]
+path = "root/.ssh/authorized_keys"
+mode = 0o600
+content = """
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINPiXRHWCoyiWqvqwgiUL38eTR9ZdmLCfkrdI0t8/NfC surya-test-image-key (replaceable)
+"""

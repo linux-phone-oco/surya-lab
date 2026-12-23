@@ -540,7 +540,10 @@ version = "0.1.0"
 dependencies = [
  "base64",
  "lpoco-attended",
+ "lpoco-manifest",
  "osfact 0.48.0",
+ "serde",
+ "serde_json",
  "sha2",
  "toml",
 ]

@@ -43,3 +43,7 @@ jobs:
           set -e
           cargo install --locked rust-script
           for p in procedures/*.rs; do rust-script "$p" --dry-run --log "$RUNNER_TEMP/dry.log"; done
+      # no root is built here: the pinned osfact reads device.toml and parts/, and what it composes holds rootfs/'s own
+      # files, the lab's health checks and health.env
+      - name: the root's parts read and carry the lab's own files
+        run: rust-script --force procedures/pack-root.rs --stage parts --log "$RUNNER_TEMP/parts.log"

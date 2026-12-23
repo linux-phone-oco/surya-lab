@@ -10,6 +10,7 @@ pub mod petter;
 pub mod ramdisk;
 pub mod reach;
 pub mod read_off;
+pub mod root;
 pub mod session;
 pub mod small_image;
 pub mod visit;

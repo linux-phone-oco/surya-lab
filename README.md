@@ -17,6 +17,7 @@ project map: linux-phone-oco/docs MAP.md
 | `kernel/` | the kernel the phone runs: its topics (`topics.toml`) and its config |
 | `patches/` | patches waiting for their home (kernel ones move to topic branches); nothing new goes here |
 | `dt/` | device-tree audits, no phone needed |
+| `parts/` | osfact's parts of the Debian root (schema: the `#:schema` line of each); `device.toml` `[[composition]]` says which the root takes |
 | `rootfs/` | our own files for the phone, one folder a part, at the path they have on it |
 | `debian/` | the two packages Debian lacks (firmware, sensor daemon), and the check in an arm64 root |
 | `adsp/`, `sleep/`, `ui/` | trials on the phone: the ADSP, suspend and standby, switching shells (`ui/` goes when the shells do) |
@@ -37,10 +38,11 @@ working. That was on the image the phone still runs: Nura v26.06 with the Sxmo s
 provisioning. Cameras, fingerprint and deep sleep do not work here, and GPS has not been tried. Each part with its
 run and date: `tad q phone-stands`, and `data/`'s `parts` and `steps`.
 
-What needs neither osfact nor the phone may go now; the rest waits for osfact's new shape (2026-12-22). Then that system is replaced, not kept beside a new one, by one
+That system is replaced, not kept beside a new one, by one
 organized the way [google-walleye-lab](https://github.com/linux-phone-oco/google-walleye-lab) is: a bare Debian without
-a shell, made by lab-tools' `osfact` from `device.toml` and declared parts, and a kernel assembled from topics. **None of
-that is here yet**: this lab has no `parts/` and no `[[composition]]`. What is carried,
+a shell, made by lab-tools' `osfact` from `device.toml` and declared parts, and a kernel assembled from topics. **Of
+it, only a trial root is here** (core, way-back, the lab's way in over the cable; no health check, never on the phone): `parts/`,
+`[[composition]]`, `procedures/pack-root.rs`. What is carried,
 replaced and dropped, and the steps in order: research row `surya-on-debian` in [linux-phone-oco/docs](https://github.com/linux-phone-oco/docs); the queue:
 `tad q next`.
 
