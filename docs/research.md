@@ -2044,3 +2044,24 @@ Next, in this order: restart2 on the old system, 0x88f read before and after; if
 
 About
 : surya-small-image-started
+
+
+<a id="surya-restart-loses-words"></a>
+### surya-restart-loses-words
+
+Date
+: 2026-12-23
+
+Brief
+: Both kernels name the same ramoops with a console part and nothing moved the files away: today's ordered restarts lose the words; six ends in November kept them, which kind is not known yet
+
+Question
+: Why were no words of the small image kept over its restart?
+
+Found
+: Read on the phone and in the run's kernel log, 2026-12-23. Both kernels (our small image and the old system) name the same region, ramoops@9d800000, 4 MiB: record 512 KiB, pmsg 2 MiB, console 1 MiB; both say "Registered ramoops as persistent store backend" and enable the console part. The old system's systemd-pstore did not take files away before the run read them: the run found /sys/fs/pstore empty in the boot that followed our image, and in the boot after the old system's own ordinary restart systemd-pstore was skipped because it was empty. So these restarts lose the words. In November they were kept: the old system's journal has six archived console-ramoops-0 (four on 2026-11-18 between 19:04 and 19:06, two on 2026-11-19); which kind of end came before each is not known yet. The kernel's restart mode is `cold` (/sys/kernel/reboot/mode), PSCI 1.1.
+What follows: no ending of a start may rest on kept words until they have been seen kept once over that very kind of end. The image's log is taken over its shell while it lives.
+Not tried: a warm restart. On this chip a warm reset with the download flag set may end in a dump mode that needs hands (inferred, not measured); the flag reads `off` on the old system, not read on our image.
+
+About
+: surya-small-image-started
