@@ -283,30 +283,36 @@ sha256 = "648a0d92aab185efa543136ab624b3410a2af5cd08751aeed16d7029802ee5cf"
 may_be_passed_on = true
 
 # The first Debian root (item surya-osfact-parts): the parts under parts/, built by osfact. It carries the health check
-# from its first start (part lab/health: run by hand over ssh, `lpoco-health`; no schedule yet, item
-# surya-health-scheduled). Whether this root is for the phone is surya's coordinator's word (NOTE below). No part has
-# run on the phone, so none names a run. Sound, modem, calls and sensors come one part each, as rootfs/README.md and
+# from its first start (part lab/health, whose `health/suite` runs it by a timer once after every boot).
+# Whether this root is for the phone is surya's coordinator's word (NOTE below). `run`: the test run that proved the part, as it then was, on this
+# phone (research surya-root-from-memory); a part without one is unproven, as no-storage and lab/health are since they changed.
+# Sound, modem, calls and sensors come one part each, as rootfs/README.md and
 # debian/README.md say.
 [[composition]]
 distribution = "debian"
 
 [[composition.part]]
 name = "core"
+run = "20261223-195612"
 
 [[composition.part]]
 name = "way-back"
+run = "20261223-195612"
 
 [[composition.part]]
 name = "lab/usb-access"
+run = "20261223-195612"
 
 [[composition.part]]
 name = "kernel"
+run = "20261223-195612"
 
 [[composition.part]]
 name = "no-storage"
 
 [[composition.part]]
 name = "lab/words-to-the-kernel-log"
+run = "20261223-195612"
 
 [[composition.part]]
 name = "lab/health"
@@ -314,6 +320,7 @@ name = "lab/health"
 # lab-tools's own part (parts/health/awake.toml at the osfact tag): the keep-awake service, as on every phone of a lab
 [[composition.part]]
 name = "health/awake"
+run = "20261223-195612"
 
 # How the root packed above is put in the started image's RAM and entered, nothing written to the phone (linux-phone-oco/lab-tools
 # image-install; research surya-way-into-root). image-install reads this, [device] and [boot] back_wait. The key is the lab's test-image
@@ -377,10 +384,11 @@ hard_limit = 900
 # osfact-v0.48.0; it moves to image-install's by item surya-osfact-landing-4.)
 # The distribution is osfact's reference Debian, as that release's tag holds it.
 [procedures.surya-pack-root]
-osfact = "0.60.0"
-osfact_sha256 = "2c6ce66ad4809658caefc6a240f42f7fabf4f8ac2deb4a02a2c5ec6a33ccef57"   # the release's asset osfact-x86_64, its own .sha256
-distribution_sha256 = "d176e73eaf3ff73abd7cba0a1027b69a5b2fd7b3b5930b546d8342325ae7400e"   # osfact/distributions/debian/distribution.toml at that tag
+osfact = "0.61.0"
+osfact_sha256 = "116e1d43fd9687ad8f4c74a5ca4b8b86174c0a65fc2712d63916eecfae236e89"   # the release's asset osfact-x86_64, its own .sha256
+distribution_sha256 = "c5e105f93c1a6fbcbb5492e1ab5a5ebaaa065f864d8a78cbb5dab069e84c57bf"   # osfact/distributions/debian/distribution.toml at that tag
 awake_sha256 = "97da6ef87c88096e9efb78c1d707957c291adb3b11110a52402b90f6f2688849"   # parts/health/awake.toml of lab-tools at the same tag, the commons of the composition
+suite_sha256 = "14f3706240cd07e1a516e78a150f6c1f4cce6d8b718589b6b820b9600593081b"   # parts/health/suite.toml there, which lab/health takes (`needs`)
 # lab-tools' image-install, which reads [install] and makes its plan: a first declaration, its moves are rhizoid's as osfact's are
 image_install = "0.1.0"
 image_install_sha256 = "2176b7551cedc8c7bcd42228693af9569642e7a3cb7e0faf15c4f05af1f7c848"
@@ -388,7 +396,7 @@ image_install_sha256 = "2176b7551cedc8c7bcd42228693af9569642e7a3cb7e0faf15c4f05a
 image = "surya-root"
 out = "~/.local/share/devlab/xiaomi-surya/root"
 # written into each kept folder as NOTE
-note = "For the phone, by the lane coordinator's go only: core, way-back, lab/usb-access, kernel, no-storage, lab/words-to-the-kernel-log, lab/health (lpoco-health 0.64.2 with surya's checks and health.env, run over ssh, no schedule) and health/awake; boot.img is the second small image, whose init hands over."
+note = "For the phone, by the lane coordinator's go only: core, way-back, lab/usb-access, kernel, no-storage, lab/words-to-the-kernel-log, lab/health (lpoco-health 0.64.2 with surya's checks and health.env, run once after every boot by its timer) and health/awake; boot.img is the second small image, whose init hands over."
 # the checks of [health] `checks` that the part lab/health puts in this root: those that are true of it as it is composed.
 # The others wait for their parts and for a sound server (item surya-health-checks-for-debian). Words apart.
 root_checks = "base/boot-basics.sh base/clock-rests-on.sh base/buttons-rtc-sim.sh base/pon-reason.sh base/power-radios-basics.sh base/sleep-way-back.sh"

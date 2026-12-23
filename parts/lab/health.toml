@@ -1,14 +1,12 @@
-#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/osfact-v0.60.0/osfact/schema/part.schema.json
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/osfact-v0.61.0/osfact/schema/part.schema.json
 # The phone's health in surya's root: the package lpoco-health (device.toml [package_files]), surya's own checks that are
 # true of this root ([procedures.surya-pack-root] root_checks, from tests/health/) and health.env, device.toml's [health]
 # and [hear] as lab-tools writes them. Copies, as osfact takes a part's file as text only; procedures/pack-root.rs holds
 # them equal (`--stage parts`, in CI).
-# It does NOT say `needs = ["health/suite"]` and enables nothing: the check runs when somebody asks, `lpoco-health` over
-# ssh, and not by itself after a boot. osfact (0.57.0, and no change up to 0.60.0) cannot take the commons part on a systemd root: it enables
-# lpoco-health.service, which has no [Install]; lpoco-health.timer carries it. Item surya-health-scheduled takes the
-# commons part again, before the root is ever written to the phone.
+# It takes lab-tools' own part `health/suite` (`needs`): the package, and its timer, which runs the check once after
+# every boot; osfact switches a timed service on by its timer from 0.61.0.
 for = "surya's health check: the runner and its generic checks, surya's own checks of this root and the manifest's [health]"
-packages = ["lpoco-health"]
+needs = ["health/suite"]
 
 [[file]]
 path = "usr/lib/lpoco-health/device/base/boot-basics.sh"

@@ -26,7 +26,7 @@ may sit in fastboot beside it: only the one with device.toml's serial is spoken 
   On its old system: restart2 and the fuse, as in the start from memory.
   The start: image-install boots the image from memory, keeps its lease, pushes the root once the petter says
   GUARDED, unpacks it into memory and hands over to it. The kernel log is read over the cable from the first answer.
-  The root is asked over ssh what it shows, its health check is run (at most 300 s), then it is told to restart; the
+  The root is asked over ssh what it shows, its health check, run by its own timer, is waited for (at most 360 s), then it is told to restart; the
   old system is awaited.
   No person is asked anything. However the run ends, the last lines and outcome.txt give its letter, what was seen
   and where the phone is left. No image lives past 900 s.
