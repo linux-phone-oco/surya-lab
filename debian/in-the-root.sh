@@ -9,23 +9,23 @@ echo 'APT::Sandbox::User "root";' >/etc/apt/apt.conf.d/99-check
 cat >/etc/apt/sources.list.d/debian.sources <<'S'
 Types: deb
 URIs: http://snapshot.debian.org/archive/debian/20261218T000000Z
-Suites: trixie testing
+Suites: trixie forky
 Components: main non-free-firmware
 Check-Valid-Until: no
 Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
 S
-# trixie, and four packages by name from testing: trixie's are too old for this phone, or not the version it was measured with (rmtfs)
+# trixie, and four packages by name from testing (forky; by its name, since testing moves on to the next release): trixie's are too old for this phone, or not the version it was measured with (rmtfs)
 cat >/etc/apt/preferences.d/surya <<'S'
 Package: *
 Pin: release n=trixie*
 Pin-Priority: 700
 
 Package: *
-Pin: release a=testing
+Pin: release n=forky
 Pin-Priority: 100
 
 Package: tqftpserv iio-sensor-proxy libssc2 rmtfs
-Pin: release a=testing
+Pin: release n=forky
 Pin-Priority: 900
 S
 apt-get update -qq
@@ -39,7 +39,8 @@ test -z "$(dpkg --audit)"
 test -s /etc/ssh/ssh_host_ed25519_key.pub   # Debian makes host keys at install: a packed root must drop them (first-start.md)
 echo "== what testing brought"
 # shellcheck disable=SC2046  # package names, one word each
-apt-cache policy $(dpkg-query -W -f '${Package} ') 2>/dev/null | awk '/^[^ ]/{p=$1} /\*\*\*/{v=$2; getline; if ($0 ~ /testing/) print p, v}'
+apt-cache policy $(dpkg-query -W -f '${Package} ') 2>/dev/null | awk '/^[^ ]/{p=$1} /\*\*\*/{v=$2; getline; if ($0 ~ /forky/) print p, v}' | tee /tmp/from-forky
+test "$(cut -d: -f1 /tmp/from-forky | sort | tr "\n" " ")" = "iio-sensor-proxy libssc2 rmtfs tqftpserv "   # those four and nothing else
 test "$(dpkg-query -W -f "\${Version}" rmtfs)" = 1.3-1
 echo "== our files"
 for part in sound calls modem sensors way-back; do cp -r --no-preserve=ownership "/check/rootfs/$part/usr" /; done
