@@ -2361,3 +2361,43 @@ About
 
 Supersedes
 : surya-debian-how-it-stands
+
+
+<a id="surya-firmware-radios"></a>
+### surya-firmware-radios
+
+Date
+: 2026-12-23
+
+Brief
+: Wi-Fi needs the modem, rmtfs -r and tqftpserv and by the sources no write to storage; held by read-only block devices and write counters, which do not cover SCSI passthrough; BT needs only firmware
+
+Question
+: What do Wi-Fi and Bluetooth need in surya's Debian root started from memory, and can they run with nothing written to the phone's storage?
+
+Found
+: Read 2026-12-23 from sources; nothing run, the phone not touched. Sources: linux-phone-oco/linux at 29d92793b81f (sm7150*.dtsi, rmtfs_mem.c, qcom_q6v5_pas.c, qcom_pd_mapper.c, hci_qca.c, btqca.c, ath10k core.c) and the kept build's config; linux-msm/rmtfs v1.3 (rmtfs.c, storage.c, rproc.c, rmtfs.service.in, rmtfs.rules); linux-msm/tqftpserv v1.3 (translate.c, populate-readwrite.sh, its units); file lists of Debian's firmware-atheros (trixie), rmtfs and tqftpserv (forky); our firmware package; walleye's build/initramfs-modem/modem-up; lab-tools health/suite/checks. Debian's own patches to rmtfs and tqftpserv were not read: the built root's units are what the pack must hold.
+
+WHAT IT NEEDS. Wi-Fi (WCN3990, ath10k_snoc): its firmware runs on the MODEM processor (wlanmdsp.mbn, domain msm/modem/wlan_pd). So: (1) remoteproc_mpss (PAS, modem.mbn; no auto boot, something must write start); (2) rmtfs, which serves the modem its four EFS partitions and with -s writes that start; (3) tqftpserv before it, serving wlanmdsp.mbn from /lib/firmware beside the modem's firmware, and /readwrite from /var/lib/tqftpserv (in the root's memory); (4) the PD mapper: the kernel's own (CONFIG_QCOM_PD_MAPPER=m, sm7150 lists wlan_pd), so no pd-mapper package; (5) the QRTR name service: the kernel's (qrtr-tools stays out); (6) ath10k's own files from Debian's firmware-atheros (WCN3990 firmware-5.bin; our board-2.bin in updates/ wins over Debian's), wireless-regdb, iw. Bluetooth (wcn3998-bt on uart3): no remote processor and no daemon of the modem; Debian's qca/crbtfw21.tlv and crnv21.bin, bluez, the power sequencer module. Packages: rmtfs and tqftpserv 1.3-1 (testing, already named); firmware-atheros is in non-free-firmware (the root's sources must have that component: not checked); our firmware-xiaomi-surya.
+
+THE FIRMWARE PACKAGE BRINGS MORE THAN RADIOS: with adsp.mbn and cdsp.mbn present those two processors start by themselves (inferred from their PAS data), and the GPU, IPA, video and touchscreen files get loaded. The sensor DSP has crashed on the old system when its helper stalled (research 2026-11-17-sensors-lasting-install-three-boots); with no helper at all nothing is expected to ask for the sensor registry (inferred). One unproven part per image still holds, but this part is wider than its name.
+
+STORAGE. rmtfs -r (Debian's and upstream's unit is -r -P -s; surya's old system ran rmtfs 1.3): each partition is opened O_RDONLY, read whole into rmtfs's memory and closed; the modem's writes go to that copy; sync does nothing. Certain from storage.c. The kernel's rmtfs region (0xfde01000, 2 MiB) is RAM handed to the modem. What it READS: modemst1, modemst2, fsg, fsc under /dev/disk/by-partlabel. What would WRITE: nothing of rmtfs with -r. tqftpserv-populate-readwrite mounts persist with -o ro,noatime and no noload: a dirty ext4 journal would be replayed, a write; surya's persist was clean on 2026-12-23. Proposed: that unit and rmtfs-dir masked, persist never mounted; the modem then gets no file of persist's rfs/msm/mpss (walleye ran the same way, with an empty ota_firewall/ruleset). Whether the modem needs any of them for Wi-Fi: not known.
+
+WALLEYE served rmtfs -r -s -o on copies in its ramdisk and never opened the phone's storage. Not proposed here: it means carrying surya's private EFS copies from the lab machine into the image; -r -P reads the same bytes on the phone and carries nothing.
+
+HOW NOTHING WRITTEN IS HELD, strongest that is simple: (a) a unit of ours sets every block device read-only and reads the flag back (blockdev --setro on each disk and each partition: a whole disk's flag does not cover its partitions), RequiredBy and Before rmtfs.service, so a failure keeps rmtfs off with no drop-in to Debian's unit (the udev rule of rmtfs starts it on device add); a udev rule of ours does the same for a device that appears later; tqftpserv is ordered before rmtfs by the same unit; (b) the pack's tests read the built root: the unit and rule are there, rmtfs's ExecStart has -r, the two units masked, no fstab line, no sg3-utils or ufs-utils; (c) at run time storage-untouched reads, for every block device but ram, loop and zram, queue/iostats = 1, sectors written AND discarded since boot = 0 (fields 7 and 14 of /sys/class/block/*/stat) and ro = 1, besides mounts and swaps, and fails where it cannot read: item surya-storage-check-wider, done in this part; the start program reads it again after the health run.
+THE LIMITS. The read-only flag is no barrier: the kernel only warns and lets a write through it (block/blk-core.c bio_check_ro). It refuses opens for writing, discards and a read-write mount, but a filesystem mounted read-write before the flag was set would go on writing: the counter only shows that afterwards. SCSI passthrough (SG_IO on /dev/sd* or /dev/bsg/H:C:T:L, CONFIG_BLK_DEV_BSG=y; ufs-bsg) ignores the flag for root (drivers/scsi/scsi_ioctl.c) and is not counted by default: nothing here would show it, only that no tool for it is in the root; this kernel has no sg. Not covered either: writes the UFS controller or TrustZone make on their own. rmtfs also serves the names study, tunning and oem_* (storage.c), read the same way under -r; which of them surya's modem asks for is not shown. The modem has no path to UFS but rmtfs (inferred).
+
+PRIVATE DATA. The EFS holds the IMEI and radio calibration: it is read into RAM; rmtfs without -v prints no content; no ModemManager, so nothing asks the modem for the IMEI. persist (where Android keeps MAC files) is not read. Wi-Fi's MAC comes from the firmware, random if invalid (ath10k core.c, mac.c); no check prints it, and the start program's questions ask for no address. The new check wifi-scans reports a COUNT of networks, never a name or BSSID. The kernel log may print what we have not seen: the run's folder stays private.
+
+NO NETWORK IS NEEDED: the interface comes up and scans; nothing joins, no password. Scanning sends probe requests. With the SIM in, the modem may attach to the mobile network by itself after its start (not known); no data call is made without a request from the AP, and none is made here.
+
+EXPECTED HEALTH LINES, not measured to pass: wifi-interface; bt-controller; bt-powered (see below); wifi-scans (new); the processors' NAME-running once [health.remoteprocs] declares them (adsp, cdsp, modem; the sysfs names are read on the phone); touch-device, as a side effect of the package. Stay skip: wifi-connected and wifi-reaches-gateway (no network configured), modem-seen, modem-registered, sim-ready (modem stays in absent). wifi and bluetooth leave [health] absent. bt-powered: surya's device tree gives no address; if the chip's NVM holds the default one the kernel leaves the controller unconfigured and bluetoothctl shows none. Which it is: not known; the first run shows it, and the remedy would be a locally administered address set at boot, never one from persist.
+
+FIRMWARE PACKAGE: [package_files.debian.firmware-xiaomi-surya] with may_be_passed_on = false written out, so the kept pack carries osfact's mark from its first pack; a root that holds it never leaves the lab machine.
+
+VERDICT: by the sources Wi-Fi needs no write to storage, so it can go first. Certain: rmtfs -r writes nothing; the kernel's pd-mapper and name service serve; nothing but the modem's start stands between rmtfs and Wi-Fi's processor. Not certain, only a run shows: that the modem comes up and stays up on surya with its writes kept in RAM (it did on walleye, msm8998, another chip and modem); that Wi-Fi's firmware needs nothing of persist; the Bluetooth address; which warnings the new drivers print.
+
+About
+: surya-osfact-parts
