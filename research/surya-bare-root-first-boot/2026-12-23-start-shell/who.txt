@@ -1,0 +1,10 @@
+
+echo "@name=$(cat /etc/image-name)"; echo "@release=$(uname -r)"; echo "@uptime=$(cut -d. -f1 /proc/uptime)"
+printf '\n__OS''FACT %s\n' "$?"
+~ # echo "@name=$(cat /etc/image-name)"; echo "@release=$(uname -r)"; echo "@upt
+ime=$(cut -d. -f1 /proc/uptime)"
+@name=surya-small-nopetter
+@release=7.1.0-sm7150-calls+
+@uptime=248
+~ # printf '\n__OS''FACT %s\n' "$?"
+

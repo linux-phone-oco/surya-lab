@@ -10,6 +10,11 @@ pub fn image_name(declared: &str) -> String {
     format!("{declared}{NO_PETTER}")
 }
 
+/// Whether an image's file name says that it cannot restart itself.
+pub fn lacks_petter(name: &str) -> bool {
+    name.contains(NO_PETTER)
+}
+
 /// A module of the kernel's `modules.tgz`, by its path under `kernel/`, without the `.ko.zst`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Module(String);

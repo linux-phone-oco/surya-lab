@@ -1,0 +1,7 @@
+~ # echo "@driver=$(basename "$(readlink /sys/class/watchdog/watchdog0/device/dr
+iver)")"; echo "@holders=$(ls -l /proc/[0-9]*/fd 2>/dev/null | grep -c ' /dev/wa
+tchdog0$')"
+@driver=
+@holders=0
+~ # printf '\n__OS''FACT %s\n' "$?"
+

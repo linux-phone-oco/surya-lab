@@ -2,7 +2,7 @@
 //! device come from device.toml.
 
 use crate::keep::{begins_with, sha256_hex, Folder, Report};
-use crate::reach::{base, home, run, Lab};
+use crate::reach::{base, home, run, Lab, READ_OFF_LIMIT};
 use crate::read_off::{is_this_phone, missing, pieces, read_off, words, Places};
 use lpoco_attended::{dev, proc, retry};
 use std::cell::RefCell;
@@ -70,7 +70,10 @@ impl Visit {
     }
 
     fn lab() -> Lab {
-        Lab { base: base() }
+        Lab {
+            base: base(),
+            limit: READ_OFF_LIMIT,
+        }
     }
 
     /// The kept image, its checksum the declared one.
