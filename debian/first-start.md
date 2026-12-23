@@ -29,9 +29,10 @@ The root: trixie as of `snapshot.debian.org` 20261218T000000Z, the day osfact's 
 | our units | `surya-call-uplink`: active. `surya-audio-heal`: ended well, saying `no adsp remoteproc`. `hexagonrpcd-adsp-sensorspd`: skipped, its device is absent, **not failed** |
 | Debian's units with our setting | `q6voiced` was started with `hw:0,6` |
 | the sensor files' writable copy | `/var/lib/hexagonrpcd-sensors` is there, owned by `fastrpc` (only with the firmware package) |
+| the cable | `usb0` is 172.16.44.1 and the lab machine gets its address: after how many seconds each. NetworkManager lists `usb0` as unmanaged; `systemd-networkd-wait-online` holds nothing |
 | the way-back settings | `kernel.panic` 5, `kernel.panic_on_rcu_stall` 1 |
 | the health report is written | lpoco-health's file; what needs the phone says **not measured**, never passed or failed |
-| nothing tried to write a boot image | the command line holds no `mobile.model=` |
+| nothing can write the boot partition | the command line holds no `mobile.model=`, and `osfact verify --root` finds our empty `zz-qcom-bootimg` |
 
 Units that need the phone and may fail in the machine: not known yet for `rmtfs`, `tqftpserv`, `qcom-modem-setup` and `q6voiced`.
 The first start lists them; each is then written here with its reason, and any other failed unit is a finding.
