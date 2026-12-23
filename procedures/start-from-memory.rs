@@ -23,9 +23,10 @@ its fastboot screen or on its old system. Nothing is written to a partition by u
 oem command. Another phone may sit in fastboot beside it: only the one with device.toml's serial is spoken to, and
 only if its bootloader names itself surya.
   Before anything: the run holds the phone's lease, and the battery is at or above [health] battery_floor_mv.
-  On its old system: the released restart2 is put into its tmpfs, its sha256 and dry run checked, the disks synced,
-  the root made read-only and read back, PMIC 0x88f read, then `restart2 --command bootloader`. If the phone is not
-  in fastboot within 60 s the old system is waited for and read again (boot id, 0x88f), and the run ends.
+  On its old system: the released restart2 is put into its tmpfs, its sha256 and dry run checked, the SoC watchdog
+  found, the disks synced, the root made read-only and read back, PMIC 0x88f read, then a 30 s fuse lit on that
+  watchdog and `restart2 --command bootloader`. If the phone is not in fastboot within 60 s the old system is waited
+  for and read again (boot id, when its kernel began, 0x88f), and the run ends.
   The start: the image answers on 172.16.44.1 (at most 60 s), its log is taken, it is held past its 180 s window by
   a lease, then the lease is let go: it must restart by itself. The old system is awaited on 172.16.42.1. In all
   about 7 minutes when everything answers.

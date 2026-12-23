@@ -61,17 +61,37 @@ old system does it, each step a check that ends the way with nothing restarted:
 1. the boot id is read;
 2. `restart2` is put into `/run` (tmpfs, `restart2_to`), and its sha256 on the phone is the declared one (`restart2_sha256`);
 3. its dry run says `restart2: dry run: sync, then reboot(RESTART2, "bootloader")`;
-4. the disks are synced, the file systems made read-only through sysrq (`s`, then `u`), and the root read back as read-only
+4. the SoC's watchdog is found, the one whose `device` link ends in `17c10000.watchdog`, and BusyBox's `watchdog`
+   beside it. Either missing: the way ends here, nothing remounted or restarted. No other watchdog is ever opened,
+   since opening one arms it and the PMIC's left a restart loop;
+5. the disks are synced, the file systems made read-only through sysrq (`s`, then `u`), and the root read back as read-only
    from `/proc/mounts`;
-5. PMIC register 0x88f, the reboot reason, is read from the regmap (kept; where it cannot be read, that is said);
-6. a unit of its own runs `restart2 --command bootloader` 3 s later, so that all that was read arrives first. Should
-   `restart2` come back and the lab machine never speak again, the unit restarts the phone plainly after 150 s.
+6. PMIC register 0x88f, the reboot reason, is read from the regmap (kept; where it cannot be read, that is said);
+7. a unit of its own does the rest 3 s later, so that all that was read arrives first. It lights a **fuse**:
+   `watchdog -F -T 30 -t 2`, killed hard 3 s later, so that the watchdog stays armed and unfed. Then it runs
+   `restart2 --command bootloader`. A watchdog program that ended by itself lit nothing: that is kept, `restart2` is
+   **not** run, and the run ends on (g). Should the phone still run and the lab machine never speak again, the unit
+   restarts it plainly after 150 s.
+
+**Why the fuse.** `restart2` passes the drivers' shutdown, and in November one restart in about ten of this system froze
+after a clean stop, ended only by the power key (research `2026-11-19-calls4-hang-was-the-reboot-out-of-calls-plus`). A
+30 s fuse on this watchdog reset an idle and a hung surya with no hands (research `2026-11-17-way-back-measured`). It is
+not certain to end every freeze: on 2026-11-18 one stall was not reset. A restart itself ends it.
 
 Where a check fails with the root already read-only, the old system is restarted plainly. Where the phone does not show in
-fastboot within 60 s, the old system is waited for and asked again: the same boot id is a phone that did not restart (with
-what `restart2` said, and a plain restart so that it is not left read-only), another one a phone that restarted into its old
-system once more; 0x88f is read again. Either way the run ends on (b) with no start made. What is read is kept in
-`to-fastboot.txt` and `to-fastboot-after.txt`.
+fastboot within 60 s, the old system is waited for, up to 240 s more, and asked again; a fuse that bites (a `restart2` that froze or came back) is a restart
+about 35 s after the script, so it falls inside these waits. The same boot id is a phone that did not restart, the fuse
+not having bitten either (with what `restart2` said, and a plain restart so that it is not left read-only). Another one is
+a phone that restarted into its old system, and `/proc/uptime` says when its kernel began after the restart was sent, by
+the lab machine's clock (the phone's was wrong that day):
+
+| Its kernel began | It fits |
+|---|---|
+| less than 33 s after | the bootloader not heeding the word: the fuse could not have bitten yet |
+| 33 s after or later | the fuse having ended it: a shutdown that froze, or a `restart2` that came back, whose words are lost with the restart. A slow restart of its own is not ruled out (an ordinary restart of this system took 34 s from the order, research `surya-word-misses-abl`) |
+
+0x88f is read again. Either way the run ends on (b) with no start made. What is read is kept in `to-fastboot.txt` and
+`to-fastboot-after.txt`.
 
 Should the word stay in the register, the phone would come to fastboot at each restart. The run says it where it sees it:
 told to restart, it is in fastboot again.
@@ -113,12 +133,12 @@ Where several fit one run, the first of **f, h, d, g, e, i, c, b, a** is the out
 | Letter | What happened | How it is decided | The phone is left |
 |---|---|---|---|
 | a | the lease held past the window and let go, the image restarted itself, the old system back | the image stopped answering between 60 and 150 s after the renewals were stopped, past its window, and the old system answered | on its old system |
-| b | `restart2` did not bring the phone to fastboot: no start was made | no fastboot serial within 60 s of the script's end, and the old system answered again; its boot id says whether it restarted | on its old system; no second try |
+| b | `restart2` did not bring the phone to fastboot: no start was made | no fastboot serial within 60 s of the script's end, and the old system answered again; its boot id says whether it restarted, and the seconds to its kernel whether the fuse can have done it | on its old system; no second try |
 | c | started, but the petter says UNGUARDED: the lease was not tried | the petter's own line; nothing is renewed and the image ended at its window | on its old system |
 | d | refused, with the bootloader's words | `fastboot boot` gave the bootloader's words | its words are kept, then `fastboot reboot` sends it to its old system to charge |
 | e | it left fastboot and the image was not seen | no answer as itself on 172.16.44.1, and the old system (or the fastboot screen) came | on its old system |
 | f | nothing answers within all bounds | neither the old system, nor the phone in fastboot, nor the image | nothing more is sent; the report says what was seen last and when. The lane coordinator is told; the author is asked for one key press when it suits him |
-| g | a condition not met: the start it was for was not made | the lease, the image file, `restart2` (the file, its sum on the phone, its dry run), the read-only root, the lab's programs, the serial, the product or the battery | on its old system where it is shown to be surya under the lease; otherwise nothing is sent to it |
+| g | a condition not met: the start it was for was not made | the lease, the image file, `restart2` (the file, its sum on the phone, its dry run), the fuse (no watchdog of `17c10000.watchdog`, no BusyBox `watchdog`, or not lit), the read-only root, the lab's programs, the serial, the product or the battery | on its old system where it is shown to be surya under the lease; otherwise nothing is sent to it |
 | h | the image outlives its window or its lapsed lease | it still answered after the window (unguarded), after the lease lapsed, or after every limit | it was told to restart; no other start |
 | i | a start was made and did not go as planned: the image ended sooner than it should, or the run was cut short | it stopped answering before its window or sooner than the lease can lapse, the lease lapsed while being renewed, the phone went to fastboot after a restart, or the run was stopped | on its old system; the run's folder is read; no other start |
 
@@ -129,7 +149,7 @@ Nothing is written to a partition by us in any of these: what a stop does to the
 a read-only remount. If the lab machine is lost on the way:
 - while the image runs, it restarts by itself (at its window of 3 minutes, or at most 15 minutes where a lease was being kept) and the
   phone comes back to its old system;
-- while the old system is being sent to fastboot, it restarts by itself (3 s after the script, or plainly 150 s later), and a
+- while the old system is being sent to fastboot, it restarts by itself (3 s after the script, by the fuse about 35 s after it, or plainly 150 s later), and a
   phone at its FASTBOOT screen waits there: a keeper sends `fastboot -s fcbd04b4 reboot`;
 - a start that hangs before the image's watchdog petter runs has only the power key, the last resort.
 

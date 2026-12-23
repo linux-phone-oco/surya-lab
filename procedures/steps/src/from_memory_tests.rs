@@ -95,6 +95,10 @@ enum Trip {
     OutputLost,
     /// the phone restarts into its old system
     OldAgain,
+    /// the shutdown freezes, the fuse ends it, and the old system comes later
+    Froze,
+    /// the watchdog's program ends by itself: restart2 is not run
+    Unlit,
     /// restart2 comes back: nothing restarted, the root read-only
     Returns,
     /// nothing answers afterwards
@@ -238,6 +242,8 @@ struct State {
     sent: u32,
     plain_restarts: u32,
     old_boots: u32,
+    /// when the kernel of the old system's latest boot began
+    old_kernel_at: u64,
     read_only: bool,
     ran: bool,
 
@@ -273,6 +279,7 @@ impl Stand {
                 sent: 0,
                 plain_restarts: 0,
                 old_boots: 0,
+                old_kernel_at: 0,
                 read_only: false,
                 ran: false,
 
@@ -335,8 +342,11 @@ impl Stand {
                     if self.course.word_sticks {
                         s.phone = Phone::Fastboot;
                     } else {
+                        // a start takes about this long to answer
+                        let began = *old_at - 20;
                         s.phone = Phone::Old;
                         s.old_boots += 1;
+                        s.old_kernel_at = began;
                         s.read_only = false;
                     }
                 }
@@ -543,9 +553,14 @@ impl Rig for Stand {
                     }
                 }
                 Trip::Gone => s.phone = Phone::Restarting { old_at: u64::MAX },
-                Trip::Returns | Trip::NotStarted => {
+                Trip::Froze => {
+                    s.phone = Phone::Restarting {
+                        old_at: s.clock + 90,
+                    }
+                }
+                Trip::Returns | Trip::NotStarted | Trip::Unlit => {
                     s.read_only = true;
-                    s.ran = self.course.trip == Trip::Returns;
+                    s.ran = self.course.trip != Trip::NotStarted;
                 }
                 Trip::Unconfirmed | Trip::OtherTool | Trip::SendFails => {}
             }
@@ -573,16 +588,20 @@ impl Rig for Stand {
             // no capture of surya's own exists (to_fastboot_tests.rs runs the script itself)
             format!("@battery=fg {} capacity 72\n", self.course.old_voltage)
         } else if script.contains("@ran") {
-            let (ran, said) = if s.ran {
-                (
+            let (ran, said) = match (s.ran, self.course.trip) {
+                (true, Trip::Unlit) => (
+                    "yes",
+                    "the fuse was not lit (watchdog ended with 1), restart2 was not run: stand-in",
+                ),
+                (true, _) => (
                     "yes",
                     "restart2: reboot(RESTART2) returned: stand-in exit 1",
-                )
-            } else {
-                ("no", "")
+                ),
+                (false, _) => ("no", ""),
             };
             let ro = if s.read_only { "yes" } else { "no" };
-            format!("{boot}\n@ran={ran}\n@said={said}\n@ro={ro}\n@reg=088f: 00\n")
+            let up = s.clock - s.old_kernel_at;
+            format!("{boot}\n@up={up}.04\n@ran={ran}\n@said={said}\n@ro={ro}\n@reg=088f: 00\n")
         } else if script.contains("@boot=") {
             format!("{boot}\n")
         } else if script.trim() == facts().restart {
@@ -1058,6 +1077,37 @@ fn a_phone_that_restarts_into_its_old_system_again_is_b_and_told_apart_by_its_bo
     assert_eq!(stand.state.borrow().reboots, 0);
     assert_eq!(stand.state.borrow().plain_restarts, 0);
     assert!(names(&stand).iter().any(|n| n == "to-fastboot-after.txt"));
+    assert!(stand.on_its_old_system());
+}
+
+#[test]
+fn a_new_boot_is_read_by_when_its_kernel_began() {
+    // soon after the send: before the fuse could bite
+    let (_, end) = whole(from_the_old_system(Trip::OldAgain));
+    assert!(
+        end.why.contains("fits the bootloader not heeding the word"),
+        "{}",
+        end.why
+    );
+    // a frozen shutdown: later, waited for past bootloader_wait, and not read as nothing answering
+    let (stand, end) = whole(from_the_old_system(Trip::Froze));
+    assert_eq!(end.letter, Letter::B, "{}", end.why);
+    assert!(
+        end.why.contains("fits the fuse having ended it"),
+        "{}",
+        end.why
+    );
+    assert_eq!(stand.state.borrow().plain_restarts, 0);
+    assert!(stand.on_its_old_system());
+}
+
+#[test]
+fn a_fuse_that_was_not_lit_is_g_and_restart2_was_not_run() {
+    let (stand, end) = whole(from_the_old_system(Trip::Unlit));
+    assert_eq!(end.letter, Letter::G, "{}", end.why);
+    assert!(end.why.contains("restart2 was not run"), "{}", end.why);
+    assert!(!end.why.contains("did not bring the phone"), "{}", end.why);
+    assert_eq!(stand.state.borrow().plain_restarts, 1);
     assert!(stand.on_its_old_system());
 }
 
