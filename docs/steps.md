@@ -65,7 +65,7 @@ Updated
 ### Row 5
 
 Step
-: bootloader-unlocked
+: crash-window
 
 Status
 : unknown
@@ -80,7 +80,7 @@ Updated
 ### Row 6
 
 Step
-: boot-image-packs
+: kernel-builds
 
 Status
 : unknown
@@ -95,7 +95,7 @@ Updated
 ### Row 7
 
 Step
-: crash-window
+: control-image-boots
 
 Status
 : unknown
@@ -110,7 +110,7 @@ Updated
 ### Row 8
 
 Step
-: kernel-builds
+: dtbo-accepted
 
 Status
 : unknown
@@ -125,7 +125,7 @@ Updated
 ### Row 9
 
 Step
-: control-image-boots
+: uart-console
 
 Status
 : unknown
@@ -140,7 +140,7 @@ Updated
 ### Row 10
 
 Step
-: dtbo-accepted
+: reference-kernel-boots
 
 Status
 : unknown
@@ -155,51 +155,6 @@ Updated
 ### Row 11
 
 Step
-: uart-console
-
-Status
-: unknown
-
-Notes
-: no suite result for its proof in this base's runs; nobody checked
-
-Updated
-: 2026-11-18
-
-
-### Row 12
-
-Step
-: stock-kernel-runs-our-init
-
-Status
-: unknown
-
-Notes
-: no suite result for its proof in this base's runs; nobody checked
-
-Updated
-: 2026-11-18
-
-
-### Row 13
-
-Step
-: reference-kernel-boots
-
-Status
-: unknown
-
-Notes
-: no suite result for its proof in this base's runs; nobody checked
-
-Updated
-: 2026-11-18
-
-
-### Row 14
-
-Step
 : firmware-reachable
 
 Status
@@ -212,7 +167,7 @@ Updated
 : 2026-11-18
 
 
-### Row 15
+### Row 12
 
 Step
 : panel-lit
@@ -236,22 +191,7 @@ Updated
 : 2026-11-18
 
 
-### Row 16
-
-Step
-: camera-bus-bound
-
-Status
-: unknown
-
-Notes
-: no suite result for its proof in this base's runs; nobody checked
-
-Updated
-: 2026-11-18
-
-
-### Row 17
+### Row 13
 
 Step
 : banner-on-console
@@ -266,7 +206,7 @@ Updated
 : 2026-11-18
 
 
-### Row 18
+### Row 14
 
 Step
 : remoteprocs-running
@@ -290,7 +230,7 @@ Updated
 : 2026-11-18
 
 
-### Row 19
+### Row 15
 
 Step
 : touch-input
@@ -314,7 +254,7 @@ Updated
 : 2026-11-18
 
 
-### Row 20
+### Row 16
 
 Step
 : gpu-renders
@@ -329,7 +269,7 @@ Updated
 : 2026-11-18
 
 
-### Row 21
+### Row 17
 
 Step
 : bt-controller-up
@@ -353,7 +293,7 @@ Updated
 : 2026-11-18
 
 
-### Row 22
+### Row 18
 
 Step
 : lab-link-held-awake
@@ -377,7 +317,7 @@ Updated
 : 2026-11-18
 
 
-### Row 23
+### Row 19
 
 Step
 : wifi-joins
@@ -401,7 +341,7 @@ Updated
 : 2026-11-18
 
 
-### Row 24
+### Row 20
 
 Step
 : raw-frame-captured
@@ -416,7 +356,7 @@ Updated
 : 2026-11-18
 
 
-### Row 25
+### Row 21
 
 Step
 : first-dmesg-mapped
@@ -431,7 +371,7 @@ Updated
 : 2026-11-18
 
 
-### Row 26
+### Row 22
 
 Step
 : shell-autosleep-tamed
@@ -446,7 +386,7 @@ Updated
 : 2026-11-18
 
 
-### Row 27
+### Row 23
 
 Step
 : camera-stream-viewable
@@ -461,31 +401,7 @@ Updated
 : 2026-11-18
 
 
-### Row 28
-
-Step
-: speaker-amps-fed
-
-Status
-: partial
-
-Proof
-: amp-channels,amp-volume-0x4c,amp-volume-0x4d
-
-Run
-: 20261118-191339
-
-Proven on
-: 7.1.0-sm7150-calls+
-
-Notes
-: suite run 20261118-191339: amp-channels=fail amp-volume-0x4c=pass amp-volume-0x4d=pass
-
-Updated
-: 2026-11-18
-
-
-### Row 29
+### Row 24
 
 Step
 : focus-and-flash
@@ -500,22 +416,7 @@ Updated
 : 2026-11-18
 
 
-### Row 30
-
-Step
-: pon-reason-read
-
-Status
-: unknown
-
-Notes
-: no suite result for its proof in this base's runs; nobody checked
-
-Updated
-: 2026-11-18
-
-
-### Row 31
+### Row 25
 
 Step
 : reset-types-right
@@ -530,7 +431,7 @@ Updated
 : 2026-11-18
 
 
-### Row 32
+### Row 26
 
 Step
 : reset-state-survives
@@ -545,7 +446,7 @@ Updated
 : 2026-11-18
 
 
-### Row 33
+### Row 27
 
 Step
 : key-reset-recovers
@@ -560,7 +461,7 @@ Updated
 : 2026-11-18
 
 
-### Row 34
+### Row 28
 
 Step
 : suspend-way-back
@@ -575,7 +476,7 @@ Updated
 : 2026-11-18
 
 
-### Row 35
+### Row 29
 
 Step
 : power-off-stays-off
@@ -590,7 +491,7 @@ Updated
 : 2026-11-18
 
 
-### Row 36
+### Row 30
 
 Step
 : fastrpc-helpers-stable
@@ -614,22 +515,7 @@ Updated
 : 2026-11-18
 
 
-### Row 37
-
-Step
-: buttons-report
-
-Status
-: unknown
-
-Notes
-: no suite result for its proof in this base's runs; nobody checked
-
-Updated
-: 2026-11-18
-
-
-### Row 38
+### Row 31
 
 Step
 : haptics-buzz
@@ -653,7 +539,7 @@ Updated
 : 2026-11-18
 
 
-### Row 39
+### Row 32
 
 Step
 : modem-file-services
@@ -677,7 +563,7 @@ Updated
 : 2026-11-18
 
 
-### Row 40
+### Row 33
 
 Step
 : nfc-reads-tag
@@ -692,7 +578,7 @@ Updated
 : 2026-11-18
 
 
-### Row 41
+### Row 34
 
 Step
 : usb-host-works
@@ -716,7 +602,7 @@ Updated
 : 2026-11-18
 
 
-### Row 42
+### Row 35
 
 Step
 : s2idle-cycle-returns
@@ -731,7 +617,7 @@ Updated
 : 2026-11-18
 
 
-### Row 43
+### Row 36
 
 Step
 : charger-mode-entered
@@ -746,7 +632,7 @@ Updated
 : 2026-11-18
 
 
-### Row 44
+### Row 37
 
 Step
 : rtc-alarm-powers-on
@@ -761,22 +647,7 @@ Updated
 : 2026-11-18
 
 
-### Row 45
-
-Step
-: speaker-heard
-
-Status
-: unknown
-
-Notes
-: no suite result for its proof in this base's runs; nobody checked
-
-Updated
-: 2026-11-18
-
-
-### Row 46
+### Row 38
 
 Step
 : modem-seen
@@ -800,7 +671,7 @@ Updated
 : 2026-11-18
 
 
-### Row 47
+### Row 39
 
 Step
 : bt-pairs-carries-audio
@@ -815,7 +686,7 @@ Updated
 : 2026-11-18
 
 
-### Row 48
+### Row 40
 
 Step
 : sensor-hub-stable
@@ -839,7 +710,7 @@ Updated
 : 2026-11-18
 
 
-### Row 49
+### Row 41
 
 Step
 : suspend-wakes-quiet
@@ -863,7 +734,7 @@ Updated
 : 2026-11-18
 
 
-### Row 50
+### Row 42
 
 Step
 : radios-survive-suspend
@@ -878,22 +749,7 @@ Updated
 : 2026-11-18
 
 
-### Row 51
-
-Step
-: shell-runs-with-hardware
-
-Status
-: unknown
-
-Notes
-: no suite result for its proof in this base's runs; nobody checked
-
-Updated
-: 2026-11-18
-
-
-### Row 52
+### Row 43
 
 Step
 : update-applies
@@ -908,7 +764,7 @@ Updated
 : 2026-11-18
 
 
-### Row 53
+### Row 44
 
 Step
 : kernel-upgrade-keeps-steps
@@ -923,7 +779,7 @@ Updated
 : 2026-11-18
 
 
-### Row 54
+### Row 45
 
 Step
 : off-mode-charging
@@ -938,7 +794,7 @@ Updated
 : 2026-11-18
 
 
-### Row 55
+### Row 46
 
 Step
 : sim-ready
@@ -953,7 +809,7 @@ Updated
 : 2026-11-18
 
 
-### Row 56
+### Row 47
 
 Step
 : emergency-numbers-known
@@ -968,7 +824,7 @@ Updated
 : 2026-11-18
 
 
-### Row 57
+### Row 48
 
 Step
 : gnss-fix
@@ -983,7 +839,7 @@ Updated
 : 2026-11-18
 
 
-### Row 58
+### Row 49
 
 Step
 : fingerprint-unlocks
@@ -998,7 +854,7 @@ Updated
 : 2026-11-18
 
 
-### Row 59
+### Row 50
 
 Step
 : photo-taken
@@ -1013,7 +869,7 @@ Updated
 : 2026-11-18
 
 
-### Row 60
+### Row 51
 
 Step
 : soc-floor-reached
@@ -1037,7 +893,7 @@ Updated
 : 2026-11-18
 
 
-### Row 61
+### Row 52
 
 Step
 : on-screen-keyboard
@@ -1052,7 +908,7 @@ Updated
 : 2026-11-18
 
 
-### Row 62
+### Row 53
 
 Step
 : lock-and-unlock
@@ -1067,7 +923,7 @@ Updated
 : 2026-11-18
 
 
-### Row 63
+### Row 54
 
 Step
 : update-rolls-back
@@ -1082,31 +938,7 @@ Updated
 : 2026-11-18
 
 
-### Row 64
-
-Step
-: modem-registered
-
-Status
-: open
-
-Proof
-: modem-registered
-
-Run
-: 20261118-191339
-
-Proven on
-: 7.1.0-sm7150-calls+
-
-Notes
-: suite run 20261118-191339: modem-registered=skip
-
-Updated
-: 2026-11-18
-
-
-### Row 65
+### Row 55
 
 Step
 : auto-rotate-follows
@@ -1121,7 +953,7 @@ Updated
 : 2026-11-18
 
 
-### Row 66
+### Row 56
 
 Step
 : brightness-follows-light
@@ -1136,7 +968,7 @@ Updated
 : 2026-11-18
 
 
-### Row 67
+### Row 57
 
 Step
 : video-recorded
@@ -1151,7 +983,7 @@ Updated
 : 2026-11-18
 
 
-### Row 68
+### Row 58
 
 Step
 : sensors-across-suspend
@@ -1166,55 +998,7 @@ Updated
 : 2026-11-18
 
 
-### Row 69
-
-Step
-: sms-both-ways
-
-Status
-: open
-
-Proof
-: sms-loopback
-
-Run
-: 20261118-191339
-
-Proven on
-: 7.1.0-sm7150-calls+
-
-Notes
-: suite run 20261118-191339: sms-loopback=skip
-
-Updated
-: 2026-11-18
-
-
-### Row 70
-
-Step
-: mobile-data
-
-Status
-: open
-
-Proof
-: mobile-data
-
-Run
-: 20261118-191339
-
-Proven on
-: 7.1.0-sm7150-calls+
-
-Notes
-: suite run 20261118-191339: mobile-data=skip
-
-Updated
-: 2026-11-18
-
-
-### Row 71
+### Row 59
 
 Step
 : resume-without-stall
@@ -1229,22 +1013,7 @@ Updated
 : 2026-11-18
 
 
-### Row 72
-
-Step
-: coprocessor-restart-recovers
-
-Status
-: unknown
-
-Notes
-: no suite result for its proof in this base's runs; nobody checked
-
-Updated
-: 2026-11-18
-
-
-### Row 73
+### Row 60
 
 Step
 : mms-both-ways
@@ -1259,31 +1028,7 @@ Updated
 : 2026-11-18
 
 
-### Row 74
-
-Step
-: voice-call-both-ways
-
-Status
-: open
-
-Proof
-: call-echo
-
-Run
-: 20261118-191339
-
-Proven on
-: 7.1.0-sm7150-calls+
-
-Notes
-: suite run 20261118-191339: call-echo=skip
-
-Updated
-: 2026-11-18
-
-
-### Row 75
+### Row 61
 
 Step
 : hotspot-shares-data
@@ -1298,7 +1043,7 @@ Updated
 : 2026-11-18
 
 
-### Row 76
+### Row 62
 
 Step
 : real-suspend-under-shell
@@ -1313,7 +1058,7 @@ Updated
 : 2026-11-18
 
 
-### Row 77
+### Row 63
 
 Step
 : notifications-arrive
@@ -1328,7 +1073,7 @@ Updated
 : 2026-11-18
 
 
-### Row 78
+### Row 64
 
 Step
 : cycles-repeat-clean
@@ -1343,7 +1088,7 @@ Updated
 : 2026-11-18
 
 
-### Row 79
+### Row 65
 
 Step
 : proximity-blanks-in-call
@@ -1358,7 +1103,7 @@ Updated
 : 2026-11-18
 
 
-### Row 80
+### Row 66
 
 Step
 : volte-call
@@ -1373,7 +1118,7 @@ Updated
 : 2026-11-18
 
 
-### Row 81
+### Row 67
 
 Step
 : call-wakes-from-sleep
@@ -1388,7 +1133,7 @@ Updated
 : 2026-11-18
 
 
-### Row 82
+### Row 68
 
 Step
 : standby-current
@@ -1403,7 +1148,7 @@ Updated
 : 2026-11-18
 
 
-### Row 83
+### Row 69
 
 Step
 : alarm-wakes-from-sleep
@@ -1418,7 +1163,7 @@ Updated
 : 2026-11-18
 
 
-### Row 84
+### Row 70
 
 Step
 : all-day-battery
@@ -1433,7 +1178,7 @@ Updated
 : 2026-11-18
 
 
-### Row 85
+### Row 71
 
 Step
 : days-without-reboot
@@ -1448,7 +1193,7 @@ Updated
 : 2026-11-18
 
 
-### Row 86
+### Row 72
 
 Step
 : daily-usable-phone
@@ -1463,7 +1208,7 @@ Updated
 : 2026-11-18
 
 
-### Row 87
+### Row 73
 
 Step
 : complete-phone
@@ -1478,7 +1223,7 @@ Updated
 : 2026-11-18
 
 
-### Row 88
+### Row 74
 
 Step
 : pd-mapper-before-remoteproc
@@ -1502,7 +1247,7 @@ Updated
 : 2026-11-18
 
 
-### Row 89
+### Row 75
 
 Step
 : audio-codec-attached
@@ -1526,7 +1271,7 @@ Updated
 : 2026-11-18
 
 
-### Row 90
+### Row 76
 
 Step
 : sound-card-registered
@@ -1550,7 +1295,7 @@ Updated
 : 2026-11-18
 
 
-### Row 91
+### Row 77
 
 Step
 : mic-captures
@@ -1574,7 +1319,7 @@ Updated
 : 2026-11-18
 
 
-### Row 92
+### Row 78
 
 Step
 : ucm-hifi-profile
@@ -1598,7 +1343,7 @@ Updated
 : 2026-11-18
 
 
-### Row 93
+### Row 79
 
 Step
 : earpiece-plays
@@ -1622,7 +1367,7 @@ Updated
 : 2026-11-18
 
 
-### Row 94
+### Row 80
 
 Step
 : headset-jack
@@ -1646,7 +1391,7 @@ Updated
 : 2026-11-18
 
 
-### Row 95
+### Row 81
 
 Step
 : mic-hears-speaker
@@ -1670,7 +1415,7 @@ Updated
 : 2026-11-18
 
 
-### Row 96
+### Row 82
 
 Step
 : sensors-exposed
@@ -1694,7 +1439,7 @@ Updated
 : 2026-11-18
 
 
-### Row 97
+### Row 83
 
 Step
 : proximity-reads
@@ -1718,7 +1463,7 @@ Updated
 : 2026-11-18
 
 
-### Row 98
+### Row 84
 
 Step
 : call-audio-path
@@ -1742,7 +1487,7 @@ Updated
 : 2026-11-18
 
 
-### Row 99
+### Row 85
 
 Step
 : image-sensor-identified
@@ -1766,7 +1511,7 @@ Updated
 : 2026-11-18
 
 
-### Row 100
+### Row 86
 
 Step
 : battery-gauge-reads
@@ -1790,7 +1535,7 @@ Updated
 : 2026-11-18
 
 
-### Row 101
+### Row 87
 
 Step
 : thermal-zones-sane
@@ -1814,7 +1559,7 @@ Updated
 : 2026-11-18
 
 
-### Row 102
+### Row 88
 
 Step
 : kernel-reaches-init
@@ -1838,7 +1583,7 @@ Updated
 : 2026-11-19
 
 
-### Row 103
+### Row 89
 
 Step
 : rootfs-boots
@@ -1862,7 +1607,7 @@ Updated
 : 2026-11-19
 
 
-### Row 104
+### Row 90
 
 Step
 : charger-online
@@ -1886,7 +1631,7 @@ Updated
 : 2026-11-19
 
 
-### Row 105
+### Row 91
 
 Step
 : dmesg-clean
@@ -1910,7 +1655,7 @@ Updated
 : 2026-11-19
 
 
-### Row 106
+### Row 92
 
 Step
 : watchdog-way-back
@@ -1934,7 +1679,7 @@ Updated
 : 2026-11-19
 
 
-### Row 107
+### Row 93
 
 Step
 : usb-network
@@ -1958,7 +1703,7 @@ Updated
 : 2026-11-19
 
 
-### Row 108
+### Row 94
 
 Step
 : health-suite-runs
@@ -1982,7 +1727,7 @@ Updated
 : 2026-11-19
 
 
-### Row 109
+### Row 95
 
 Step
 : linux-runs
@@ -2004,51 +1749,357 @@ Notes
 
 Updated
 : 2026-11-19
+
+
+### Row 96
+
+Step
+: shell-on-console
+
+Status
+: done
+
+Proof
+: shell-on-console
+
+Run
+: 20261119-042511
+
+Proven on
+: kernel 7.1.0-sm7150-calls+, boot 9ed41a74
+
+Notes
+: Present and answering only (tests/health/base/boot-basics.sh, PR 348); not an end-to-end proof.
+
+Updated
+: 2026-11-19
+
+
+### Row 97
+
+Step
+: gadget-enumerates
+
+Status
+: done
+
+Proof
+: gadget-enumerates
+
+Run
+: 20261119-042511
+
+Proven on
+: kernel 7.1.0-sm7150-calls+, boot 9ed41a74
+
+Notes
+: Present and answering only (tests/health/base/boot-basics.sh, PR 348); not an end-to-end proof.
+
+Updated
+: 2026-11-19
+
+
+### Row 98
+
+Step
+: pmic-bound
+
+Status
+: done
+
+Proof
+: pmic-bound
+
+Run
+: 20261119-042511
+
+Proven on
+: kernel 7.1.0-sm7150-calls+, boot 9ed41a74
+
+Notes
+: Present and answering only (tests/health/base/boot-basics.sh, PR 348); not an end-to-end proof.
+
+Updated
+: 2026-11-19
+
+
+### Row 99
+
+Step
+: storage-readonly
+
+Status
+: done
+
+Proof
+: storage-readonly
+
+Run
+: 20261119-042511
+
+Proven on
+: kernel 7.1.0-sm7150-calls+, boot 9ed41a74
+
+Notes
+: Present and answering only (tests/health/base/boot-basics.sh, PR 348); not an end-to-end proof.
+
+Updated
+: 2026-11-19
+
+
+### Row 100
+
+Step
+: bootloader-unlocked
+
+Status
+: done
+
+Proof
+: fastboot-unlocked
+
+Run
+: first-fastboot-probe
+
+Notes
+: docs' log first-fastboot-probe: fastboot getvar all said unlocked: yes
+
+Updated
+: 2026-11-05
+
+
+### Row 101
+
+Step
+: buttons-report
+
+Status
+: partial
+
+Proof
+: buttons-report
+
+Run
+: 20261119-174310
+
+Proven on
+: 7.1.0-sm7150-calls+
+
+Notes
+: The key devices are present; no press was made, and the volume-down key is known to chatter
+
+Updated
+: 2026-11-19
+
+
+### Row 102
+
+Step
+: pon-reason-read
+
+Status
+: done
+
+Proof
+: pon-reason-read
+
+Run
+: 20261119-174310
+
+Proven on
+: 7.1.0-sm7150-calls+
+
+Notes
+: PON_REASON1 0x03, POFF_REASON1 0x00, WARM_RESET_REASON1 0x00 read in the suite
+
+Updated
+: 2026-11-19
+
+
+### Row 103
+
+Step
+: speaker-amps-fed
+
+Status
+: done
+
+Proof
+: amp-channels,amp-volume-0x4c,amp-volume-0x4d
+
+Run
+: 20261119-174310
+
+Proven on
+: 7.1.0-sm7150-calls+
+
+Notes
+: All three pass; amp-channels had failed in 20261118-191339
+
+Updated
+: 2026-11-19
+
+
+### Row 104
+
+Step
+: speaker-heard
+
+Status
+: partial
+
+Proof
+: mic-hears-speaker,mic-top-hears-speaker
+
+Run
+: 20261119-174310
+
+Proven on
+: 7.1.0-sm7150-calls+
+
+Notes
+: Both microphones hear the speaker, and a person heard left and right on 2026-11-09 (audio-speaker); the lab ear's heard-left and heard-right are not in a run here
+
+Updated
+: 2026-11-19
+
+
+### Row 105
+
+Step
+: modem-registered
+
+Status
+: done
+
+Proof
+: modem-registered
+
+Run
+: 20261117-124915
+
+Notes
+: The SIM has been out since 2026-11-17, so later suites skip it
+
+Updated
+: 2026-11-17
+
+
+### Row 106
+
+Step
+: mobile-data
+
+Status
+: done
+
+Proof
+: mobile-data
+
+Run
+: 20261117-124832
+
+Notes
+: The SIM has been out since 2026-11-17, so later suites skip it
+
+Updated
+: 2026-11-17
+
+
+### Row 107
+
+Step
+: sms-both-ways
+
+Status
+: done
+
+Proof
+: sms-loopback
+
+Run
+: 20261117-094741
+
+Notes
+: The SIM has been out since 2026-11-17, so later suites skip it
+
+Updated
+: 2026-11-17
+
+
+### Row 108
+
+Step
+: voice-call-both-ways
+
+Status
+: done
+
+Proof
+: call-echo
+
+Run
+: 20261117-094741
+
+Notes
+: The SIM has been out since 2026-11-17, so later suites skip it
+
+Updated
+: 2026-11-17
+
+
+### Row 109
+
+Step
+: camera-bus-bound
+
+Status
+: partial
+
+Run
+: research/cameras.md
+
+Notes
+: CAMSS and the three control buses were read as bound on 2026-11-11; the camera-bus check is not written
+
+Updated
+: 2026-11-11
 
 
 ### Row 110
 
 Step
-: shell-on-console
+: coprocessor-restart-recovers
 
 Status
-: done
-
-Proof
-: shell-on-console
+: failing
 
 Run
-: 20261119-042511
-
-Proven on
-: kernel 7.1.0-sm7150-calls+, boot 9ed41a74
+: surya-adsp-audio-after-suspend-loop
 
 Notes
-: Present and answering only (tests/health/base/boot-basics.sh, PR 348); not an end-to-end proof.
+: The audio DSP crashed four times and the sound card did not come back by itself; a second restart through remoteproc0 cured it
 
 Updated
-: 2026-11-19
+: 2026-11-18
 
 
 ### Row 111
 
 Step
-: gadget-enumerates
+: shell-runs-with-hardware
 
 Status
-: done
-
-Proof
-: gadget-enumerates
+: partial
 
 Run
-: 20261119-042511
+: 20261119-174310
 
 Proven on
-: kernel 7.1.0-sm7150-calls+, boot 9ed41a74
+: 7.1.0-sm7150-calls+
 
 Notes
-: Present and answering only (tests/health/base/boot-basics.sh, PR 348); not an end-to-end proof.
+: Sxmo was running during the suite, with touch and the sound card present; the shell-up check is not written. The shell is to be retired
 
 Updated
 : 2026-11-19
@@ -2057,46 +2108,28 @@ Updated
 ### Row 112
 
 Step
-: pmic-bound
+: boot-image-packs
 
 Status
-: done
-
-Proof
-: pmic-bound
-
-Run
-: 20261119-042511
-
-Proven on
-: kernel 7.1.0-sm7150-calls+, boot 9ed41a74
+: not-needed
 
 Notes
-: Present and answering only (tests/health/base/boot-basics.sh, PR 348); not an end-to-end proof.
+: surya's bootloader starts U-Boot, which starts the kernel from an EFI partition: we pack no Android boot image and swap no ramdisk in the stock one
 
 Updated
-: 2026-11-19
+: 2026-12-22
 
 
 ### Row 113
 
 Step
-: storage-readonly
+: stock-kernel-runs-our-init
 
 Status
-: done
-
-Proof
-: storage-readonly
-
-Run
-: 20261119-042511
-
-Proven on
-: kernel 7.1.0-sm7150-calls+, boot 9ed41a74
+: not-needed
 
 Notes
-: Present and answering only (tests/health/base/boot-basics.sh, PR 348); not an end-to-end proof.
+: surya's bootloader starts U-Boot, which starts the kernel from an EFI partition: we pack no Android boot image and swap no ramdisk in the stock one
 
 Updated
-: 2026-11-19
+: 2026-12-22

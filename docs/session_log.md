@@ -3088,3 +3088,30 @@ Rejected
 
 About
 : deep-sleep
+
+---
+
+
+<a id="2026-12-22-claims-from-evidence"></a>
+### Surya's parts and steps from the evidence there is
+
+Entry date
+: 2026-12-22
+
+Done
+: Parts and steps read against run 20261119-174310 and the SIM runs of 2026-11-17, each dated by its evidence: sensors work, vibration and NFC and USB host are partial, seven more steps done. No phone touched.
+
+Rejected
+: Dating the claims today: nothing was measured since
+
+---
+
+
+<a id="2026-12-22-surya-steps-queued"></a>
+### Surya's steps to walleye's organization queued
+
+Entry date
+: 2026-12-22
+
+Done
+: Twelve items from docs' research surya-beside-walleye; the kernel split, fastboot serial and GPS test already had items and are pointed to. None started: the lane is paused.
