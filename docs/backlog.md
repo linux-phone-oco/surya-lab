@@ -923,10 +923,10 @@ Status
 : open
 
 Note
-: Expect: monitor-sensor --proximity prints near: 1 when a hand covers the top bezel and near: 0 when removed; ask the author for go before running it
+: Expect: monitor-sensor --proximity prints near: 1 when a hand covers the top bezel and near: 0 when removed. Only the hand is his: the program watches the reading and says when it saw both
 
 Waits
-: the author: a hand over the top of the phone
+: one moment of the author's hands, for three things together: the SIM in, a cable in the headphone jack, a hand over the top of the phone
 
 Blocked by
 : surya-bare-root-to-baseline
@@ -942,37 +942,6 @@ Needs
 
 Rank
 : 31
-
-Witness
-: person
-
-
-<a id="sleep-wakes-for-calls"></a>
-### Waking from deep sleep for calls and messages
-
-Status
-: open
-
-Note
-: The modem's IPCRTR glink wakeup enabled, ModemManager's quick suspend and resume so that the modem is quiet before sleep; something that puts the phone back to sleep when it woke for nothing (no shell does it here: a unit of ours, if at all). Proof: a call to the sleeping phone rings within 5 s; an SMS arrives.
-
-Blocked by
-: surya-sim-back-measured,surya-sleep-is-safe-on-debian
-
-About
-: deep-sleep
-
-Opened
-: 2026-11-17
-
-Needs
-: phone
-
-Proof
-: wakes-for-call
-
-Rank
-: 61
 
 Witness
 : person
@@ -1751,37 +1720,6 @@ Rank
 : 0
 
 
-<a id="surya-adsp-audio-boot-race"></a>
-### A boot can come up with the ADSP lacking its audio services (no sound card): find why, make it self-heal
-
-Status
-: open
-
-Note
-: 8 of 42 starts of the old system had no sound card, 0 of 21 with the PD mapper loaded first (rootfs/sound). surya-audio-heal restarts the ADSP when the card is missing: its restart path has never run. On Debian: count the starts without a card first; if none, the heal goes; if some, read why. The WORKAROUND marker in rootfs/sound names this item.
-
-Blocked by
-: surya-bare-root-to-baseline
-
-About
-: audio-speaker
-
-Opened
-: 2026-11-18
-
-Needs
-: phone
-
-Proof
-: sound-card
-
-Rank
-: 41
-
-Witness
-: person
-
-
 <a id="surya-awake-from-package"></a>
 ### The wake lock comes from the lpoco-awake package, not a hand-put script
 
@@ -2501,34 +2439,6 @@ Rank
 : 15
 
 
-<a id="bt-pairing"></a>
-### Bluetooth pairs and carries audio: from partial to works
-
-Status
-: open
-
-Note
-: The author, 2026-11-17: bluetooth is partial (controller and powered pass). A works test: pair with a device the lab keeps, carry audio or a file; witnessed where a person must confirm.
-
-Blocked by
-: surya-bare-root-to-baseline
-
-Opened
-: 2026-11-17
-
-Needs
-: phone
-
-Proof
-: bt-pairs
-
-Rank
-: 40
-
-Witness
-: person
-
-
 <a id="volte-and-emergency"></a>
 ### VoLTE and emergency calls, to finish calls and messages
 
@@ -2561,7 +2471,10 @@ Status
 : open
 
 Note
-: Microphones and earpiece are measured since; the jack's detector is there, its sound was never heard. A person and a pair of headphones.
+: Microphones and earpiece are measured since; the jack's detector is there, its sound was never heard. A cable from the jack to the lab machine's input, plugged once, lets the program play a tone and measure it, so nobody has to listen. Not known yet: whether the lab machine has a free line input; if not, a pair of earphones laid on the lab's microphone (lpoco-lab hear).
+
+Waits
+: one moment of the author's hands, for three things together: the SIM in, a cable in the headphone jack, a hand over the top of the phone
 
 Blocked by
 : surya-bare-root-to-baseline
@@ -2926,50 +2839,6 @@ Opened
 
 Needs
 : phone
-
-
-<a id="surya-pmic-wdt-proof"></a>
-### Prove the PMIC watchdog way back on surya: it bites unpetted, and its bark wakes a suspend with nothing else to wake it
-
-Status
-: open
-
-Note
-: Script https://github.com/linux-phone-oco/docs/blob/main/research/upstream-forks/2026-11-18/tests/pmic-wdt-way-back.sh (devlab phone put): check; first read PON_HLOS 0x854-0x858 and 0x810 through regmap debugfs (writable by HLOS? the bark bit?); bite 20 (dry run, nothing suspended), after the boot check says CARDRESET; then wake, with way-back.sh's APSS fuse armed as the second way back. Settles: HLOS writes the PMIC watchdog, the gen2 bark interrupt index (6 assumed), POFF_REASON1 bit 2, the bark waking through PDC. Proves docs upstream item pmic-wdt-wake-in-suspend; until it passes, keep_armed_in_suspend stays the lab's s2idle-only guard (it does not cover a real suspend: try 4).
-
-2026-11-18: script: docs research/upstream-forks/2026-11-18/tests/pmic-wdt-way-back.sh. Attended if it can drop the only link (the try-4 class: name the dry run that proved the way back on that path first). Result (pass/fail with the run id) goes to the upstreams coordinator via the surya coordinator.
-
-2026-11-18 CAUTION (from the upstreams lane, via the coordinator): on walleye the same PMIC watchdog series BIT, but the bite ended in a POWER-OFF, not a restart, and needed the author's hands (walleye decision 2026-11-18-walleye-pmic-bite-read-then-warm). Suspected: the S2_CTL hard-reset write does not take because the S2 enable is not cleared first. On surya: building, installing and booting the kernel as a one-shot try, and probing the driver read-only (registers? timeout? reset type) is FINE. Do NOT arm the PMIC watchdog to bite until the reset type is proven to RESTART; and then only with the author present and told what to expect (a power-off needing a power press is possible). Read the walleye decision first.
-
-2026-11-18 from the upstreams coordinator (walleye decision 2026-11-18-walleye-no-pmic-bite-until-reset-type; walleye could not read the PON registers and parked): FIRST, read-only, as soon as the kernel with the series is booted once: READ PON S2_CTL (pm6150 PON base + 0x56) and S2_CTL2 (+0x57) - the driver writes 0x07 (hard reset) at probe. 0x07 = surya's bite should restart; 0x04 (shutdown) or anything else = it powers off. How: through the PMIC's regmap (debugfs regmap for the spmi pmic, or the pm6150 PON node's registers: find the base from the device tree / dmesg; no bite, no write). Send the raw values and how you read them to the surya coordinator at once (they go to the upstreams coordinator even if the bite is deferred): that fact decides 'a write that does not take' vs 'a different encoding'. The BITE itself: only with the author present to press power if needed.
-
-LANE RULE (upstreams coordinator, 2026-11-18, after the bite loop): AFTER ANY PMIC BITE the next boot MUST be a kernel carrying pm8916_wdt (it finds S2 running, sets HW_RUNNING, and the core pets it) - never calls+ or another kernel; no driver can clear S2 after a bite itself (PMIC behaviour); otherwise a full power-off (eOS recovery, 30 s USB out) is the only way out. Every bite step boots back into the pmicwdt kernel. Series patch 6/6 (grenudi/linux topic/pmic-wdt-wake-in-suspend 8b2283da3) adds watchdog_stop_on_reboot/stop_on_unregister: an orderly reboot/shutdown/unbind clears S2. The next proof the series needs: pmic-wdt-wakes-in-suspend, ATTENDED, with the APSS fuse picked by identity (way-back-pick-watchdog-by-identity first).
-
-2026-12-23 (surya-old-half-cleaned): sleep/way-back.sh, its build-wdt.sh and patches/qcom-wdt-keep-armed-in-suspend.patch are gone from main; git show 666374e:PATH gives each. A second way back for the wake test is to be decided again on Debian: the module parameter was refused as upstream policy (docs upstream item qcom-wdt-armed-in-suspend) and was built for the old system's kernel. The rule above on the boot after a bite holds on Debian too: it is the PMIC's behaviour.
-
-Blocked by
-: surya-kernel-pmic-wdt
-
-About
-: deep-sleep
-
-Opened
-: 2026-11-18
-
-Needs
-: phone
-
-Proof
-: pmic-wdt-bites,pmic-wdt-wakes-in-suspend
-
-Rank
-: 52
-
-Witness
-: person
-
-Go until
-: 2026-11-19T20:03:41+01:00
 
 
 <a id="surya-attended-one-command"></a>
@@ -3394,40 +3263,6 @@ Opened
 : 2026-11-19
 
 
-<a id="surya-kernel-pmic-wdt"></a>
-### surya's kernel with the PMIC watchdog series (linux-phone-oco/linux topic/pmic-wdt-wake-in-suspend) and &pm6150_wdt enabled, wakeup-source
-
-Status
-: open
-
-Note
-: 2026-11-19 18:42 attended run (author at surya, paused the lane before the bite look): calls4 booted by itself on the one-shot try (no freeze, run attended-3); the fuse was armed and the phone reset itself and came back on the KEPT kernel calls+ (not calls4), PON_REASON1=0x03 HARD_RESET+SMPL, POFF 0x00, pstore empty: the phone's own read does NOT yet say a pmic-wdt bite (proof pmic-wdt-bites not met; the look-for was not given). Phone left on calls+, healthy (lpoco-health 20261119-174249: 0 fail), way-back.sh check passes. Earlier try (attended-1): calls4 froze after the first boot, power hold recovered it, PON 0x03. Gaps for a builder: procedure has no --from point and no skip when the test kernel already runs; --until then a run from the top doubles the reboots (install refuses on the running calls4, a reboot to stock is needed first). Lane paused by the author; resume = rerun attended-session.
-
-Blocked by
-: surya-kernel-supported-line
-
-About
-: deep-sleep
-
-Opened
-: 2026-11-18
-
-Needs
-: phone
-
-Proof
-: pmic-wdt-bites
-
-Rank
-: 51
-
-Witness
-: person
-
-Go until
-: 2026-11-19T20:03:40+01:00
-
-
 <a id="surya-bite-pon-and-calls4-choice"></a>
 ### Would a pm8916-wdt bite on this PMIC read as PON 0x03 or something else, and why did calls4 not boot after the reset (one-try counter consumed?)
 
@@ -3685,10 +3520,11 @@ Status
 : in-progress
 
 Note
-: Copied and checked on the lab machine (research surya-way-back-copied), the reflash written (procedures/way-back-to-the-kept-image.md). Left: the same files on another disk, compared by the SHA256SUMS beside them. The lab machine has one disk, so this copy does not outlive it. It holds back the first boot and the wipe, not the read-off (surya-read-off-before-the-wipe writes nothing on the phone); after the read-off, its folder goes on the same disk too: the phone's calibration partitions have no other copy. That folder is private: the disk stays with the author.
+: Copied and checked on the lab machine (research surya-way-back-copied), the reflash written (procedures/way-back-to-the-kept-image.md).
+Left: the same files on a second device, read back by the SHA256SUMS beside them. The lab machine has one disk, so this copy does not outlive it. The second device is one we have: the Pixel 2's own storage, asked of walleye's coordinator on 2026-12-23 (room, whether its userdata is about to be wiped). These files hold no private data; they are only not for publishing. It holds back the wipe alone, not a start from memory. The read-off folder is private and is not part of this copy: the wipe writes userdata and boot only, so the calibration partitions stay on the phone as their own original, and the folder is their second copy.
 
 Waits
-: a disk or USB stick of the author's, 8 GB free, plugged into the lab machine
+: walleye's coordinator: room for 2.8 GB on the Pixel 2, and its yes
 
 Opened
 : 2026-12-22
@@ -3807,7 +3643,7 @@ Note
 : Step 13 of docs' research surya-on-debian (2026-12-22), on the installed system. Last passes 2026-11-17 (runs 20261117-094741 and 20261117-124832). The SIM has been out since. SMS and calls cost money: once a day at most.
 
 Waits
-: the author: the SIM back in
+: one moment of the author's hands, for three things together: the SIM in, a cable in the headphone jack, a hand over the top of the phone
 
 Blocked by
 : surya-bare-root-default
@@ -3841,7 +3677,7 @@ Waits
 : a tool that writes a finished image to a named place on a device (docs' osfact-writes-a-phone-without-slots; its home is the redesign's to say), and the author's go
 
 Blocked by
-: surya-bare-root-to-baseline,surya-read-off-before-the-wipe
+: surya-bare-root-to-baseline,surya-read-off-before-the-wipe,surya-stock-image-second-copy
 
 Opened
 : 2026-12-22
@@ -3879,34 +3715,6 @@ Needs
 
 Rank
 : 50
-
-
-<a id="surya-gps-first-fix"></a>
-### GPS: one attended try under open sky
-
-Status
-: open
-
-Note
-: Others report a fix with no kernel work: qmicli -d qrtr://0 -p --loc-set-engine-lock=none once a boot, then ModemManager (pulpoff/linux-surya; woodyst/surya-pmos keeps it in the modem's memory). Not measured here. Prefer the once-a-boot way: it changes nothing lasting. Whether it needs a SIM is not known yet. Can run on the present system, before the bare root.
-
-Waits
-: the author under open sky
-
-Blocked by
-: gps-measurable,surya-bare-root-to-baseline
-
-Opened
-: 2026-12-22
-
-Needs
-: phone
-
-Rank
-: 30
-
-Witness
-: person
 
 
 <a id="surya-cameras-from-public-work"></a>
@@ -4281,13 +4089,13 @@ Status
 : open
 
 Note
-: Step 9 of docs' research surya-on-debian. The plan is procedures/first-start-from-memory.md: read it before building the small image. The small image alone first: it shows whether surya starts from memory, and comes back by itself as walleye's do. Then the Debian root is pushed and entered, and the suite reports. If the bootloader refuses, only boot is written, on the author's go, never the wipe first. To build: walleye-petter under a shared name (its owner is walleye's lane; not asked yet), qcom-wdt and the USB gadget modules in the ramdisk. The person stays for the first start; the key is the last resort.
+: Step 9 of docs' research surya-on-debian. The plan is procedures/first-start-from-memory.md: read it before building the small image. The small image alone first: it shows whether surya starts from memory, and comes back by itself as walleye's do. Then the Debian root is pushed and entered, and the suite reports. If the bootloader refuses, only boot is written, on the author's go, never the wipe first. To build: walleye-petter under a shared name (its owner is walleye's lane; not asked yet), qcom-wdt and the USB gadget modules in the ramdisk. No person is asked for: a keeper runs it (decision 2026-12-23-surya-runs-its-own-phone-steps). It writes nothing on the phone, so it does not wait for the second copy of the way back; only the wipe does.
 
 Waits
 : something that enters a root started from memory (osfact's or image-install's)
 
 Blocked by
-: surya-small-image-started,surya-bare-root-packed,surya-stock-image-second-copy
+: surya-small-image-started,surya-bare-root-packed
 
 Opened
 : 2026-12-22
@@ -4347,3 +4155,176 @@ Needs
 
 Rank
 : 40
+
+
+<a id="surya-adsp-audio-boot-race"></a>
+### A boot can come up with the ADSP lacking its audio services (no sound card): find why, make it self-heal
+
+Status
+: open
+
+Note
+: 8 of 42 starts of the old system had no sound card, 0 of 21 with the PD mapper loaded first (rootfs/sound). surya-audio-heal restarts the ADSP when the card is missing: its restart path has never run. On Debian: count the starts without a card first; if none, the heal goes; if some, read why. The WORKAROUND marker in rootfs/sound names this item.
+
+Blocked by
+: surya-bare-root-to-baseline
+
+About
+: audio-speaker
+
+Opened
+: 2026-11-18
+
+Needs
+: phone
+
+Proof
+: sound-card
+
+Rank
+: 41
+
+
+<a id="bt-pairing"></a>
+### Bluetooth pairs and carries audio: from partial to works
+
+Status
+: open
+
+Note
+: The author, 2026-11-17: Bluetooth is partial (controller and powered pass). A works test: pair with a second device and carry audio or a file. No person is needed: the lab machine has no Bluetooth adapter (looked, 2026-12-23), so the second device is the lab's Pixel 2, both sides driven over USB. Asked of walleye's coordinator on 2026-12-23, not answered yet; the time is agreed with them.
+
+Blocked by
+: surya-bare-root-to-baseline
+
+Opened
+: 2026-11-17
+
+Needs
+: phone
+
+Proof
+: bt-pairs
+
+Rank
+: 40
+
+
+<a id="sleep-wakes-for-calls"></a>
+### Waking from deep sleep for calls and messages
+
+Status
+: open
+
+Note
+: The modem's IPCRTR glink wakeup enabled, ModemManager's quick suspend and resume so that the modem is quiet before sleep; something that puts the phone back to sleep when it woke for nothing (no shell does it here: a unit of ours, if at all). Proof: a call to the sleeping phone rings within 5 s; an SMS arrives.
+ Nobody has to listen: the lab's echo call and a message to itself come to the sleeping phone, and its own log gives the seconds. Only the SIM waits on hands (surya-sim-back-measured).
+
+Blocked by
+: surya-sim-back-measured,surya-sleep-is-safe-on-debian
+
+About
+: deep-sleep
+
+Opened
+: 2026-11-17
+
+Needs
+: phone
+
+Proof
+: wakes-for-call
+
+Rank
+: 61
+
+
+<a id="surya-gps-first-fix"></a>
+### GPS: the receiver runs, the satellites it sees counted, a fix if the place allows
+
+Status
+: open
+
+Note
+: Others report a fix with no kernel work: qmicli -d qrtr://0 -p --loc-set-engine-lock=none once a boot, then ModemManager (pulpoff/linux-surya; woodyst/surya-pmos keeps it in the modem's memory). Not measured here. Prefer the once-a-boot way: it changes nothing lasting. Whether it needs a SIM is not known yet. A keeper measures where the phone lies: that the receiver runs, how many satellites it sees and how strongly, and whether a fix comes within 30 minutes. Satellites seen but no fix is a result too: it says the receiver works and the place is poor. Only then would an open sky be worth asking for, as an item of its own.
+
+Blocked by
+: gps-measurable,surya-bare-root-to-baseline
+
+Opened
+: 2026-12-22
+
+Needs
+: phone
+
+Rank
+: 30
+
+
+<a id="surya-kernel-pmic-wdt"></a>
+### surya's kernel with the PMIC watchdog series (linux-phone-oco/linux topic/pmic-wdt-wake-in-suspend) and &pm6150_wdt enabled, wakeup-source
+
+Status
+: open
+
+Note
+: 2026-11-19 18:42 attended run (author at surya, paused the lane before the bite look): calls4 booted by itself on the one-shot try (no freeze, run attended-3); the fuse was armed and the phone reset itself and came back on the KEPT kernel calls+ (not calls4), PON_REASON1=0x03 HARD_RESET+SMPL, POFF 0x00, pstore empty: the phone's own read does NOT yet say a pmic-wdt bite (proof pmic-wdt-bites not met; the look-for was not given). Phone left on calls+, healthy (lpoco-health 20261119-174249: 0 fail), way-back.sh check passes. Earlier try (attended-1): calls4 froze after the first boot, power hold recovered it, PON 0x03. Gaps for a builder: procedure has no --from point and no skip when the test kernel already runs; --until then a run from the top doubles the reboots (install refuses on the running calls4, a reboot to stock is needed first). Lane paused by the author; resume = rerun attended-session.
+
+
+2026-12-23: a keeper's, no person. The attended session is gone (#553). Done when a kernel with the series starts from memory and the driver's probe is read, with PON S2_CTL and S2_CTL2 read and nothing written. The bite is surya-pmic-wdt-proof's.
+
+Blocked by
+: surya-kernel-supported-line
+
+About
+: deep-sleep
+
+Opened
+: 2026-11-18
+
+Needs
+: phone
+
+Rank
+: 51
+
+
+<a id="surya-pmic-wdt-proof"></a>
+### Prove the PMIC watchdog way back on surya: it bites unpetted, and its bark wakes a suspend with nothing else to wake it
+
+Status
+: open
+
+Note
+: Script https://github.com/linux-phone-oco/docs/blob/main/research/upstream-forks/2026-11-18/tests/pmic-wdt-way-back.sh (devlab phone put): check; first read PON_HLOS 0x854-0x858 and 0x810 through regmap debugfs (writable by HLOS? the bark bit?); bite 20 (dry run, nothing suspended), after the boot check says CARDRESET; then wake, with way-back.sh's APSS fuse armed as the second way back. Settles: HLOS writes the PMIC watchdog, the gen2 bark interrupt index (6 assumed), POFF_REASON1 bit 2, the bark waking through PDC. Proves docs upstream item pmic-wdt-wake-in-suspend; until it passes, keep_armed_in_suspend stays the lab's s2idle-only guard (it does not cover a real suspend: try 4).
+
+2026-11-18: script: docs research/upstream-forks/2026-11-18/tests/pmic-wdt-way-back.sh. Attended if it can drop the only link (the try-4 class: name the dry run that proved the way back on that path first). Result (pass/fail with the run id) goes to the upstreams coordinator via the surya coordinator.
+
+2026-11-18 CAUTION (from the upstreams lane, via the coordinator): on walleye the same PMIC watchdog series BIT, but the bite ended in a POWER-OFF, not a restart, and needed the author's hands (walleye decision 2026-11-18-walleye-pmic-bite-read-then-warm). Suspected: the S2_CTL hard-reset write does not take because the S2 enable is not cleared first. On surya: building, installing and booting the kernel as a one-shot try, and probing the driver read-only (registers? timeout? reset type) is FINE. Do NOT arm the PMIC watchdog to bite until the reset type is proven to RESTART; and then only with the author present and told what to expect (a power-off needing a power press is possible). Read the walleye decision first.
+
+2026-11-18 from the upstreams coordinator (walleye decision 2026-11-18-walleye-no-pmic-bite-until-reset-type; walleye could not read the PON registers and parked): FIRST, read-only, as soon as the kernel with the series is booted once: READ PON S2_CTL (pm6150 PON base + 0x56) and S2_CTL2 (+0x57) - the driver writes 0x07 (hard reset) at probe. 0x07 = surya's bite should restart; 0x04 (shutdown) or anything else = it powers off. How: through the PMIC's regmap (debugfs regmap for the spmi pmic, or the pm6150 PON node's registers: find the base from the device tree / dmesg; no bite, no write). Send the raw values and how you read them to the surya coordinator at once (they go to the upstreams coordinator even if the bite is deferred): that fact decides 'a write that does not take' vs 'a different encoding'. The BITE itself: only with the author present to press power if needed.
+
+LANE RULE (upstreams coordinator, 2026-11-18, after the bite loop): AFTER ANY PMIC BITE the next boot MUST be a kernel carrying pm8916_wdt (it finds S2 running, sets HW_RUNNING, and the core pets it) - never calls+ or another kernel; no driver can clear S2 after a bite itself (PMIC behaviour); otherwise a full power-off (eOS recovery, 30 s USB out) is the only way out. Every bite step boots back into the pmicwdt kernel. Series patch 6/6 (grenudi/linux topic/pmic-wdt-wake-in-suspend 8b2283da3) adds watchdog_stop_on_reboot/stop_on_unregister: an orderly reboot/shutdown/unbind clears S2. The next proof the series needs: pmic-wdt-wakes-in-suspend, ATTENDED, with the APSS fuse picked by identity (way-back-pick-watchdog-by-identity first).
+
+2026-12-23 (surya-old-half-cleaned): sleep/way-back.sh, its build-wdt.sh and patches/qcom-wdt-keep-armed-in-suspend.patch are gone from main; git show 666374e:PATH gives each. A second way back for the wake test is to be decided again on Debian: the module parameter was refused as upstream policy (docs upstream item qcom-wdt-armed-in-suspend) and was built for the old system's kernel. The rule above on the boot after a bite holds on Debian too: it is the PMIC's behaviour.
+
+
+2026-12-23: measured conditions instead of a person at the phone. A keeper runs the bite only when both hold: S2_CTL read back as 0x07 (a restart), and the kernel written in boot carries pm8916_wdt, because the start after a bite is always the one in boot, never the one from memory. That is why it waits for the installed Debian. S2_CTL reading anything else: no bite; the item is dropped with that reading as its result.
+
+Blocked by
+: surya-kernel-pmic-wdt,surya-bare-root-default
+
+About
+: deep-sleep
+
+Opened
+: 2026-11-18
+
+Needs
+: phone
+
+Proof
+: pmic-wdt-bites,pmic-wdt-wakes-in-suspend
+
+Rank
+: 52
