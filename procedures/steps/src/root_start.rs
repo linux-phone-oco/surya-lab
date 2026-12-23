@@ -278,11 +278,11 @@ pub fn questions() -> String {
 }
 
 /// Asked of `class`, the root's /sys/class/block: the block devices that show a sector written or discarded since the
-/// kernel began (/sys/block/*/stat, fields 7 and 14), each `NAME:written/discarded`; `unread` where there is no block
-/// device to read it from.
+/// kernel began (/sys/block/*/stat, fields 7 and 14), each `NAME:written/discarded`, a partition's name its label (the
+/// sdX letters are not the same from one start to the next); `unread` where there is no block device to read it from.
 fn written_question(class: &str) -> String {
     format!(
-        "echo \"@written=$(cd {class} || {{ echo unread; exit; }}; n=0; for b in *; do case $b in ram*|loop*|zram*|'*') continue;; esac; n=1; w= d=; read -r _ _ _ _ _ _ w _ _ _ _ _ _ d _ < $b/stat; [ \"$w.$d\" = 0.0 ] || printf '%s ' \"$b:${{w:-?}}/${{d:-?}}\"; done; [ $n = 1 ] || echo unread)\""
+        "echo \"@written=$(cd {class} || {{ echo unread; exit; }}; n=0; for b in *; do case $b in ram*|loop*|zram*|'*') continue;; esac; n=1; w= d=; read -r _ _ _ _ _ _ w _ _ _ _ _ _ d _ < $b/stat; [ \"$w.$d\" = 0.0 ] || {{ l=$(sed -n 's/^PARTNAME=//p' $b/uevent 2>/dev/null); printf '%s ' \"${{l:-$b}}:${{w:-?}}/${{d:-?}}\"; }}; done; [ $n = 1 ] || echo unread)\""
     )
 }
 
@@ -407,7 +407,34 @@ const CLOCK_SLACK_S: u64 = 2 * QUESTION_S;
 /// and there is nowhere to keep an offset (research surya-root-from-memory; item surya-root-clock). So it is given the
 /// lab machine's, before anything is read or stamped, and says it back.
 pub fn set_clock(time_of_day: u64) -> String {
-    format!("date -u -s @{time_of_day} > /dev/null\necho \"@clock=$(date -u +%s)\"\n")
+    set_clock_marked(time_of_day, CLOCK_MARK)
+}
+
+/// [`set_clock`] with the mark's place said.
+pub fn set_clock_marked(time_of_day: u64, mark: &str) -> String {
+    // the mark is what the health check reads: without it a stamp rests on the floor alone. In /run: gone at restart
+    format!(
+        "echo \"@clockwas=$(date -u +%s)\"\n\
+         date -u -s @{time_of_day} > /dev/null && echo \"set from the lab machine at $(date -u +%FT%TZ)\" > {mark}\n\
+         echo \"@clock=$(date -u +%s)\"\n"
+    )
+}
+
+/// Where whoever sets the clock says that it did, and when (the health check `clock-measured` reads it).
+pub const CLOCK_MARK: &str = "/run/clock-measured";
+
+/// The lab machine's time beside the root's own, as the run keeps it, and what the root's clock was moved by.
+fn clock_record(said: &str, time_of_day: u64) -> Option<String> {
+    let read = |key: &str| {
+        let line = said.lines().find_map(|l| l.trim().strip_prefix(key))?;
+        line.trim().parse::<u64>().ok()
+    };
+    let (was, is) = (read("@clockwas=")?, read("@clock=")?);
+    // by what the root read before and after, so a clock that did not take says it did not move
+    let moved = i128::from(is) - i128::from(was);
+    Some(format!(
+        "the root's clock was moved by {moved} s, from {was} to {is}: the lab machine's time was {time_of_day}"
+    ))
 }
 
 /// What the answer to [`set_clock`] says against the run.
@@ -437,6 +464,10 @@ pub fn read(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Result
     };
     let text = format!("{}{}", said.out, said.err);
     rig.keep("root.txt", &text);
+    if let Some(record) = clock_record(&said.out, time_of_day) {
+        rig.keep("clock.txt", &record);
+        tale.shared.notes.push(record);
+    }
     match judge(&said.out) {
         None => Err(tale.end_on(
             Letter::M,

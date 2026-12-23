@@ -4539,9 +4539,7 @@ Status
 : in-progress
 
 Note
-: In memory the root has nowhere to keep an offset (RTC reads 1970, systemd starts at its build's date): the start program gives it the lab machine's time over ssh before anything is read or stamped, and judges what it says back. The old system (keeper, 2026-12-23): systemd's kept timesync/clock, then swclock-offset-boot's RTC + offset file, then timesyncd. After the wipe, without a lab machine: the RTC counts over a restart, so an offset file on userdata written at shutdown plus systemd-timesyncd; Debian has no swclock-offset package (packages.debian.org, 2026-12-23), so that is a unit of ours, written with the root on userdata. Proof left: a report stamped with the right date on the phone.
-
-Decided 2026-12-23, after the author's ruling that the composition keeps no state outside itself (being landed in docs as a correction to 2026-12-23-the-default-is-the-newest-proven-composition): no offset is kept. The clock never starts before the root's own build date; in a run from memory the lab machine sets it over ssh as soon as sshd answers; by itself, timesyncd at each start once there is a network. The old system's way (RTC at 1970 plus an offset in /var/cache/swclock-offset, written at a clean shutdown) is not taken: it is kept state.
+: Root 1: the start program sets the lab machine's time as soon as sshd answers, leaves /run/clock-measured (in /run, gone at restart), keeps the lab machine's time and the seconds moved in the run; check clock-measured says measured or the floor alone. The floor stays Debian systemd's built-in 2026-04-13 (systemd 257 takes the latest of TIME_EPOCH, /usr/lib/clock-epoch's mtime and timesync's kept file). Open until lab-tools has both: the snapshot's date as that mtime in osfact, and the clock's source in lpoco-health's report facts. Network time: with Wi-Fi (timesyncd). No offset file, nothing kept (docs decision 2026-12-23-a-composition-depends-on-no-outer-state).
 
 About
 : surya-bare-root-first-boot

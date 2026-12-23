@@ -166,6 +166,77 @@ fn the_captured_library_is_of_the_release_the_root_takes() {
 }
 
 #[test]
+fn a_clock_is_measured_only_where_somebody_set_it() {
+    let clock = |files: &[(&str, &str)]| says("clock-rests-on.sh", "clock-measured", files);
+    let line = clock(&[]);
+    assert!(
+        line.starts_with("skip ") && line.contains("floor alone"),
+        "{line}"
+    );
+    let line = clock(&[("run/clock-measured", "set from the lab machine at T\n")]);
+    assert!(
+        line.starts_with("pass ") && line.contains("lab machine at T"),
+        "{line}"
+    );
+    let line = clock(&[("run/systemd/timesync/synchronized", "")]);
+    assert!(
+        line.starts_with("pass ") && line.contains("over the network"),
+        "{line}"
+    );
+    // the start program writes the mark the check reads
+    assert_eq!(surya_steps::root_start::CLOCK_MARK, "/run/clock-measured");
+}
+
+/// The start program's own script, run by `sh` with a `date` that takes a new time or refuses it: the mark is left
+/// only by a clock that was set.
+#[test]
+fn a_clock_that_was_not_set_leaves_no_mark() {
+    use std::os::unix::fs::PermissionsExt;
+    for (on_set, marked) in [("exit 0", true), ("exit 1", false)] {
+        let dir = std::env::temp_dir().join(format!("surya-clock-{}-{marked}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let date = dir.join("date");
+        std::fs::write(
+            &date,
+            format!("#!/bin/sh\ncase \"$*\" in *-s*) {on_set} ;; *) echo 7 ;; esac\n"),
+        )
+        .unwrap();
+        std::fs::set_permissions(&date, std::fs::Permissions::from_mode(0o755)).unwrap();
+        let mark = dir.join("mark");
+        let script = surya_steps::root_start::set_clock_marked(1, mark.to_str().unwrap());
+        let path = format!("{}:{}", dir.display(), std::env::var("PATH").unwrap());
+        let out = Command::new("sh")
+            .args(["-c", &script])
+            .env("PATH", path)
+            .output()
+            .unwrap();
+        assert!(out.status.success());
+        assert_eq!(mark.exists(), marked, "{on_set}");
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+}
+
+#[test]
+fn a_partition_is_named_by_its_label() {
+    let written = UNWRITTEN.replace(
+        "        0        0        0        0        0       60",
+        "        0        0        8        0        0       60",
+    );
+    let line = with_disks(&[
+        ("sys/class/block/sda7/stat", written.as_str()),
+        (
+            "sys/class/block/sda7/uevent",
+            "MAJOR=8\nDEVNAME=sda7\nPARTNAME=modemst1\n",
+        ),
+    ]);
+    assert!(
+        line.starts_with("fail ") && line.contains("modemst1: 8 sectors written"),
+        "{line}"
+    );
+}
+
+#[test]
 fn a_root_without_a_modem_asks_no_sim() {
     let part: toml::Value = toml::from_str(PART).unwrap();
     let env = part["file"]

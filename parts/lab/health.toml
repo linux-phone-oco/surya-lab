@@ -40,6 +40,8 @@ if [ -r "$R/proc/mounts" ] && [ -r "$R/proc/swaps" ] && [ -d "$R/sys/class/block
 	for b in "$R"/sys/class/block/*; do
 		d=${b##*/}; case $d in ram* | loop* | zram* | '*') continue ;; esac
 		n=$((n + 1)); w=""; x=""
+		# a partition is named by its label: the sdX letters are not the same from one start to the next
+		l=$(sed -n 's/^PARTNAME=//p' "$b/uevent" 2>/dev/null); d=${l:-$d}
 		read -r _ _ _ _ _ _ w _ _ _ _ _ _ x _ 2>/dev/null < "$b/stat"
 		case "$w.$x" in
 		0.0) ;;
@@ -54,6 +56,23 @@ if [ -r "$R/proc/mounts" ] && [ -r "$R/proc/swaps" ] && [ -d "$R/sys/class/block
 	check storage-untouched storage "$([ -z "$m$s$t" ] && echo true)" "mounted from /dev: ${m:-none}; swap: ${s:-none}; $n block devices:${t:- none written, all read-only}"
 else
 	say storage-untouched storage fail "/proc/mounts, /proc/swaps or /sys/class/block cannot be read"
+fi
+'''
+
+[[file]]
+path = "usr/lib/lpoco-health/device/base/clock-rests-on.sh"
+content = '''
+# What this root's clock rests on: a time set by whoever had one (the mark in /run it leaves) or synchronised over a
+# network (systemd-timesyncd's own state), else the floor alone - systemd's built-in date, which no report's stamp may
+# be read as. Both are in /run: gone at the restart. Nothing of this phone is in it.
+. "${LPOCO_HEALTH_LIB:-/usr/lib/lpoco-health/lib.sh}"
+R="${LPOCO_HEALTH_ROOT:-}"
+if [ -s "$R/run/clock-measured" ]; then
+	say clock-measured kernel pass "measured: $(head -n 1 "$R/run/clock-measured")"
+elif [ -e "$R/run/systemd/timesync/synchronized" ]; then
+	say clock-measured kernel pass "measured: synchronised over the network, $(date -u -r "$R/run/systemd/timesync/synchronized" +%FT%TZ)"
+else
+	say clock-measured kernel skip "the floor alone: nothing has set this clock since the start, so no stamp is a measured time"
 fi
 '''
 
@@ -171,5 +190,5 @@ AWAKE_GATES=''
 COMPOSED_KERNEL_MARK=''
 TEST_TONE_DBFS='-6'
 TEST_VOLUME='20%'
-PIECE_FILES='/usr/lib/lpoco-health/device/base/boot-basics.sh /usr/lib/lpoco-health/device/base/buttons-rtc-sim.sh /usr/lib/lpoco-health/device/base/pon-reason.sh /usr/lib/lpoco-health/device/base/power-radios-basics.sh /usr/lib/lpoco-health/device/base/sleep-way-back.sh'
+PIECE_FILES='/usr/lib/lpoco-health/device/base/boot-basics.sh /usr/lib/lpoco-health/device/base/buttons-rtc-sim.sh /usr/lib/lpoco-health/device/base/clock-rests-on.sh /usr/lib/lpoco-health/device/base/pon-reason.sh /usr/lib/lpoco-health/device/base/power-radios-basics.sh /usr/lib/lpoco-health/device/base/sleep-way-back.sh'
 """

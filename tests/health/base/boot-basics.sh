@@ -25,6 +25,8 @@ if [ -r "$R/proc/mounts" ] && [ -r "$R/proc/swaps" ] && [ -d "$R/sys/class/block
 	for b in "$R"/sys/class/block/*; do
 		d=${b##*/}; case $d in ram* | loop* | zram* | '*') continue ;; esac
 		n=$((n + 1)); w=""; x=""
+		# a partition is named by its label: the sdX letters are not the same from one start to the next
+		l=$(sed -n 's/^PARTNAME=//p' "$b/uevent" 2>/dev/null); d=${l:-$d}
 		read -r _ _ _ _ _ _ w _ _ _ _ _ _ x _ 2>/dev/null < "$b/stat"
 		case "$w.$x" in
 		0.0) ;;

@@ -62,6 +62,9 @@ fn the_written_question_names_what_was_written_and_says_when_nothing_was_read() 
     device("sdb", "1 0 8 4 0 0 0 0 0 0 4 0 0 16 0 0 0\n");
     device("sdc", "");
     assert_eq!(answer(), "@written=sda7:8/0 sdb:0/16 sdc:?/?");
+    // a partition is named by its label
+    std::fs::write(class.join("sda7/uevent"), "MAJOR=8\nPARTNAME=modemst1\n").unwrap();
+    assert_eq!(answer(), "@written=modemst1:8/0 sdb:0/16 sdc:?/?");
     std::fs::remove_dir_all(class).unwrap();
 }
 
@@ -70,7 +73,7 @@ const NOW: u64 = 1_798_000_000;
 
 #[test]
 fn the_root_is_given_the_lab_machines_time_before_it_is_asked() {
-    assert!(set_clock(NOW).starts_with("date -u -s @1798000000 "));
+    assert!(set_clock(NOW).contains("date -u -s @1798000000 "));
     // sent, and before the first thing the root is asked
     let (_, stand) = run(good());
     let asked = stand.asked.borrow();
@@ -88,6 +91,16 @@ fn the_root_is_given_the_lab_machines_time_before_it_is_asked() {
         .borrow()
         .iter()
         .any(|k| k.contains("clock was not set")));
+    // what it was moved by is in the outcome, beside the lab machine's time
+    let (_, stand) = run(Course {
+        answers: Ok(format!("@clockwas=1776108000\n{}", good_answers())),
+        ..good()
+    });
+    assert!(stand
+        .kept
+        .borrow()
+        .iter()
+        .any(|k| { k.starts_with("outcome.txt: ") && k.contains("moved by 21892000 s") }));
     let unsaid = good_answers().replace(&format!("@clock={NOW}\n"), "");
     assert_eq!(
         ends_on(Course {
