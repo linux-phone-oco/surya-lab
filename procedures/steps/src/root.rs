@@ -1,12 +1,14 @@
-//! The steps of `procedures/pack-root.rs`: surya's Debian root packed on the lab machine by the pinned osfact, from
-//! device.toml and `parts/`, checked against its composition and kept with its sums. No phone is asked anything.
-//! What the composition holds is asked of osfact (`compose --format json`), never read from the parts' TOML.
+//! The steps of `procedures/pack-root.rs`: surya's Debian root and its images packed on the lab machine by the pinned
+//! osfact, from device.toml and `parts/`, checked against its composition and against touching the storage, kept with
+//! their sums, and their install planned by the pinned image-install. No phone is asked anything. What the composition
+//! holds is asked of osfact (`compose --format json`), never read from the parts' TOML.
 
 use crate::keep::sha256_hex;
-use crate::reach::{base, declared_path, run};
+use crate::reach::{base, declared_path, manifest, run};
 use lpoco_attended::proc;
 use lpoco_manifest::Manifest;
 use serde::Deserialize;
+use std::cell::OnceCell;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -187,8 +189,14 @@ struct Facts {
     osfact: String,
     osfact_sha256: String,
     distribution_sha256: String,
+    image_install: String,
+    image_install_sha256: String,
+    /// the image's name in the set, the one whose lease `[install.lease]` declares
+    image: String,
     out: String,
     note: String,
+    /// the folder the pack was kept in, once it is
+    kept: OnceCell<PathBuf>,
 }
 
 #[derive(Clone)]
@@ -200,8 +208,12 @@ impl Root {
             osfact: proc("osfact").text(),
             osfact_sha256: proc("osfact_sha256").text(),
             distribution_sha256: proc("distribution_sha256").text(),
+            image_install: proc("image_install").text(),
+            image_install_sha256: proc("image_install_sha256").text(),
+            image: proc("image").text(),
             out: proc("out").text(),
             note: proc("note").text(),
+            kept: OnceCell::new(),
         }))
     }
 
@@ -224,6 +236,19 @@ impl Root {
 
     fn packing(&self) -> Result<PathBuf, String> {
         Ok(self.out()?.join(".packing"))
+    }
+
+    fn image_install(&self) -> Result<PathBuf, String> {
+        Ok(self
+            .out()?
+            .join(".tools")
+            .join(format!("image-install-{}", self.0.image_install))
+            .join("image-install"))
+    }
+
+    /// The folder `osfact pack --built` reads: the boot image's kernel and ramdisk.
+    fn built(&self) -> Result<PathBuf, String> {
+        Ok(self.out()?.join(".built"))
     }
 
     pub fn fetch_the_pinned_osfact(&self) -> impl FnOnce() -> Result<(), String> {
@@ -255,6 +280,57 @@ impl Root {
                 .then_some(())
                 .ok_or_else(|| format!("the program says '{}', not '{want}'", said.trim()))
         }
+    }
+
+    pub fn fetch_the_pinned_image_install(&self) -> impl FnOnce() -> Result<(), String> {
+        let v = self.clone();
+        move || {
+            let f = &v.0;
+            let program = v.image_install()?;
+            let tools = program.parent().ok_or("no folder for image-install")?;
+            std::fs::create_dir_all(tools).map_err(|e| at(tools, e))?;
+            fetch(
+                &format!(
+                    "{RELEASES}/image-install-v{}/image-install-x86_64",
+                    f.image_install
+                ),
+                &f.image_install_sha256,
+                &program,
+            )?;
+            std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o755))
+                .map_err(|e| at(&program, e))?;
+            let mut ask = Command::new(&program);
+            ask.arg("--version");
+            let said = said(ask)?;
+            let want = format!("image-install {}", f.image_install);
+            (said.trim() == want)
+                .then_some(())
+                .ok_or_else(|| format!("the program says '{}', not '{want}'", said.trim()))
+        }
+    }
+
+    /// The pinned image-install, run in the lab's folder on the lab's declaration.
+    fn planner(&self, verb: &[&str]) -> Result<String, String> {
+        let mut cmd = Command::new(self.image_install()?);
+        cmd.current_dir(base())
+            .args(verb)
+            .args(["--device", "device.toml"]);
+        said(cmd)
+    }
+
+    pub fn image_install_reads_the_install(&self) -> impl FnOnce() -> Result<(), String> {
+        let v = self.clone();
+        move || {
+            v.planner(&["check", "--image", &v.0.image])
+                .map(|s| println!("{s}"))
+        }
+    }
+
+    /// The boot image's kernel (its device tree appended) and the small image's ramdisk, each held to its sha256: what
+    /// the pack makes the boot image of. NOT the image the root is entered from: its petter enters no root.
+    pub fn lay_out_the_boot_images_files(&self) -> impl FnOnce() -> Result<(), String> {
+        let v = self.clone();
+        move || lay_out(&manifest(), &v.built()?)
     }
 
     /// The pinned osfact, run in the lab's folder on the lab's declaration and the pinned distribution.
@@ -290,50 +366,54 @@ impl Root {
         }
     }
 
-    /// osfact builds the root twice from nothing and refuses two builds that differ.
-    pub fn pack_the_root(&self) -> impl FnOnce() -> Result<(), String> {
+    /// The root image, the boot image and root.tar.gz, the root as it is pushed into the phone's memory. osfact builds
+    /// the root twice from nothing and gzips it twice, and refuses two that differ.
+    pub fn pack_the_images(&self) -> impl FnOnce() -> Result<(), String> {
         let v = self.clone();
         move || {
             let out = v.packing()?;
             if out.exists() {
                 std::fs::remove_dir_all(&out).map_err(|e| at(&out, e))?;
             }
-            v.osfact(&["rootfs", "now", "--out", utf8(&out)?])
-                .map(|s| println!("{s}"))
+            v.osfact(&[
+                "pack",
+                "now",
+                "--built",
+                utf8(&v.built()?)?,
+                "--out",
+                utf8(&out)?,
+                "--image",
+                &v.0.image,
+            ])
+            .map(|s| println!("{s}"))
         }
     }
 
-    /// The files as they stand in the image that is kept, read out of it (debugfs, e2fsprogs: no mount, no root).
+    /// The files of the archive that is pushed to the phone.
     fn tree(&self) -> Result<PathBuf, String> {
         Ok(self.packing()?.join("tree"))
     }
 
-    pub fn read_the_root_out_of_its_image(&self) -> impl FnOnce() -> Result<(), String> {
+    fn archive(&self) -> Result<PathBuf, String> {
+        Ok(self.packing()?.join("root.tar.gz"))
+    }
+
+    pub fn read_the_root_out_of_its_archive(&self) -> impl FnOnce() -> Result<(), String> {
         let v = self.clone();
         move || {
-            let packing = v.packing()?;
             let tree = v.tree()?;
             std::fs::create_dir(&tree).map_err(|e| at(&tree, e))?;
-            // debugfs says on stderr that it cannot give the files their owners; osfact does not ask for owners
-            let mut debugfs = Command::new("debugfs");
-            debugfs
-                .current_dir(&packing)
-                .args(["-R", "rdump / tree", "rootfs.img"]);
-            said(debugfs)?;
-            // debugfs ends with 0 also when it read nothing
-            let release = tree.join("etc/os-release");
-            release
-                .symlink_metadata()
-                .map(|_| ())
-                .map_err(|e| at(&release, e))
+            let mut tar = Command::new("tar");
+            tar.arg("-xzf").arg(v.archive()?).arg("-C").arg(&tree);
+            said(tar).map(drop)
         }
     }
 
-    /// osfact asks the files of the image; what it answered is kept beside the image.
+    /// osfact asks the files of the pushed archive; what it answered is kept beside the images.
     pub fn the_root_is_its_composition(&self) -> impl FnOnce() -> Result<(), String> {
         let v = self.clone();
         move || {
-            let answers = v.osfact(&["verify", "--root", utf8(&v.tree()?)?])?;
+            let answers = v.osfact(&["verify", "--root", utf8(&v.archive()?)?])?;
             println!("{answers}");
             let kept = v.packing()?.join("verify.txt");
             std::fs::write(&kept, answers).map_err(|e| at(&kept, e))
@@ -345,15 +425,24 @@ impl Root {
         move || crate::kernel_in_root::holds(&v.tree()?)
     }
 
-    /// `out/VERSION/`, VERSION the start of rootfs.img's sha256: the same root is kept once. osfact's build folder is
-    /// not kept; `kept/` (the package files) is, so the root can be packed again with no network.
+    pub fn the_root_touches_no_storage(&self) -> impl FnOnce() -> Result<(), String> {
+        let v = self.clone();
+        move || crate::storage::holds(&v.tree()?, &v.packing()?.join("packages"))
+    }
+
+    /// `out/VERSION/`, VERSION the start of image-set.json's sha256, which names every image's sum: the same images are
+    /// kept once, and another boot image over the same root is another folder. osfact's build folder is not kept;
+    /// `kept/` (the package files) is, so the root can be packed again with no network.
     pub fn keep_it_with_its_sums(&self) -> impl FnOnce() -> Result<(), String> {
         let v = self.clone();
         move || {
             let packing = v.packing()?;
-            for read in [packing.join("work"), v.tree()?] {
+            for read in [packing.join("work"), v.tree()?, v.built()?] {
                 std::fs::remove_dir_all(&read).map_err(|e| at(&read, e))?;
             }
+            // osfact's own plan names the files where they were packed: image-install's is made once they are kept
+            let plan = packing.join("install.toml");
+            std::fs::remove_file(&plan).map_err(|e| at(&plan, e))?;
             let note = packing.join("NOTE");
             std::fs::write(&note, format!("{}\n", v.0.note)).map_err(|e| at(&note, e))?;
             let names = entries(&packing)?
@@ -370,11 +459,7 @@ impl Root {
             let mut sha256sum = Command::new("sha256sum");
             sha256sum.current_dir(&packing).args(&names);
             let sums = said(sha256sum)?;
-            let image = sums
-                .lines()
-                .find_map(|l| l.strip_suffix("  rootfs.img"))
-                .ok_or("osfact made no rootfs.img")?;
-            let version = v.out()?.join(&image[..12]);
+            let version = v.out()?.join(version_of(&sums)?);
             std::fs::write(packing.join("SHA256SUMS"), &sums).map_err(|e| at(&packing, e))?;
             if version.exists() {
                 let kept = std::fs::read_to_string(version.join("SHA256SUMS"))
@@ -385,16 +470,72 @@ impl Root {
                     if kept == sums {
                         ", with the same sums"
                     } else {
-                        "; this pack's other files differ and are not kept"
+                        "; this pack's note or other files beside the images differ and are not kept"
                     }
                 );
-                return std::fs::remove_dir_all(&packing).map_err(|e| at(&packing, e));
+                std::fs::remove_dir_all(&packing).map_err(|e| at(&packing, e))?;
+            } else {
+                std::fs::rename(&packing, &version).map_err(|e| at(&version, e))?;
+                println!("kept: {}", version.display());
             }
-            std::fs::rename(&packing, &version).map_err(|e| at(&version, e))?;
-            println!("kept: {}", version.display());
-            Ok(())
+            v.0.kept
+                .set(version)
+                .map_err(|_| "the pack was kept twice".to_string())
         }
     }
+
+    /// image-install's plan of the install of the kept set, from what device.toml says now; it names each file by path
+    /// and sha256, so it is made where the files stay. Made only: nothing is run.
+    pub fn plan_the_install_of_the_kept_set(&self) -> impl FnOnce() -> Result<(), String> {
+        let v = self.clone();
+        move || {
+            let kept = v.0.kept.get().ok_or("nothing is kept")?;
+            v.planner(&["plan", "now", "--set", utf8(&kept.join("image-set.json"))?])
+                .map(|s| println!("{s}"))
+        }
+    }
+}
+
+/// The boot image's kernel with its device tree appended and the small image's ramdisk, as `built/kernel` and
+/// `built/ramdisk`: the kernel and the tree held to the sums `[procedures.surya-pack-small-image]` declares, the
+/// ramdisk to the sum its packer kept beside it.
+fn lay_out(file: &toml::Value, built: &Path) -> Result<(), String> {
+    let table = ["procedures", "surya-pack-small-image"];
+    let small = |key: &str| crate::kernel_in_root::said(file, &table, key);
+    let held = |path: &Path, sum: &str| -> Result<Vec<u8>, String> {
+        let bytes = std::fs::read(path).map_err(|e| at(path, e))?;
+        (sha256_hex(&bytes) == sum)
+            .then_some(bytes)
+            .ok_or_else(|| format!("{} has not the sha256 declared for it", path.display()))
+    };
+    let kernel_dir = declared_path(small("kernel_dir")?)?;
+    let mut kernel = held(&kernel_dir.join(small("kernel")?), small("kernel_sha256")?)?;
+    kernel.extend(held(&kernel_dir.join(small("dtb")?), small("dtb_sha256")?)?);
+    let out = declared_path(small("out")?)?;
+    let name = format!("ramdisk-{}.gz", small("name")?);
+    let sums = out.join("SHA256SUMS");
+    let sums = std::fs::read_to_string(&sums).map_err(|e| at(&sums, e))?;
+    let sum = sum_of(&sums, &name).ok_or_else(|| format!("no sum of {name} is kept"))?;
+    let ramdisk = held(&out.join(&name), sum)?;
+    std::fs::create_dir_all(built).map_err(|e| at(built, e))?;
+    for (name, bytes) in [("kernel", kernel), ("ramdisk", ramdisk)] {
+        let path = built.join(name);
+        std::fs::write(&path, bytes).map_err(|e| at(&path, e))?;
+    }
+    Ok(())
+}
+
+/// The kept folder's name, from the pack's SHA256SUMS.
+fn version_of(sums: &str) -> Result<&str, String> {
+    sum_of(sums, "image-set.json")
+        .and_then(|sum| sum.get(..12))
+        .ok_or_else(|| "osfact made no image-set.json".into())
+}
+
+/// The sum `sha256sum` wrote for `name`.
+fn sum_of<'a>(sums: &'a str, name: &str) -> Option<&'a str> {
+    sums.lines()
+        .find_map(|l| l.strip_suffix(name)?.strip_suffix("  "))
 }
 
 /// URL into FILE, held to its sha256; a file that has it already is not fetched again.
@@ -448,6 +589,72 @@ mod tests {
     }
 
     const SYSCTL: &str = "usr/lib/sysctl.d/90-lpoco-way-back.conf";
+
+    /// The small image's SHA256SUMS as its packer kept it, 2026-12-23.
+    const SUMS: &str = "1bff0dfc5597e2d62d39883601a109bbfc80c396dce6f992dcf74b17b7aed7ca  boot-surya-small.img\n75ebf631740e9dcbf060675703ff6a47024ca8b3dd1ba9527452f7375d1b198e  ramdisk-surya-small.gz\n";
+
+    #[test]
+    fn the_ramdisks_sum_is_read_from_its_packers_list() {
+        assert_eq!(
+            sum_of(SUMS, "ramdisk-surya-small.gz"),
+            Some("75ebf631740e9dcbf060675703ff6a47024ca8b3dd1ba9527452f7375d1b198e")
+        );
+        assert_eq!(sum_of(SUMS, "surya-small.gz"), None);
+        assert_eq!(sum_of(SUMS, "ramdisk-surya-root.gz"), None);
+    }
+
+    /// Two lines of the SHA256SUMS kept with the pack of 2026-12-23.
+    const PACK_SUMS: &str = "c6120bb17c78fbc009b7e31b71f258774f2d81233f6dfcd6d8b7987838f7b93a  image-set.json\nd9377c01c2fb94cda4513f72e2534106f3c568425a6df579b24b55dbe4b78b94  rootfs.img\n";
+
+    #[test]
+    fn the_kept_folder_is_named_by_the_set_and_so_by_every_image() {
+        assert_eq!(version_of(PACK_SUMS), Ok("c6120bb17c78"));
+        assert!(version_of(SUMS).is_err());
+    }
+
+    #[test]
+    fn a_kernel_with_another_sum_is_not_laid_out() {
+        let dir = std::env::temp_dir().join(format!("surya-built-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("Image.gz"), b"another kernel").unwrap();
+        let text = format!(
+            "[procedures.surya-pack-small-image]\nkernel_dir = {:?}\nkernel = \"Image.gz\"\nkernel_sha256 = \"00\"\n",
+            dir.display().to_string()
+        );
+        let said = lay_out(&toml::from_str(&text).unwrap(), &dir.join("built"));
+        assert!(said.unwrap_err().contains("has not the sha256"));
+        assert!(!dir.join("built").exists());
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    /// `[install]` says again what the start from memory and the small image say: held equal here.
+    #[test]
+    fn the_install_says_what_the_start_and_the_image_say() {
+        let file = manifest();
+        let install = &file["install"];
+        let start = &file["procedures"]["surya-start-from-memory"];
+        let lease = &install["lease"]["surya-root"];
+        for (ours, theirs) in [
+            ("path", "lease"),
+            ("reach", "reach"),
+            ("period", "period"),
+            ("hard_limit", "hard_limit"),
+        ] {
+            assert_eq!(lease[ours], start[theirs], "{ours}");
+        }
+        // the petter takes no deadline further ahead than its lease_ahead, and image-install does not ask
+        assert!(lease["reach"].as_integer() < start["lease_ahead"].as_integer());
+        let net = file["procedures"]["surya-pack-small-image"]["net"]
+            .as_integer()
+            .unwrap();
+        let address = format!("172.16.{net}.1");
+        for table in ["connection", "root_connection"] {
+            assert_eq!(install[table]["address"].as_str(), Some(address.as_str()));
+        }
+        assert_eq!(install["connection"]["shell_port"], start["shell_port"]);
+        assert_eq!(install["way_back"]["command"], start["restart"]);
+        assert_eq!(file["boot"]["back_wait"], start["back_wait"]);
+    }
 
     #[test]
     fn the_same_text_at_the_same_path_agrees() {

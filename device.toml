@@ -7,7 +7,7 @@
 # read-off and the start from memory, which sees it come back: [connection], [images], [procedures.surya-read-off] and the
 # pstore paths of [procedures.surya-start-from-memory]. The wipe (item surya-bare-root-default) takes them, and puts the
 # new system's [connection] in the old one's place.
-# osfact reads [device], [layer] and [[composition]] (below); its [install] for surya is not written yet.
+# osfact reads [device], [layer] and [[composition]] (below); image-install reads [install] (below).
 [device]
 codename = "xiaomi-surya"
 arch = "aarch64"   # SM7150, a 64-bit ARM SoC
@@ -119,6 +119,11 @@ sha256 = "279902a1055c9c86eca8b7ff0f3e8a479929e4cf1326887be452da4e10afe5e4"
 path = "u-boot-sm7150-xiaomi-surya-tianma.img"
 sha256 = "452d55e3008b571c332589c7537a14a9ed31b4c9a156181f7b1d33e5d4b45545"
 
+# The image the root is entered from, named for [install.lease.surya-root] (lpoco-lab reads a lease only of an image declared here).
+# NOT PACKED YET: the small image with its petter given `--root /mm`; no sum until it is.
+[images.surya-root]
+path = "boot-surya-root.img"   # no such file yet; the second image's packer says where it keeps it
+
 # The read-off before the wipe (procedures/read-off-before-the-wipe.rs, item surya-read-off-before-the-wipe): where the
 # old system keeps what only the phone holds, as docs' research surya-on-debian lists it. Lists are words apart.
 [procedures.surya-read-off]
@@ -145,6 +150,7 @@ pagesize = 4096
 cmdline = "clk_ignore_unused panic=5 sysctl.kernel.panic_on_rcu_stall=1 ignore_loglevel"
 partition_size = 134217728
 msm_id = [0x16d, 0x0]
+back_wait = 240   # seconds the way back waits for the old system; walleye's, until surya's first run
 
 # How the small image names itself on the cable: never the old system's 18d1:d001 / postmarketOS.
 [boot.gadget]
@@ -267,6 +273,53 @@ name = "lab/usb-access"
 [[composition.part]]
 name = "kernel"
 
+[[composition.part]]
+name = "no-storage"
+
+# How the root packed above is put in the started image's RAM and entered, nothing written to the phone (linux-phone-oco/lab-tools
+# image-install; research surya-way-into-root). image-install reads this, [device] and [boot] back_wait. The key is the lab's test-image
+# key of surya (parts/lab/usb-access.toml lets it in), a mode-600 file outside git. NOT YET A RUN: the second boot image
+# (surya-root, the petter with --root /mm) is not packed, and the generated init has no hand-over for switch_root (lab-tools).
+[install]
+after = "way-back"
+
+[install.connection]
+address = "172.16.44.1"   # [boot]'s small image: its address and its telnet shell
+shell_port = 23
+wait = 60
+
+[install.root]
+port = 9001
+receive = "nc -l -p 9001"   # busybox's, walleye's form
+to = "/tmp/root.tar.gz"
+wait = 180   # NOT MEASURED on surya's USB; walleye pushed 194 MB in about 81 s
+path = "/mm"
+size_mib = 1024
+how = "switch-root"
+command = "/sbin/init"
+# told to the root over ssh: it is up with no failed unit, and nothing of the storage is mounted or swapped on
+check = "systemctl is-system-running --wait && findmnt / >/dev/null && ! findmnt -rno SOURCE | grep '^/dev/' && test \"$(wc -l < /proc/swaps)\" -le 1"
+check_wait = 180
+
+[install.root_connection]
+address = "172.16.44.1"
+port = 22
+user = "root"
+key = "/home/mll/lab-material/surya/surya-test-image-ed25519"
+wait = 90
+
+[install.way_back]
+command = "sync; echo b > /proc/sysrq-trigger"   # the image's own restart, as [procedures.surya-start-from-memory] restart
+root_command = "reboot"   # the root's systemd; the storage still holds the old system, so that is what starts
+back_on = ["lpoco", "lab", "--device", "/home/mll/Projects/linux-phone-oco/surya-lab/device.toml", "phone", "find"]   # the old system answers at [connection]; the path, so that no other phone's lab is asked
+
+# the lease the host keeps while the steps run: the values of [procedures.surya-start-from-memory], which the image's petter is started with
+[install.lease.surya-root]
+path = "/run/surya/lease"
+reach = 90
+period = 30
+hard_limit = 900
+
 # The root packed on the lab machine (procedures/pack-root.rs). THE PIN of the osfact that packs it, and why, stands here:
 # rhizoid moves it, run by orchestration on surya's word and for one named release at a time (docs' rhizoid.graph.toml says why it has no edge);
 # the two sums are then set from that release. The release after osfact's landing 4 moves commands (`osfact install` becomes its own tool):
@@ -277,6 +330,11 @@ name = "kernel"
 osfact = "0.57.0"
 osfact_sha256 = "6a5ed648dc2068de3ac7445f83a520a0a6d231c0501084bc2ea12a17f155d6de"   # the release's asset osfact-x86_64, its own .sha256
 distribution_sha256 = "d176e73eaf3ff73abd7cba0a1027b69a5b2fd7b3b5930b546d8342325ae7400e"   # osfact/distributions/debian/distribution.toml at that tag
+# lab-tools' image-install, which reads [install] and makes its plan: a first declaration, its moves are rhizoid's as osfact's are
+image_install = "0.1.0"
+image_install_sha256 = "2176b7551cedc8c7bcd42228693af9569642e7a3cb7e0faf15c4f05af1f7c848"
+# the image's name in the set: the one whose lease [install.lease] declares
+image = "surya-root"
 out = "~/.local/share/devlab/xiaomi-surya/root"
 # written into each kept folder as NOTE
-note = "A TRIAL root, NOT for the phone: core, way-back, lab/usb-access and kernel, no health check. The root for the phone carries the health check from its start (item surya-osfact-parts)."
+note = "A TRIAL, NOT for the phone: core, way-back, lab/usb-access, kernel and no-storage, no health check, and boot.img is the small image, which enters no root. The root for the phone carries the health check from its start (item surya-osfact-parts)."
