@@ -50,7 +50,7 @@ impl Letter {
     pub fn next(self) -> &'static str {
         match self {
             Letter::A => "with the first start's earlier pass the proof is met: the way is open for the Debian root from memory",
-            Letter::B => "read what was kept of the way (to-fastboot.txt and after: boot ids, 0x88f, restart2's words); next is the kernel that also writes the IMEM word (research surya-word-misses-abl)",
+            Letter::B => "read what was kept of the way (to-fastboot.txt and after: boot ids, 0x88f, restart2's words, the seconds to the next kernel); where they fit the word not heeded, next is the kernel that also writes the IMEM word (research surya-word-misses-abl); where they fit a freeze the fuse ended, nothing is shown of the word",
             Letter::C => "next is the watchdog's name or module, from the driver it saw",
             Letter::D => "only `boot` is written next, on the author's go",
             Letter::E => "read the run's folder; no words are kept over this restart (seen empty on 2026-12-23); no second try",

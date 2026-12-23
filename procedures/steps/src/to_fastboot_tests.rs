@@ -27,6 +27,7 @@ impl Bench {
         );
         std::fs::write(at.join("compatible"), "xiaomi,surya\0qcom,sm7150\0").unwrap();
         let path = |file: &str| at.join(file).display().to_string();
+        std::fs::write(at.join("uptime"), "34.52 210.11\n").unwrap();
         let places = Places {
             sysrq: path("sysrq"),
             boot_id: path("boot_id"),
@@ -34,9 +35,46 @@ impl Bench {
             regmaps: path("registers"),
             supplies: path("supplies"),
             device_tree: path("compatible"),
+            uptime: path("uptime"),
+            watchdogs: path("watchdogs"),
+            dev: path("dev"),
+            fuse_watchdog: "17c10000.watchdog".into(),
         };
+        // a BusyBox watchdog that stays until it is killed, a sleep that does not wait and both keeping their order
+        let log = path("order");
+        Bench::program(
+            &at.join("bin/watchdog"),
+            &format!(
+                "[ \"$1\" = --help ] && {{ echo 'BusyBox v1.37.0 multi-call binary.' >&2; exit 0; }}\n\
+                 echo \"watchdog $*\" >> {log}\nexec /bin/sleep 5\n"
+            ),
+        );
+        // the fuse's second `sleep 3` waits, bounded, for the watchdog's line: it is not killed before it wrote it
+        Bench::program(
+            &at.join("bin/sleep"),
+            &format!(
+                "if [ \"$1\" = 3 ] && [ -s {log} ]; then n=0; until grep -q ^watchdog {log} || [ $n = 40 ]; do n=$((n + 1)); /bin/sleep 0.05; done; fi\n\
+                 echo \"sleep $1\" >> {log}\n"
+            ),
+        );
+        let bench = Bench { at, places };
+        bench.watchdogs(&["17c10000.watchdog"]);
+        bench
+    }
 
-        Bench { at, places }
+    /// The watchdog class made up: `watchdogN` whose `device` link ends in the Nth name, and its node.
+    fn watchdogs(&self, devices: &[&str]) {
+        let _ = std::fs::remove_dir_all(self.at.join("watchdogs"));
+        std::fs::create_dir_all(self.at.join("watchdogs")).unwrap();
+        std::fs::create_dir_all(self.at.join("dev")).unwrap();
+        for (n, device) in devices.iter().enumerate() {
+            let soc = self.at.join("soc").join(device);
+            std::fs::create_dir_all(&soc).unwrap();
+            let class = self.at.join(format!("watchdogs/watchdog{n}"));
+            std::fs::create_dir_all(&class).unwrap();
+            std::os::unix::fs::symlink(&soc, class.join("device")).unwrap();
+            std::fs::write(self.at.join(format!("dev/watchdog{n}")), "").unwrap();
+        }
     }
 
     fn program(file: &std::path::Path, body: &str) {
@@ -109,16 +147,125 @@ fn a_read_only_root_is_confirmed_the_register_read_and_the_restart_started_apart
         bench.holds("started").unwrap(),
         format!("--collect --unit=surya-to-fastboot sh {to}.sh\n")
     );
-    // what that unit runs: the restart, its words kept, and the plain restart where it came back
-    let later = bench.holds("restart2.sh").unwrap();
+    assert!(said.out.contains("@watchdog="), "{}", said.out);
+}
+
+/// What the unit runs, run here: the fuse lit and let go, then restart2, then the plain restart where neither ended it.
+#[test]
+fn the_fuse_is_lit_after_the_read_only_root_and_before_restart2() {
+    let bench = Bench::new("fuse", RO);
+    let to = bench.path("restart2");
+    // the stand-in tool, keeping its place in the order too
+    let tool = String::from_utf8(tool()).unwrap().replace(
+        "echo \"ran $*\"",
+        &format!(
+            "echo \"ran $*\"; echo \"restart2 $*\" >> {}",
+            bench.path("order")
+        ),
+    );
+    bench.sh(&bench.send(tool.as_bytes(), &sha256_hex(tool.as_bytes())));
+    assert_eq!(bench.holds("sysrq").unwrap(), "u\n");
     assert_eq!(
-        later,
+        bench.holds("order"),
+        None,
+        "nothing is lit by the script itself"
+    );
+    let said = bench.sh(&format!("sh {to}.sh\n"));
+    assert!(said.ok, "{}", said.err);
+    // a sleep is written when it ended
+    assert_eq!(
+        bench.holds("order").unwrap(),
         format!(
-            "sleep 3\n{to} --command bootloader > {to}.said 2>&1\necho \"exit $?\" >> {to}.said\nsleep 150\n\
-             sync; echo b > {}\n",
-            bench.places.sysrq
+            "sleep 3\nwatchdog -F -T 30 -t 2 {}\nsleep 3\nrestart2 --command bootloader\nsleep 150\n",
+            bench.path("dev/watchdog0")
         )
     );
+    assert_eq!(
+        bench.holds("restart2.said").unwrap(),
+        "ran --command bootloader\nexit 0\n"
+    );
+    assert_eq!(bench.holds("sysrq").unwrap(), "b\n");
+}
+
+#[test]
+fn a_watchdog_program_that_ends_by_itself_lights_nothing_and_restart2_is_not_run() {
+    let bench = Bench::new("unlit", RO);
+    let to = bench.path("restart2");
+    bench.sh(&bench.send(&tool(), &sha256_hex(&tool())));
+    Bench::program(
+        &bench.at.join("bin/watchdog"),
+        "echo 'watchdog: Device or resource busy'; exit 1\n",
+    );
+    bench.sh(&format!("sh {to}.sh\n"));
+    let left = bench.holds("restart2.said").unwrap();
+    assert!(left.starts_with(UNLIT), "{left}");
+    assert!(left.contains("resource busy"), "{left}");
+    assert!(!left.contains("ran --command"), "{left}");
+}
+
+#[test]
+fn only_the_declared_watchdog_is_taken_and_none_stops_before_the_root_is_touched() {
+    let other = "c440000.spmi:pmic@0:watchdog@800";
+    let right = "17c10000.watchdog";
+    for (name, devices, taken) in [
+        ("right", vec![right], Some("watchdog0")),
+        ("both", vec![other, right], Some("watchdog1")),
+        ("other", vec![other], None),
+        ("none", vec![], None),
+    ] {
+        let bench = Bench::new(name, RO);
+        bench.watchdogs(&devices);
+        let said = bench.sh(&bench.send(&tool(), &sha256_hex(&tool())));
+        let read = read(&said.out);
+        match taken {
+            Some(node) => {
+                assert!(read.sent, "{}", said.out);
+                let apart = bench.holds("restart2.sh").unwrap();
+                assert!(apart.starts_with(&format!("wd={}\n", bench.path("dev") + "/" + node)));
+            }
+            None => {
+                assert!(
+                    read.stop.unwrap().contains("no watchdog of"),
+                    "{}",
+                    said.out
+                );
+                assert!(!read.remount_asked);
+                assert_eq!(bench.holds("sysrq"), None);
+                assert_eq!(bench.holds("started"), None);
+            }
+        }
+        // nothing is opened by the choosing
+        assert_eq!(bench.holds("order"), None);
+    }
+}
+
+#[test]
+fn a_watchdog_that_is_not_busybox_stops_before_the_root_is_touched() {
+    let bench = Bench::new("notbusybox", RO);
+    Bench::program(&bench.at.join("bin/watchdog"), "echo 'watchdog 5.16'\n");
+    let said = bench.sh(&bench.send(&tool(), &sha256_hex(&tool())));
+    assert!(
+        read(&said.out).stop.unwrap().contains("BusyBox"),
+        "{}",
+        said.out
+    );
+    assert_eq!(bench.holds("sysrq"), None);
+}
+
+#[test]
+fn the_seconds_to_the_next_kernel_are_read_as_one_of_two() {
+    // sent at 100, read at 200: an uptime of 80 s began 20 s after the send
+    let soon = restart_reading(100, 200, 80);
+    assert!(soon.contains("began 20 s after"), "{soon}");
+    assert!(soon.contains("not heeding the word"), "{soon}");
+    // the earliest bite: 3 s before the fuse is lit, then its 30
+    for (uptime, fits) in [
+        (68, "before the fuse could bite"),
+        (67, "the fuse having ended it"),
+    ] {
+        let said = restart_reading(100, 200, uptime);
+        assert!(said.contains(fits), "{said}");
+    }
 }
 
 #[test]
@@ -195,6 +342,7 @@ fn what_is_read_after_a_trip_that_failed() {
     assert!(read.ran);
     assert_eq!(read.register.as_deref(), Some("088f: 00"));
     assert!(read.said.unwrap().ends_with("exit 1"));
+    assert_eq!(read.uptime, Some(34));
     // nothing to read is said as not read
     std::fs::remove_file(bench.at.join("registers")).unwrap();
     let again = super::read(
