@@ -27,3 +27,19 @@ jobs:
       - run: sh bin/check-device-toml.sh
         env:
           GH_TOKEN: ${{ github.token }}
+  procedures:
+    name: the steps crate is clean and every entry file walks its dry run
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: tests, fmt and clippy of the steps crate (no phone)
+        run: |
+          cd procedures/steps
+          cargo test --locked
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+      - name: every procedure compiles and walks its steps in a dry run
+        run: |
+          set -e
+          cargo install --locked rust-script
+          for p in procedures/*.rs; do rust-script "$p" --dry-run --log "$RUNNER_TEMP/dry.log"; done
