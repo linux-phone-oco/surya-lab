@@ -1,2 +1,0 @@
-# The packages lpoco lab provision now installs - one per line.
-i2c-tools

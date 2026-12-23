@@ -16,3 +16,35 @@ Text
 
 About
 : 2026-12-23-surya-first-start-comes-back
+
+
+<a id="2026-12-23-124218"></a>
+### 2026-12-23-124218
+
+At
+: 2026-12-23T12:42:18+01:00
+
+By
+: author
+
+Text
+: have they reviewed and cleaned up surya repo from all previous irrelevant files and systems, and are they now using latest flows that were discovered through walleye ?
+
+About
+: 2026-12-23-surya-old-system-gets-no-more-work
+
+
+<a id="2026-12-23-134833"></a>
+### 2026-12-23-134833
+
+At
+: 2026-12-23T13:48:33+01:00
+
+By
+: author
+
+Text
+: how did you came up to such solution where i want to run any of such commands when walleye lane works autonomosly and doesnt ask me to run commands for these ?
+
+About
+: 2026-12-23-surya-runs-its-own-phone-steps

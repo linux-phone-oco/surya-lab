@@ -62,3 +62,20 @@ The first start is slow, because it grows the system to fill the storage: that i
 The image comes back as it was downloaded: Nura v26.06 with Sxmo, its own kernel, sshd off, none of our sound work.
 What we added since is in this repository and its history. What only the phone held (calibration partitions, saved
 connections, its own number) is not in the image: reading it off first is item `surya-read-off-before-the-wipe`.
+
+## The old system, while it is still on the phone
+
+Until the wipe (item `surya-bare-root-default`) the storage holds it, and a start from memory that ends falls back to
+it. Nothing more is tried on it (decision `2026-12-23-surya-old-system-gets-no-more-work`): it is reached to read it off
+(`read-off-before-the-wipe.rs`) and to see it back after a start.
+
+- It answers ssh over USB at 172.16.42.1, user `user` (`device.toml` `[connection]`), reached through `lpoco lab phone`;
+  its password is in `~/.config/devlab/xiaomi-surya/password` on the lab machine, mode 600.
+- It starts by U-Boot and systemd-boot from its own EFI partition; its kernel is `7.1.0-sm7150-calls+`, changed in place
+  from the downloaded image, so a reflash does not bring that back.
+- The downloaded image's device tree has a sha256 starting `a43d069d0a49adcd`. Compare before trusting a flash: an image
+  called the reference once carried an old test device tree, without a sound card.
+- `lpoco lab flash` is refused (`[fastboot]` has no `writes`): the reflash is the steps above, by a person.
+- A reflashed phone has sshd off (above), so `lpoco lab`, the read-off and the start's "the old system is back" do not
+  reach it until ssh is switched on again; how that is done on this image is not written down.
+- The image's sectors are 4096 bytes: a tool that opens it must be told so (`lpoco lab flash` takes 512 unless said).

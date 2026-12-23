@@ -1,6 +1,6 @@
 # procedures - what a keeper runs on the phone
 
-`attended-session.rs`: an attended session as one command on lab-tools' attended runner; `steps/`: its steps.
+Every program here is one whole run; their steps are in the one crate `steps/`, tested without the phone.
 
 `first-start-from-memory.md`, `small-image.md`: the plan of the first start of our own, and what its image holds.
 

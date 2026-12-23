@@ -1,8 +1,7 @@
 #!/bin/sh
 # pack-kernel.sh KERNEL OUT - surya's kernel as a Debian package: its image, both device trees and its modules, from a kept
 # build (KERNEL: Image.gz, *.dtb, modules.tgz, SHA256SUMS) into the new folder OUT, by lab-tools' `lpoco-layer pack`. No compile.
-# The layer's other package (xiaomi-surya-config) is not taken: its files are rootfs/'s, and it asks for packages by names
-# Debian does not have.
+# Only the kernel's package comes of it: [layer] lists no file of ours (rootfs/ is the parts'), so there is no other.
 set -eu
 usage='usage: pack-kernel.sh KERNEL OUT (OUT: a folder that is not there yet)'
 here=$(cd "$(dirname "$0")/.." && pwd); kernel=$(cd "${1:?$usage}" && pwd); out=${2:?$usage}

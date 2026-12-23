@@ -1,46 +1,63 @@
 # surya-lab - notes for agents
 
-**Owner**: `surya-coordinator` - the lane coordinator of the POCO X3 NFC. It queues the lane (tad q phone-next, lane-next), starts the keeper, builder and research launchers and decides what needs no hands; the keeper (`surya-keeper`) holds the phone, the builder and research sessions never touch it.
+**Owner**: `lane-coordinator--surya--owner` - the lane coordinator of the POCO X3 NFC. It queues the lane (`tad q
+phone-next`, `lane-next`), starts the keeper, builder and research sessions and decides what needs no hands. The keeper
+holds the phone; builder and research sessions never touch it.
 
 Principles of linux-phone-oco, cited and never restated ([`tad q principles`](https://github.com/linux-phone-oco/docs) in docs): [as-good-as-android](https://github.com/linux-phone-oco/docs/blob/main/docs/concepts.md#as-good-as-android), [measured-not-claimed](https://github.com/linux-phone-oco/docs/blob/main/docs/concepts.md#measured-not-claimed), [mainline-first](https://github.com/linux-phone-oco/docs/blob/main/docs/concepts.md#mainline-first), [no-manual-steps](https://github.com/linux-phone-oco/docs/blob/main/docs/concepts.md#no-manual-steps), [rust-with-argenv](https://github.com/linux-phone-oco/docs/blob/main/docs/concepts.md#rust-with-argenv).
 
-The device lab for the Xiaomi POCO X3 NFC (surya, Huaxing panel): flashing, provisioning, test kernels, tests.
-Everything runs on the lab machine, never in an agent's own sandbox. **The phone is not in use and runs the old
-system** (Nura v26.06 with Sxmo); what is below about flashing and provisioning is that system's. What replaces it is a bare
-Debian from osfact, without a shell: docs' research `surya-on-debian`, and `tad q next` here.
+The lab of the Xiaomi POCO X3 NFC (surya, Huaxing panel). Everything runs on the lab machine, never in an agent's
+own sandbox.
 
-- **Talking to the phone**: always through lpoco lab (linux-phone-oco/lab-tools), which reads this lab's
-  `device.toml` - `lpoco lab phone sh` / `lpoco lab phone root` with the commands as a script on standard
-  input (no nested quoting), `lpoco lab phone put`, `lpoco lab phone reboot`, or the MCP door `lpoco lab mcp`. It
-  holds the phone for each change; the lab's hooks refuse a hand-written ssh to it (`lpoco lab guard`).
-- **Secrets** stay on the lab machine, mode 600, never in this repository: `~/.config/surya-lab/`
-  (`wifi-ssid`, `wifi-password`).
-- **Images**: the stock Sxmo reference is `~/Projects/surya-audio/image-fresh-stock/...img` (a checked copy and the reflash: `procedures/way-back-to-the-kept-image.md`) and its
-  device tree's sha256 starts `a43d069d0a49adcd`. Check a device tree's fingerprint before trusting a
-  flash: a "reference" image once carried an old WCD test device tree (no sound card).
-- **Flashing**: `lpoco lab flash now IMAGE BOOTLOADER`, with the manifest's fixes baked in; no depmod from the PC (it made Plasma
-  boot-loop). The first boot of a fresh image is slow (it resizes the storage) - not a hang.
-- **After a flash**: `lpoco lab provision now` (packages over the PC's connection, then Wi-Fi), then
-  `lpoco lab suite put now --runner ...` (lab-tools' README): from then on the phone checks its own health
-  120 s after every boot, by the manifest's `[health]` and its own checks in `tests/health/`, and
-  `lpoco lab watch` gathers every report into `tests/results/` and the picture by itself.
-- **Hardware testing** has run under Sxmo so far, so a result may lean on the shell's own services; a run says which shell it had.
-- **A script that changes state needs explicit intent**: an argument it cannot run without
-  (build-dtbs.sh KERNEL_DIR) or a verb (lpoco lab provision now). Run by accident, it must
-  print its usage and change nothing. CI checks every script (syntax, shellcheck errors) on each PR.
-- **Test kernels**: `lpoco lab kernel install NAME ...` then `lpoco lab kernel try NAME` (linux-phone-oco/lab-tools,
-  reading device.toml) - proven live. One try by boot counting
-  (proven on surya: the try is counted down on the ESP, and the next boot is stock by itself); a
-  stalled initramfs saves its log to the ESP after 5 minutes and reboots (`log NAME` reads it).
-  Never `pmos.debug-shell` on an unattended try: it halts the boot until someone continues it.
-  WORKAROUND(kept-kernel-with-pmic-wdt): after any PMIC bite, boot only a kernel with pm8916_wdt - stands in for the kept kernel carrying the driver.
-  WORKAROUND(surya-adsp-audio-boot-race): restarts the ADSP when the card is missing - stands in for the unread boot race (rootfs/sound/usr/libexec/surya-audio-heal); if the race is upstream's (the ADSP or the audio services) it goes through the fork-first path.
+## Where the lab stands
 
-- **Record as you go** in this device's own base (data/, kept by tad): `ikb --help`, then `ikb help RECORD` - decisions with
-  what was rejected, research, the backlog (`ikb backlog`; `ikb backlog-needs` for the phone's queue), the log, and
-  the parts (`ikb part`: what is claimed of each part, its evidence and date - docs pulls them and derives the
-  device's support status, so type nothing of it there). What helps every device goes to linux-phone-oco/docs. The
-  record of the work itself is the commits and pull requests; land with `land` (or `landit`).
+The old system is being replaced by a bare Debian without a shell, made by osfact. **The phone is not in use and
+still runs the old system; nothing of ours has started on it.** Nothing more is tried on the old system (decision
+`2026-12-23-surya-old-system-gets-no-more-work`); what is still true of it is at the end of
+`procedures/way-back-to-the-kept-image.md`. Order of the steps: docs' research `surya-on-debian`; the queue:
+`tad q next`. Map: README.md.
+
+## How work is done
+
+- **Kernel**: topic branches of linux-phone-oco/linux, listed in `kernel/topics.toml` and assembled by rhizoid; the
+  config is `kernel/surya.config`. A change is a commit on a topic, never a patch file here.
+- **Root**: osfact parts (`parts/`), our files under `rootfs/PART/`, taken by `device.toml` `[[composition]]`. A part
+  is proven only by a run on the phone, which it then names. What Debian lacks: `debian/`.
+- **Packers**, on the lab machine, no phone: `procedures/pack-root.rs` (the root), `procedures/pack-small-image.rs`
+  (the small image), `debian/pack-kernel.sh` and `debian/build-packages.sh`.
+- **The small image and its start**: `procedures/small-image.md`, `procedures/first-start-from-memory.md`;
+  `procedures/start-from-memory.rs` starts it from memory, with a petter that restarts the phone when the lab machine
+  goes quiet. Nothing is written to the phone.
+- **Releases are pinned** in `device.toml` and `procedures/steps/Cargo.toml`; the osfact pin of the root moves by
+  rhizoid, asked of orchestration for one named release.
+- **A procedure is one command**, its steps in `procedures/steps` (Rust), tested without the phone; run with
+  `rust-script --force`. A script that changes state takes an argument or a verb it cannot run without.
+
+## Gates
+
+- **The phone** is the keeper's: it runs a phone step under the phone's lease and a go that names the image by sha256,
+  with measured conditions and lettered outcomes (decision `2026-12-23-surya-runs-its-own-phone-steps`). Builder and
+  research sessions never touch it. The author gives the go for writes, and his hands, eyes and ears.
+- **Which phone**: surya answers `product: surya` and `serialno: fcbd04b4` in its bootloader. Another phone (walleye)
+  may be on the lab machine: ask the product before anything is started or written. Nothing is written over fastboot
+  by the lab's tools until a recorded decision turns `[fastboot] writes` on.
+- **The running system** is reached only through `lpoco lab` (`lpoco lab phone sh` / `root` with the commands on
+  standard input, `put`, `reboot`), which reads `device.toml`; its hooks refuse a hand-written ssh. Paths that hang
+  this phone when read are `[[hazard]]`.
+
+## Kept outside git, on the lab machine
+
+`~/.local/share/devlab/xiaomi-surya/`: `way-back/` (the kept images), `kernel/`, `packages/`, `root/`, `small-image/`,
+`tools/` (lab-tools' released programs), `read-off/` (private). A clone or worktree reaches two of them by links it makes
+itself, `build/images` and `build/tools` (`ln -s`, the lines in `device.toml`). Secrets: `~/.config/devlab/xiaomi-surya/`, mode 600, never in this repository. `~/Projects/surya-audio` is the
+old build area with the first copies of the way back (item `surya-audio-cleanup`).
+
+## Recording and landing
+
+Record in this device's own base (data/, kept by tad): `ikb --help`, then `ikb help RECORD` - decisions with what was
+rejected, research, the backlog (`ikb backlog-needs` for the phone's queue), the log, and the parts (`ikb part`: what
+is claimed of each, its evidence and date - docs pulls them and derives the device's support status). What helps every
+phone goes to linux-phone-oco/docs. Land with `land`, from a worktree of your own.
 
 <!-- idealkb:begin - kept by grenudi/ideal-knowledge-base at the release idealkb.toml names: change it there -->
 ## Finding what is known

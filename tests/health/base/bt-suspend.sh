@@ -1,7 +1,7 @@
 # Bluetooth survives suspend (backlog bt-suspend-proof): after any s2idle the QCA controller on
 # serial@88c000 (hci0) is up and was never rescued - no irq 157 storm, no controller crash (SSR), no
 # qca_suspend timeout, no rfkill stuck on the misc_open mutex. Reads only; the cycles that make it
-# meaningful are way-back.sh cycle 15 bt-on (the keeper's), and the wakeup switch left ON.
+# meaningful are suspend cycles with the serial's wakeup left ON; nothing runs them on surya yet (surya-sleep-is-safe-on-debian).
 . /usr/lib/lpoco-health/lib.sh
 log="$(dmesg 2>/dev/null)"
 n=$(printf '%s\n' "$log" | grep -c "irq 157: nobody cared")
@@ -12,4 +12,4 @@ check bt-hci0-up bluetooth "$(hciconfig hci0 2>/dev/null | grep -q 'UP RUNNING' 
 d=$(ps -eo stat,comm | awk '$1 ~ /^D/ && $2 == "rfkill"' | wc -l)
 check bt-rfkill-not-stuck bluetooth "$([ "$d" = 0 ] && echo true)" "rfkill processes in D state: $d"
 w=$(cat /sys/bus/platform/devices/88c000.serial/power/wakeup 2>/dev/null)
-check bt-serial-wakeup-on bluetooth "$([ "$w" = enabled ] && echo true)" "88c000.serial power/wakeup: ${w:-unread} (the way-back test switch must not be left off)"
+check bt-serial-wakeup-on bluetooth "$([ "$w" = enabled ] && echo true)" "88c000.serial power/wakeup: ${w:-unread} (a suspend test's switch must not be left off)"

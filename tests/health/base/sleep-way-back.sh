@@ -10,4 +10,4 @@ r=$(ls /sys/fs/pstore 2>/dev/null | wc -l); m=$(ls -d /sys/bus/platform/devices/
 check way-back-ramoops-present sleep "$([ "$m" -ge 1 ] && echo true)" "ramoops platform device bound (the region shows in /proc/iomem only as 'reserved'): $m; pstore files now: $r"
 # the fuse's node is the APSS watchdog by what it is (parent 17c10000.watchdog), never the PMIC watchdog by number
 a=""; for w in /sys/class/watchdog/watchdog*; do case "$(readlink -f "$w/device" 2>/dev/null)" in */17c10000.watchdog) a=${w##*/} ;; esac; done
-check way-back-apss-watchdog-by-identity sleep "$([ -n "$a" ] && [ -c "/dev/$a" ] && echo true)" "qcom_wdt (17c10000.watchdog) is /dev/${a:-none}; way-back.sh picks it by that, not by number (the PMIC watchdog may be watchdog0)"
+check way-back-apss-watchdog-by-identity sleep "$([ -n "$a" ] && [ -c "/dev/$a" ] && echo true)" "qcom_wdt (17c10000.watchdog) is /dev/${a:-none}; found by that, never by number (the PMIC watchdog may be watchdog0)"

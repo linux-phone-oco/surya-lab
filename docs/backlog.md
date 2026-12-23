@@ -3,7 +3,7 @@
 # Backlog
 
 <a id="off-state-charging"></a>
-### The phone cannot stay off: shutdown and a charger both boot pmOS
+### The phone stays off when it is told to, and charges while off
 
 Status
 : open
@@ -11,8 +11,8 @@ Status
 Note
 : Seen 2026-11-09. poweroff in pmOS boots pmOS again. The same shutdown from the EOS recovery on the phone stays off, until a charger is plugged in; then pmOS boots instead of Android-style off-mode charging (battery on screen, system off). So the hardware can stay off; pmOS or the boot chain does not. Not diagnosed. After the audio work.
 
-Waits
-: the decision of a feature research session: the author has hard ones researched first (2026-11-17)
+Blocked by
+: surya-bare-root-default
 
 Opened
 : 2026-11-09
@@ -21,7 +21,7 @@ Needs
 : phone
 
 Rank
-: 20
+: 62
 
 
 <a id="no-sound-card-boots"></a>
@@ -142,20 +142,17 @@ Status
 Note
 : The author, 2026-11-17: lp-connected needs the feature gps, but components has no GPS row, so nothing can measure it. Add the component and a failing test first; on SM7150 location comes through the modem (QMI LOC / ModemManager location). Then research the way.
 
-Waits
-: the decision of a feature research session: the author has hard ones researched first (2026-11-17)
-
 Opened
 : 2026-11-17
 
 Needs
-: phone
+: build
 
 Proof
 : gps-fix
 
 Rank
-: 30
+: 29
 
 
 <a id="sim-removed-skips"></a>
@@ -650,10 +647,10 @@ Needs
 ### surya's own cluster sleep parameters in its device tree
 
 Status
-: in-progress
+: dropped
 
 Note
-: 2026-11-17 keeper-7: cycle 15 bt-on on the cp.dtb (0x41002244, 0x4100c244) 8 times: a real 15 s s2idle (RTC alarm wake), cluster S2 entered, cxsd/aosd/ddr 0 (research 2026-11-17-cluster-params-clean-yet-no-collapse). The parameters are not the blocker. Untried: the SH0 residual's owner, qcom_aoss prevent_* knobs, XO/VRM votes, USB gadget, display RSC.
+: Dropped 2026-12-23 (decision 2026-12-23-surya-old-system-gets-no-more-work, on the author's question of that day): one step of the hunt for the sleep floor on the old system; the question and this step's idea are in surya-sleep-on-debian.
 
 Waits
 : a deeper decision: WHAT holds CX, AOSS and DDR with an apps side that looks clean (cluster S2 used, CX/MX 0, sleep set zero but SH0 x=1,y=3) is unknown
@@ -744,10 +741,10 @@ Proof
 ### A debug kernel that dumps held votes in late suspend
 
 Status
-: open
+: dropped
 
 Note
-: Only if the reads above leave the holder open: a debug patch (builder) with a pm notifier / syscore op that prints clk enable counts, regulator use counts and icc votes at dpm_suspend_late, out of tree; the keeper installs it as a kernel try and reads dmesg after the cycle.
+: Dropped 2026-12-23 (decision 2026-12-23-surya-old-system-gets-no-more-work, on the author's question of that day): one step of the hunt for the sleep floor on the old system; the question and this step's idea are in surya-sleep-on-debian.
 
 Waits
 : floor-read-holders and the subtractions above
@@ -929,16 +926,25 @@ Note
 : Expect: monitor-sensor --proximity prints near: 1 when a hand covers the top bezel and near: 0 when removed; ask the author for go before running it
 
 Waits
-: the author: hand over the top of the phone
+: the author: a hand over the top of the phone
+
+Blocked by
+: surya-bare-root-to-baseline
 
 About
-: sensors-proximity-in-calls
+: sensors
 
 Opened
 : 2026-11-17
 
 Needs
 : phone
+
+Rank
+: 31
+
+Witness
+: person
 
 
 <a id="sleep-wakes-for-calls"></a>
@@ -948,10 +954,10 @@ Status
 : open
 
 Note
-: On the floor reached above: the modem's IPCRTR glink wakeup enabled (/sys/bus/rpmsg/devices/4080000.remoteproc:glink-edge.IPCRTR.-1.-1/power/wakeup), ModemManager's quick suspend/resume quieting the modem before suspend, and Sxmo's post-wake hook putting the phone back to sleep when the wake was not a call or a message (as postmarketOS does on the OnePlus 6; still reported unreliable there, pmaports 4989). Needs a SIM card - the author's hands. Proven by: a witnessed test wakes-for-call, to be entered in tests (a call to the sleeping phone rings within 5 s; an SMS sent to it arrives), and soc-sleeps passing in the same boot.
+: The modem's IPCRTR glink wakeup enabled, ModemManager's quick suspend and resume so that the modem is quiet before sleep; something that puts the phone back to sleep when it woke for nothing (no shell does it here: a unit of ours, if at all). Proof: a call to the sleeping phone rings within 5 s; an SMS arrives.
 
-Waits
-: the SIM back in surya (the author took it out 2026-11-17) and a witness for the call
+Blocked by
+: surya-sim-back-measured,surya-sleep-is-safe-on-debian
 
 About
 : deep-sleep
@@ -966,7 +972,10 @@ Proof
 : wakes-for-call
 
 Rank
-: 6
+: 61
+
+Witness
+: person
 
 
 <a id="suspend-irq-quiet-check"></a>
@@ -994,10 +1003,10 @@ Proof
 ### The standby drain test lives in the health suite (lpoco-health) as a switchable test
 
 Status
-: open
+: dropped
 
 Note
-: The author (2026-11-17): the standby test belongs in the health suite under the lpoco roof, switchable (lpoco-health on/off), not a one-off script. Move sleep/standby-run.sh's measurement into a lpoco-health test: witness step 'unplug USB', start check that USB power is absent (refuse to score), >=60 min after a 10 min settle, logs per decision 2026-11-17-standby-drain-test. For the lpoco-health owner (lab-tools). Does not block r2.
+: Dropped 2026-12-23 (decision 2026-12-23-surya-old-system-gets-no-more-work, on the author's question of that day): moved to lab-tools in November, where docs' base has it; nothing was left here.
 
 Waits
 : moved to lab-tools in docs (orchestration records it in the lab-tools build queue); not taken here
@@ -1086,12 +1095,10 @@ Rank
 ### One-shot dtb: CTS pull-down in qup-uart3-sleep like sc7180-trogdor; same cycles as bt-trace-cycles
 
 Status
-: open
+: dropped
 
 Note
-: 2026-11-18 tried once: dtb booted healthy, then the phone hung in the first 15 s bt-on cycle and did not return (research 2026-11-18-cts-pulldown-dtb-hangs); needs a power hold; then decide: read pstore/journal, or repeat once to tell a one-off from the dtb
-
-2026-11-18 coordinator: NOT repeated now. One try hung the phone beyond the fuse; a repeat costs another power hold and tells little. bt-suspend-gate (no dtb change) is next; come back here only if the gate leaves the storm.
+: Dropped 2026-12-23 (decision 2026-12-23-surya-old-system-gets-no-more-work, on the author's question of that day): a step on the old system; its finding is held on Debian by surya-sleep-is-safe-on-debian.
 
 Waits
 : a deeper decision: the pull-down dtb left the phone off USB past the 30 s fuse (one try, research 2026-11-18-cts-pulldown-dtb-hangs); not repeated - bt-suspend-gate first
@@ -1386,10 +1393,10 @@ Rank
 ### Attended repro: way-back.sh cycle 15 probe (no stop-sensors) with the sysctls set; read the panic's stack from pstore
 
 Status
-: open
+: dropped
 
 Note
-: Attended (the author present, fuse 30 s). Expected: ADSP crash after resume, stall, panic, reboot within ~40 s, pstore dmesg with CPU1's state. Record what CPU1 is stuck on as research; if no reboot comes, the stall hang is a total one: go to surya-kernel-pmic-wdt.
+: Dropped 2026-12-23 (decision 2026-12-23-surya-old-system-gets-no-more-work, on the author's question of that day): a step on the old system; its finding is held on Debian by surya-sleep-is-safe-on-debian.
 
 Waits
 : resume-stall-way-back (sysctl way back first), then the author present
@@ -1417,10 +1424,10 @@ Witness
 ### Sleep hook: stop sensorspd/FastRPC helpers before, start after, also after a real systemctl suspend; 20 attended cycles, no ADSP crash
 
 Status
-: open
+: dropped
 
 Note
-: Merges with sleep-fastrpc-helpers (same hook); proof also: no 'fatal error received' and no 'IRQ sync failed to resume' in dmesg across the cycles. Decision 2026-11-18-resume-stall-way layer 2.
+: Dropped 2026-12-23 (decision 2026-12-23-surya-old-system-gets-no-more-work, on the author's question of that day): a step on the old system; its finding is held on Debian by surya-sleep-is-safe-on-debian.
 
 Waits
 : resume-stall-repro-attended
@@ -1445,12 +1452,10 @@ Rank
 ### Standby current measured beside Android's
 
 Status
-: open
+: dropped
 
 Note
-: r4 SCORED: aborted/partial, unscorable (4 samples, median 120 mA, 63% asleep); aborted by irq 157 + BT SSR at 22:40:48; hang after = sxmo suspend loop on stuck BT SSR, rfkill D-state. Next r5: BT off in cycle, sxmo autosleep stopped, needs unplug. See research 2026-11-18-r4-aborted-partial-and-the-hang.
-
-2026-11-18: r4 aborted/partial (unscorable: 4 clean samples). Bluetooth keeps ending the runs: irq 157 'nobody cached' + QCA controller crash (SSR) in a bt-on cycle; after the stop sxmo's autosleep kept rtcwake -m mem looping, rfkill procs stuck on the misc_open mutex, USB gone. r5 needs: BT off in cycles OR a suspend-proof Bluetooth, sxmo autosleep stopped, sensorspd stopped, the author's unplug.
+: Dropped 2026-12-23 (decision 2026-12-23-surya-old-system-gets-no-more-work, on the author's question of that day): one step of the hunt for the sleep floor on the old system; the question and this step's idea are in surya-sleep-on-debian.
 
 Waits
 : the author present to unplug, and a real way back (resume-stall-way-back, pmic wdt): r5 is not attempted before
@@ -1619,10 +1624,10 @@ Rank
 ### Bite, then boot the pmicwdt kernel: no loop, dyndbg shows S2 running at probe
 
 Status
-: open
+: dropped
 
 Note
-: Not urgent (upstreams coordinator): proves the lane rule. Steps: bite (PMIC wdt short timeout, unpetted) with the one-shot pmicwdt+ kernel at 8b2283da3 and dyndbg; then the next boot is the pmicwdt kernel again (NOT calls+): expect NO reboot loop; dmesg shows S2 running at probe (HW_RUNNING set, the core pets it); then an orderly reboot clears S2 (patch 6/6: stop_on_reboot). Result and the dmesg lines go to the upstreams coordinator (cover letter).
+: Dropped 2026-12-23 (decision 2026-12-23-surya-old-system-gets-no-more-work, on the author's question of that day): a check for that series on the old system; it is part of surya-pmic-wdt-proof.
 
 Waits
 : an attended window (the author present with the eOS-recovery power-off as the way back), way-back-pick-watchdog-by-identity done, kernel rebuilt at 8b2283da3 (patch 6/6)
@@ -1675,10 +1680,10 @@ Rank
 ### The kept kernel carries the PMIC watchdog driver (patch 6/6): then the after-a-bite rule is unnecessary
 
 Status
-: open
+: dropped
 
 Note
-: The author (2026-11-18): the lane rule 'after any PMIC bite the next boot must carry pm8916_wdt' is a workaround kept in heads and briefs; make it unnecessary. Rebuild the kept kernel (7.1.0-sm7150-calls+ branch) WITH the PMIC watchdog series incl. patch 6/6 (grenudi/linux topic/pmic-wdt-wake-in-suspend 8b2283da3: stop_on_reboot/stop_on_unregister) and &pm6150_wdt enabled in the kept dtb, so every boot - the kept one included - finds S2 running after a bite and feeds or stops it. Steps: build (same recipe as pmicwdt+, one release name, e.g. 7.1.0-sm7150-calls+ rebuilt or 7.1.0-sm7150-calls2+), install, ONE one-shot try (boot-counted, no bite), health; only then promote it as the kept kernel (devlab/lpoco lab kernel keep? read its --help; the old kept one stays as the fallback entry). Proof: no PMIC wdt left unattended without a driver: the test 'kept kernel has pm8916_wdt' passes; then remove the WORKAROUND(kept-kernel-with-pmic-wdt) markers (the items surya-kernel-pmic-wdt, way-back-pick-watchdog-by-identity, way-back.sh). Attended window for the PROMOTION only (a bad kept kernel is the risk): the plain-words ask goes through the coordinator.
+: Dropped 2026-12-23 (decision 2026-12-23-surya-old-system-gets-no-more-work, on the author's question of that day): there is no kept kernel on Debian: the series comes with the kernel's next line (surya-kernel-pmic-wdt, surya-kernel-supported-line).
 
 About
 : deep-sleep
@@ -1753,7 +1758,10 @@ Status
 : open
 
 Note
-: 2026-11-18 20:45 keeper: devlab-audio-heal unit written, on the phone, card-present path run (ok); restart path unproven by the script; cause not read. Left open.
+: 8 of 42 starts of the old system had no sound card, 0 of 21 with the PD mapper loaded first (rootfs/sound). surya-audio-heal restarts the ADSP when the card is missing: its restart path has never run. On Debian: count the starts without a card first; if none, the heal goes; if some, read why. The WORKAROUND marker in rootfs/sound names this item.
+
+Blocked by
+: surya-bare-root-to-baseline
 
 About
 : audio-speaker
@@ -1768,7 +1776,7 @@ Proof
 : sound-card
 
 Rank
-: 3
+: 41
 
 Witness
 : person
@@ -1941,7 +1949,7 @@ Rank
 
 
 <a id="surya-audio-cleanup"></a>
-### Careful, read-first cleanup of ~/Projects/surya-audio (56 GB; /home is at 94%)
+### The build area ~/Projects/surya-audio read and cleaned: what the way back needs stays until the wipe
 
 Status
 : open
@@ -1953,11 +1961,11 @@ CAUTION (top coordinator, after orchestration's cleanup removed a worktree of a 
 
 NEVER DELETE (orchestration, urgent): both copies of the Nura base image 20261030-1151-nura-v26.06-sxmo-de-sway-qcom-sm7150.img (~/Projects/surya-audio/image/ and image-fresh-stock/) and any other stock/base image or flashing artefact; the cleanup waits for surya-base-image-named (sha256 recorded).
 
-Waits
-: surya-base-image-named done (sha256 recorded first)
+Blocked by
+: surya-bare-root-default
 
 About
-: deep-sleep
+: surya-bare-root-default
 
 Opened
 : 2026-11-19
@@ -1966,7 +1974,7 @@ Needs
 : phone
 
 Rank
-: 2
+: 70
 
 
 <a id="calls2-rebuild-with-clang"></a>
@@ -2117,10 +2125,10 @@ Rank
 ### Write health-suite checks for surya's daily-usable-phone steps that have no proof test
 
 Status
-: open
+: dropped
 
 Note
-: 2026-11-19 keeper: pon-reason.sh added (skip: mainline qcom-pon exposes no reason; needs driver or SDAM read). standby-current needs a suspend: attended window only (fuse). reset-types: nothing readable in sysfs, not written.
+: Dropped 2026-12-23 (decision 2026-12-23-surya-old-system-gets-no-more-work, on the author's question of that day): the checks still wanted are surya-health-checks-for-debian's.
 
 About
 : deep-sleep
@@ -2375,10 +2383,10 @@ Rank
 ### Sleep hook: unbind 88c000.serial:0 from hci_uart_qca before suspend, bind after (never rfkill); same cycles plus BT audio reconnect
 
 Status
-: open
+: dropped
 
 Note
-: Step 3, only if steps 1-2 leave controller crashes. Hazard: BT-off s2idle hung twice; run with watchdog and ramoops armed.
+: Dropped 2026-12-23 (decision 2026-12-23-surya-old-system-gets-no-more-work, on the author's question of that day): a step on the old system; its finding is held on Debian by surya-sleep-is-safe-on-debian.
 
 About
 : deep-sleep
@@ -2400,10 +2408,10 @@ Rank
 ### FastRPC helpers stopped across suspend; the sensors back
 
 Status
-: open
+: dropped
 
 Note
-: 2026-11-18 keeper try 4 (unattended per coordinator GO, fuse armed): phone did not return, no watchdog reset; needs the author's power cycle (attended window), then read /var/tmp/sus-try, pstore, journal. Not retried.
+: Dropped 2026-12-23 (decision 2026-12-23-surya-old-system-gets-no-more-work, on the author's question of that day): a step on the old system; its finding is held on Debian by surya-sleep-is-safe-on-debian.
 
 About
 : deep-sleep
@@ -2425,10 +2433,10 @@ Rank
 ### Proof of the health suite's suspend cycle on surya (lpoco-health suspend cycle --seconds 15)
 
 Status
-: open
+: dropped
 
 Note
-: Cites docs backlog health-suspend-cycle (lab-tools lpoco-v0.4.1, PR 125, done): the way-back cycle as a verb of the health suite. On surya: device.toml [health] suspend_guard = the kept-armed watchdog (way-back.sh fuse), suspend_quiet = the serial wakeup file (88c000.serial power/wakeup); then 'lpoco lab suite put now' and 'lpoco-health suspend cycle --seconds 15' (watchdog armed, sxmo autosleep stopped first, sensorspd stopped around it, USB attached, no unplug). Proof: soc-sleeps in that boot's report turns from skip to pass or fail (an honest number, not a skip). Window: the first keeper idle window after lab-machine #47 (lpoco host prepare now, family 0.4.1) is done - orchestration restarts devlab-watch@surya-lab and says so.
+: Dropped 2026-12-23 (decision 2026-12-23-surya-old-system-gets-no-more-work, on the author's question of that day): a step on the old system; its finding is held on Debian by surya-sleep-is-safe-on-debian.
 
 About
 : deep-sleep
@@ -2450,10 +2458,10 @@ Rank
 ### Proximity blanks the screen at the ear in a call
 
 Status
-: open
+: dropped
 
 Note
-: 2026-11-19 keeper (unattended): read-only look. sxmo-utils scripts/core/sxmo_proximitylock.sh already reads iio-sensor-proxy (monitor-sensor --proximity), no sysfs file; on the phone monitor-sensor shows 'Has proximity sensor (near: 0)'; proximity-reads passes (run 20261119-071125). No code change needed. What is left is the witnessed step (sensors-proximity-cover-witnessed): hand over the top in a call, screen blanks, lifting brings it back; plus panel calibration check.
+: Dropped 2026-12-23 (decision 2026-12-23-surya-old-system-gets-no-more-work, on the author's question of that day): blanking the screen in a call is a shell's work, and surya has none. The sensor itself: sensors-proximity-cover-witnessed.
 
 Opened
 : 2026-11-17
@@ -2472,10 +2480,10 @@ Rank
 ### Find who holds the SH0 x=1,y=3 sleep vote and drop it
 
 Status
-: open
+: dropped
 
 Note
-: Paused 2026-11-17 by decision 2026-11-17-floor-read-the-entry: read the entry first (floor-entry-trace), then decide whether the SH0 owner hunt resumes.
+: Dropped 2026-12-23 (decision 2026-12-23-surya-old-system-gets-no-more-work, on the author's question of that day): one step of the hunt for the sleep floor on the old system; the question and this step's idea are in surya-sleep-on-debian.
 
 About
 : deep-sleep
@@ -2502,6 +2510,9 @@ Status
 Note
 : The author, 2026-11-17: bluetooth is partial (controller and powered pass). A works test: pair with a device the lab keeps, carry audio or a file; witnessed where a person must confirm.
 
+Blocked by
+: surya-bare-root-to-baseline
+
 Opened
 : 2026-11-17
 
@@ -2514,6 +2525,9 @@ Proof
 Rank
 : 40
 
+Witness
+: person
+
 
 <a id="volte-and-emergency"></a>
 ### VoLTE and emergency calls, to finish calls and messages
@@ -2523,6 +2537,9 @@ Status
 
 Note
 : The author, 2026-11-17: confirm first whether today's working calls go over VoLTE (Germany has switched 3G off; read the modem's call and IMS state during the daily echo call). Emergency calls are proven without dialling an emergency number: the modem's emergency number list and its readiness, never a real 112 call.
+
+Blocked by
+: surya-sim-back-measured
 
 Opened
 : 2026-11-17
@@ -2538,13 +2555,16 @@ Rank
 
 
 <a id="verify-headphone-mic-earpiece"></a>
-### Verify headphone, mic and earpiece status directly on hardware instead of relying on the secondhand pmaports note
+### Sound from the headphone jack heard
 
 Status
 : open
 
 Note
-: The source only confirms mic/earpiece are broken as a group; headphone output specifically was never separately confirmed one way or the other.
+: Microphones and earpiece are measured since; the jack's detector is there, its sound was never heard. A person and a pair of headphones.
+
+Blocked by
+: surya-bare-root-to-baseline
 
 About
 : audio-mic
@@ -2556,17 +2576,20 @@ Needs
 : phone
 
 Rank
-: 60
+: 32
+
+Witness
+: person
 
 
 <a id="camera-identify-slots"></a>
 ### Ask each camera slot what it is
 
 Status
-: open
+: dropped
 
 Note
-: The first step of the cameras: a test device tree that only powers a slot (supplies, clock, reset), booted once as the second entry; then the chip's identity register read over its control bus. Turns reported sensor models into facts.
+: Dropped 2026-12-23 (decision 2026-12-23-surya-old-system-gets-no-more-work, on the author's question of that day): others have run cameras on this phone since; their work is read first (surya-cameras-from-public-work), and what it leaves open comes back as an item.
 
 About
 : camera-rear
@@ -2588,10 +2611,10 @@ Rank
 ### Image sensors: described, then identified, then seen
 
 Status
-: open
+: dropped
 
 Note
-: Known (research/cameras.md): the pipeline and all three control buses are bound; no sensor is described, which alone is why the cameras are dark. The vendor's kernel gives the wiring of seven sensor slots - bus, lanes, supplies, pins, clock - and names no model. Next: power one slot at a time in a test device tree and ask the chip for its identity; describe fully what this kernel already has a driver for; a frame.
+: Dropped 2026-12-23 (decision 2026-12-23-surya-old-system-gets-no-more-work, on the author's question of that day): as camera-identify-slots: superseded by reading the public work first.
 
 About
 : camera-rear
@@ -2613,10 +2636,10 @@ Rank
 ### Why the AOP does not ack QMP sends (qcom_aoss_qmp c300000)
 
 Status
-: open
+: dropped
 
 Note
-: Lower rank (research 2026-11-17-sh0-and-aop-research: node equals sm8150/sc7180, serves only the aoss knobs, hypothesis 5). Read only: dump msgram descriptor and mailbox words (magic, version, mcore/ucore states, offset/size) before and after a send; count the AOP irq 389; trace aoss_send/aoss_send_done; whether the AOP changes the length word. Then one change at most. Not known yet: downstream irq-reg-base.
+: Dropped 2026-12-23 (decision 2026-12-23-surya-old-system-gets-no-more-work, on the author's question of that day): one step of the hunt for the sleep floor on the old system; the question and this step's idea are in surya-sleep-on-debian.
 
 About
 : deep-sleep
@@ -2635,10 +2658,10 @@ Proof
 ### Read all power-domain idle_states rows and regulator_summary users across one way-back cycle 15 bt-on (read-only)
 
 Status
-: open
+: dropped
 
 Note
-: Settles why the cluster S2idle column is 0 (wrong row/domain or a path that did not count) and lists the rails that stay on in suspend. Write the output into the cycle log. Watchdog armed.
+: Dropped 2026-12-23 (decision 2026-12-23-surya-old-system-gets-no-more-work, on the author's question of that day): one step of the hunt for the sleep floor on the old system; the question and this step's idea are in surya-sleep-on-debian.
 
 About
 : deep-sleep
@@ -2657,10 +2680,10 @@ Proof
 ### Silence what wakes the CPUs in suspend, one source per cycle
 
 Status
-: open
+: dropped
 
 Note
-: Only if floor-entry-trace shows interrupts through the cycle (Odin 2 was held by an SD-controller IRQ storm of ~30/s, armada#274). Take the top source from the delta, quiet it by a runtime step (driver unbind with the watchdog armed, or irq mask), one per cycle, judged by way-back.sh cycle 15 bt-on: the interrupt count falls and soc-sleeps is read again. Proven by: suspend-irq-quiet (below 50 interrupts in the suspended 15 s) passing, then soc-sleeps read.
+: Dropped 2026-12-23 (decision 2026-12-23-surya-old-system-gets-no-more-work, on the author's question of that day): one step of the hunt for the sleep floor on the old system; the question and this step's idea are in surya-sleep-on-debian.
 
 About
 : deep-sleep
@@ -2679,10 +2702,10 @@ Proof
 ### If SH0 stays: the other TAG_ALWAYS QUP and crypto consumers, one per cycle
 
 Status
-: open
+: dropped
 
 Note
-: One-shot dtb per change: the serial toward SLAVE_LLCC (sm7150.dtsi ~1259), then the crypto engine (~460), then the rest of the QUP ALWAYS paths; each judged by the sleep-set flush and soc-sleeps. Skip when floor-sh0-owner removes SH0.
+: Dropped 2026-12-23 (decision 2026-12-23-surya-old-system-gets-no-more-work, on the author's question of that day): one step of the hunt for the sleep floor on the old system; the question and this step's idea are in surya-sleep-on-debian.
 
 About
 : deep-sleep
@@ -2701,10 +2724,10 @@ Proof
 ### Standby current: battery-only suspended cycle of 10 minutes, charge_counter delta over time
 
 Status
-: open
+: dropped
 
 Note
-: Needs the cable out for the window (the witness's hands) or the fuel gauge's discharge read while charging is held off; the RTC wakes the phone and the cycle log is read after. Pass: under 15 mA average; the number is recorded beside Droidian miatoll 9 mA. Same measure as sleep-standby-current.
+: Dropped 2026-12-23 (decision 2026-12-23-surya-old-system-gets-no-more-work, on the author's question of that day): one step of the hunt for the sleep floor on the old system; the question and this step's idea are in surya-sleep-on-debian.
 
 About
 : deep-sleep
@@ -2723,10 +2746,10 @@ Proof
 ### Allow USB runtime PM (power/control auto on the HS PHY and the dwc3 controller) for one cycle and read counters and current
 
 Status
-: open
+: dropped
 
 Note
-: pmaports#4846: lowers draw slightly and keeps USB from holding CX. Needs the lab link to survive: keep the watchdog armed, one change per cycle.
+: Dropped 2026-12-23 (decision 2026-12-23-surya-old-system-gets-no-more-work, on the author's question of that day): one step of the hunt for the sleep floor on the old system; the question and this step's idea are in surya-sleep-on-debian.
 
 About
 : deep-sleep
@@ -2767,10 +2790,10 @@ Proof
 ### adsp crashed 4x and sound-card, mic, call-audio-path fail after the suspend loop
 
 Status
-: open
+: dropped
 
 Note
-: 2026-11-18 20:29: the same no-sound-card state cured by an ADSP restart through remoteproc0, no reboot (log 2026-11-18-2035-adsp-audio-restart)
+: Dropped 2026-12-23 (decision 2026-12-23-surya-old-system-gets-no-more-work, on the author's question of that day): a step on the old system; its finding is held on Debian by surya-sleep-is-safe-on-debian.
 
 About
 : audio-speaker
@@ -2789,10 +2812,10 @@ Proof
 ### Boot the current sm7150-mainline kernel on the phone via lab-agent and record dmesg + audio card list
 
 Status
-: open
+: done
 
 Note
-: The first real job: proves the whole lab-agent loop end to end on real hardware, and gives a verified baseline instead of secondhand notes.
+: Done long ago: the kernel boots and runs the suite (run 20261119-174310); was never closed.
 
 Opened
 : 2026-11-04
@@ -2855,10 +2878,10 @@ Needs
 ### Checked by hand
 
 Status
-: open
+: dropped
 
 Note
-: Buttons verified by a person; vibration still to check (the first half-manual test). Settled 2026-11-11: checked by hand once; next: checked by the conveyor as scenes (agent access).
+: Dropped 2026-12-23 (decision 2026-12-23-surya-old-system-gets-no-more-work, on the author's question of that day): buttons were checked by hand; vibration, the rest of it, is the part haptics and belongs to surya-bare-root-to-baseline.
 
 Opened
 : 2026-11-10
@@ -2876,11 +2899,17 @@ Status
 Note
 : Measured in the test kernel: 'Handover signaled, but it already happened' once a second from 11 s after boot (54 by 65 s), with or without audio. Also seen in a stock boot's crash memory. Likely an interrupt wired to the wrong signal of the audio processor; compare its interrupt mapping with the Android kernel.
 
+Blocked by
+: surya-bare-root-to-baseline
+
 Opened
 : 2026-11-11
 
 Needs
 : phone
+
+Rank
+: 42
 
 
 <a id="surya-fastboot-serial"></a>
@@ -2916,6 +2945,11 @@ Note
 
 LANE RULE (upstreams coordinator, 2026-11-18, after the bite loop): AFTER ANY PMIC BITE the next boot MUST be a kernel carrying pm8916_wdt (it finds S2 running, sets HW_RUNNING, and the core pets it) - never calls+ or another kernel; no driver can clear S2 after a bite itself (PMIC behaviour); otherwise a full power-off (eOS recovery, 30 s USB out) is the only way out. Every bite step boots back into the pmicwdt kernel. Series patch 6/6 (grenudi/linux topic/pmic-wdt-wake-in-suspend 8b2283da3) adds watchdog_stop_on_reboot/stop_on_unregister: an orderly reboot/shutdown/unbind clears S2. The next proof the series needs: pmic-wdt-wakes-in-suspend, ATTENDED, with the APSS fuse picked by identity (way-back-pick-watchdog-by-identity first).
 
+2026-12-23 (surya-old-half-cleaned): sleep/way-back.sh, its build-wdt.sh and patches/qcom-wdt-keep-armed-in-suspend.patch are gone from main; git show 666374e:PATH gives each. A second way back for the wake test is to be decided again on Debian: the module parameter was refused as upstream policy (docs upstream item qcom-wdt-armed-in-suspend) and was built for the old system's kernel. The rule above on the boot after a bite holds on Debian too: it is the PMIC's behaviour.
+
+Blocked by
+: surya-kernel-pmic-wdt
+
 About
 : deep-sleep
 
@@ -2929,7 +2963,7 @@ Proof
 : pmic-wdt-bites,pmic-wdt-wakes-in-suspend
 
 Rank
-: 2
+: 52
 
 Witness
 : person
@@ -3164,10 +3198,10 @@ Rank
 ### Run surya-attended's unattended modes for real on surya (no author): --until FIRST_PROMPT, then --part calls-plus; report timings and what passed
 
 Status
-: open
+: dropped
 
 Note
-: 2026-11-19 run 3 (unattended, after PR 417): --until FIRST_PROMPT stopped at step 4: kernel try calls4 got no boot in 10 min, phone unreachable, needs power cycle. Run 2 booted calls4 fine, so read pstore/journal after the cycle before retrying.
+: Dropped 2026-12-23 (decision 2026-12-23-surya-old-system-gets-no-more-work, on the author's question of that day): the attended session's pieces boot calls4 through systemd-boot on the old system; the runner's shape lives on in read-off-before-the-wipe and start-from-memory.
 
 Waits
 : the author's session: the first calls4 boot hung once with no trace (surya-unreachable-after-calls4-try); no unattended boot or reboot of surya until it is understood or he is at hand
@@ -3239,10 +3273,10 @@ Rank
 ### Bound the reboot: RebootWatchdogSec=20s on the kept kernel, then 20 reboots, each back within 90 s or a recorded watchdog reset
 
 Status
-: open
+: dropped
 
 Note
-: Keeper. Default RebootWatchdogSec is 10 min and the freeze outlasted 15 min, so either the APSS watchdog was not armed in systemd-shutdown or a bite cannot reset this freeze (research 2026-11-19-calls4-hang-was-the-reboot-out-of-calls-plus). Step 1 (read only): which /dev/watchdog* systemd-shutdown would take (qcom_wdt 17c10000.watchdog vs pm8916_wdt) and its max timeout. Step 2: a system.conf.d drop-in with RebootWatchdogSec=20s as a flash overlay in device.toml, then 20 reboots with the host timeline (surya-host-usb-timeline). If a freeze still ends only by power cycle, the answer is the PMIC watchdog (surya-kernel-pmic-wdt, pmicwdt kernel), not this. Test to write: reboot-returns-by-itself (suite check: boot id changed within 90 s of a reboot request). Unattended.
+: Dropped 2026-12-23 (decision 2026-12-23-surya-old-system-gets-no-more-work, on the author's question of that day): twenty restarts of the old system with a bound; the frozen restart is asked on Debian by surya-shutdown-hang-pr66, which took the bound over.
 
 Waits
 : an attended window: the reboot out of calls+ froze once (author power cycle needed); 20 unattended reboots can freeze it again; no unattended reboot until the author is at hand with the power hold (PR 427)
@@ -3270,12 +3304,10 @@ Witness
 ### surya's first calls4 one-shot try (run 3) hung with a black screen and no trace; a cold start after the author's restart booted the same image fine
 
 Status
-: open
+: dropped
 
 Note
-: Cause narrowed 2026-11-19: not calls4 - the freeze came after calls+'s clean stop at 14:32:00 with USB still up (research 2026-11-19-calls4-hang-was-the-reboot-out-of-calls-plus). Follow surya-reboot-watchdog-bound.
-
-2026-11-19 keeper (surya-pon-reason-every-boot, PR 439): the PON reason read on the current boot is PON_REASON1=0x03 (HARD_RESET + SMPL), POFF 0x00 - matching the author's power cycle that ended the frozen reboot out of calls+ (a hard reset, not a watchdog bite). pon-reason-read passes.
+: Dropped 2026-12-23 (decision 2026-12-23-surya-old-system-gets-no-more-work, on the author's question of that day): answered: the freeze was the restart OUT of the old system, not calls4 (research 2026-11-19-calls4-hang-was-the-reboot-out-of-calls-plus). What causes it is surya-shutdown-hang-pr66.
 
 About
 : deep-sleep
@@ -3322,10 +3354,10 @@ Rank
 ### A test kernel's own hook writes breadcrumbs to the ESP from the first second: initramfs start, then a heartbeat of uptime and the last kernel lines every 10 s
 
 Status
-: open
+: dropped
 
 Note
-: lab-tools devlab/src/kernel.rs TIMEOUT_HOOK. Today it sleeps 300 s first, so a hang before that leaves nothing. For a hang INSIDE a try kernel or its initramfs (not the calls4 case, which was never reached): mount the ESP by pmos_boot_uuid as soon as the block device shows, append 'initramfs start, uptime' to test-boot.stage, then every 10 s append uptime and dmesg | tail -3, sync, until PID 1 is systemd. FAT survives a power cycle with no reset needed, ramoops does not always. Only the try's second initramfs carries it, so stock and kept kernels never run it. Never pmos.debug-shell unattended; serial/earlycon wait on a cable (no hardware owned). Failing test: the hook text writes the stage line before any sleep; one keeper try of a kernel whose initramfs is held leaves the heartbeat on the ESP, read by lpoco lab kernel log.
+: Dropped 2026-12-23 (decision 2026-12-23-surya-old-system-gets-no-more-work, on the author's question of that day): for a test kernel started from the ESP by the old initramfs. Our own start keeps its words in ramoops, numbered, and the petter ends it; Debian has no ESP.
 
 Waits
 : lab-tools builder (orchestration queues it in docs, project lab-tools): the hook is in lab-tools kernel.rs, where only the lab-tools builder lands
@@ -3350,10 +3382,10 @@ Rank
 ### Two items still wait on lab-tools' kernel try --cmdline, which has landed
 
 Status
-: open
+: dropped
 
 Note
-: sign seen by patrol 2026-11-19 17:10 UTC: devlab-kernel-try-cmdline and surya-test-layer-entry name 'lab-tools: an entry-only install or kernel try --cmdline' in waits. It landed (lab-tools #272, in release v0.32.1; the host's lpoco is 0.32.1 per lpoco host check; docs #665 records kernel-try-cmdline done). Owner: the surya coordinator - re-read both items against the installed lpoco (does kernel try --cmdline still refuse the running release? surya-lab#373 has the old refusal text), then clear or update the waits.
+: Dropped 2026-12-23 (decision 2026-12-23-surya-old-system-gets-no-more-work, on the author's question of that day): moot: one of the two items it names is done, the other dropped.
 
 About
 : deep-sleep
@@ -3366,10 +3398,13 @@ Opened
 ### surya's kernel with the PMIC watchdog series (linux-phone-oco/linux topic/pmic-wdt-wake-in-suspend) and &pm6150_wdt enabled, wakeup-source
 
 Status
-: in-progress
+: open
 
 Note
 : 2026-11-19 18:42 attended run (author at surya, paused the lane before the bite look): calls4 booted by itself on the one-shot try (no freeze, run attended-3); the fuse was armed and the phone reset itself and came back on the KEPT kernel calls+ (not calls4), PON_REASON1=0x03 HARD_RESET+SMPL, POFF 0x00, pstore empty: the phone's own read does NOT yet say a pmic-wdt bite (proof pmic-wdt-bites not met; the look-for was not given). Phone left on calls+, healthy (lpoco-health 20261119-174249: 0 fail), way-back.sh check passes. Earlier try (attended-1): calls4 froze after the first boot, power hold recovered it, PON 0x03. Gaps for a builder: procedure has no --from point and no skip when the test kernel already runs; --until then a run from the top doubles the reboots (install refuses on the running calls4, a reboot to stock is needed first). Lane paused by the author; resume = rerun attended-session.
+
+Blocked by
+: surya-kernel-supported-line
 
 About
 : deep-sleep
@@ -3384,7 +3419,7 @@ Proof
 : pmic-wdt-bites
 
 Rank
-: 0
+: 51
 
 Witness
 : person
@@ -3463,10 +3498,10 @@ Proof
 ### Read PON/POFF after an APSS fuse bite vs plain reboot vs sysrq crash, on calls+
 
 Status
-: open
+: dropped
 
 Note
-: Settles what an APSS bite leaves on PM6150 (unknown by reading). Only when the author resumes the surya lane; the phone is paused.
+: Dropped 2026-12-23 (decision 2026-12-23-surya-old-system-gets-no-more-work, on the author's question of that day): what a bite leaves in the PMIC is read once, in surya-pmic-wdt-proof.
 
 Blocked by
 : attended-keep-calls4-for-bite
@@ -3584,14 +3619,10 @@ Needs
 ### lpoco lab kernel try (and any reboot it waits on) prints the host's USB timeline for the phone's port: frozen vs re-enumerating vs absent
 
 Status
-: open
+: dropped
 
 Note
-: lab-tools. The lab machine's own journalctl -k --utc already says what the phone did on USB (measured 2026-11-19: device 38 stayed connected 14:25:54-14:47:45, so the phone froze after calls+ stopped clean; a normal boot shows d001 twice 12 s apart). When no new boot answers in the wait, print the events since the reboot for the phone's port (found by the device.toml address/serial, not a bus number): 'frozen: device N connected since T, no re-enumeration', 'absent', or the sequence of IDs. Read-only, no phone change. The failing test feeds the 14:25-14:48 excerpt (research 2026-11-19-calls4-hang-was-the-reboot-out-of-calls-plus) and expects 'frozen'. Pass the time range as arguments, never spliced into a shell string.
-
-2026-11-19 surya coordinator: this is lab-tools work; the surya builder skips it. Orchestration: please put it on the lab-tools build queue (the host USB timeline per boot: enumeration/disconnect times from the host log, so a hang shows as 'gadget stayed connected after a clean stop').
-
-2026-11-20 coordinator: LANDED in lab-tools #291 (v0.35.1), pinned at v0.37.3 on the host; the wait is cleared. What is left is the proof: the next 'lpoco lab kernel try' (the attended run's calls4 boot) must print the host USB timeline for the phone's port; record it then.
+: Dropped 2026-12-23 (decision 2026-12-23-surya-old-system-gets-no-more-work, on the author's question of that day): a wish for lpoco lab kernel try, which starts kernels through systemd-boot; surya starts them from memory now, and that program names what it waited for.
 
 About
 : deep-sleep
@@ -3665,6 +3696,9 @@ Opened
 Needs
 : build
 
+Rank
+: 3
+
 
 <a id="surya-device-toml-as-walleye"></a>
 ### device.toml cleaned: the old system's files, overlay and masks out; the kept images named with their hashes
@@ -3696,16 +3730,19 @@ Note
 The trial root started in a virtual machine 2026-12-23 (research surya-first-root-starts). parts/core.toml names udev because osfact's distributions/debian 0.54.0 has none: take it out when osfact's Debian carries it.
 
 Waits
-: osfact's landings: 6 (services_off), the USB piece ([[network]]), the host keys, and osfact-takes-a-package-the-lab-keeps-to-itself for the parts with our own packages
+: lpoco-health's arm64 .deb in a release (docs lpoco-health-release-carries-arm64-debs)
 
 Blocked by
-: surya-device-toml-as-walleye,surya-debian-packages-and-files
+: surya-osfact-pin-moves
 
 Opened
 : 2026-12-22
 
 Needs
 : build
+
+Rank
+: 7
 
 
 <a id="surya-bare-root-packed"></a>
@@ -3719,11 +3756,8 @@ Note
 
 2026-12-23, HALF DONE: the root side, as a TRIAL not for the phone (core, way-back, lab/usb-access; no health check): `rust-script --force procedures/pack-root.rs` packs it twice equal and keeps it in ~/.local/share/devlab/xiaomi-surya/root/VERSION/; started in a virtual machine, research surya-first-root-starts. Left: the root for the phone (health in it: item surya-osfact-parts), the boot image (after surya's small image has started on the phone), and entering the root as something to start.
 
-Waits
-: osfact's new shape (docs' item our-tools-refactor-to-the-canon)
-
 Blocked by
-: surya-osfact-parts,surya-kernel-split-into-topics
+: surya-osfact-parts,surya-kernel-in-the-root
 
 Opened
 : 2026-12-22
@@ -3734,33 +3768,8 @@ Needs
 Proof
 : osfact verify on the packed image
 
-
-<a id="surya-bare-root-first-boot"></a>
-### First attended boot of surya's bare Debian root, from memory: first the small image alone, then the root
-
-Status
-: open
-
-Note
-: Step 9 of docs' research surya-on-debian. The plan is procedures/first-start-from-memory.md: read it before building the small image. The small image alone first: it shows whether surya starts from memory, and comes back by itself as walleye's do. Then the Debian root is pushed and entered, and the suite reports. If the bootloader refuses, only boot is written, on the author's go, never the wipe first. To build: walleye-petter under a shared name (its owner is walleye's lane; not asked yet), qcom-wdt and the USB gadget modules in the ramdisk. The person stays for the first start; the key is the last resort.
-
-Waits
-: osfact's new shape (docs' item our-tools-refactor-to-the-canon), and the author at hand with surya on USB
-
-Blocked by
-: surya-bare-root-packed,surya-stock-image-second-copy,surya-read-off-before-the-wipe
-
-Opened
-: 2026-12-22
-
-Needs
-: phone
-
-Proof
-: linux-runs
-
-Witness
-: person
+Rank
+: 8
 
 
 <a id="surya-bare-root-to-baseline"></a>
@@ -3773,7 +3782,7 @@ Note
 : Step 10 of docs' research surya-on-debian (2026-12-22). Still from memory, so a bad try costs a restart, not a reflash. One unproven part per image (docs decision 2026-12-01-bringup-on-the-composed-base): firmware with Wi-Fi and Bluetooth, sound, sensors, modem without a SIM. Each proven part goes into [[composition]] with its run. The kernel is the one run 20261119-174310 had, so what fails is the new system: say which service was missing. The speaker, earpiece, microphone and echo checks need lab-tools' health-sound-checks-without-a-graphical-session, or they are skipped.
 
 Waits
-: osfact's new shape (docs' item our-tools-refactor-to-the-canon), and the author at hand with surya on USB
+: osfact-takes-a-package for the firmware part; the sound checks without a session (docs health-sound-checks-without-a-graphical-session)
 
 Blocked by
 : surya-bare-root-first-boot
@@ -3783,6 +3792,9 @@ Opened
 
 Needs
 : phone
+
+Rank
+: 21
 
 
 <a id="surya-sim-back-measured"></a>
@@ -3795,7 +3807,7 @@ Note
 : Step 13 of docs' research surya-on-debian (2026-12-22), on the installed system. Last passes 2026-11-17 (runs 20261117-094741 and 20261117-124832). The SIM has been out since. SMS and calls cost money: once a day at most.
 
 Waits
-: surya's lane is resumed by the author (paused, 2026-12-22)
+: the author: the SIM back in
 
 Blocked by
 : surya-bare-root-default
@@ -3809,6 +3821,9 @@ Needs
 Proof
 : call-echo, sms-loopback, mobile-data
 
+Rank
+: 23
+
 Witness
 : person
 
@@ -3820,7 +3835,7 @@ Status
 : open
 
 Note
-: Step 12 of docs' research surya-on-debian (2026-12-22). The author turned down a system beside the old one (docs turn 2026-12-22-234219). userdata holds the Debian root, boot the Android boot image. Before it: every line of surya-read-off-before-the-wipe done and the copy of the way back checked. His go, with the image's sha256. After it: ui/, provision/ and the old system's lines in README and AGENTS leave this repository; off-state-charging is measured again on the new boot chain.
+: Step 12 of docs' research surya-on-debian (2026-12-22). The author turned down a system beside the old one (docs turn 2026-12-22-234219). userdata holds the Debian root, boot the Android boot image. Before it: every line of surya-read-off-before-the-wipe done and the copy of the way back checked. His go, with the image's sha256. After it, what was kept of the old system leaves this repository (surya-old-half-cleaned, 2026-12-23): device.toml [images] and [procedures.surya-read-off], the old system's [connection] (the new system's takes its place), procedures/way-back-to-the-kept-image.md, read-off-before-the-wipe.rs with its steps, and the pstore paths of the start from memory; off-state-charging is measured again on the new boot chain.
 
 Waits
 : a tool that writes a finished image to a named place on a device (docs' osfact-writes-a-phone-without-slots; its home is the redesign's to say), and the author's go
@@ -3833,6 +3848,9 @@ Opened
 
 Needs
 : phone
+
+Rank
+: 22
 
 Witness
 : person
@@ -3859,6 +3877,9 @@ Opened
 Needs
 : build
 
+Rank
+: 50
+
 
 <a id="surya-gps-first-fix"></a>
 ### GPS: one attended try under open sky
@@ -3870,16 +3891,19 @@ Note
 : Others report a fix with no kernel work: qmicli -d qrtr://0 -p --loc-set-engine-lock=none once a boot, then ModemManager (pulpoff/linux-surya; woodyst/surya-pmos keeps it in the modem's memory). Not measured here. Prefer the once-a-boot way: it changes nothing lasting. Whether it needs a SIM is not known yet. Can run on the present system, before the bare root.
 
 Waits
-: surya's lane is resumed by the author (paused, 2026-12-22)
+: the author under open sky
 
 Blocked by
-: gps-measurable
+: gps-measurable,surya-bare-root-to-baseline
 
 Opened
 : 2026-12-22
 
 Needs
 : phone
+
+Rank
+: 30
 
 Witness
 : person
@@ -3894,33 +3918,14 @@ Status
 Note
 : pulpoff/linux-surya reports all five sensors streaming (IMX682, S5K3T2, Hi-1337, Hi-259, OV02B1B), woodyst/surya-pmos the main and front ones; the CSIPHY clock is sm7150-mainline PR 71. Neither repository states a licence GitHub recognises: read each file's header and history before anything is carried. Ends in a list of topics, main and front camera first, and a health check that takes a frame. Replaces most of the guessing in camera-identify-slots: the models are named.
 
-Waits
-: surya's lane is resumed by the author (paused, 2026-12-22)
-
 Opened
 : 2026-12-22
 
 Needs
 : research
 
-
-<a id="surya-shutdown-hang-pr66"></a>
-### Does sm7150-mainline PR 66 end surya's frozen reboot?
-
-Status
-: open
-
-Note
-: PR 66 (aggre2_noc) fixes a hang at shutdown on this chip. That ours is the same hang is a guess. Try with surya-reboot-watchdog-bound's twenty reboots, with and without the patch.
-
-Waits
-: surya's lane is resumed by the author (paused, 2026-12-22)
-
-Opened
-: 2026-12-22
-
-Needs
-: phone
+Rank
+: 9
 
 
 <a id="surya-read-off-before-the-wipe"></a>
@@ -3984,13 +3989,13 @@ Rank
 ### Surya's small image: ramdisk, init and boot image, packed twice equal and started in an emulated machine
 
 Status
-: open
+: done
 
 Note
-: What it holds: procedures/small-image.md; how it comes back: procedures/first-start-from-memory.md. DONE without the phone: ramdisk and boot image packed twice equal (procedures/pack-small-image.rs) with the released petter and restart2 in them, named -petter-not-started; the petter's contract held in emulated machines (research surya-petter-emulated); the start program tested with stand-ins (procedures/start-from-memory.rs). LEFT, IN THIS ORDER (orchestration, 2026-12-23), since today's readers refuse the key: (1) lab-tools' release with [[boot.start]] on the lab host; (2) rhizoid's bump of lpoco-attended's manifest pin and its release; (3) here: the lpoco-attended tag in procedures/steps/Cargo.toml, and surya's held osfact pin moved on purpose from 0.54.0 to that release - device.toml with the key would be refused by 0.54.0 - but NOT past the one after osfact's landing 4, which moves commands; (4) the table: after = "qcom-wdt", run = ["/bin/lpoco-lease-petter", the values of device.toml], on_exit = "restart"; (5) pack: the name loses its mark, image_sha256 is set; (6) the emulated start: the petter started by init, the window, on_exit when it is killed; (7) the dry run. Then the author, with the phone in fastboot. Not proven by lab-tools: the sysrq fall-back of on_exit.
+: Done 2026-12-23: boot-surya-small.img (sha256 1bff0dfc...ed7ca, twice equal) in ~/.local/share/devlab/xiaomi-surya/small-image; its generated init starts lpoco-lease-petter v0.1.0 by [[boot.start]] after qcom-wdt, with restart2 beside it. Emulated, with our kernel: the petter started by the init 1.4 to 3.1 s after the kernel began, unguarded there; the restart by itself at 180 s; the petter killed: 'ended (137)' and the restart 1 s later. Opened and read once more by the lane coordinator: nothing in it touches the storage. Not on a phone: that is surya-small-image-started. The image was packed with lpoco 0.63.0; the start program checks its sum, so it is not packed again before the visit.
 
 Waits
-: lab-tools' release with [[boot.start]] (docs init-starts-a-program; osfact about 0.55, lpoco about 0.63), then rhizoid's bump of lpoco-attended
+: lpoco-attended released on lpoco-manifest 0.69.x (its owner's)
 
 Blocked by
 : surya-kernel-split-into-topics,surya-start-reads-the-petters-word
@@ -4003,6 +4008,9 @@ Opened
 
 Needs
 : build
+
+Rank
+: 2
 
 
 <a id="surya-debian-root-check-is-shell-logic"></a>
@@ -4020,21 +4028,30 @@ Opened
 Needs
 : build
 
+Rank
+: 13
+
 
 <a id="surya-agents-owner-line-names-the-old-title"></a>
 ### AGENTS.md's Owner line names surya-coordinator while the lane coordinator lands as lane-coordinator--surya--owner; line 43 still offers landit
 
 Status
-: open
+: done
 
 Note
-: sign seen by patrol (drift round 2026-12-23): AGENTS.md:3 '**Owner**: `surya-coordinator`' - none of the day's 25 landings carries that name (16 lane-coordinator--surya--owner, 5 steward, 1 orchestrator, 3 unknown on pin bumps), so who-lands counts every landing as another role's; AGENTS.md:43 'land with `land` (or `landit`)' names a retired route (route-check: landit - instead: a commit and land; the line dates from 2026-11-17). Walleye closed the same sign on 2026-12-22 (walleye-agents-owner-line-names-the-old-title). Next step: the owner line names the title the coordinator signs with; drop landit.
+: Done with surya-old-half-cleaned: AGENTS.md's Owner line names lane-coordinator--surya--owner and offers land only.
+
+Blocked by
+: surya-old-half-cleaned
 
 Opened
 : 2026-12-23
 
 Needs
 : build
+
+Rank
+: 11
 
 
 <a id="surya-start-reads-the-petters-word"></a>
@@ -4054,3 +4071,279 @@ Opened
 
 Needs
 : build
+
+
+<a id="surya-kernel-in-the-root"></a>
+### Surya's kernel package in the Debian root: a part that names linux-xiaomi-surya, its modules at the release the boot image starts
+
+Status
+: open
+
+Note
+: The trial root has no kernel modules, so on the phone no Wi-Fi, sound, modem or USB gadget would load. The package is made (research surya-kernel-is-a-deb; debian/pack-kernel.sh; kept in ~/.local/share/devlab/xiaomi-surya/packages). With [package_files]: name it by file and sha256, a part that names the package, and a test that the root's one release under usr/lib/modules is the release of the kernel in the boot image. Needed before the root for the phone, beside health. Installing a kernel package must write no boot partition: our empty zz-qcom-bootimg is in the calls part, and qcom-phone-utils is what brings the other.
+
+Blocked by
+: surya-osfact-pin-moves
+
+About
+: surya-osfact-parts
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Rank
+: 6
+
+
+<a id="surya-osfact-pin-moves"></a>
+### Surya's osfact pin moves from 0.54.0 on purpose, with everything that must change beside it in one change
+
+Status
+: done
+
+Note
+: Done 2026-12-23: osfact 0.54.0 -> 0.57.0 by rhizoid's bump, with our edits on its branch: both sums from the release, udev out of parts/core.toml, the notes, the fixture renewed. The composition differs by udev and kmod alone; the trial root packed twice equal (bf2c0587b745, 17 of 17 by osfact verify), its list by the line 'package kmod 34.2-2'. Not started in a virtual machine again: osfact's builder started the same parts with udev and kmod (its page). What came after it, each its own: surya-small-image-packed, surya-kernel-in-the-root, health in surya-osfact-parts. The next move of the pin is surya-osfact-landing-4.
+
+Waits
+: the lab-tools release that has [[boot.start]], [package_files] and udev with kmod in the Debian distribution file (its owner says the version)
+
+About
+: surya-osfact-parts
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Rank
+: 1
+
+
+<a id="surya-health-checks-for-debian"></a>
+### surya's own health checks are Debian's: each carried, rewritten, handed to the shared suite or dropped
+
+Status
+: open
+
+Note
+: docs research surya-on-debian, 'The 14 health checks of its own', gave each a verdict; none is carried out. boot-basics: rewrite (it expects the old root, a loop image). pon-reason, power-radios-basics, buttons-rtc-sim: to the shared suite (lab-tools' queue has them named in health-sound-checks-without-a-graphical-session). speaker-stereo, earpiece, microphone-hears, call-echo: carried, but they play through a graphical session's sound server; they wait for that same item, and are left out of the root until then. sms-loopback: carried without its Sxmo path. amplifiers, microphone, call-audio, bt-suspend, sleep-way-back: carried; look whether each asks something true on a root without its part. known_failed_units for qbootctl goes: the unit is off. Also from surya-step-checks: standby current and reset types had no check and no way to read; not taken up here. 2026-12-23: tests/host/pon-reason-test.sh, the lab machine's test of pon-reason, goes wherever that check goes.
+
+About
+: surya-osfact-parts
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Rank
+: 12
+
+
+<a id="surya-sleep-on-debian"></a>
+### Deep sleep on surya's Debian: what keeps CX, AOSS and DDR up in s2idle, and the standby current beside Android's
+
+Status
+: open
+
+Note
+: The question of November's floor-* hunt, asked once on Debian. Where it stood: s2idle reaches cluster sleep, 31 to 120 mA, 63 % asleep, CX/AOSS/DDR counters stay 0; the ADSP and the cluster parameters are not the floor. Untried: the SH0 x=1,y=3 owner (then the QUP and crypto TAG_ALWAYS consumers), all genpd idle rows and regulator users across one cycle, USB runtime PM (pmaports 4846), the interrupts that wake the CPUs, the AOP that does not ack QMP, a debug dump at dpm_suspend_late, a 10 minute current read on battery with the cable out (goal under 15 mA; Droidian miatoll 9). Read first: tad q about --subject deep-sleep; the public work on 7.2/7.3 may have moved it since. The tool of a cycle is lpoco-health suspend cycle, not sleep/way-back.sh.
+
+Blocked by
+: surya-sleep-is-safe-on-debian
+
+About
+: deep-sleep
+
+Opened
+: 2026-12-23
+
+Needs
+: phone
+
+Rank
+: 80
+
+
+<a id="surya-old-half-cleaned"></a>
+### What only the old system had goes from surya-lab, as one piece, each removal with what replaces it or why nothing does
+
+Status
+: done
+
+Note
+: Done 2026-12-23. Gone: adsp/, sleep/, ui/, dt/, patches/, provision/, attended-session.rs with its steps, and device.toml's [provision], [kernels], [flash], [layer] needs/boot/firmware/file and [procedures.surya-attended-session]. Stays until the wipe (surya-bare-root-default): [connection], [images], [procedures.surya-read-off], the read-off, way-back-to-the-kept-image.md, the start's pstore paths. AGENTS.md and README rewritten; README says where surya differs from walleye. Proof: CI, every dry run, pack-root --stage parts, pack-small-image and the kernel package to unchanged bytes. tests/health is surya-health-checks-for-debian's.
+
+Blocked by
+: surya-small-image-packed
+
+About
+: surya-bare-root-default
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Rank
+: 10
+
+
+<a id="surya-osfact-landing-4"></a>
+### Surya takes the release that moves osfact's commands: the installer is a tool of its own
+
+Status
+: open
+
+Note
+: Read its changelog first; taken on purpose, by rhizoid through orchestration. Beside the pin: procedures/steps/Cargo.toml's osfact library (tag osfact-v0.48.0) gives the start program the started image's shell and its lease keeper; that code moves into the crate image-install, so this dependency changes to it (orchestration, 2026-12-23). Then the rehearsals and the emulated start of start-from-memory again: it is what speaks to the phone.
+
+Waits
+: lab-tools' release of image-install (docs image-install-is-a-tool)
+
+About
+: surya-osfact-parts
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Rank
+: 24
+
+
+<a id="surya-start-asks-nobody"></a>
+### The start program and read-off ask nobody: each asking step measures, or ends with what it saw as an outcome
+
+Status
+: open
+
+Note
+: Decision 2026-12-23-surya-runs-its-own-phone-steps. In procedures/start-from-memory.rs and its steps; read-off-before-the-wipe.rs asks nobody already: look. Outcomes by the letters of surya-small-image-started's go. first-start-from-memory.md: 'The visit' becomes the keeper's run.
+
+Blocked by
+: surya-old-half-cleaned
+
+About
+: surya-small-image-started
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Rank
+: 2
+
+
+<a id="surya-small-image-started"></a>
+### Surya's small image started from memory, twice, by a keeper
+
+Status
+: open
+
+Note
+: A keeper's run, no person (decision 2026-12-23-surya-runs-its-own-phone-steps). GO (surya's lane coordinator, 2026-12-23), OPEN ONLY when: the program asks nobody any more (item surya-start-asks-nobody), the repository is clean (surya-old-half-cleaned), both read back from main; the dry run from main and an emulated start of this very image passed that day; walleye's coordinator has agreed the time.
+WHAT: `rust-script --force procedures/start-from-memory.rs` from main, once, under the lease (lpoco-lab keeper take surya-keeper), the image boot-surya-small.img sha256 1bff0dfc5597e2d62d39883601a109bbfc80c396dce6f992dcf74b17b7aed7ca and no other. From memory only: no flash, erase, format, slot or oem command; every fastboot call with -s fcbd04b4; the Pixel 2 (FA81N1A00790) is on the same bus and is not touched.
+CONDITIONS, measured first, by reading only: surya in fastboot, product surya; its battery, as the bootloader says it (battery-voltage, battery-soc-ok): under the floor the program names, nothing is started, and the phone is sent to its old system to charge (fastboot -s fcbd04b4 reboot).
+OUTCOMES: (a) both starts, the lease held past the window and let go, the image restarted itself, the old system back -> the way is open for the Debian root from memory. (b) the first start answered and the old system came back, but it does not reach the bootloader by command -> the first start's result stands; the lapse waits for the next time surya is in fastboot. (c) started, but the petter says UNGUARDED -> the lease was not tried; next is the watchdog's name or module, from the driver it saw. (d) refused, with the bootloader's words -> only boot is written next, on the author's go. (e) it left fastboot, the image was not seen, the old system came back -> read the last start's words from pstore; no second try. (f) nothing answers within all bounds (the image lives at most 900 s, then 240 s for the old system) -> stop, touch nothing, tell the lane coordinator: the author is asked for one key press. (g) a condition not met -> nothing was started. (h) the image outlives its window or its lapsed lease -> the petter's fault; it is told to restart; no third start.
+AFTER, in every case but (d) and (f): surya runs its old system and charges, not left in fastboot; the lease released and read back as free; the run's folder and a test-run row; the outcome by its letter.
+
+Blocked by
+: surya-small-image-packed,surya-start-asks-nobody,surya-old-half-cleaned
+
+About
+: surya-bare-root-first-boot
+
+Opened
+: 2026-12-23
+
+Needs
+: phone
+
+Rank
+: 4
+
+
+<a id="surya-bare-root-first-boot"></a>
+### Surya's Debian root started from memory by a keeper, after the small image has shown that it can
+
+Status
+: open
+
+Note
+: Step 9 of docs' research surya-on-debian. The plan is procedures/first-start-from-memory.md: read it before building the small image. The small image alone first: it shows whether surya starts from memory, and comes back by itself as walleye's do. Then the Debian root is pushed and entered, and the suite reports. If the bootloader refuses, only boot is written, on the author's go, never the wipe first. To build: walleye-petter under a shared name (its owner is walleye's lane; not asked yet), qcom-wdt and the USB gadget modules in the ramdisk. The person stays for the first start; the key is the last resort.
+
+Waits
+: something that enters a root started from memory (osfact's or image-install's)
+
+Blocked by
+: surya-small-image-started,surya-bare-root-packed,surya-stock-image-second-copy
+
+Opened
+: 2026-12-22
+
+Needs
+: phone
+
+Proof
+: linux-runs
+
+Rank
+: 20
+
+
+<a id="surya-sleep-is-safe-on-debian"></a>
+### Sleep is safe on surya's Debian: twenty suspend cycles, no ADSP crash, no stalled processor, Bluetooth back
+
+Status
+: open
+
+Note
+: Before any hunt for current. The findings of November to be held on Debian: the ADSP crashes 3 s after a resume when the sensor daemon is attached, and a processor then stalls; our sensors part stops the daemon for sleep and starts it after (rootfs/sensors), and kernel.panic_on_rcu_stall turns a stall into a restart (rootfs/way-back). Bluetooth (88c000.serial, irq 157) ended the runs: its controller crashed or stormed in sleep; the CTS pull-down in the device tree hung the phone once; the untried way is a sleep hook that unbinds it from hci_uart_qca and binds it after, never rfkill. Proof: lpoco-health suspend cycle, 20 times, on the cable, with sound and Bluetooth asked after each; 'fatal error received' and 'IRQ sync failed to resume' in no log. First attended.
+
+Blocked by
+: surya-bare-root-to-baseline
+
+About
+: deep-sleep
+
+Opened
+: 2026-12-23
+
+Needs
+: phone
+
+Rank
+: 60
+
+
+<a id="surya-shutdown-hang-pr66"></a>
+### The frozen restart on Debian: twenty restarts with a bound, with and without sm7150-mainline PR 66
+
+Status
+: open
+
+Note
+: In November one restart in about ten froze after a clean stop, USB still up, ended only by the power key (research 2026-11-19-calls4-hang-was-the-reboot-out-of-calls-plus). PR 66 (aggre2_noc) fixes a hang at shutdown on this chip; that ours is the same is a guess. On Debian: RebootWatchdogSec=20s, twenty restarts, each back within 90 s or a recorded watchdog reset, with and without the patch. The petter's restart (sysrq, no driver shutdown) goes past that path: its restarts count as a control.
+
+Blocked by
+: surya-bare-root-to-baseline
+
+Opened
+: 2026-12-22
+
+Needs
+: phone
+
+Rank
+: 40

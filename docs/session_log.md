@@ -3115,3 +3115,24 @@ Entry date
 
 Done
 : Twelve items from docs' research surya-beside-walleye; the kernel split, fastboot serial and GPS test already had items and are pointed to. None started: the lane is paused.
+
+---
+
+
+<a id="2026-12-23-the-old-half-of-the-lab-cleaned"></a>
+### The old half of the lab cleaned
+
+Entry date
+: 2026-12-23
+
+Done
+: Item surya-old-half-cleaned and surya-agents-owner-line-names-the-old-title carried out: what only the old system had is gone, AGENTS.md and README say how work is done now.
+
+Considered
+: device.toml's [layer]: debian/pack-kernel.sh packs the kernel package from it, so name and kernel stay; needs, boot, firmware and the file list went and the package's bytes did not change.
+
+Rejected
+: Keeping sleep/way-back.sh for surya-pmic-wdt-proof: it needs a module built for the old system's kernel. Rewriting dt/'s audits in Rust: no check or open item uses them; dtc and lpoco bringup dt-check stay for what they do, and nothing replaces the interrupt and register overlap audits.
+
+About
+: surya-bare-root-default

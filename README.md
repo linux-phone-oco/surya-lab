@@ -12,16 +12,12 @@ project map: linux-phone-oco/docs MAP.md
 
 | folder or file | what it is |
 |---|---|
-| `device.toml` | the phone as facts: transports, partitions, kernel, health |
-| `procedures/` | what a keeper runs on the phone, as one command |
-| `kernel/` | the kernel the phone runs: its topics (`topics.toml`) and its config |
-| `patches/` | patches waiting for their home (kernel ones move to topic branches); nothing new goes here |
-| `dt/` | device-tree audits, no phone needed |
+| `device.toml` | the phone as facts: transports, partitions, kernel, health, and the values the procedures read |
+| `procedures/` | what is run for surya, each as one command; their steps in the one crate `procedures/steps` |
+| `kernel/` | what surya's kernel is made of: its topics (`topics.toml`) and its config |
 | `parts/` | osfact's parts of the Debian root (schema: the `#:schema` line of each); `device.toml` `[[composition]]` says which the root takes |
 | `rootfs/` | our own files for the phone, one folder a part, at the path they have on it |
-| `debian/` | the two packages Debian lacks (firmware, sensor daemon), and the check in an arm64 root |
-| `adsp/`, `sleep/`, `ui/` | trials on the phone: the ADSP, suspend and standby, switching shells (`ui/` goes when the shells do) |
-| `provision/` | what a freshly flashed phone is given |
+| `debian/` | the packages Debian lacks (firmware, sensor daemon), the kernel's package, and the check in an arm64 root |
 | `tests/` | checks by where they run: CI, the lab machine, the phone; and the phone's reports |
 | `research/` | the material behind research rows, `research/ABOUT/DATE/` |
 | `data/`, `queries/`, `records/`, `tables.toml`, `idealkb.toml`, `devicebase.toml` | the base: its rows, named queries and records, schema and pins |
@@ -30,21 +26,36 @@ project map: linux-phone-oco/docs MAP.md
 | `bin/` | the base's small install and check scripts |
 
 Never at the top: run logs, worktrees, copies of other repositories. Each folder's README says what belongs in it.
+A kernel change is a topic branch of the kernel fork, never a patch file here.
 
 ## Where surya stands
 
-Speakers, both microphones, the earpiece, Wi-Fi, touch, the sensors, calls, SMS and mobile data have been measured
-working. That was on the image the phone still runs: Nura v26.06 with the Sxmo shell, changed in place by
-provisioning. Cameras, fingerprint and deep sleep do not work here, and GPS has not been tried. Each part with its
-run and date: `tad q phone-stands`, and `data/`'s `parts` and `steps`.
+The phone runs the old system (Nura v26.06 with the Sxmo shell, changed in place) and is not in use. There,
+speakers, both microphones, the earpiece, Wi-Fi, touch, the sensors, calls, SMS and mobile data have been measured
+working; cameras, fingerprint and deep sleep do not work, and GPS has not been tried. A result from that system may
+lean on its shell's own services. Each part with its run and date: `tad q phone-stands`, and `data/`'s `parts` and `steps`.
 
-That system is replaced, not kept beside a new one, by one
-organized the way [google-walleye-lab](https://github.com/linux-phone-oco/google-walleye-lab) is: a bare Debian without
-a shell, made by lab-tools' `osfact` from `device.toml` and declared parts, and a kernel assembled from topics. **Of
-it, only a trial root is here** (core, way-back, the lab's way in over the cable; no health check, never on the phone): `parts/`,
-`[[composition]]`, `procedures/pack-root.rs`. What is carried,
-replaced and dropped, and the steps in order: research row `surya-on-debian` in [linux-phone-oco/docs](https://github.com/linux-phone-oco/docs); the queue:
-`tad q next`.
+Nothing more is tried on it (decision `2026-12-23-surya-old-system-gets-no-more-work`). It is replaced by a bare
+Debian without a shell, made by lab-tools' `osfact` from `device.toml` and declared parts, with a kernel assembled
+from topics. **Of it, only a trial root and the small image are here**, neither run on the phone. What is carried,
+replaced and dropped, and the steps in order: research row `surya-on-debian` in
+[linux-phone-oco/docs](https://github.com/linux-phone-oco/docs); the queue: `tad q next`.
+
+Kept of the old system until the wipe (item `surya-bare-root-default`): the way back ([procedures/way-back-to-the-kept-image.md](procedures/way-back-to-the-kept-image.md)),
+the read-off (`procedures/read-off-before-the-wipe.rs`), and in `device.toml` `[connection]`, `[images]`,
+`[procedures.surya-read-off]` and the pstore paths the start from memory reads it back by.
+
+## Where surya differs from google-walleye-lab, on purpose
+
+Both follow one way of work: facts in `device.toml`, parts for osfact, a kernel from topics, each try one program.
+
+| surya | because |
+|---|---|
+| no second slot and no `boot-chain.toml`: the way back is a kept image on the lab machine | one `boot`, one `userdata`; nothing is written to the phone before the wipe (`[fastboot]` has no `writes`) |
+| no reference system kept on the phone, no `[connections.*]` | the old system goes with the wipe; Android is not on it |
+| a start from memory that fails lands on the old system | it is still what the storage holds; after the wipe the fall back goes to the bootloader (`procedures/first-start-from-memory.md`) |
+| the kernel's base is sm7150-mainline's tree, not mainline | mainline does not have this chip's board (`kernel/README.md`) |
+| `debian/` builds the packages here | firmware that may not be passed on and a patched sensor daemon, which Debian lacks |
 
 ## The base
 
@@ -72,14 +83,8 @@ watch` brings every report into `tests/results/DATE-TIME.jsonl` - one line per c
 linux-phone-oco/docs component, pass / fail / skip, a detail, and the run (device, time, kernel,
 shell) - and files it into this base's `test_results`, the evidence that `parts` and `steps` cite.
 `lpoco lab suite run` runs it now. A pass proves a part is there and set up; whether a person hears or
-sees it is a witnessed test (a question with buttons on the desktop and the board).
-
-## Provisioning
-
-After a flash, `lpoco lab provision now` installs the packages in `provision/packages.txt` (
-i2c-tools) over the PC's internet connection: the PC shares it only for the install - forwarding and
-a masquerade rule in an nftables table of its own, all undone on exit - so a phone without Wi-Fi
-set up still gets them.
+sees it is a witnessed test (a question with buttons on the desktop and the board). The checks were written on the
+old system; making them Debian's is item `surya-health-checks-for-debian`.
 
 ## Licence
 
