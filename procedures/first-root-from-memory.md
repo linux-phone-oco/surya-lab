@@ -30,8 +30,11 @@ pack-root, then `set` and `root_sha256`. Rehearsed whole in a virtual machine wi
    root pushed, checked, unpacked into memory and handed over to. Its receiver waits for the petter's `GUARDED` line
    before it listens, so nothing is pushed to an unguarded image. The run follows the kernel log from the first answer
    (below) and takes the lab machine's own USB log.
-6. Over ssh, the lease renewed before each question: `systemctl is-system-running --wait`, failed units, the lines of
-   debian/first-start.md, `findmnt` with no `/dev` source, `/proc/swaps` empty, the petter's last word.
+6. Over ssh, the lease renewed before each question: the root is given the lab machine's time (`date -u -s`; it has no
+   clock of its own) and says it back; then `systemctl is-system-running --wait`, failed units, the lines of
+   debian/first-start.md, `findmnt` with no `/dev` source, `/proc/swaps` empty, no block device with a sector written
+   or discarded (asked again before the restart, `written.txt`; above 0 is (n) by the device's name, and no further run
+   until it is explained), the petter's last word.
 7. The root's health check, started apart (`lpoco-health run`, at most 300 s, the lease renewed at each look), its
    report kept as `health.txt`. Its own verdict counts: a `fail` line it holds against the phone is (n), a test not
    measured is not.

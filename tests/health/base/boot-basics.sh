@@ -12,13 +12,31 @@ n=$(ls /sys/bus/spmi/devices 2>/dev/null | wc -l)
 b=$(for x in /sys/bus/spmi/devices/*; do [ -e "$x/driver" ] && echo y; done | wc -l)
 u=$(for x in /sys/bus/spmi/devices/*; do [ -e "$x/driver" ] || echo "${x##*/}"; done | tr '\n' ' ')
 check pmic-bound power "$([ "$n" -gt 0 ] && [ "$b" -gt 0 ] && echo true)" "$n SPMI devices, $b with a driver bound; unbound: ${u:-none}"
-# the root lives in memory (part no-storage): nothing mounted from a device of /dev, no swap. A file that cannot be read
-# fails: nothing is shown by it. The check leaves with that part, when the root moves to the storage.
+# the root lives in memory (part no-storage): nothing mounted from a device of /dev, no swap, and every block device
+# read-only with no sector written or discarded since the kernel began (/sys/block/*/stat, fields 7 and 14), which a
+# write through the block layer and a mount since unmounted leave behind. SCSI passthrough is not counted: nothing in
+# the root speaks it. What cannot be read fails, as does a root that shows no block device: nothing is shown by it. The
+# check leaves with that part, when the root moves to the storage.
 R="${LPOCO_HEALTH_ROOT:-}"
-if [ -r "$R/proc/mounts" ] && [ -r "$R/proc/swaps" ]; then
-	m=$(awk '$1 ~ /^\/dev\//{printf "%s on %s ", $1, $2}' "$R/proc/mounts")
-	s=$(awk 'NR>1{printf "%s ", $1}' "$R/proc/swaps")
-	check storage-untouched storage "$([ -z "$m$s" ] && echo true)" "mounted from /dev: ${m:-none}; swap: ${s:-none}"
+if [ -r "$R/proc/mounts" ] && [ -r "$R/proc/swaps" ] && [ -d "$R/sys/class/block" ] &&
+	m=$(awk '$1 ~ /^\/dev\//{printf "%s on %s ", $1, $2}' "$R/proc/mounts") &&
+	s=$(awk 'NR>1{printf "%s ", $1}' "$R/proc/swaps"); then
+	t=""; n=0
+	for b in "$R"/sys/class/block/*; do
+		d=${b##*/}; case $d in ram* | loop* | zram* | '*') continue ;; esac
+		n=$((n + 1)); w=""; x=""
+		read -r _ _ _ _ _ _ w _ _ _ _ _ _ x _ 2>/dev/null < "$b/stat"
+		case "$w.$x" in
+		0.0) ;;
+		.* | *.) t="$t $d: counters unread;" ;;
+		*) t="$t $d: $w sectors written, $x discarded;" ;;
+		esac
+		[ "$(cat "$b/ro" 2>/dev/null)" = 1 ] || t="$t $d: not read-only;"
+		# a disk told not to count shows no write; a partition has no queue of its own
+		[ ! -e "$b/queue/iostats" ] || [ "$(cat "$b/queue/iostats")" = 1 ] || t="$t $d: not counted;"
+	done
+	[ "$n" -gt 0 ] || t=" none to read"
+	check storage-untouched storage "$([ -z "$m$s$t" ] && echo true)" "mounted from /dev: ${m:-none}; swap: ${s:-none}; $n block devices:${t:- none written, all read-only}"
 else
-	say storage-untouched storage fail "/proc/mounts or /proc/swaps cannot be read"
+	say storage-untouched storage fail "/proc/mounts, /proc/swaps or /sys/class/block cannot be read"
 fi

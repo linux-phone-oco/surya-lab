@@ -8,6 +8,7 @@ use std::process::Command;
 const MOUNTS: &str = include_str!("fixtures/root-in-memory-mounts.cap");
 const MOUNTS_LOOP: &str = include_str!("fixtures/root-with-a-loop-mounted-mounts.cap");
 const SWAPS: &str = include_str!("fixtures/root-in-memory-swaps.cap");
+const LIBRARY: &str = "lpoco-health-0.64.2-lib.sh.cap";
 const PART: &str = include_str!("../../../parts/lab/health.toml");
 
 fn lab() -> PathBuf {
@@ -28,8 +29,9 @@ fn says(check: &str, test: &str, files: &[(&str, &str)]) -> String {
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(path, text).unwrap();
     }
-    let library =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/lpoco-health-0.64.2-lib.sh.cap");
+    let library = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/fixtures")
+        .join(LIBRARY);
     let out = Command::new("sh")
         .arg(lab().join("tests/health/base").join(check))
         .env("LPOCO_HEALTH_LIB", library)
@@ -48,17 +50,85 @@ fn storage(files: &[(&str, &str)]) -> String {
     says("boot-basics.sh", "storage-untouched", files)
 }
 
-#[test]
-fn a_root_in_memory_has_touched_no_storage() {
-    let line = storage(&[("proc/mounts", MOUNTS), ("proc/swaps", SWAPS)]);
-    assert!(line.starts_with("pass "), "{line}");
+/// A disk's `stat` as the kernel writes it, seventeen fields (Documentation/block/stat.rst): read, nothing written
+/// (field 7) and nothing discarded (field 14).
+const UNWRITTEN: &str =
+    "     120        0     9600       40        0        0        0        0        0       60       40        0        0        0        0        0        0\n";
+
+/// The files of a root in memory with one disk and one partition, then `change` laid over them.
+fn with_disks(change: &[(&str, &str)]) -> String {
+    let mut files = vec![
+        ("proc/mounts", MOUNTS),
+        ("proc/swaps", SWAPS),
+        ("sys/class/block/sda/stat", UNWRITTEN),
+        ("sys/class/block/sda/ro", "1\n"),
+        ("sys/class/block/sda/queue/iostats", "1\n"),
+        ("sys/class/block/sda7/stat", UNWRITTEN),
+        ("sys/class/block/sda7/ro", "1\n"),
+    ];
+    files.extend_from_slice(change);
+    storage(&files)
 }
 
 #[test]
-fn a_mounted_device_fails_and_is_named() {
-    let line = storage(&[("proc/mounts", MOUNTS_LOOP), ("proc/swaps", SWAPS)]);
+fn a_root_in_memory_has_touched_no_storage() {
+    let line = with_disks(&[]);
+    assert!(
+        line.starts_with("pass ") && line.contains("2 block devices"),
+        "{line}"
+    );
+}
+
+#[test]
+fn a_write_a_discard_a_writable_or_an_uncounted_device_fails_and_is_named() {
+    let written = UNWRITTEN.replace(
+        "        0        0        0        0        0       60",
+        "        0        0        8        0        0       60",
+    );
+    let discarded = UNWRITTEN.replace(
+        "       40        0        0        0        0        0        0\n",
+        "       40        0        0       16        0        0        0\n",
+    );
+    for (path, text, word) in [
+        (
+            "sys/class/block/sda7/stat",
+            written.as_str(),
+            "sda7: 8 sectors written",
+        ),
+        (
+            "sys/class/block/sda7/stat",
+            discarded.as_str(),
+            "16 discarded",
+        ),
+        ("sys/class/block/sda7/stat", "", "sda7: counters unread"),
+        ("sys/class/block/sda7/ro", "0\n", "sda7: not read-only"),
+        (
+            "sys/class/block/sda/queue/iostats",
+            "0\n",
+            "sda: not counted",
+        ),
+    ] {
+        let line = with_disks(&[(path, text)]);
+        assert!(
+            line.starts_with("fail ") && line.contains(word),
+            "{word}: {line}"
+        );
+    }
+}
+
+#[test]
+fn a_mounted_device_and_a_swap_fail_and_are_named() {
+    let line = with_disks(&[("proc/mounts", MOUNTS_LOOP)]);
     assert!(
         line.starts_with("fail ") && line.contains("/dev/loop0 on /mnt"),
+        "{line}"
+    );
+    let line = with_disks(&[(
+        "proc/swaps",
+        "Filename Type Size Used Priority\n/dev/sda3 partition 1 0 -2\n",
+    )]);
+    assert!(
+        line.starts_with("fail ") && line.contains("swap: /dev/sda3"),
         "{line}"
     );
 }
@@ -67,6 +137,32 @@ fn a_mounted_device_fails_and_is_named() {
 fn what_cannot_be_read_fails() {
     let line = storage(&[("proc/mounts", MOUNTS)]);
     assert!(line.starts_with("fail "), "{line}");
+    // no /sys/class/block: nothing is shown
+    let line = storage(&[("proc/mounts", MOUNTS), ("proc/swaps", SWAPS)]);
+    assert!(line.starts_with("fail "), "{line}");
+    // and no block device in it, but the memory's own
+    let line = storage(&[
+        ("proc/mounts", MOUNTS),
+        ("proc/swaps", SWAPS),
+        ("sys/class/block/ram0/ro", "0\n"),
+    ]);
+    assert!(
+        line.starts_with("fail ") && line.contains("none to read"),
+        "{line}"
+    );
+}
+
+#[test]
+fn the_captured_library_is_of_the_release_the_root_takes() {
+    let device: toml::Value = toml::from_str(include_str!("../../../device.toml")).unwrap();
+    let package = device["package_files"]["debian"]["lpoco-health"]["file"]
+        .as_str()
+        .unwrap();
+    // LIBRARY's name says the release it was captured from
+    assert!(
+        LIBRARY.contains(&format!("-{}-", package.split('_').nth(1).unwrap())),
+        "{LIBRARY} is not of {package}: capture lib.sh out of the new .deb"
+    );
 }
 
 #[test]
