@@ -25,6 +25,12 @@ packages = "provision/packages.txt"
 test = ["calls4", "calls"]
 kept = "calls"
 
+# Its serial in the bootloader: `fastboot getvar all` of 2026-11-05 answered product=surya and this serial together, and the lab's USB
+# listing showed it again on 2026-12-23, on the cable the old system had just left. It is NOT the chip's number (soc0 3693150539, dc21014b in hex),
+# which the bootloader does not use. Nothing is written over fastboot: `writes` stays off until a decision allows it.
+[fastboot]
+serial = "fcbd04b4"
+
 [flash]
 sector_size = 4096
 dtb = "esp:dtbs/qcom/sm7150-xiaomi-surya-huaxing.dtb"
