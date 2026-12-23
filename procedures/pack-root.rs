@@ -1,10 +1,12 @@
 #!/usr/bin/env -S rust-script --force
-//! surya's Debian root, packed on the lab machine from device.toml and `parts/`. No phone is asked anything.
+//! surya's Debian root and its images, packed on the lab machine from device.toml and `parts/`, and their install
+//! planned. No phone is asked anything. NOT for the phone while the root has no health check.
 //!   rust-script --force procedures/pack-root.rs
-//! `--stage parts` stops before anything is built: the declaration reads and the parts carry rootfs/'s own files (CI
-//! runs it). `--dry-run` walks every step and does nothing. The values: device.toml [[composition]] and
-//! [procedures.surya-pack-root]; the steps: procedures/steps (root.rs). The root and its sums go to
-//! [procedures.surya-pack-root] out, in a folder named by the image's sum, never into a repository.
+//! `--stage parts` stops before anything is built: the declaration reads, `[install]` reads and the parts carry
+//! rootfs/'s own files (CI runs it). `--dry-run` walks every step and does nothing. The values: device.toml
+//! [[composition]], [install] and [procedures.surya-pack-root]; the steps: procedures/steps (root.rs, storage.rs). The
+//! images and their sums go to [procedures.surya-pack-root] out, in a folder named by the root image's sum, never into
+//! a repository. The boot image in them is the small image, which enters no root.
 //!
 //! ```cargo
 //! [dependencies]
@@ -33,8 +35,16 @@ fn the_parts_hold(root: &Root) {
         root.fetch_the_pinned_osfact(),
     );
     step(
+        "fetch the pinned image-install",
+        root.fetch_the_pinned_image_install(),
+    );
+    step(
         "osfact reads the declaration and its parts",
         root.osfact_reads_the_declaration_and_its_parts(),
+    );
+    step(
+        "image-install reads [install]",
+        root.image_install_reads_the_install(),
     );
     step(
         "the parts carry rootfs/'s own files",
@@ -43,10 +53,14 @@ fn the_parts_hold(root: &Root) {
 }
 
 fn the_root_is_packed_and_kept(root: &Root) {
-    step("pack the root, built twice", root.pack_the_root());
     step(
-        "read the root out of its image",
-        root.read_the_root_out_of_its_image(),
+        "lay out the boot image's kernel and ramdisk",
+        root.lay_out_the_boot_images_files(),
+    );
+    step("pack the images, built twice", root.pack_the_images());
+    step(
+        "read the root out of its pushed archive",
+        root.read_the_root_out_of_its_archive(),
     );
     step(
         "the root is its composition",
@@ -56,5 +70,13 @@ fn the_root_is_packed_and_kept(root: &Root) {
         "its kernel is the boot image's, and installing it wrote no boot partition",
         root.the_kernel_in_the_root_is_the_boot_images(),
     );
-    step("keep it with its sums", root.keep_it_with_its_sums());
+    step(
+        "the root touches no storage",
+        root.the_root_touches_no_storage(),
+    );
+    step("keep them with their sums", root.keep_it_with_its_sums());
+    step(
+        "plan the install of the kept images",
+        root.plan_the_install_of_the_kept_set(),
+    );
 }

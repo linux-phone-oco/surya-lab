@@ -1,5 +1,5 @@
-//! What the kernel in surya's root must hold, read from the files osfact built (`root.rs` reads the tree out of the
-//! image): the root's one module release is the one in the boot image's kernel, and its modules are that build's; the
+//! What the kernel in surya's root must hold, read from the files osfact built (`root.rs` reads the tree out of the pushed
+//! archive): the root's one module release is the one in the boot image's kernel, and its modules are that build's; the
 //! kernel package ran nothing when it was installed, and the only kernel hook is our empty one. Installing a kernel
 //! package on this phone must never write the boot partition: one slot, and Debian's hook writes it when the command
 //! line holds `mobile.model=`.
@@ -17,7 +17,7 @@ const HOOK: &str = "zz-qcom-bootimg";
 const OUR_HOOK: &str = include_str!("../../../rootfs/kernel/etc/kernel/postinst.d/zz-qcom-bootimg");
 
 /// Debian's word on the command line that makes its hook write the boot partition.
-const WRITES_BOOT: &str = "mobile.model=";
+pub(crate) const WRITES_BOOT: &str = "mobile.model=";
 
 /// The files of a package that dpkg runs, or that make it run another's.
 const RUN_AT_INSTALL: [&str; 6] = [
@@ -81,7 +81,11 @@ fn never_writes_boot(cmdline: &str) -> Result<(), String> {
 }
 
 /// A string of device.toml, or which one is missing.
-fn said<'a>(file: &'a toml::Value, table: &[&str], key: &str) -> Result<&'a str, String> {
+pub(crate) fn said<'a>(
+    file: &'a toml::Value,
+    table: &[&str],
+    key: &str,
+) -> Result<&'a str, String> {
     table
         .iter()
         .try_fold(file, |at, name| at.get(name))
@@ -158,7 +162,7 @@ fn tree_holds(tree: &Path, image: &[u8]) -> Result<String, String> {
     Ok(release.into())
 }
 
-/// The root read out of its image at `tree`, against the boot image's kernel and command line.
+/// The root read out of its archive at `tree`, against the boot image's kernel and command line.
 pub(crate) fn holds(tree: &Path) -> Result<(), String> {
     let file = manifest();
     never_writes_boot(said(&file, &["boot"], "cmdline")?)?;

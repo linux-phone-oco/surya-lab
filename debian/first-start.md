@@ -52,6 +52,35 @@ NetworkManager, the empty `zz-qcom-bootimg`. The health report came from the pac
 after the start, and does **not** hold: 35 of 82 say `fail` for hardware the machine has not, and the service ends
 failed. The root needed `udev` named: osfact's Debian does not carry it.
 
+### The lab's trial root entered from memory (2026-12-23, pack `c6120bb17c78`)
+
+`root.tar.gz` unpacked into a tmpfs and entered by `switch_root`, as the phone will take it; parts core, way-back,
+lab/usb-access, kernel, no-storage - **a trial, not for the phone**: no health check. Research
+`surya-root-enters-ram`. The second start here is a new machine from the same archive: in memory there is no same disk.
+
+| Line | Mark |
+|---|---|
+| no ssh host keys in the image | holds |
+| machine-id empty | holds |
+| no password hash; the lab's key in place | holds |
+| `qbootctl`, `NetworkManager-wait-online` off, `qrtr-tools` not there | holds: none of the three packages is in this root |
+| versions equal the pinned list | holds, 126 of 126 |
+| the firmware package only on the lab machine | not in this root |
+| comes up by itself | holds: `running`, no failed unit, 75.9 s after power-on (51 s of them the unpack, emulated) |
+| host keys made now | holds |
+| the key lets in, a password does not | holds |
+| our units | not in this root |
+| `q6voiced` with `hw:0,6` | not in this root |
+| the sensor files' copy | not in this root |
+| the cable | holds: `usb0` 172.16.44.1, the lab machine's address after 72.8 s (second start 126.1 s, a busier host); wait-online masked; NetworkManager not in this root |
+| the way-back settings | holds: `kernel.panic` 5, `kernel.panic_on_rcu_stall` 1 |
+| the health report is written | **not asked**: no health check in this root |
+| nothing can write the boot partition | holds: no `mobile.model=`; our empty `zz-qcom-bootimg`; no `qcom-phone-utils`, no `mkbootimg` |
+| two copies differ | holds for two starts: other host keys and machine id |
+
+Also asked, since nothing of the storage may be touched: `findmnt` has no source under `/dev/`, `/proc/swaps` is empty,
+the GPT generator is masked, `pm8916_wdt` is blacklisted.
+
 ### The trial roots of osfact's builder
 
 Twice on 2026-12-23, roots osfact packed from trial parts carrying our files (docs research

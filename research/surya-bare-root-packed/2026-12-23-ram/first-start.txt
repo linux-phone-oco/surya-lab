@@ -1,0 +1,192 @@
+lab machine's address after 72.8 s: 172.16.44.2 from 172.16.44.1 lease 43200
+ssh by the key after 74.5 s
+
+## system state
+running
+settled after 75.9 s
+Startup finished in 55.627s (kernel) + 12.135s (userspace) = 1min 7.763s 
+graphical.target reached after 12.130s in userspace.
+console=ttyAMA0 net.ifnames=0 loglevel=4
+6.12.122+deb13-cloud-arm64
+
+## failed units
+
+## host keys
+-rw------- 1 root root  505 2026-12-23 15:12:11.612000000 +0000 /etc/ssh/ssh_host_ecdsa_key
+-rw------- 1 root root  411 2026-12-23 15:12:11.636000000 +0000 /etc/ssh/ssh_host_ed25519_key
+-rw------- 1 root root 2602 2026-12-23 15:12:11.580000000 +0000 /etc/ssh/ssh_host_rsa_key
+256 SHA256:PqWLn7eb8TkdBCCiSG9Mu4sc6sN6BPLT1c/n0nbnMTQ root@localhost (ED25519)
+2026-12-23T15:12:23+00:00
+ssh.service              loaded active   running   OpenBSD Secure Shell server
+sshd-keygen.service      loaded active   exited    Generate sshd host keys on first boot
+sshd@sshd-keygen.service loaded inactive dead      OpenBSD Secure Shell server per-connection daemon
+sshd-unix-local.socket   loaded active   listening OpenSSH Server Socket (systemd-ssh-generator, AF_UNIX Local)
+[   64.421082] localhost systemd[1]: Listening on sshd-unix-local.socket - OpenSSH Server Socket (systemd-ssh-generator, AF_UNIX Local).
+[   64.598267] localhost systemd[1]: Starting sshd-keygen.service - Generate sshd host keys on first boot...
+[   66.188650] localhost ssh-keygen[291]: ssh-keygen: generating new host keys: RSA ECDSA ED25519
+[   66.255118] localhost systemd[1]: Finished sshd-keygen.service - Generate sshd host keys on first boot.
+[   66.358099] localhost systemd[1]: Starting ssh.service - OpenBSD Secure Shell server...
+[   67.745528] localhost sshd[319]: Server listening on 0.0.0.0 port 22.
+[   67.747864] localhost sshd[319]: Server listening on :: port 22.
+[   67.752843] localhost systemd[1]: Started ssh.service - OpenBSD Secure Shell server.
+
+## machine id
+22306f04dca244dfa05e179fcccb3d12
+
+## password login
+root@172.16.44.1: Permission denied (publickey,password).
+no account has a password
+permitrootlogin without-password
+passwordauthentication yes
+
+## units
+dnsmasq: loaded active running enabled 
+systemd-networkd: loaded active running enabled 
+systemd-networkd-wait-online: masked inactive dead masked 
+NetworkManager: not-found inactive dead  
+ModemManager: not-found inactive dead  
+qbootctl: not-found inactive dead  
+surya-call-uplink: not-found inactive dead  
+surya-audio-heal: not-found inactive dead  
+
+## enabled
+dnsmasq.service e2scrub_reap.service getty@.service ssh.service sshd-keygen.service systemd-network-generator.service systemd-networkd.service systemd-pstore.service systemd-networkd.socket remote-fs.target apt-daily-upgrade.timer apt-daily.timer dpkg-db-backup.timer e2scrub_all.timer fstrim.timer 
+
+## the cable
+  1 lo   loopback carrier  unmanaged
+  2 usb0 ether    routable configured
+Failed to connect to system bus: No such file or directory
+active
+1798081936 02:bc:70:a6:6e:76 172.16.44.2 * 01:02:bc:70:a6:6e:76
+[   60.967713] localhost systemd[1]: Listening on systemd-networkd.socket - Network Service Netlink Socket.
+[   63.205184] localhost systemd[1]: Starting systemd-networkd.service - Network Configuration...
+[   64.695610] localhost systemd-networkd[268]: lo: Link UP
+[   64.695835] localhost systemd-networkd[268]: lo: Gained carrier
+[   64.718878] localhost systemd-networkd[268]: sysctl monitor disabled, as BPF support is not available.
+[   65.903523] localhost kernel: virtio_net virtio1 usb0: renamed from eth0
+[   65.911189] localhost systemd[1]: Started systemd-networkd.service - Network Configuration.
+[   65.923026] localhost systemd[1]: Reached target network-online.target - Network is Online.
+[   65.933448] localhost systemd-networkd[268]: eth0: Interface name change detected, renamed to usb0.
+[   65.958306] localhost systemd[1]: Starting dnsmasq.service - dnsmasq - A lightweight DHCP and caching DNS server...
+[   66.039253] localhost systemd[1]: Starting systemd-networkd-persistent-storage.service - Enable Persistent Storage in systemd-networkd...
+[   66.821752] localhost systemd[1]: Finished systemd-networkd-persistent-storage.service - Enable Persistent Storage in systemd-networkd.
+[   67.141319] localhost dnsmasq[315]: started, version 2.91 DNS disabled
+[   67.142016] localhost dnsmasq[315]: compile time options: IPv6 GNU-getopt DBus no-UBus i18n IDN2 DHCP DHCPv6 no-Lua TFTP conntrack ipset nftset auth DNSSEC loop-detect inotify dumpfile
+[   67.142747] localhost dnsmasq[315]: warning: interface usb0 does not currently exist
+[   67.144555] localhost dnsmasq-dhcp[315]: DHCP, IP range 172.16.44.2 -- 172.16.44.2, lease time 12h
+[   67.312898] localhost systemd-networkd[268]: usb0: Configuring with /etc/systemd/network/50-usb0.network.
+[   67.357456] localhost systemd-networkd[268]: usb0: Link UP
+[   67.362861] localhost dnsmasq-dhcp[315]: DHCP packet received on usb0 which has no address
+[   67.364975] localhost dnsmasq-dhcp[315]: DHCP packet received on usb0 which has no address
+[   67.365629] localhost dnsmasq-dhcp[315]: DHCP packet received on usb0 which has no address
+[   67.366057] localhost dnsmasq-dhcp[315]: DHCP packet received on usb0 which has no address
+[   67.366471] localhost dnsmasq-dhcp[315]: DHCP packet received on usb0 which has no address
+[   67.367165] localhost dnsmasq-dhcp[315]: DHCP packet received on usb0 which has no address
+
+## way back
+kernel.panic = 5
+kernel.panic_on_rcu_stall = 1
+
+## boot partition
+0
+total 4
+drwxr-xr-x 2 root root  60 Dec 23 15:11 .
+drwxr-xr-x 4 root root  80 Dec 23 15:11 ..
+-rw-r--r-- 1 root root 361 Jan  1  2026 zz-qcom-bootimg
+dpkg-query: no packages found matching qcom-phone-utils
+dpkg-query: no packages found matching mkbootimg
+dpkg-query: no packages found matching qrtr-tools
+dpkg-query: no packages found matching network-manager
+126
+kernel 29d92793b81fd563a875ab6d36c27cf0b852155f
+part core unproven
+part kernel unproven
+part lab/usb-access unproven
+part no-storage unproven
+part way-back unproven
+
+## sources
+deb http://deb.debian.org/debian trixie main non-free-firmware
+deb http://deb.debian.org/debian trixie-updates main non-free-firmware
+deb http://security.debian.org/debian-security trixie-security main non-free-firmware
+cat: /etc/resolv.conf: No such file or directory
+
+## slowest
+3.179s systemd-udev-trigger.service
+2.705s systemd-networkd.service
+2.023s e2scrub_reap.service
+1.943s dev-hugepages.mount
+1.923s dev-mqueue.mount
+1.905s sys-kernel-debug.mount
+1.895s run-lock.mount
+1.844s sys-kernel-tracing.mount
+     14 pam_env(sshd:session): Unable to open env file: /etc/default/locale
+     12 DHCP packet received on usb0 which has no address
+      1 warning: interface usb0 does not currently exist
+      1 pci-host-generic 4010000000.pcie: Memory resource size exceeds max for 32 bits
+      1 Starting of proc-sys-fs-binfmt_misc.automount - Arbitrary Executable File Formats File System Automount Point unsupported.
+      1 Failed to find module 'autofs4'
+
+## the check of [install.root], as device.toml words it
+running
+status 0
+
+## mounts
+/ tmpfs tmpfs
+/run tmpfs tmpfs
+/proc proc proc
+/sys sysfs sysfs
+/dev devtmpfs devtmpfs
+/sys/kernel/security securityfs securityfs
+/dev/shm tmpfs tmpfs
+/dev/pts devpts devpts
+/sys/fs/cgroup cgroup2 cgroup2
+/sys/fs/pstore pstore pstore
+/sys/fs/bpf bpf bpf
+/dev/mqueue mqueue mqueue
+/run/lock tmpfs tmpfs
+/dev/hugepages hugetlbfs hugetlbfs
+/sys/kernel/debug debugfs debugfs
+/tmp tmpfs tmpfs
+/sys/kernel/tracing tracefs tracefs
+/run/credentials/systemd-journald.service tmpfs tmpfs
+/sys/fs/fuse/connections fusectl fusectl
+/run/credentials/systemd-networkd.service tmpfs tmpfs
+/run/credentials/getty@tty3.service tmpfs tmpfs
+/run/credentials/getty@tty6.service tmpfs tmpfs
+/run/credentials/serial-getty@ttyAMA0.service tmpfs tmpfs
+/run/credentials/getty@tty2.service tmpfs tmpfs
+/run/credentials/getty@tty1.service tmpfs tmpfs
+/run/credentials/getty@tty4.service tmpfs tmpfs
+/run/credentials/getty@tty5.service tmpfs tmpfs
+
+## swaps
+Filename				Type		Size		Used		Priority
+
+## disks seen, none mounted
+vda
+0
+# UNCONFIGURED FSTAB FOR BASE SYSTEM
+
+## the GPT generator, its mask, and what a reload of the generators says of it
+total 0
+-rw-r--r-- 1 root root 0 Jan  1  2026 systemd-gpt-auto-generator
+File '/etc/systemd/system-generators/systemd-gpt-auto-generator' is a mask.
+File '/usr/lib/systemd/system-generators/systemd-gpt-auto-generator' is masked by previous entry.
+
+## the PMIC watchdog
+# The PMIC watchdog is never loaded: it once left the phone restarting over and over (research
+# 2026-11-18-surya-pmic-bite-restarts). The processor's own watchdog (qcom_wdt) is the one in use.
+blacklist pm8916_wdt
+blacklist pm8916_wdt
+
+## units asked of the block layer
+proc-sys-fs-binfmt_misc.automount -.mount dev-hugepages.mount dev-mqueue.mount home.mount proc-sys-fs-binfmt_misc.mount run-lock.mount sys-fs-fuse-connections.mount sys-kernel-config.mount sys-kernel-debug.mount sys-kernel-tracing.mount tmp.mount 
+
+## memory
+               total        used        free      shared  buff/cache   available
+Mem:            1976         369        1636         271         278        1606
+Swap:              0           0           0
+Filesystem      Size  Used Avail Use% Mounted on
+tmpfs           1.0G  272M  753M  27% /
+off after 122.3 s

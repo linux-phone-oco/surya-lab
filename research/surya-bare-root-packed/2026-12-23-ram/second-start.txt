@@ -1,0 +1,15 @@
+lab machine's address after 126.1 s: 172.16.44.2 from 172.16.44.1 lease 43200
+ssh by the key after 129.0 s
+
+## state
+running
+
+## keys and id
+8f96335125004f5a8fc5081e2ac16edb
+256 SHA256:+N4chBvaTCIOHiY2a2c3k+3fjUHR9kHschoLjb7php8 root@localhost (ED25519)
+
+## home.mount
+LoadState=not-found
+ActiveState=inactive
+FragmentPath=
+off after 145.0 s

@@ -1,0 +1,382 @@
+//! The root touches no storage: it runs from memory, and nothing in it may look for, mount or swap on the phone's
+//! disk (research surya-way-into-root). Read from the files of the pushed root and osfact's list of its packages:
+//! no device line in fstab, no unit that mounts or swaps on a block device, systemd's generator that mounts
+//! partitions by their type masked, none of the tools that open disks of their own, the PMIC watchdog blacklisted
+//! and Debian's word that makes its hook write the boot partition nowhere.
+
+use crate::kernel_in_root::WRITES_BOOT;
+use std::path::{Path, PathBuf};
+
+/// Where systemd reads units (lib is a link to usr/lib in trixie).
+const UNIT_DIRS: [&str; 4] = [
+    "etc/systemd/system",
+    "run/systemd/system",
+    "usr/local/lib/systemd/system",
+    "usr/lib/systemd/system",
+];
+
+/// Mounts the partitions of the disk it finds, by their GPT type, with no line anywhere asking for it.
+const GPT_GENERATOR: &str = "etc/systemd/system-generators/systemd-gpt-auto-generator";
+
+/// Packages that bring tools or services which open, assemble or swap on disks of their own.
+/// `rmtfs` and `tqftpserv` read the modem's partitions and mount `persist` from a service no unit check sees; the
+/// modem part brings them, and takes them off this list when it does.
+const DISK_PACKAGES: [&str; 19] = [
+    "udisks",
+    "udisks2",
+    "lvm2",
+    "mdadm",
+    "dmraid",
+    "multipath-tools",
+    "cryptsetup",
+    "cryptsetup-bin",
+    "cryptsetup-initramfs",
+    "systemd-cryptsetup",
+    "btrfs-progs",
+    "zram-tools",
+    "zram-config",
+    "systemd-zram-generator",
+    "dphys-swapfile",
+    "systemd-repart",
+    "qbootctl",
+    "rmtfs",
+    "tqftpserv",
+];
+
+const PMIC_WATCHDOG: &str = "pm8916_wdt";
+
+fn at(path: &Path, why: impl std::fmt::Display) -> String {
+    format!("{}: {why}", path.display())
+}
+
+/// Every file and link under `dir`, links not followed.
+fn files(dir: &Path, found: &mut Vec<PathBuf>) -> Result<(), String> {
+    for entry in std::fs::read_dir(dir).map_err(|e| at(dir, e))? {
+        let entry = entry.map_err(|e| at(dir, e))?;
+        let kind = entry.file_type().map_err(|e| at(&entry.path(), e))?;
+        if kind.is_dir() {
+            files(&entry.path(), found)?;
+        } else if kind.is_file() || kind.is_symlink() {
+            found.push(entry.path());
+        }
+    }
+    Ok(())
+}
+
+fn under(tree: &Path, dir: &str) -> Result<Vec<PathBuf>, String> {
+    let mut found = Vec::new();
+    let dir = tree.join(dir);
+    if dir.is_dir() {
+        files(&dir, &mut found)?;
+    }
+    found.sort();
+    Ok(found)
+}
+
+/// systemd's mask: an empty file, or a link to /dev/null.
+fn masked(path: &Path) -> Result<bool, String> {
+    let meta = path.symlink_metadata().map_err(|e| at(path, e))?;
+    if meta.is_symlink() {
+        let to = std::fs::read_link(path).map_err(|e| at(path, e))?;
+        return Ok(to == Path::new("/dev/null"));
+    }
+    Ok(meta.len() == 0)
+}
+
+fn read_text(path: &Path) -> Result<String, String> {
+    std::fs::read_to_string(path).map_err(|e| at(path, e))
+}
+
+/// A source that names a disk: a path, or a tag of one (LABEL=, UUID=, PARTUUID=, PARTLABEL=).
+fn names_a_disk(source: &str) -> bool {
+    source.starts_with('/') || source.contains('=')
+}
+
+fn fstab_lines(fstab: &str) -> Vec<String> {
+    fstab
+        .lines()
+        .filter(|line| {
+            let mut fields = line.split_whitespace();
+            match fields.next() {
+                Some(spec) if !spec.starts_with('#') => {
+                    names_a_disk(spec) || fields.nth(1) == Some("swap")
+                }
+                _ => false,
+            }
+        })
+        .map(|line| format!("etc/fstab has a device line: {line}"))
+        .collect()
+}
+
+/// What a mount unit or a drop-in of one says it mounts, where that is a disk.
+fn disk_sources(unit: &str) -> impl Iterator<Item = &str> {
+    // systemd takes spaces around the `=`
+    unit.lines()
+        .filter_map(|line| line.split_once('='))
+        .filter(|(key, _)| key.trim() == "What")
+        .map(|(_, what)| what.trim())
+        .filter(|what| names_a_disk(what))
+}
+
+/// The unit's name a file is of: its own, or the folder's for a drop-in (`data.mount.d/x.conf`).
+fn unit_of(path: &Path) -> Option<&str> {
+    let name = path.file_name()?.to_str()?;
+    if !name.ends_with(".conf") {
+        return Some(name);
+    }
+    path.parent()?.file_name()?.to_str()?.strip_suffix(".d")
+}
+
+/// The text of a unit; a link is followed inside the tree. One that points to nothing says nothing.
+fn unit_text(tree: &Path, path: &Path) -> Result<Option<String>, String> {
+    let meta = path.symlink_metadata().map_err(|e| at(path, e))?;
+    if !meta.is_symlink() {
+        return read_text(path).map(Some);
+    }
+    let to = std::fs::read_link(path).map_err(|e| at(path, e))?;
+    let to = match to.strip_prefix("/") {
+        Ok(inside) => tree.join(inside),
+        Err(_) => path.parent().unwrap_or(tree).join(to),
+    };
+    if to.is_file() {
+        read_text(&to).map(Some)
+    } else {
+        Ok(None)
+    }
+}
+
+/// An `.automount` mounts what its `.mount` says, so the mount and swap units are all there is to read.
+fn units(tree: &Path) -> Result<Vec<String>, String> {
+    let mut found = Vec::new();
+    for dir in UNIT_DIRS {
+        for path in under(tree, dir)? {
+            let Some(unit) = unit_of(&path) else { continue };
+            // `mount.d/` and `swap.d/` are drop-ins of every unit of the kind
+            let swap = unit == "swap" || unit.ends_with(".swap");
+            if !(swap || unit == "mount" || unit.ends_with(".mount")) || masked(&path)? {
+                continue;
+            }
+            let shown = path.strip_prefix(tree).unwrap_or(&path).display();
+            if swap {
+                found.push(format!("{shown}: a swap unit"));
+            } else if let Some(text) = unit_text(tree, &path)? {
+                found.extend(disk_sources(&text).map(|what| format!("{shown}: it mounts {what}")));
+            }
+        }
+    }
+    Ok(found)
+}
+
+fn generator(tree: &Path) -> Result<Vec<String>, String> {
+    let path = tree.join(GPT_GENERATOR);
+    if path.symlink_metadata().is_ok() && masked(&path)? {
+        Ok(Vec::new())
+    } else {
+        Ok(vec![format!("{GPT_GENERATOR} does not mask the generator")])
+    }
+}
+
+/// `packages`: osfact's list of what the root has installed, `package NAME VERSION` a line.
+fn packages(list: &str) -> Result<Vec<String>, String> {
+    let installed: Vec<&str> = list
+        .lines()
+        .filter_map(|line| line.strip_prefix("package "))
+        .filter_map(|rest| rest.split_whitespace().next())
+        .collect();
+    if installed.is_empty() {
+        return Err("osfact's packages file names no package".into());
+    }
+    Ok(installed
+        .into_iter()
+        .filter(|name| DISK_PACKAGES.contains(name))
+        .map(|name| format!("the package {name} is installed"))
+        .collect())
+}
+
+fn blacklisted(tree: &Path) -> Result<Vec<String>, String> {
+    for dir in ["etc/modprobe.d", "usr/lib/modprobe.d"] {
+        for path in under(tree, dir)? {
+            if path.extension().is_none_or(|e| e != "conf") || masked(&path)? {
+                continue;
+            }
+            if read_text(&path)?
+                .lines()
+                .any(|l| l.split_whitespace().eq(["blacklist", PMIC_WATCHDOG]))
+            {
+                return Ok(Vec::new());
+            }
+        }
+    }
+    Ok(vec![format!("{PMIC_WATCHDOG} is not blacklisted")])
+}
+
+fn writes_boot_word(tree: &Path) -> Result<Vec<String>, String> {
+    let mut all = Vec::new();
+    files(tree, &mut all)?;
+    all.sort();
+    let word = WRITES_BOOT.as_bytes();
+    let mut found = Vec::new();
+    for path in all {
+        if path.symlink_metadata().map_err(|e| at(&path, e))?.is_file()
+            && std::fs::read(&path)
+                .map_err(|e| at(&path, e))?
+                .windows(word.len())
+                .any(|w| w == word)
+        {
+            let shown = path.strip_prefix(tree).unwrap_or(&path).display();
+            found.push(format!("{shown} holds {WRITES_BOOT}"));
+        }
+    }
+    Ok(found)
+}
+
+/// Every way the root at `tree` would touch the storage, one line each.
+fn findings(tree: &Path, list: &str) -> Result<Vec<String>, String> {
+    let mut found = fstab_lines(&read_text(&tree.join("etc/fstab"))?);
+    found.extend(units(tree)?);
+    found.extend(generator(tree)?);
+    found.extend(packages(list)?);
+    found.extend(blacklisted(tree)?);
+    found.extend(writes_boot_word(tree)?);
+    Ok(found)
+}
+
+pub(crate) fn holds(tree: &Path, list: &Path) -> Result<(), String> {
+    let found = findings(tree, &read_text(list)?)?;
+    if !found.is_empty() {
+        return Err(found.join("\n"));
+    }
+    println!("the root touches no storage: no device line, no unit for a disk, the GPT generator masked, no disk tools, {PMIC_WATCHDOG} blacklisted, no {WRITES_BOOT}");
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // both read out of the kept root bf2c0587b745 with `debugfs -R 'cat PATH'`, 2026-12-23; of the unit, from [Unit] on
+    const FSTAB: &str = include_str!("../tests/fixtures/fstab.cap");
+    const HUGEPAGES: &str = include_str!("../tests/fixtures/dev-hugepages.mount.cap");
+    /// Lines of osfact's `packages` of the same root.
+    const PACKAGES: &str = "date 20261218T000000Z\npackage adduser 3.152\npackage apt 3.0.4\n";
+
+    fn put(tree: &Path, path: &str, text: &str) {
+        let path = tree.join(path);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+    }
+
+    /// A root that touches nothing, at the paths the packed root has these files.
+    fn clean(name: &str) -> PathBuf {
+        let tree =
+            std::env::temp_dir().join(format!("surya-storage-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&tree);
+        put(&tree, "etc/fstab", FSTAB);
+        put(
+            &tree,
+            "usr/lib/systemd/system/dev-hugepages.mount",
+            HUGEPAGES,
+        );
+        put(&tree, GPT_GENERATOR, "");
+        put(
+            &tree,
+            "etc/modprobe.d/surya-no-pmic-watchdog.conf",
+            include_str!("../../../rootfs/kernel/etc/modprobe.d/surya-no-pmic-watchdog.conf"),
+        );
+        tree
+    }
+
+    #[test]
+    fn a_root_from_memory_has_no_finding() {
+        let tree = clean("clean");
+        // a unit masked, and a mount of a virtual file system, are not a disk's
+        std::fs::create_dir_all(tree.join("etc/systemd/system")).unwrap();
+        std::os::unix::fs::symlink("/dev/null", tree.join("etc/systemd/system/x.swap")).unwrap();
+        assert_eq!(findings(&tree, PACKAGES), Ok(vec![]));
+        std::fs::remove_dir_all(tree).unwrap();
+    }
+
+    #[test]
+    fn a_device_line_a_disk_unit_and_a_swap_are_each_said() {
+        let tree = clean("disk");
+        put(
+            &tree,
+            "etc/fstab",
+            &format!(
+                "{FSTAB}PARTLABEL=userdata /data ext4 defaults 0 2\n/swapfile none swap sw 0 0\n"
+            ),
+        );
+        put(
+            &tree,
+            "etc/systemd/system/persist.mount",
+            "[Mount]\nWhat=/dev/disk/by-partlabel/persist\nWhere=/persist\n",
+        );
+        put(
+            &tree,
+            "usr/lib/systemd/system/dev-hugepages.mount.d/x.conf",
+            "[Mount]\nWhat=UUID=abc\n",
+        );
+        put(
+            &tree,
+            "usr/lib/systemd/system/dev-zram0.swap",
+            "[Swap]\nWhat=/dev/zram0\n",
+        );
+        put(
+            &tree,
+            "etc/systemd/system/spaced.mount",
+            "[Mount]\nWhat = /dev/sda1\n",
+        );
+        put(
+            &tree,
+            "etc/systemd/system/mount.d/all.conf",
+            "[Mount]\nWhat=LABEL=all\n",
+        );
+        std::os::unix::fs::symlink(
+            "/etc/systemd/system/persist.mount",
+            tree.join("etc/systemd/system/alias.mount"),
+        )
+        .unwrap();
+        let found = findings(&tree, PACKAGES).unwrap();
+        for word in [
+            "PARTLABEL=userdata",
+            "/swapfile",
+            "persist.mount: it mounts /dev/disk/by-partlabel/persist",
+            "alias.mount: it mounts",
+            "x.conf: it mounts UUID=abc",
+            "dev-zram0.swap: a swap unit",
+            "spaced.mount: it mounts /dev/sda1",
+            "all.conf: it mounts LABEL=all",
+        ] {
+            assert!(found.iter().any(|f| f.contains(word)), "{word}: {found:?}");
+        }
+        std::fs::remove_dir_all(tree).unwrap();
+    }
+
+    #[test]
+    fn an_unmasked_generator_a_disk_package_a_missing_blacklist_and_the_word_are_each_said() {
+        let tree = clean("rest");
+        put(&tree, GPT_GENERATOR, "#!/bin/sh\n");
+        std::fs::remove_file(tree.join("etc/modprobe.d/surya-no-pmic-watchdog.conf")).unwrap();
+        put(&tree, "usr/share/x", "linux mobile.model=surya\n");
+        let found = findings(&tree, &format!("{PACKAGES}package udisks2 2.10\n")).unwrap();
+        assert_eq!(found.len(), 4, "{found:?}");
+        assert!(
+            findings(&tree, "date x\n").is_err(),
+            "an empty list is no answer"
+        );
+        std::fs::remove_dir_all(tree).unwrap();
+    }
+
+    #[test]
+    fn the_part_places_the_mask_and_the_composition_takes_it() {
+        let part: toml::Value = toml::from_str(include_str!("../../../parts/no-storage.toml"))
+            .expect("parts/no-storage.toml");
+        assert_eq!(part["file"][0]["path"].as_str(), Some(GPT_GENERATOR));
+        assert_eq!(part["file"][0]["content"].as_str(), Some(""));
+        let device = crate::reach::manifest();
+        let parts = device["composition"][0]["part"].as_array().unwrap();
+        assert!(parts
+            .iter()
+            .any(|p| p["name"].as_str() == Some("no-storage")));
+    }
+}
