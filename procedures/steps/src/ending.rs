@@ -34,8 +34,8 @@ impl Letter {
     /// What happened, in the go's words.
     pub fn words(self) -> &'static str {
         match self {
-            Letter::A => "both starts, the lease held past the window and let go, the image restarted itself, the old system back",
-            Letter::B => "the first start answered and the old system came back, but it does not reach the bootloader by command",
+            Letter::A => "started from memory, the lease held past the window and let go, the image restarted itself, the old system back",
+            Letter::B => "surya's old system did not bring it to its bootloader by restart2: no start was made",
             Letter::C => "started, but the petter says UNGUARDED: the lease was not tried",
             Letter::D => "refused, with the bootloader's words",
             Letter::E => "it left fastboot and the image was not seen",
@@ -49,15 +49,15 @@ impl Letter {
     /// What follows, in the go's words.
     pub fn next(self) -> &'static str {
         match self {
-            Letter::A => "the way is open for the Debian root from memory",
-            Letter::B => "the first start's result stands; the lapse waits for the next time surya is in fastboot",
+            Letter::A => "with the first start's earlier pass the proof is met: the way is open for the Debian root from memory",
+            Letter::B => "read what was kept of the way (to-fastboot.txt and after: boot ids, 0x88f, restart2's words); next is the kernel that also writes the IMEM word (research surya-word-misses-abl)",
             Letter::C => "next is the watchdog's name or module, from the driver it saw",
             Letter::D => "only `boot` is written next, on the author's go",
-            Letter::E => "read the last start's words from pstore (the run's folder); no second try",
+            Letter::E => "read the run's folder; no words are kept over this restart (seen empty on 2026-12-23); no second try",
             Letter::F => "stop, touch nothing, tell the lane coordinator: the author is asked for one key press",
             Letter::G => "put right what the run says was not met, then the run may be made",
-            Letter::H => "the petter's fault; it was told to restart; no third start",
-            Letter::I => "read the kept words (the run's folder); no third start",
+            Letter::H => "the petter's fault; it was told to restart; no other start",
+            Letter::I => "read the run's folder (the image's log as taken over the shell; no words are kept over this restart, seen empty on 2026-12-23); no other start",
         }
     }
 }
@@ -102,8 +102,8 @@ pub struct Tale {
     pub found: Vec<Ending>,
     /// the lab machine's clock when the last start was sent: none, nothing was started
     pub started_at: Option<u64>,
-    /// the petter's own words, where it said no watchdog guards a start
-    pub unguarded: Option<String>,
+    /// restart2 was sent to the old system in this run
+    pub sent_by_restart2: bool,
     /// the file for a start's kept words that could not be read yet: the phone was at its fastboot screen
     pub unread: Option<&'static str>,
     /// what was read before a start that the report says again

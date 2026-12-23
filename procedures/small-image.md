@@ -75,8 +75,10 @@ It says which on the kernel log, at every change and once a minute, and **the la
   init began
 - the watchdog: the petter's last line in the kernel log. Guarded says that the petter holds that watchdog and pets it, **not** that its
   bite has reset this phone. Unguarded, another driver than `qcom_wdt`, and neither line (not known) are findings of their own
-- after the restart, from the old system: the last start's words in `/sys/fs/pstore`, the petter's last line among them, also when the
-  image never answered
+- after the restart, from the old system: whatever `/sys/fs/pstore` holds of that boot. **No words are kept over this restart**
+  (seen empty on 2026-12-23, after our sysrq restart and after the old system's own): the program says so and keeps what is
+  there if anything is. The image's log is therefore taken over its shell before it is let go or restarted, and during the
+  hold, and kept on the lab machine.
 
 ## What is checked without the phone, and what is not
 

@@ -2,6 +2,7 @@
 //! texts captured from `lpoco lab`, the ramdisk's shell and its kernel. Nothing here reaches a device.
 
 use super::*;
+use crate::to_fastboot::bring_to_fastboot;
 use std::cell::RefCell;
 
 // captured: research/surya-bare-root-first-boot/2026-12-23-boot-answers/README.md
@@ -29,6 +30,7 @@ const SURYA: &str = "fcbd04b4";
 const UNKNOWN_VARIABLE: &str = "fastboot getvar x said: getvar:x FAILED (remote: 'GetVar Variable Not found')\nFinished. Total time: 0.001s";
 const WALLEYE: &str = "FA81N1A00790";
 const RELEASE: &str = "7.1.0-sm7150-calls+";
+const TOOL: &[u8] = b"restart2";
 
 fn facts() -> Facts {
     Facts {
@@ -53,7 +55,10 @@ fn facts() -> Facts {
         lapse_wait: 150,
         window_slack: 30,
         restart: "sync; echo b > /proc/sysrq-trigger".into(),
-        to_bootloader: "systemctl reboot --reboot-argument=bootloader".into(),
+        restart2: "/x/restart2".into(),
+        restart2_sha256: sha256_hex(TOOL),
+        restart2_to: "/run/surya-restart2".into(),
+
         bootloader_wait: 60,
         back_wait: 240,
         pstore_now: "/sys/fs/pstore".into(),
@@ -82,7 +87,31 @@ enum Back {
     Never,
 }
 
+/// What restart2 does on the old system.
+#[derive(Clone, Copy, PartialEq)]
+enum Trip {
+    Reaches,
+    /// it reaches fastboot, and the call's words are lost
+    OutputLost,
+    /// the phone restarts into its old system
+    OldAgain,
+    /// restart2 comes back: nothing restarted, the root read-only
+    Returns,
+    /// nothing answers afterwards
+    /// nothing answers afterwards
+    Gone,
+    /// a check fails with the root writable
+    OtherTool,
+    /// a check fails with the root read-only
+    NotStarted,
+    /// the read-only remount is asked and not confirmed
+    Unconfirmed,
+    /// the call fails and nothing of the script ran
+    SendFails,
+}
+
 /// How this rehearsal's phone behaves.
+
 #[derive(Clone)]
 struct Course {
     serials: Vec<&'static str>,
@@ -98,7 +127,22 @@ struct Course {
     /// the restarted phone is the image once more, before it is the old system
     comes_again: bool,
     old: Back,
-    reboots_to_bootloader: bool,
+    /// the run begins with the phone on its old system
+    begins_old: bool,
+    trip: Trip,
+    /// `voltage_now` of the old system's battery, microvolts
+    old_voltage: &'static str,
+    /// every restart lands in fastboot
+    word_sticks: bool,
+    /// `fastboot reboot` is taken and the phone stays
+    reboot_ignored: bool,
+    /// what the old system's pstore gives instead of the stand-in's
+    pstore: Option<&'static str>,
+    /// the plain restart is sent and nothing restarts
+    plain_ignored: bool,
+    /// the old system's battery call fails
+    battery_unread: bool,
+
     petter: Petter,
     /// the image is gone the moment the renewals stop: not the lease's doing
     dies_at_once: bool,
@@ -121,7 +165,6 @@ struct Course {
     /// how many of the first answers of a fresh shell are lost
     first_words_lost: u32,
     voltage: Option<&'static str>,
-    voltage_after_a_start: Option<&'static str>,
     /// what `lpoco lab keeper status` says
     lease: &'static str,
     reboot_fails: bool,
@@ -141,7 +184,15 @@ fn accepted() -> Course {
         refuses_the_lease: false,
         stays: false,
         old: Back::Itself,
-        reboots_to_bootloader: true,
+        begins_old: false,
+        trip: Trip::Reaches,
+        old_voltage: "4012000",
+        word_sticks: false,
+        reboot_ignored: false,
+        pstore: None,
+        plain_ignored: false,
+        battery_unread: false,
+
         petter: Petter::Guarded("qcom_wdt"),
         dies_at_once: false,
         comes_back_to_fastboot: false,
@@ -152,7 +203,6 @@ fn accepted() -> Course {
         comes_again: false,
         battery: Some("yes"),
         voltage: Some("4200"),
-        voltage_after_a_start: None,
         serialno: Some(SURYA),
         product_unknown: false,
         gone_at: None,
@@ -184,6 +234,13 @@ struct State {
     came_again: bool,
     holds: u32,
     reboots: u32,
+    /// how often restart2 was sent to the old system
+    sent: u32,
+    plain_restarts: u32,
+    old_boots: u32,
+    read_only: bool,
+    ran: bool,
+
     kept: Vec<(String, String)>,
 }
 
@@ -194,11 +251,17 @@ struct Stand {
 
 impl Stand {
     fn new(course: Course) -> Stand {
+        let course_begins_old = course.begins_old;
         Stand {
             course,
+
             state: RefCell::new(State {
                 clock: 0,
-                phone: Phone::Fastboot,
+                phone: if course_begins_old {
+                    Phone::Old
+                } else {
+                    Phone::Fastboot
+                },
                 holding: false,
                 image_ran: false,
                 booted: 0,
@@ -207,6 +270,12 @@ impl Stand {
                 came_again: false,
                 holds: 0,
                 reboots: 0,
+                sent: 0,
+                plain_restarts: 0,
+                old_boots: 0,
+                read_only: false,
+                ran: false,
+
                 marks: String::new(),
                 kept: vec![],
             }),
@@ -248,7 +317,9 @@ impl Stand {
                 }
                 // as on an emulated machine that boots the same image again: a new boot answers at the address
                 Phone::Restarting { old_at }
-                    if now >= *old_at + 20 && self.course.comes_again && !came_again =>
+                    if now >= old_at.saturating_add(20)
+                        && self.course.comes_again
+                        && !came_again =>
                 {
                     comes = true;
                     s.phone = Phone::Image {
@@ -261,8 +332,15 @@ impl Stand {
                         && self.course.old == Back::Itself
                         && (!self.course.comes_again || came_again) =>
                 {
-                    s.phone = Phone::Old;
+                    if self.course.word_sticks {
+                        s.phone = Phone::Fastboot;
+                    } else {
+                        s.phone = Phone::Old;
+                        s.old_boots += 1;
+                        s.read_only = false;
+                    }
                 }
+
                 _ => {}
             }
             s.came_again |= comes;
@@ -323,6 +401,7 @@ impl Rig for Stand {
             .map(|s| s.to_string())
             .collect())
     }
+
     fn getvar(&self, name: &str) -> Result<Answer, String> {
         // through the real reading of `lpoco lab`'s answer, as each would come
         if self.course.gone_at == Some(name) {
@@ -332,10 +411,7 @@ impl Rig for Stand {
             "product" => (!self.course.product_unknown).then_some(self.course.product),
             "serialno" => self.course.serialno,
             "battery-soc-ok" => self.course.battery,
-            "battery-voltage" => match self.course.voltage_after_a_start {
-                Some(later) if self.booted() > 0 => Some(later),
-                _ => self.course.voltage,
-            },
+            "battery-voltage" => self.course.voltage,
             other => return Err(format!("no variable {other}")),
         };
         match value {
@@ -442,19 +518,83 @@ impl Rig for Stand {
     fn stamp(&self) -> String {
         self.state.borrow().booted.to_string()
     }
+    fn tool(&self) -> Option<Vec<u8>> {
+        Some(TOOL.to_vec())
+    }
     fn old(&self, script: &str) -> Result<Said, String> {
         self.pass(2);
         let mut s = self.state.borrow_mut();
         if !matches!(s.phone, Phone::Old) {
             return Err("no route to host".into());
         }
-        let out = if script.contains("compatible") {
+        let boot = format!("@boot=boot-{}", s.old_boots);
+        let lost = || Said {
+            ok: false,
+            out: String::new(),
+            err: "timed out".into(),
+        };
+        let out = if script.contains("base64 -d") {
+            s.sent += 1;
+            match self.course.trip {
+                Trip::Reaches | Trip::OutputLost => s.phone = Phone::Fastboot,
+                Trip::OldAgain => {
+                    s.phone = Phone::Restarting {
+                        old_at: s.clock + 30,
+                    }
+                }
+                Trip::Gone => s.phone = Phone::Restarting { old_at: u64::MAX },
+                Trip::Returns | Trip::NotStarted => {
+                    s.read_only = true;
+                    s.ran = self.course.trip == Trip::Returns;
+                }
+                Trip::Unconfirmed | Trip::OtherTool | Trip::SendFails => {}
+            }
+            let went =
+                format!("{boot}\n@asked=read-only\n@ro=yes\n@reg=088f: 00\n@sent=restart2\n");
+            match self.course.trip {
+                Trip::OtherTool => format!(
+                    "{boot}\n@stop=the tool on the phone has sha256 00, not the declared one\n"
+                ),
+                Trip::NotStarted => format!(
+                    "{boot}\n@asked=read-only\n@ro=yes\n@reg=088f: 00\n@stop=systemd-run did not take the restart\n"
+                ),
+                Trip::Unconfirmed => format!(
+                    "{boot}\n@asked=read-only\n@ro=no\n@stop=the root is not confirmed to be read-only\n"
+                ),
+                Trip::OutputLost | Trip::SendFails => return Ok(lost()),
+                _ => went,
+            }
+        } else if script.starts_with("tr ") {
             "xiaomi,surya\nqcom,sm7150\n".to_string()
-        } else if script.starts_with("systemctl reboot") {
-            if self.course.reboots_to_bootloader {
-                s.phone = Phone::Fastboot;
+        } else if script.contains("@battery") {
+            if self.course.battery_unread {
+                return Ok(lost());
+            }
+            // no capture of surya's own exists (to_fastboot_tests.rs runs the script itself)
+            format!("@battery=fg {} capacity 72\n", self.course.old_voltage)
+        } else if script.contains("@ran") {
+            let (ran, said) = if s.ran {
+                (
+                    "yes",
+                    "restart2: reboot(RESTART2) returned: stand-in exit 1",
+                )
+            } else {
+                ("no", "")
+            };
+            let ro = if s.read_only { "yes" } else { "no" };
+            format!("{boot}\n@ran={ran}\n@said={said}\n@ro={ro}\n@reg=088f: 00\n")
+        } else if script.contains("@boot=") {
+            format!("{boot}\n")
+        } else if script.trim() == facts().restart {
+            s.plain_restarts += 1;
+            if !self.course.plain_ignored {
+                s.phone = Phone::Restarting {
+                    old_at: s.clock + 40,
+                };
             }
             String::new()
+        } else if let Some(captured) = self.course.pstore {
+            captured.to_string()
         } else {
             let words = if s.image_ran {
                 format!("{}{}", self.log(s.last_up), s.marks)
@@ -483,6 +623,7 @@ impl Rig for Stand {
             err: String::new(),
         })
     }
+
     fn reboot(&self) -> Result<String, String> {
         self.pass(1);
         let mut s = self.state.borrow_mut();
@@ -494,12 +635,15 @@ impl Rig for Stand {
             matches!(s.phone, Phone::Fastboot),
             "restarted outside fastboot"
         );
-        s.came_again = true;
-        s.phone = Phone::Restarting {
-            old_at: s.clock + 40,
-        };
+        if !self.course.reboot_ignored {
+            s.came_again = true;
+            s.phone = Phone::Restarting {
+                old_at: s.clock + 40,
+            };
+        }
         Ok("fcbd04b4 reboots to its active slot".into())
     }
+
     fn lease_status(&self) -> Result<String, String> {
         Ok(format!("{}\n", self.course.lease))
     }
@@ -514,22 +658,19 @@ impl Rig for Stand {
     }
 }
 
-fn first(course: Course) -> (Stand, Result<Verdict, Ending>) {
+fn first(course: Course) -> (Stand, Result<String, Ending>) {
     let stand = Stand::new(course);
-    let verdict = first_start(&stand, &facts(), &mut Tale::default());
-    (stand, verdict)
+    let ran = second(&stand);
+    (stand, ran)
 }
 
 fn second(stand: &Stand) -> Result<String, Ending> {
-    second_start(stand, &facts(), &mut Tale::default())
+    start_and_let_go(stand, &facts(), &mut Tale::default())
 }
 
-/// The report's words of a first start, seen or not.
-fn told(verdict: Result<Verdict, Ending>) -> String {
-    match verdict {
-        Ok(verdict) => verdict.text(),
-        Err(ended) => ended.why,
-    }
+/// The report's words of a start, passed or not.
+fn told(ran: Result<String, Ending>) -> String {
+    ran.unwrap_or_else(|ended| ended.why)
 }
 
 /// The whole run, its parts in the entry file's order, and its end.
@@ -537,10 +678,9 @@ fn whole(course: Course) -> (Stand, Ending) {
     let stand = Stand::new(course);
     let f = facts();
     let mut tale = Tale::default();
-    let done = conditions(&stand, &f, &mut tale)
-        .and_then(|()| first_start(&stand, &f, &mut tale).map(drop))
-        .and_then(|()| to_bootloader(&stand, &f, &mut tale))
-        .and_then(|()| second_start(&stand, &f, &mut tale));
+    let done = bring_to_fastboot(&stand, &f, &mut tale)
+        .and_then(|()| conditions(&stand, &f, &mut tale))
+        .and_then(|()| start_and_let_go(&stand, &f, &mut tale));
     tale.found
         .push(done.map_or_else(|ended| ended, |passed| Ending::new(Letter::A, passed)));
     let end = end_of_run(&stand, &f, &mut tale);
@@ -557,20 +697,19 @@ fn whole(course: Course) -> (Stand, Ending) {
 }
 
 #[test]
-fn accepted_both_starts_pass_and_the_run_ends_on_a() {
+fn accepted_the_lease_is_tried_and_the_run_ends_on_a() {
     let (stand, end) = whole(accepted());
     assert_eq!(end.letter, Letter::A, "{}", end.why);
-    assert_eq!(stand.booted(), 2);
+    assert_eq!(stand.booted(), 1);
     assert_eq!(stand.state.borrow().reboots, 0);
+    assert_eq!(stand.state.borrow().sent, 0);
     assert!(stand.on_its_old_system());
-    let (_, verdict) = first(accepted());
-    assert!(matches!(
-        verdict,
-        Ok(Verdict::Started {
-            guard: Ok(Word::Guarded { .. }),
-            ..
-        })
-    ));
+    assert!(end.why.contains("the lease held the image"), "{}", end.why);
+    assert!(
+        end.why.contains("the petter holds /dev/watchdog0"),
+        "{}",
+        end.why
+    );
 }
 
 #[test]
@@ -677,10 +816,7 @@ fn one_lost_answer_of_a_fresh_shell_is_no_unseen_start() {
         first_words_lost: 2,
         ..accepted()
     });
-    assert!(
-        matches!(verdict, Ok(Verdict::Started { .. })),
-        "{verdict:?}"
-    );
+    verdict.unwrap();
     let (_, verdict) = first(Course {
         first_words_lost: 3,
         ..accepted()
@@ -802,7 +938,8 @@ fn the_second_start_checks_the_image_and_the_phone_itself() {
         ),
     ] {
         let stand = Stand::new(course);
-        let ended = second_start(&stand, &facts, &mut Tale::default()).unwrap_err();
+        let ended = start_and_let_go(&stand, &facts, &mut Tale::default()).unwrap_err();
+
         assert_eq!(ended.letter, Letter::G);
         assert_eq!(stand.booted(), 0);
     }
@@ -830,7 +967,7 @@ fn the_kept_words_are_known_by_this_starts_mark() {
     let kept = &stand.state.borrow().kept;
     let (_, words) = kept
         .iter()
-        .find(|(name, _)| name == "first-last-words.txt")
+        .find(|(name, _)| name == "last-words.txt")
         .unwrap();
     assert!(words.contains("surya-run 1"));
 }
@@ -854,34 +991,252 @@ fn an_old_system_that_never_comes_back_is_f_and_nothing_more_is_sent() {
     // as long as an image can live, and then as long as the old system may take
     assert!(stand.seconds() >= facts().lease.hard_limit + facts().back_wait);
     let kept = &stand.state.borrow().kept;
+    assert!(kept
+        .iter()
+        .any(|(name, text)| name == "verdict.txt" && text.starts_with("started from memory")));
+}
+
+/// The run that begins on the old system, sent to fastboot by restart2.
+fn from_the_old_system(trip: Trip) -> Course {
+    Course {
+        begins_old: true,
+        trip,
+        ..accepted()
+    }
+}
+
+fn names(stand: &Stand) -> Vec<String> {
+    let state = stand.state.borrow();
+    state.kept.iter().map(|(name, _)| name.clone()).collect()
+}
+
+#[test]
+fn from_its_old_system_restart2_brings_it_to_fastboot_and_the_lease_is_tried() {
+    for trip in [Trip::Reaches, Trip::OutputLost] {
+        let (stand, end) = whole(from_the_old_system(trip));
+        assert_eq!(end.letter, Letter::A, "{}", end.why);
+        assert_eq!(stand.booted(), 1);
+        assert!(stand.on_its_old_system());
+        assert!(
+            end.why
+                .contains("battery, as the old system says it: fg 4012000"),
+            "{}",
+            end.why
+        );
+        assert!(names(&stand).iter().any(|n| n == "to-fastboot.txt"));
+    }
+}
+
+#[test]
+fn a_low_battery_on_the_old_system_sends_nothing() {
+    let (stand, end) = whole(Course {
+        old_voltage: "3601000",
+        ..from_the_old_system(Trip::Reaches)
+    });
+    assert_eq!(end.letter, Letter::G, "{}", end.why);
+    assert!(end.why.contains("too low"), "{}", end.why);
+    assert_eq!(stand.state.borrow().sent, 0);
+    assert!(stand.on_its_old_system());
+}
+
+#[test]
+fn a_phone_that_restarts_into_its_old_system_again_is_b_and_told_apart_by_its_boot_id() {
+    let (stand, end) = whole(from_the_old_system(Trip::OldAgain));
+    assert_eq!(end.letter, Letter::B, "{}", end.why);
     assert!(
-        kept.iter()
-            .any(|(name, text)| name == "first-verdict.txt"
-                && text.starts_with("started from memory"))
+        end.why.contains("came up as its old system again"),
+        "{}",
+        end.why
+    );
+    assert!(
+        end.why
+            .contains("PMIC 0x88f before 088f: 00, after 088f: 00"),
+        "{}",
+        end.why
+    );
+    assert_eq!(stand.booted(), 0);
+    assert_eq!(stand.state.borrow().reboots, 0);
+    assert_eq!(stand.state.borrow().plain_restarts, 0);
+    assert!(names(&stand).iter().any(|n| n == "to-fastboot-after.txt"));
+    assert!(stand.on_its_old_system());
+}
+
+#[test]
+fn a_restart2_that_came_back_is_b_and_the_read_only_system_is_restarted_plainly() {
+    let (stand, end) = whole(from_the_old_system(Trip::Returns));
+    assert_eq!(end.letter, Letter::B, "{}", end.why);
+    assert!(
+        end.why.contains("did not restart (the same boot id)"),
+        "{}",
+        end.why
+    );
+    assert!(end.why.contains("returned: stand-in exit 1"), "{}", end.why);
+    assert!(end.why.contains("restarted plainly"), "{}", end.why);
+    assert_eq!(stand.state.borrow().plain_restarts, 1);
+    assert!(stand.on_its_old_system());
+    assert!(!stand.state.borrow().read_only);
+}
+
+#[test]
+fn a_check_that_fails_before_the_restart_is_g() {
+    // the root still writable: nothing is restarted
+    let (stand, end) = whole(from_the_old_system(Trip::OtherTool));
+    assert_eq!(end.letter, Letter::G, "{}", end.why);
+    assert!(end.why.contains("nothing was restarted"), "{}", end.why);
+    assert_eq!(stand.state.borrow().plain_restarts, 0);
+    assert!(stand.on_its_old_system());
+    // the root read-only already: restarted plainly, and seen back
+    let (stand, end) = whole(from_the_old_system(Trip::NotStarted));
+    assert_eq!(end.letter, Letter::G, "{}", end.why);
+    assert!(end.why.contains("restarted plainly"), "{}", end.why);
+    assert_eq!(stand.state.borrow().plain_restarts, 1);
+    assert!(stand.on_its_old_system());
+}
+
+#[test]
+fn a_call_that_ran_nothing_is_not_a_restart2_that_missed() {
+    let (stand, end) = whole(from_the_old_system(Trip::SendFails));
+    assert_eq!(end.letter, Letter::G, "{}", end.why);
+    assert!(
+        end.why
+            .contains("whether restart2 was started is not known"),
+        "{}",
+        end.why
+    );
+    assert_eq!(stand.state.borrow().plain_restarts, 0);
+    assert!(stand.on_its_old_system());
+}
+
+#[test]
+fn a_remount_asked_and_not_confirmed_is_followed_by_a_plain_restart() {
+    let (stand, end) = whole(from_the_old_system(Trip::Unconfirmed));
+    assert_eq!(end.letter, Letter::G, "{}", end.why);
+    assert!(
+        end.why.contains("restarted plainly (a new boot)"),
+        "{}",
+        end.why
+    );
+    assert_eq!(stand.state.borrow().plain_restarts, 1);
+    assert!(stand.on_its_old_system());
+}
+
+#[test]
+fn a_plain_restart_that_does_not_take_is_not_called_a_restart() {
+    let (_, end) = whole(Course {
+        plain_ignored: true,
+        ..from_the_old_system(Trip::NotStarted)
+    });
+    assert_eq!(end.letter, Letter::G, "{}", end.why);
+    assert!(end.why.contains("no new boot is seen"), "{}", end.why);
+    assert!(
+        !end.why.contains("so it was restarted plainly"),
+        "{}",
+        end.why
     );
 }
 
 #[test]
-fn without_a_reboot_word_the_run_ends_on_b() {
+fn a_battery_that_could_not_be_read_sends_nothing() {
     let (stand, end) = whole(Course {
-        reboots_to_bootloader: false,
+        battery_unread: true,
+        ..from_the_old_system(Trip::Reaches)
+    });
+    assert_eq!(end.letter, Letter::G, "{}", end.why);
+    assert!(end.why.contains("battery was not read"), "{}", end.why);
+    assert_eq!(stand.state.borrow().sent, 0);
+}
+
+#[test]
+fn another_restart2_on_the_lab_machine_is_not_sent() {
+    let stand = Stand::new(from_the_old_system(Trip::Reaches));
+    let other = Facts {
+        restart2_sha256: sha256_hex(b"other"),
+        ..facts()
+    };
+    let ended = bring_to_fastboot(&stand, &other, &mut Tale::default()).unwrap_err();
+    assert_eq!(ended.letter, Letter::G);
+    assert_eq!(stand.state.borrow().sent, 0);
+}
+
+#[test]
+fn a_phone_not_seen_after_restart2_is_f() {
+    let (stand, end) = whole(from_the_old_system(Trip::Gone));
+    assert_eq!(end.letter, Letter::F, "{}", end.why);
+    assert_eq!(stand.booted(), 0);
+    assert_eq!(stand.state.borrow().reboots, 0);
+}
+
+#[test]
+fn neither_in_fastboot_nor_on_its_old_system_nothing_is_sent() {
+    let (stand, end) = whole(Course {
+        serials: vec![],
         ..accepted()
     });
-    assert_eq!(end.letter, Letter::B, "{}", end.why);
-    assert_eq!(stand.booted(), 1);
-    assert!(stand.on_its_old_system());
-    // unguarded as well, the lease was not tried either way: (c) says more of what comes next
-    let (_, end) = whole(Course {
-        reboots_to_bootloader: false,
-        petter: Petter::Unguarded,
-        ..accepted()
+    assert_eq!(end.letter, Letter::G, "{}", end.why);
+    assert_eq!(stand.state.borrow().sent, 0);
+}
+
+#[test]
+fn a_word_that_sticks_is_said_plainly() {
+    // the image's own restart lands in fastboot, and so does `fastboot reboot`
+    let (stand, end) = whole(Course {
+        word_sticks: true,
+        ..from_the_old_system(Trip::Reaches)
     });
-    assert_eq!(end.letter, Letter::C, "{}", end.why);
+    assert_eq!(end.letter, Letter::I, "{}", end.why);
+    assert!(end.why.contains("restart2's word may stick"), "{}", end.why);
     assert!(
-        end.why.contains("did not bring the phone to fastboot"),
+        end.why
+            .contains("told to restart and came back to fastboot"),
         "{}",
         end.why
     );
+    assert_eq!(stand.state.borrow().reboots, 1);
+    // and a phone that stays listed after `fastboot reboot`
+    let (_, end) = whole(Course {
+        reboot_ignored: true,
+        refuses_from: 1,
+        ..accepted()
+    });
+    assert!(end.why.contains("is still there after 30 s"), "{}", end.why);
+}
+
+#[test]
+fn an_empty_pstore_is_said_and_the_images_log_is_on_the_lab_machine() {
+    // captured from the run of 2026-12-23: research/surya-bare-root-first-boot/2026-12-23-first-run/README.md
+    let empty = include_str!(
+        "../../../research/surya-bare-root-first-boot/2026-12-23-first-run/first-last-words.txt"
+    );
+    assert!(pstore_files(empty).iter().all(|f| f.text.trim().is_empty()));
+    let (stand, end) = whole(Course {
+        pstore: Some(empty),
+        ..accepted()
+    });
+    assert_eq!(end.letter, Letter::A, "{}", end.why);
+    assert!(
+        end.why
+            .contains("no words are kept over this restart (seen empty on 2026-12-23)"),
+        "{}",
+        end.why
+    );
+    let kept = names(&stand);
+    assert!(kept.iter().any(|n| n == "kernel-log.txt"), "{kept:?}");
+    assert!(
+        kept.iter().any(|n| n.starts_with("kernel-log-at-")),
+        "{kept:?}"
+    );
+    // words that are there are said to be
+    let (_, end) = whole(accepted());
+    assert!(end.why.contains("kept this start's words"), "{}", end.why);
+    // and where the start went wrong with the image still answering, its log is taken before it is restarted
+    let (stand, end) = whole(Course {
+        stays: true,
+        ..accepted()
+    });
+    assert_eq!(end.letter, Letter::H, "{}", end.why);
+    assert!(names(&stand)
+        .iter()
+        .any(|n| n == "kernel-log-before-restart.txt"));
 }
 
 #[test]
@@ -898,13 +1253,6 @@ fn a_refusal_is_d_and_the_phone_is_sent_to_its_old_system() {
         end.why
     );
     assert_eq!(stand.state.borrow().reboots, 1);
-    assert!(stand.on_its_old_system());
-    // at the second start: the first start had passed, and the report holds it
-    let (stand, end) = whole(Course {
-        refuses_from: 2,
-        ..accepted()
-    });
-    assert_eq!(end.letter, Letter::D);
     assert!(stand.on_its_old_system());
     // and where the old system does not come after that restart either, it is f
     let (_, end) = whole(Course {
@@ -946,19 +1294,6 @@ fn a_low_battery_is_g_and_the_phone_is_sent_home_to_charge() {
         assert_eq!(stand.state.borrow().reboots, 1);
         assert!(stand.on_its_old_system(), "{}", end.why);
     }
-    // low only by the time of the second start
-    let (stand, end) = whole(Course {
-        voltage_after_a_start: Some("3500"),
-        ..accepted()
-    });
-    assert_eq!(end.letter, Letter::G);
-    assert!(
-        end.why.contains("the second start was not made"),
-        "{}",
-        end.why
-    );
-    assert_eq!(stand.booted(), 1);
-    assert!(stand.on_its_old_system());
 }
 
 #[test]
@@ -968,7 +1303,7 @@ fn a_voltage_the_bootloader_does_not_say_stops_nothing_and_is_reported() {
         ..accepted()
     });
     assert_eq!(end.letter, Letter::A, "{}", end.why);
-    assert_eq!(stand.booted(), 2);
+    assert_eq!(stand.booted(), 1);
     assert!(
         end.why.contains("battery-voltage not measured"),
         "{}",
@@ -1020,7 +1355,7 @@ fn a_phone_at_its_fastboot_screen_after_a_start_is_sent_home_and_its_words_read(
     assert_eq!(end.letter, Letter::E);
     let kept = &stand.state.borrow().kept;
     assert!(
-        kept.iter().any(|(name, _)| name == "first-last-words.txt"),
+        kept.iter().any(|(name, _)| name == "last-words.txt"),
         "{}",
         end.why
     );
@@ -1249,8 +1584,10 @@ fn without_the_petters_line_nothing_is_guessed() {
         });
         second(&stand).unwrap();
         let kept = &stand.state.borrow().kept;
-        assert!(kept.iter().any(|(name, text)| name == "second-verdict.txt"
-            && text.contains("guards the start is not known")));
+        assert!(kept
+            .iter()
+            .any(|(name, text)| name == "verdict.txt"
+                && text.contains("guards the start is not known")));
     }
 }
 #[test]
@@ -1308,7 +1645,7 @@ fn an_earlier_starts_word_in_the_archive_is_not_reported_as_this_ones() {
     let kept = &stand.state.borrow().kept;
     assert!(kept
         .iter()
-        .any(|(name, words)| name == "first-last-words.txt" && words.contains("@kept ")));
+        .any(|(name, words)| name == "last-words.txt" && words.contains("@kept ")));
 }
 
 #[test]
