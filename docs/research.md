@@ -2398,34 +2398,6 @@ Material
 : research/surya-bare-root-default/2026-12-23/
 
 
-<a id="surya-how-it-stands"></a>
-### surya-how-it-stands
-
-Date
-: 2026-12-23
-
-Brief
-: surya's Debian root has started from memory once (outcome a); the storage still holds the old system; the wipe waits on the author
-
-Question
-: Where does surya's move to Debian stand, what is next, and what must never be done?
-
-Found
-: WHERE IT STANDS, 2026-12-23, 21:00 CET. The Debian root started from memory on the phone once, outcome (a) (surya-root-from-memory); the small image before it (surya-first-from-ram, surya-lease-lapse). The storage holds the old system, which surya runs now; nothing was written. The phone's lease is free. The way back lies on two devices (surya-way-back-two-places).
-NEXT: surya-osfact-parts (surya's parts in the root: call uplink, q6voiced, sensors, firmware); surya-pieces-on-debian; surya-root-clock; surya-health-checks-for-debian; surya-health-scheduled before the root is written.
-WAITS ON THE AUTHOR: the wipe (surya-bare-root-default), with a tool that writes a finished image to a named place.
-NOT SHOWN: a lapsed lease bringing the Debian root back; anything past uptime 50 s; the petter after 180 s in the root; whether the fuse stays armed in the bootloader; the watchdog's bite.
-SEEN: the old system's USB gadget goes and comes back once about 11 s after it first appears (surya-lease-lapse, surya-root-from-memory).
-NEVER: a 180 degree sensor rule beside firmware 971dfbf; mobile.model= on the command line; surya-audio/image/ as a way back; the nopetter image on the phone; opening a watchdog whose driver is not qcom_wdt; the start program under nice or ionice.
-OLD SYSTEM AS REFERENCE (surya-keeper, 2026-12-23 21:25 CET): read, by reading only (surya-old-as-reference, surya-recovery-kind); health 89 pass, 3 known gaps, 0 fail (run 20261223-202146); screen left off (bl_power 4), lease free.
-
-About
-: surya-debian-packages-and-files
-
-Supersedes
-: surya-debian-how-it-stands
-
-
 <a id="surya-recovery-kind"></a>
 ### surya-recovery-kind
 
@@ -2465,3 +2437,60 @@ Found
 
 About
 : surya-bare-root-first-boot
+
+
+<a id="surya-root-run-timer"></a>
+### surya-root-run-timer
+
+Date
+: 2026-12-23
+
+Brief
+: Root 1 again (outcome a): its timer ran the health check at 121 s, 37 pass 0 fail; clock set from the lab; 81 block devices read-only, none written
+
+Question
+: Does surya's Debian root run its own health check from its timer, with the clock set and storage read-only and untouched?
+
+Found
+: Run of 2026-12-23 from main 2b6f28b, set 2b73dc6f4951, outcome (a), test run 20261223-210618. Timer started at uptime 22.3 s, started the check at 121.2 s, done 125.1 s. 37 pass, 3 known gaps, 18 not measured, 0 fail; against 20261223-195612 only two new pass lines (clock-measured, clock-rests-on.sh). Clock moved 21950793 s. written.txt empty; 81 block devices, all read-only, none written. No kernel line from the read-only rule; dpkg-db-backup and e2scrub_all ran (inferred: the clock jump).
+
+About
+: surya-bare-root-first-boot
+
+Material
+: research/surya-bare-root-first-boot/2026-12-23-root-timer/
+
+
+<a id="surya-how-it-stands"></a>
+### surya-how-it-stands
+
+Date
+: 2026-12-23
+
+Brief
+: surya's Debian root has run its own health check from memory (outcome a, 0 fail); the storage still holds the old system; the wipe waits on the author
+
+Question
+: Where does surya's move to Debian stand, what is next, and what must never be done?
+
+Found
+: WHERE IT STANDS, 2026-12-23, 22:15 CET. Second start from memory, outcome (a), with the timer, the clock and read-only storage shown (surya-root-run-timer); health-scheduled and storage-check-wider are done. Earlier: The Debian root started from memory on the phone once, outcome (a) (surya-root-from-memory); the small image before it (surya-first-from-ram, surya-lease-lapse). The storage holds the old system, which surya runs now; nothing was written. The phone's lease is free. The way back lies on two devices (surya-way-back-two-places).
+LAST RUN (surya-keeper, 22:15 CET): old system back, screen off (bl_power 4), lease free.
+NEXT: surya-osfact-parts (surya's parts in the root: call uplink, q6voiced, sensors, firmware); surya-pieces-on-debian; surya-root-clock; surya-health-checks-for-debian.
+LAST RUN (surya-keeper, 22:15 CET): old system back, screen off (bl_power 4), lease free.
+WAITS ON THE AUTHOR: the wipe (surya-bare-root-default), with a tool that writes a finished image to a named place.
+LAST RUN (surya-keeper, 22:15 CET): old system back, screen off (bl_power 4), lease free.
+NOT SHOWN: a lapsed lease bringing the Debian root back; anything past uptime 50 s; the petter after 180 s in the root; whether the fuse stays armed in the bootloader; the watchdog's bite.
+LAST RUN (surya-keeper, 22:15 CET): old system back, screen off (bl_power 4), lease free.
+SEEN: the old system's USB gadget goes and comes back once about 11 s after it first appears (surya-lease-lapse, surya-root-from-memory).
+LAST RUN (surya-keeper, 22:15 CET): old system back, screen off (bl_power 4), lease free.
+NEVER: a 180 degree sensor rule beside firmware 971dfbf; mobile.model= on the command line; surya-audio/image/ as a way back; the nopetter image on the phone; opening a watchdog whose driver is not qcom_wdt; the start program under nice or ionice.
+LAST RUN (surya-keeper, 22:15 CET): old system back, screen off (bl_power 4), lease free.
+OLD SYSTEM AS REFERENCE (surya-keeper, 2026-12-23 21:25 CET): read, by reading only (surya-old-as-reference, surya-recovery-kind); health 89 pass, 3 known gaps, 0 fail (run 20261223-202146); screen left off (bl_power 4), lease free.
+LAST RUN (surya-keeper, 22:15 CET): old system back, screen off (bl_power 4), lease free.
+
+About
+: surya-debian-packages-and-files
+
+Supersedes
+: surya-debian-how-it-stands

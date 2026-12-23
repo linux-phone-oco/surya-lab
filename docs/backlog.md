@@ -4463,10 +4463,10 @@ Rank
 ### surya's root runs its health check by itself after each boot: health/suite taken again and its timer enabled
 
 Status
-: in-progress
+: done
 
 Note
-: osfact 0.61.0 switches a timed service on by its timer: lab/health takes health/suite again (needs), packed with the next root. The start program no longer runs the check itself: it waits for the timer's run (lpoco-health.service, 120 s after the kernel began) and keeps the timer's last trigger in health.txt. Proof left: the timer fires in the root on the phone.
+: DONE 2026-12-23, test run 20261223-210618 (surya-root-run-timer): the timer fired in the root on the phone, started the check at uptime 121 s by itself; 37 pass, 0 fail.
 
 Waits
 : an osfact release that can enable a timer on systemd (lab-tools: parts/health/suite)
@@ -4491,10 +4491,10 @@ Rank
 ### storage-untouched says only what is mounted or swapped now
 
 Status
-: in-progress
+: done
 
 Note
-: Done in the tree: storage-untouched reads every block device's written and discarded sectors, ro and iostats, and fails where it cannot read; the swap, write, discard cases tested; part no-storage sets every block device read-only (a udev rule; no barrier: the kernel only warns of a write through it), held by a test on the built root; the start program reads the counters with the root and again before the restart, (n) by the device's name; the library fixture is held to the release device.toml names. Left: shown on the phone with the next root; the nice refusal has no test of its own.
+: DONE 2026-12-23, shown on the phone (surya-root-run-timer, test run 20261223-210618): 81 block devices, all read-only, none written; written.txt empty. The nice refusal's missing test is surya-nice-refusal-untested.
 
 Opened
 : 2026-12-23
@@ -4541,7 +4541,7 @@ Status
 : in-progress
 
 Note
-: Root 1: the start program sets the lab machine's time as soon as sshd answers, leaves /run/clock-measured (in /run, gone at restart), keeps the lab machine's time and the seconds moved in the run; check clock-measured says measured or the floor alone. The floor stays Debian systemd's built-in 2026-04-13 (systemd 257 takes the latest of TIME_EPOCH, /usr/lib/clock-epoch's mtime and timesync's kept file). Open until lab-tools has both: the snapshot's date as that mtime in osfact, and the clock's source in lpoco-health's report facts. Network time: with Wi-Fi (timesyncd). No offset file, nothing kept (docs decision 2026-12-23-a-composition-depends-on-no-outer-state).
+: Shown on the phone 2026-12-23 (surya-root-run-timer): the start program set the lab machine's time (moved 21950793 s), clock-measured pass, the report dated right. Open until lab-tools has both: the snapshot's date as /usr/lib/clock-epoch's mtime in osfact, and the clock's source in lpoco-health's report facts. The floor stays Debian systemd's 2026-04-13. Network time: with Wi-Fi (timesyncd). No offset file, nothing kept (docs decision 2026-12-23-a-composition-depends-on-no-outer-state).
 
 About
 : surya-bare-root-first-boot
@@ -4882,3 +4882,22 @@ Needs
 
 Rank
 : 15
+
+
+<a id="surya-nice-refusal-untested"></a>
+### The root start's refusal at a nice value above 0 has no test of its own
+
+Status
+: open
+
+Note
+: Left from surya-storage-check-wider: the program refuses (g) above 0; no test holds it.
+
+About
+: surya-bare-root-first-boot
+
+Opened
+: 2026-12-23
+
+Needs
+: build
