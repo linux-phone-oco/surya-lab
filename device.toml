@@ -19,12 +19,6 @@ addresses = ["172.16.42.1"]   # USB networking; the Wi-Fi address is remembered 
 [provision]
 packages = "provision/packages.txt"
 
-# mobile data: the connection, with no APN (see the file)
-[[provision.install]]
-from = "lab/mobile.nmconnection"
-to = "/etc/NetworkManager/system-connections/mobile.nmconnection"
-mode = "600"
-
 # the kernels the lab boots by name (lpoco-attended's boot_once and back_to_known_good read them): plain entry names, no "+"
 # (systemd-boot's try counter). calls4 carries pm8916_wdt (patch 6/6); calls is the kept kernel, 7.1.0-sm7150-calls+ inside it.
 [kernels]
@@ -34,49 +28,6 @@ kept = "calls"
 [flash]
 sector_size = 4096
 dtb = "esp:dtbs/qcom/sm7150-xiaomi-surya-huaxing.dtb"
-enable = ["sshd.service", "devlab-call-uplink.service", "devlab-audio-heal.service", "q6voiced.service"]                         # the image disables sshd by preset
-
-[[flash.overlay]]   # a stalled resume panics and reboots in 5 s (decision 2026-11-18-resume-stall-way)
-from = "lab/90-lpoco-way-back.conf"
-to = "root:/etc/sysctl.d/90-lpoco-way-back.conf"
-
-[[flash.overlay]]   # the PD mapper before the ADSP: without it the audio PD sometimes never comes up and there is no
-from = "lab/devlab-pd-mapper.conf"                 # sound card (8 of 42 runs before; 21 of 21 boots with it, 2026-11-17)
-to = "root:/etc/modprobe.d/devlab-pd-mapper.conf"
-
-[[flash.overlay]]   # calls: the use cases with the Voice Call verb (alsa-ucm-conf lists HiFi only for this card)
-from = "ucm/conf.d/sm8250/POCO-X3.conf"
-to = "root:/usr/share/alsa/ucm2/conf.d/sm8250/POCO X3.conf"
-
-[[flash.overlay]]   # calls: the Voice Call verb
-from = "ucm/Xiaomi/surya/VoiceCall.conf"
-to = "root:/usr/share/alsa/ucm2/Xiaomi/surya/VoiceCall.conf"
-
-[[flash.overlay]]   # calls: q6voiced opens the VoiceMMode1 PCM (0,6) during a call
-from = "lab/q6voiced.conf"
-to = "root:/etc/conf.d/q6voiced"
-
-[[flash.overlay]]   # calls: the uplink capture the DSP needs during a call
-from = "lab/devlab-call-uplink"
-to = "root:/usr/local/bin/devlab-call-uplink"
-mode = "755"
-
-[[flash.overlay]]   # a boot whose ADSP lacks the sound card: restart the ADSP (surya-adsp-audio-boot-race)
-from = "lab/devlab-audio-heal"
-to = "root:/usr/local/bin/devlab-audio-heal"
-mode = "755"
-
-[[flash.overlay]]
-from = "lab/devlab-audio-heal.service"
-to = "root:/etc/systemd/system/devlab-audio-heal.service"
-
-[[flash.overlay]]
-from = "lab/devlab-call-uplink.service"
-to = "root:/etc/systemd/system/devlab-call-uplink.service"
-
-[[flash.overlay]]   # the stereo speaker profile
-from = "ucm/Xiaomi/surya/HiFi.conf"
-to = "root:/usr/share/alsa/ucm2/Xiaomi/surya/HiFi.conf"
 
 # the lab's ear (lpoco lab hear): tones played on the phone and heard through the lab's microphone
 # how loud every test sound is (lpoco lab hear, and the suite's TEST_TONE_DBFS and TEST_VOLUME): the author, 2026-11-17 -
@@ -135,8 +86,8 @@ path = "/sys/kernel/debug/pinctrl/62b40000"
 why = "the LPASS LPI pin controller registered from 0x62b40000 includes the sensor DSP's pins; reading its pins or pinconf there faults the bus and hangs the phone (2026-11-17). The branch driver's controller at 62b52000 maps only the 14 pins after them"
 
 # The device layer (decision 2026-11-19-device-layer-declared-once): what is OURS and a base must carry, whichever
-# distro packs it (lpoco-manifest's [layer]). What only this lab phone needs (devlab-* units, the
-# audio-heal helper) stays a [[flash.overlay]] above. Not yet a tagged release: the kernel is pinned by its exact commit and its config kept in kernel/surya.config.
+# distro packs it (lpoco-manifest's [layer]). Our own files lie in rootfs/PART/ at the path they have on
+# the phone; the ones only this phone's services need (audio heal, call uplink, sensors) are named by surya-osfact-parts, not here. Not yet a tagged release: the kernel is pinned by its exact commit and its config kept in kernel/surya.config.
 [layer]
 name = "xiaomi-surya"
 needs = ["qrtr", "rmtfs", "tqftpserv>=1.2", "hexagonrpcd", "q6voiced", "pd-mapper"]
@@ -154,33 +105,33 @@ method = "efi-kernel-install"   # kernel-install reads the dtb path from /usr/li
 method = "extract-from-partitions"
 
 [[layer.file]]
-from = "ucm/Xiaomi/surya/HiFi.conf"
+from = "rootfs/sound/usr/share/alsa/ucm2/Xiaomi/surya/HiFi.conf"
 to = "/usr/share/alsa/ucm2/Xiaomi/surya/HiFi.conf"
 kind = "data"
 
 [[layer.file]]
-from = "ucm/Xiaomi/surya/VoiceCall.conf"
+from = "rootfs/sound/usr/share/alsa/ucm2/Xiaomi/surya/VoiceCall.conf"
 to = "/usr/share/alsa/ucm2/Xiaomi/surya/VoiceCall.conf"
 kind = "data"
 
 [[layer.file]]
-from = "ucm/conf.d/sm8250/POCO-X3.conf"
+from = "rootfs/sound/usr/share/alsa/ucm2/conf.d/sm8250/POCO X3.conf"
 to = "/usr/share/alsa/ucm2/conf.d/sm8250/POCO X3.conf"
 kind = "data"
 
 [[layer.file]]
-from = "lab/devlab-pd-mapper.conf"
-to = "/usr/lib/modprobe.d/xiaomi-surya-pd-mapper.conf"
+from = "rootfs/sound/usr/lib/modprobe.d/surya-pd-mapper.conf"
+to = "/usr/lib/modprobe.d/surya-pd-mapper.conf"
 kind = "data"
 
 [[layer.file]]
-from = "lab/90-lpoco-way-back.conf"
-to = "/usr/lib/sysctl.d/90-xiaomi-surya-way-back.conf"
+from = "rootfs/way-back/usr/lib/sysctl.d/90-lpoco-way-back.conf"
+to = "/usr/lib/sysctl.d/90-lpoco-way-back.conf"
 kind = "config"
 
 [[layer.file]]
-from = "lab/q6voiced.conf"
-to = "/usr/share/xiaomi-surya/q6voiced.conf"
+from = "rootfs/calls/usr/lib/systemd/system/q6voiced.service.d/surya.conf"
+to = "/usr/lib/systemd/system/q6voiced.service.d/surya.conf"
 kind = "config"
 
 # The way back to the old system: the kept files, read-only. `dir` is a link of this lab, out of git, to the folder that holds them:

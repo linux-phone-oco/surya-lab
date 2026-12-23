@@ -17,8 +17,8 @@ project map: linux-phone-oco/docs MAP.md
 | `kernel/` | the kernel the phone runs: its topics (`topics.toml`) and its config |
 | `patches/` | patches waiting for their home (kernel ones move to topic branches); nothing new goes here |
 | `dt/` | device-tree audits, no phone needed |
-| `lab/` | services and configs the lab installs on the phone |
-| `ucm/` | ALSA use-case configuration for the sound cards |
+| `rootfs/` | our own files for the phone, one folder a part, at the path they have on it |
+| `debian/` | the two packages Debian lacks (firmware, sensor daemon), and the check in an arm64 root |
 | `adsp/`, `sleep/`, `ui/` | trials on the phone: the ADSP, suspend and standby, switching shells (`ui/` goes when the shells do) |
 | `provision/` | what a freshly flashed phone is given |
 | `tests/` | checks by where they run: CI, the lab machine, the phone; and the phone's reports |
