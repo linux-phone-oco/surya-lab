@@ -1,0 +1,16 @@
+fastboot -s $XIAOMI_SURYA_SERIAL boot /home/mll/.local/share/devlab/xiaomi-surya/root/c6120bb17c78/boot.img
+wait for the connection 172.16.44.1:23 (60 s)
+the lease /run/surya/lease: from the connection's answer to the plan's end, every 30 s, in a shell of its own at 172.16.44.1:23, then over ssh to root@172.16.44.1:22 once the root has taken over: mkdir -p /run/surya && echo $(( $(cut -d. -f1 /proc/uptime) + 90 )) > /run/surya/lease (then the lease lapses: the device falls back by itself within 90 s; never held past 900 s of uptime; while a root hands over neither answers: the deadline written before it must reach across, or the handover lie inside the image's own window; the lease's reader holds the root's mount once it is entered: nothing unmounts it)
+push root.tar.gz to 172.16.44.1:9001 as /tmp/root.tar.gz, sha256 9043e7898aa90972d18f8707557efae2c1d9fbaa35f53fdb7017a211de647465 checked on the device (receiver: nc -l -p 9001)
+enter root: switch-root /mm /sbin/init (unpacked into a 1024 MiB tmpfs)
+on the device: mkdir -p /mm
+on the device: mount -t tmpfs -o size=1024m tmpfs /mm
+on the device: gzip -dc /tmp/root.tar.gz | tar -x -C /mm
+on the device: rm -f /tmp/root.tar.gz
+on the device: switch_root /mm /sbin/init
+wait for the root's sshd at root@172.16.44.1:22 (90 s)
+over ssh to root@172.16.44.1:22: sh -c 'systemctl is-system-running --wait && findmnt / >/dev/null && ! findmnt -rno SOURCE | grep '"'"'^/dev/'"' && test \""'$(wc -l < /proc/swaps)" -le 1' (tried every second for 180 s)
+after the last step: the way back below is run (after = "way-back")
+way back: in the shell `sync; echo b > /proc/sysrq-trigger` (wait 240 s for xiaomi-surya)
+way back once the root has taken over: over ssh to root@172.16.44.1:22 `reboot`
+way back confirmed by: lpoco lab --device /home/mll/Projects/linux-phone-oco/surya-lab/device.toml phone find (until it ends with status 0, 240 s)

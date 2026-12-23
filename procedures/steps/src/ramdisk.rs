@@ -95,6 +95,44 @@ pub fn declares_the_start(device: &toml::Value) -> Result<bool, String> {
     Ok(true)
 }
 
+/// The second image's petter line: the one line of the start, told where the pushed root will be mounted
+/// (lab-tools lease-petter/README.md `--root`: it enters it once something is mounted there and reads the lease there
+/// too).
+pub fn root_line(line: &[String], mount: &str) -> Vec<String> {
+    let mut with = line.to_vec();
+    with.extend(["--root".to_string(), mount.to_string()]);
+    with
+}
+
+/// device.toml as the second image's init is made from it: the petter's `[[boot.start]]` entry runs
+/// [`root_line`], everything else as declared. One list in device.toml starts every program it names, so the second
+/// line cannot stand in it beside the first.
+pub fn device_for_the_root(device: &toml::Value, mount: &str) -> Result<toml::Value, String> {
+    let line = root_line(&petter_line(device)?, mount);
+    let program = format!("/bin/{PETTER}");
+    let mut changed = device.clone();
+    let entry = changed
+        .get_mut("boot")
+        .and_then(|b| b.get_mut("start"))
+        .and_then(|s| s.as_array_mut())
+        .into_iter()
+        .flatten()
+        .find(|e| {
+            e.get("run")
+                .and_then(|r| r.as_array())
+                .and_then(|r| r.first())
+                .and_then(|w| w.as_str())
+                == Some(program.as_str())
+        })
+        .and_then(|e| e.as_table_mut())
+        .ok_or("device.toml's [[boot.start]] starts no petter")?;
+    entry.insert(
+        "run".into(),
+        toml::Value::Array(line.into_iter().map(toml::Value::String).collect()),
+    );
+    Ok(changed)
+}
+
 /// The packed ramdisk holds what its name says: the released tools by their sha256, and the init that starts the
 /// petter by exactly that line and restarts when it ends, or an init that says nothing of it.
 pub fn holds_what_its_name_says(
@@ -342,6 +380,22 @@ on_exit = "restart"
             out.extend(bytes);
         }
         out
+    }
+
+    #[test]
+    fn the_second_images_init_is_told_where_the_root_is_and_nothing_else_changes() {
+        let declared = device(START);
+        let changed = device_for_the_root(&declared, "/mm").unwrap();
+        let run: Vec<&str> = changed["boot"]["start"][0]["run"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|w| w.as_str())
+            .collect();
+        assert_eq!(run, root_line(&petter_line(&declared).unwrap(), "/mm"));
+        assert_eq!(&run[run.len() - 2..], ["--root", "/mm"]);
+        assert_eq!(changed["procedures"], declared["procedures"]);
+        assert!(device_for_the_root(&device(""), "/mm").is_err());
     }
 
     #[test]

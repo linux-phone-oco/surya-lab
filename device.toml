@@ -120,9 +120,10 @@ path = "u-boot-sm7150-xiaomi-surya-tianma.img"
 sha256 = "452d55e3008b571c332589c7537a14a9ed31b4c9a156181f7b1d33e5d4b45545"
 
 # The image the root is entered from, named for [install.lease.surya-root] (lpoco-lab reads a lease only of an image declared here).
-# NOT PACKED YET: the small image with its petter given `--root /mm`; no sum until it is.
+# The small image with its petter given `--root /mm` (procedures/pack-small-image.rs). Not declared by sum yet: it is
+# packed again with the released hand-over.
 [images.surya-root]
-path = "boot-surya-root.img"   # no such file yet; the second image's packer says where it keeps it
+path = "boot-surya-root.img"   # in the small image packer.s out folder
 
 # The read-off before the wipe (procedures/read-off-before-the-wipe.rs, item surya-read-off-before-the-wipe): where the
 # old system keeps what only the phone holds, as docs' research surya-on-debian lists it. Lists are words apart.
@@ -180,8 +181,13 @@ sha256 = "7593d31b555f67d197296966c05f8474be4e8f073ff4e39ba72aa50476d32ad2"
 # name is marked `-petter-not-started` where [[boot.start]] starts no petter.
 # The petter: lab-tools release lpoco-lease-petter-v0.1.0. restart2: tag lpoco-ffs-acm-v0.62.10, pinned to that one
 # file, as its sum moves with every release of the family.
+# TWO images: `name`, the start from memory's own, and `root_name`, the one a pushed root is entered from - the same
+# but for its name and its petter's line, which gets `--root root_mount`. An image kept with the sha256 its start
+# declares is not packed again.
 [procedures.surya-pack-small-image]
 name = "surya-small"
+root_name = "surya-root"
+root_mount = "/mm"
 kernel_dir = "~/.local/share/devlab/xiaomi-surya/kernel/running-fd78d17954a8-1"
 kernel = "Image.gz"
 kernel_sha256 = "6375f99d3de18f922a301f65d7c9f908132cd6706673757c9d53c80e3ed08d8b"
@@ -243,6 +249,14 @@ pstore_now = "/sys/fs/pstore"
 pstore_kept = "/var/lib/systemd/pstore"
 back_wait = 240          # walleye's, until surya's first run
 
+# surya's Debian root started from memory (procedures/start-root-from-memory.rs; procedures/first-root-from-memory.md):
+# the second small image, then the packed root pushed into its memory by image-install. The phone, the lease and the
+# way to fastboot are [procedures.surya-start-from-memory]'s.
+# `image_sha256`: `none` until the second image is packed with the released hand-over; then the packed file's.
+[procedures.surya-start-root-from-memory]
+image = "~/.local/share/devlab/xiaomi-surya/small-image/boot-surya-root.img"
+image_sha256 = "none"
+
 # The packages that are files of the lab, named by sha256 (osfact reads them; debian/pack-kernel.sh makes the kernel's, research
 # surya-kernel-is-a-deb). `dir` is a link of this lab, out of git: ln -s ~/.local/share/devlab/xiaomi-surya/packages build/packages.
 # `may_be_passed_on` is left unsaid, which counts as may not: publishing the package is not decided.
@@ -278,8 +292,8 @@ name = "no-storage"
 
 # How the root packed above is put in the started image's RAM and entered, nothing written to the phone (linux-phone-oco/lab-tools
 # image-install; research surya-way-into-root). image-install reads this, [device] and [boot] back_wait. The key is the lab's test-image
-# key of surya (parts/lab/usb-access.toml lets it in), a mode-600 file outside git. NOT YET A RUN: the second boot image
-# (surya-root, the petter with --root /mm) is not packed, and the generated init has no hand-over for switch_root (lab-tools).
+# key of surya (parts/lab/usb-access.toml lets it in), a mode-600 file outside git. NOT YET A RUN: the generated init has no
+# released hand-over for switch_root (lab-tools), and pack-root does not take the second image yet.
 [install]
 after = "way-back"
 

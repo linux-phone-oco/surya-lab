@@ -1,0 +1,229 @@
+//! How a run of the Debian root from memory ends (procedures/first-root-from-memory.md): its own letters. A letter the
+//! start from memory also has means the same here (ending.rs); what a root adds are j to n.
+//!
+//! Also what the run of image-install ended on: image-install has no result as data, only its own words, so the step
+//! it says it failed at is read from them (its release 0.1.0, image-install/src/install.rs).
+
+use crate::ending;
+
+/// Declared in the order in which they are decided: of all that fit one run, the first here is its outcome.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Letter {
+    F,
+    H,
+    D,
+    G,
+    B,
+    E,
+    C,
+    J,
+    K,
+    L,
+    M,
+    I,
+    N,
+    A,
+}
+
+impl Letter {
+    pub const ALL: [Letter; 14] = [
+        Letter::F,
+        Letter::H,
+        Letter::D,
+        Letter::G,
+        Letter::B,
+        Letter::E,
+        Letter::C,
+        Letter::J,
+        Letter::K,
+        Letter::L,
+        Letter::M,
+        Letter::I,
+        Letter::N,
+        Letter::A,
+    ];
+
+    pub fn letter(self) -> char {
+        "fhdgbecjklmina".chars().nth(self as usize).unwrap_or('?')
+    }
+
+    /// What was seen.
+    pub fn words(self) -> &'static str {
+        match self {
+            Letter::A => "the Debian root started from memory as it should be, was restarted by command, and the old system came back",
+            Letter::B => "surya's old system did not bring it to its bootloader by restart2: no start was made",
+            Letter::C => "started, but the petter says UNGUARDED: no lease holds the image",
+            Letter::D => "refused, with the bootloader's words",
+            Letter::E => "it left fastboot and the image was not seen",
+            Letter::F => "nothing answers within all bounds",
+            Letter::G => "a condition not met: the start was not made",
+            Letter::H => "the image or the root outlives its window or its lapsed lease",
+            Letter::I => "a start was made and did not go as planned: the run was cut short or ended another way than the letters here",
+            Letter::J => "the root was not put into the phone's memory: the push failed, its sum was wrong or it was not unpacked",
+            Letter::K => "no hand-over: the ramdisk did not give its place to the root's init",
+            Letter::L => "handed over, but Debian does not answer over ssh",
+            Letter::M => "Debian answers, but its lease is not renewed: it ended sooner than the run ended it",
+            Letter::N => "Debian is up but not as it should be: a failed unit, something of the storage mounted or swapped on, or a line of debian/first-start.md not met",
+        }
+    }
+
+    /// What to read, and what follows.
+    pub fn next(self) -> &'static str {
+        match self {
+            Letter::A => "read root.txt against debian/first-start.md into its record; the next run may carry the health check",
+            Letter::B => "read to-fastboot*.txt as after the start from memory; no second try",
+            Letter::C => "read kernel-stream.txt for the petter's why; no root is started again until it says GUARDED",
+            Letter::D => "read boot.txt; nothing is written on this, the lane coordinator decides",
+            Letter::E => "read kernel-stream.txt and usb.txt; no words are kept over a restart; no second try",
+            Letter::F => "stop, touch nothing, tell the lane coordinator: the author is asked for one key press",
+            Letter::G => "put right what the run says was not met, then the run may be made",
+            Letter::H => "the petter's fault; it was told to restart; no other start",
+            Letter::I => "read the run's folder; no other start",
+            Letter::J => "read install.txt and install.log for the step's words; the image ran and nothing was entered; the cable or the ramdisk's memory is the question",
+            Letter::K => "read install.txt for switch_root's words and kernel-stream.txt: the ramdisk's hand-over (lab-tools) is the question",
+            Letter::L => "read kernel-stream.txt: the last words of the kernel and of systemd; then usb.txt: whether the cable's device stayed",
+            Letter::M => "read kernel-stream.txt for the petter's words (a lapse says so) and the lease in root.txt; a renewal that was refused or lost, or a root that restarted",
+            Letter::N => "read root.txt: the unit, the mount or the line; the part that brought it is changed and the root packed again",
+        }
+    }
+}
+
+/// The start from memory's letters, where a step shared with it ends the run.
+impl From<ending::Letter> for Letter {
+    fn from(shared: ending::Letter) -> Letter {
+        match shared {
+            ending::Letter::A => Letter::A,
+            ending::Letter::B => Letter::B,
+            ending::Letter::C => Letter::C,
+            ending::Letter::D => Letter::D,
+            ending::Letter::E => Letter::E,
+            ending::Letter::F => Letter::F,
+            ending::Letter::G => Letter::G,
+            ending::Letter::H => Letter::H,
+            ending::Letter::I => Letter::I,
+        }
+    }
+}
+
+/// The step image-install says it failed at, as a letter: `output` is what its run printed, `left_fastboot` whether
+/// the phone was gone from the bootloader after it. None: it says no step failed.
+pub fn of_install(output: &str, left_fastboot: bool) -> Option<Letter> {
+    // the error may run over several lines (fastboot's whole text is in it): from its first line to the end
+    let at = output
+        .split_inclusive('\n')
+        .scan(0, |from, line| {
+            let here = (*from, line);
+            *from += line.len();
+            Some(here)
+        })
+        .filter(|(_, line)| line.contains(") failed: "))
+        .last()?
+        .0;
+    let failed = &output[at..];
+    let named = failed.lines().next().unwrap_or_default();
+    let step = |name: &str| named.contains(&format!("({name} ")) && named.contains("step ");
+    Some(if step("boot") {
+        if failed.contains("(remote:") {
+            Letter::D
+        } else if left_fastboot {
+            Letter::E
+        } else {
+            Letter::G
+        }
+    } else if step("push") {
+        Letter::J
+    } else if step("enter") {
+        if failed.contains("did not answer after the handover") {
+            Letter::L
+        } else if failed.contains("the check `") {
+            Letter::N
+        } else if failed.contains("`switch_root ") {
+            Letter::K
+        } else {
+            // a line of the entry before the hand-over: the folder, the mount, the unpack
+            Letter::J
+        }
+    } else if failed.contains("before step 1") {
+        Letter::G
+    } else {
+        Letter::I
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_order_of_the_letters_is_the_one_the_page_gives() {
+        assert!(Letter::ALL.windows(2).all(|p| p[0] < p[1]));
+        let said: String = Letter::ALL.iter().map(|l| l.letter()).collect();
+        assert_eq!(said, "fhdgbecjklmina");
+    }
+
+    #[test]
+    fn a_shared_steps_letter_means_the_same_here() {
+        use ending::Letter as S;
+        for shared in [S::A, S::B, S::C, S::D, S::E, S::F, S::G, S::H, S::I] {
+            assert_eq!(Letter::from(shared).letter(), shared.letter());
+        }
+    }
+
+    // NOT CAPTURED: these lines are written after image-install 0.1.0's own format strings (install.rs `run`,
+    // `Started::run`); the rehearsal in a virtual machine replaces them with what it prints.
+    #[test]
+    fn the_step_image_install_failed_at_is_the_letter() {
+        let failed =
+            |step: &str, why: &str| format!("step 1\n{step} failed: {why}; the way back was run");
+        let cases = [
+            (
+                "step 1 (boot boot)",
+                "fastboot boot ended with exit 1: FAILED (remote: 'x')",
+                Letter::D,
+            ),
+            (
+                "step 1 (boot boot)",
+                "no connection to 172.16.44.1:23: timed out",
+                Letter::E,
+            ),
+            (
+                "step 2 (push root)",
+                "sha256 on the device is 0, the packed image's is 1",
+                Letter::J,
+            ),
+            (
+                "step 3 (enter root)",
+                "`switch_root /mm /sbin/init` ended with status 1: x",
+                Letter::K,
+            ),
+            (
+                "step 3 (enter root)",
+                "the root's sshd at root@172.16.44.1:22 did not answer after the handover: x",
+                Letter::L,
+            ),
+            (
+                "step 3 (enter root)",
+                "the check `true` did not hold within 180 s of the start",
+                Letter::N,
+            ),
+            (
+                "step 3 (enter root)",
+                "`gzip -dc /tmp/root.tar.gz | tar -x -C /mm` ended with status 1: x",
+                Letter::J,
+            ),
+        ];
+        for (step, why, letter) in cases {
+            assert_eq!(of_install(&failed(step, why), true), Some(letter), "{why}");
+        }
+        // fastboot says it over several lines, and the phone stays where it was
+        let refused = failed(
+            "step 1 (boot boot)",
+            "fastboot boot ended with exit 1: Sending 'boot.img' OKAY\nBooting FAILED (remote: 'x')\nfastboot: error: Command failed",
+        );
+        assert_eq!(of_install(&refused, false), Some(Letter::D));
+        assert_eq!(
+            of_install("step 1 (boot boot)\nthe run is done", true),
+            None
+        );
+    }
+}
