@@ -26,7 +26,8 @@ addresses = ["172.16.42.1"]   # USB networking; the Wi-Fi address is remembered 
 [fastboot]
 serial = "fcbd04b4"
 
-# the lab's ear (lpoco lab hear): tones played on the phone and heard through the lab's microphone
+# how loud the phone's test tones are. `lpoco lab hear` would hear them through a microphone of the lab machine's: none is
+# plugged in (2026-12-23), so surya hears itself (item surya-part-sound); the levels below hold for every way of listening
 # how loud every test sound is (lpoco lab hear, and the suite's TEST_TONE_DBFS and TEST_VOLUME): the author, 2026-11-17 -
 # "sound is fine, just quieter - about 20% volume"; the phone's own microphone sits right by its speakers.
 # -20 dBFS at 20% was inaudible and barely reached the microphone; -6 dBFS at 20% the author heard as a
