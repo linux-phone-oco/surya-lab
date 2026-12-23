@@ -18,6 +18,7 @@ sh debian/check.sh OUT WORK
 Nothing built here enters git. The last build is kept in `~/.local/share/devlab/xiaomi-surya/packages/`.
 
 - `build-packages.sh`: sources at pinned commits, then `in-the-container.sh` in Debian by digest. Two runs give the same bytes.
+- `first-start.md`: what the root must show when it first starts, in a virtual machine.
 - `check.sh`: `enter-arm64.sh` opens the root under an emulator only its own namespace knows; `in-the-root.sh` installs and checks.
 
 The sensor's 180 degree turn is in the firmware since 971dfbf (its registry's orientation), as in the image the phone runs. No udev

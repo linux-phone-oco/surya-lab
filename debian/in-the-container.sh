@@ -3,6 +3,8 @@
 set -eu
 owner=${1:?usage: in-the-container.sh UID:GID}
 export SOURCE_DATE_EPOCH=1779053956   # 2026-05-17, the firmware commit's day: one date in every package
+# Debian as it was on 2026-12-18, the day osfact's kept files are from: the compiler is the same whenever this runs
+printf "Types: deb\nURIs: http://snapshot.debian.org/archive/debian/20261218T000000Z\nSuites: trixie\nComponents: main\nCheck-Valid-Until: no\nSigned-By: /usr/share/keyrings/debian-archive-keyring.gpg\n" >/etc/apt/sources.list.d/debian.sources
 apt-get update -qq
 DEBIAN_FRONTEND=noninteractive apt-get install -qq --no-install-recommends gcc-aarch64-linux-gnu libc6-dev-arm64-cross >/dev/null
 

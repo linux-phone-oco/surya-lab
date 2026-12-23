@@ -8,7 +8,7 @@ trixie root and checks each unit and file there. None of them has run on the pho
 |---|---|---|---|
 | `sound` | the card's profile (stereo speakers, both microphones, earpiece, calls), the PD mapper's order, the audio heal | `surya-audio-heal` | `alsa-ucm-conf`, `alsa-utils` |
 | `calls` | the capture the other side needs to hear us; `q6voiced` on sound device 6 | `surya-call-uplink` | `qcom-phone-utils`, `modemmanager`, `alsa-utils` |
-| `modem` | the mobile data connection (mode 600) | none of ours | `network-manager`, `modemmanager`, `rmtfs`, `qrtr-tools`, `tqftpserv` 1.3 from testing |
+| `modem` | the mobile data connection (mode 600) | none of ours | `network-manager`, `modemmanager`, `qrtr-tools`; `rmtfs` 1.3 and `tqftpserv` 1.3 from testing |
 | `sensors` | the daemon's unit, its writable copy of the sensor files, its return after sleep, accelerometer and proximity switched on | `hexagonrpcd-adsp-sensorspd` | our `hexagonrpcd-sns` and `firmware-xiaomi-surya`; `iio-sensor-proxy` 3.9 and `libssc2` 0.4.4 from testing |
 | `way-back` | a stalled resume ends in a restart; no line of it is surya's | none | none: systemd reads it |
 
