@@ -4356,3 +4356,25 @@ Needs
 
 Rank
 : 24
+
+
+<a id="surya-kept-words-when"></a>
+### Which ends of a kernel keep its last words on surya, and which lose them
+
+Status
+: open
+
+Note
+: Research surya-restart-loses-words. An image that hangs before its network leaves nothing to read, so outcome (e) has no evidence. First from the records alone: which end came before each of November's six archived consoles (panic, qcom_wdt bite, sysrq, order), by the journals and docs of 2026-11-18 and 2026-11-19. If a watchdog bite keeps them, a hung image does leave its words, and only the ordered restart loses them: then that is written into the endings. Only then ask whether a warm restart is worth a try, with the download flag's reading on our own kernel first.
+
+About
+: surya-small-image-started
+
+Opened
+: 2026-12-23
+
+Needs
+: research
+
+Rank
+: 21
