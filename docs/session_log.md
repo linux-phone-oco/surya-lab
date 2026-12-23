@@ -3229,3 +3229,24 @@ Rejected
 
 About
 : surya-bare-root-packed
+
+---
+
+
+<a id="2026-12-24-surya-old-userdata-read-off"></a>
+### surya's userdata read for what is only there
+
+Entry date
+: 2026-12-24
+
+Done
+: Under the lease, by reading only: kinds, counts, sizes and dates (research surya-old-userdata); what exists only on the phone copied to the lab machine as tars, sums equal on both sides. Lease released, read back free.
+
+Considered
+: Leaving the browser profile and logs: small, and cannot be read again after the wipe.
+
+Rejected
+: Streaming tars raw through lpoco lab phone root: it replaces bytes that are not UTF-8.
+
+About
+: surya-bare-root-default

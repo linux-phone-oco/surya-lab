@@ -2494,3 +2494,25 @@ About
 
 Supersedes
 : surya-debian-how-it-stands
+
+
+<a id="surya-old-userdata"></a>
+### surya-old-userdata
+
+Date
+: 2026-12-24
+
+Brief
+: userdata holds only the old system; only here: one SMS from another number, call log, a little browser data; copied to the lab machine, sums equal
+
+Question
+: What is on surya's userdata that exists nowhere else, above all of the person whose phone it was, before the wipe?
+
+Found
+: Read 2026-12-24 by reading only. sda16 is a GPT with the old system's two partitions, nothing else; no Android leftovers. No photos, videos, recordings, documents, downloads, contacts or keyrings. ONLY HERE: SMS 2 threads 4 messages (3 the lab's loopback, 1 from another number, 2026-11-17), call log 9 lines, Firefox profile (39 visits, 0 saved logins), shell history, logs, settings, device state. Copied as 9 tars to ~/.local/share/devlab/xiaomi-surya/old-userdata/2026-12-24/ (SHA256SUMS there and in the material), each equal to the phone's sum; browser cache not copied. lpoco lab phone root does not pass non-UTF-8 bytes unchanged.
+
+About
+: surya-bare-root-default
+
+Material
+: research/surya-bare-root-default/2026-12-24/
