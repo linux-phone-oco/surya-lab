@@ -1,13 +1,9 @@
 #:schema https://raw.githubusercontent.com/grenudi/ideal-knowledge-base/v0.40.1/schema/idealkb.schema.json
 # This device base follows grenudi/ideal-knowledge-base at the release named here: the generic named statements
-# and AGENTS.md's part between idealkb:begin and idealkb:end. own names the files this base keeps as its own: its
-# tables.toml (the queue's needs, proof and rank, and the device's own tables) and the backlog records that go with it.
+# and AGENTS.md's part between idealkb:begin and idealkb:end. own names the files this base keeps as its
+# own: none. The device's own tables stand in tables.toml outside those lines, where a release does not reach.
 version = "0.40.1"
-own = ["tables.toml", "records/backlog.sql"]
+own = []
 # records a script runs (lpoco lab files a run with test-run): ikb leaves them out of its help
 machine = ["test-run"]
 
-# Why each own file is kept (bin/check-own.sh in ideal-knowledge-base reads it): a reason, or upstream:ITEM.
-[why]
-"tables.toml" = "the device's own tables (devices, parts, test runs and results) sit in this file beside the generic ones"
-"records/backlog.sql" = "names the queue's fields beside the generic ones; a candidate to drop now that idealkb's backlog record has needs, proof, rank and hardware (backlog tables-own-drift)"
