@@ -1,0 +1,11 @@
+lab machine's address after 20.5 s: 172.16.44.2 from 172.16.44.1 lease 43200
+ssh by the key after 21.7 s
+
+## keys and id
+d1b84706dab3497889c7936ff524436e
+256 SHA256:QoD5IfEzOfrlpuX94LmNlA4k3Dj0gz/qs1MGmfRXGVU root@localhost (ED25519)
+2026-12-23 10:42:00.984000000 +0000 /etc/ssh/ssh_host_ed25519_key
+ActiveState=active
+ConditionResult=yes
+81
+off after 87.6 s

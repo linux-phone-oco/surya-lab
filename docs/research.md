@@ -1938,3 +1938,25 @@ About
 
 Material
 : research/surya-bare-root-first-boot/2026-12-23-petter/
+
+
+<a id="surya-first-root-starts"></a>
+### surya-first-root-starts
+
+Date
+: 2026-12-23
+
+Brief
+: surya's trial root (core, way-back, usb access) starts in a virtual machine and holds first-start.md, but health; osfact's Debian lacks udev
+
+Question
+: Does surya's first Debian root, made by osfact 0.54.0 from the lab's parts, show what debian/first-start.md asks in a virtual machine?
+
+Found
+: Packed twice equal (38f2832a506b), osfact verify 16 of 16, running with no failed unit; keys and id made at first start, kept at second, different in two copies; key only; usb0 172.16.44.1 with the lab machine's lease after 23 s; way-back set; no path to the boot partition. Health (package put in by hand) says fail for absent hardware: 35 of 82. osfact's distributions/debian has no udev: named in parts/core. Not the root for the phone: no health check in it.
+
+About
+: surya-bare-root-packed
+
+Material
+: research/surya-bare-root-packed/2026-12-23/
