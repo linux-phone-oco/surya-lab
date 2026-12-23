@@ -10,6 +10,15 @@ pub(crate) fn base() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
+/// device.toml as the tables it says, for what the runner's values do not give (lists, another procedure's table).
+/// One that does not read is an empty table: each reader says which key is missing.
+pub(crate) fn manifest() -> toml::Value {
+    std::fs::read_to_string(base().join("device.toml"))
+        .ok()
+        .and_then(|text| toml::from_str(&text).ok())
+        .unwrap_or_else(|| toml::Value::Table(Default::default()))
+}
+
 /// The lab user's home.
 pub(crate) fn home() -> Result<PathBuf, String> {
     std::env::var_os("HOME")

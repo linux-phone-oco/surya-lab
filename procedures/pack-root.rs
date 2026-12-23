@@ -45,8 +45,16 @@ fn the_parts_hold(root: &Root) {
 fn the_root_is_packed_and_kept(root: &Root) {
     step("pack the root, built twice", root.pack_the_root());
     step(
+        "read the root out of its image",
+        root.read_the_root_out_of_its_image(),
+    );
+    step(
         "the root is its composition",
         root.the_root_is_its_composition(),
+    );
+    step(
+        "its kernel is the boot image's, and installing it wrote no boot partition",
+        root.the_kernel_in_the_root_is_the_boot_images(),
     );
     step("keep it with its sums", root.keep_it_with_its_sums());
 }

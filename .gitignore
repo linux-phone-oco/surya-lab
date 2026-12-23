@@ -2,3 +2,4 @@
 *.log
 build/images
 build/tools
+build/packages

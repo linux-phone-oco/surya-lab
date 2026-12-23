@@ -7,6 +7,7 @@ pub mod ending;
 pub mod from_memory;
 pub mod from_memory_rig;
 pub mod keep;
+pub mod kernel_in_root;
 pub mod petter;
 pub mod ramdisk;
 pub mod reach;

@@ -6,7 +6,7 @@ use crate::ramdisk::{
     declares_the_start, holds_what_its_name_says, image_name, modules_list, petter_line, spec,
     Module, PETTER, RESTART2,
 };
-use crate::reach::{base, declared_path, run};
+use crate::reach::{base, declared_path, manifest, run};
 use lpoco_attended::proc;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -57,14 +57,6 @@ struct Facts {
     /// the petter's line, and whether device.toml's [[boot.start]] runs exactly it
     line: Vec<String>,
     starts: Result<bool, String>,
-}
-
-/// device.toml as the tables it says: `[[boot.start]]` is a list, which the runner's values do not give.
-fn manifest() -> toml::Value {
-    std::fs::read_to_string(base().join("device.toml"))
-        .ok()
-        .and_then(|text| toml::from_str(&text).ok())
-        .unwrap_or_else(|| toml::Value::Table(Default::default()))
 }
 
 #[derive(Clone)]
