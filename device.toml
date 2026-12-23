@@ -1,9 +1,13 @@
-# This device's manifest, read by linux-phone-oco/lab-tools (lpoco lab). Secrets and what is learned at
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/lpoco-lab-v0.61.6/manifest/device.schema.json
+# ^ the lpoco-lab release this file follows: editors complete and check from its schema.
+# The POCO X3 NFC as facts, read by linux-phone-oco/lab-tools (lpoco lab). Secrets and what is learned at
 # run time stay outside the repository: ~/.config/devlab/xiaomi-surya/ and ~/.local/state/devlab/xiaomi-surya/
-# Base image: Nura v26.06 sxmo-de-sway-qcom-sm7150 build 20261030-1151 (sha256 202298d9...1c85, pristine copy ~/Projects/surya-audio/image-fresh-stock/, the ONLY copy: that build has rotated off
-# https://images.nura.eco/bpo/v26.06/qcom-sm7150/sxmo-de-sway/BUILD/ - checked 2026-11-19, only 20261106-0727 and 20261113-1159 remain). Research: surya-base-image-source-recorded.
+# The phone runs the old system (Nura, below in [images]) until a bare Debian replaces it (docs research surya-on-debian);
+# it is not provisioned again, so what only that system took is gone from here (item surya-device-toml-as-walleye).
+# What osfact reads ([boot], [install], [[composition]]) comes in its new shape, with surya-osfact-parts.
 [device]
 codename = "xiaomi-surya"
+arch = "aarch64"   # SM7150, a 64-bit ARM SoC
 
 [host]
 watch = true   # devlab-watch@surya-lab: opt-in since lpoco 0.7
@@ -21,13 +25,6 @@ from = "lab/mobile.nmconnection"
 to = "/etc/NetworkManager/system-connections/mobile.nmconnection"
 mode = "600"
 
-# the Sxmo device profile, until sxmo-utils ships it - where Sxmo is installed
-[[provision.install]]
-from = "../sxmo-deviceprofiles/profiles/sxmo_deviceprofile_{compatible}.sh"
-to = "/usr/bin/sxmo_deviceprofile_{compatible}.sh"
-mode = "755"
-when = "command -v sxmo_init.sh"
-
 # the kernels the lab boots by name (lpoco-attended's boot_once and back_to_known_good read them): plain entry names, no "+"
 # (systemd-boot's try counter). calls4 carries pm8916_wdt (patch 6/6); calls is the kept kernel, 7.1.0-sm7150-calls+ inside it.
 [kernels]
@@ -37,13 +34,6 @@ kept = "calls"
 [flash]
 sector_size = 4096
 dtb = "esp:dtbs/qcom/sm7150-xiaomi-surya-huaxing.dtb"
-# masked services:
-#  - sensorspd: the ADSP crash-looped with the sensors service on (its registry init needs writes stock hexagonrpcd refuses);
-#    a flashed phone keeps it masked until lab/sensors-install.sh (patched daemon + writable state root) has run on it,
-#    which unmasks it (backlog sensors-without-crash)
-#  - rootpd: with this FastRPC helper attached, the ADSP died on every suspend attempt (24 of 24; 0 of 9 without it);
-#    sound does not need it
-mask = ["hexagonrpcd-adsp-sensorspd.service", "hexagonrpcd-adsp-rootpd.service"]
 enable = ["sshd.service", "devlab-call-uplink.service", "devlab-audio-heal.service", "q6voiced.service"]                         # the image disables sshd by preset
 
 [[flash.overlay]]   # a stalled resume panics and reboots in 5 s (decision 2026-11-18-resume-stall-way)
@@ -53,10 +43,6 @@ to = "root:/etc/sysctl.d/90-lpoco-way-back.conf"
 [[flash.overlay]]   # the PD mapper before the ADSP: without it the audio PD sometimes never comes up and there is no
 from = "lab/devlab-pd-mapper.conf"                 # sound card (8 of 42 runs before; 21 of 21 boots with it, 2026-11-17)
 to = "root:/etc/modprobe.d/devlab-pd-mapper.conf"
-
-[[flash.overlay]]   # Alpine edge community, tagged @edge, for the few packages stable has too old (tqftpserv)
-from = "lab/devlab-edge.list"
-to = "root:/etc/apk/repositories.d/devlab-edge.list"
 
 [[flash.overlay]]   # calls: the use cases with the Voice Call verb (alsa-ucm-conf lists HiFi only for this card)
 from = "ucm/conf.d/sm8250/POCO-X3.conf"
@@ -91,11 +77,6 @@ to = "root:/etc/systemd/system/devlab-call-uplink.service"
 [[flash.overlay]]   # the stereo speaker profile
 from = "ucm/Xiaomi/surya/HiFi.conf"
 to = "root:/usr/share/alsa/ucm2/Xiaomi/surya/HiFi.conf"
-
-[[flash.overlay]]   # the fixed amplifier driver (slot length, volume) - only for the kernel it was built for
-from = "../../surya-audio/kernel-rc3/snd-soc-tas2562.ko.zst"
-to = "root:/lib/modules/7.1.0-rc3-sm7150/kernel/sound/soc/codecs/snd-soc-tas2562.ko.zst"
-if_exists = "root:/lib/modules/7.1.0-rc3-sm7150"
 
 # the lab's ear (lpoco lab hear): tones played on the phone and heard through the lab's microphone
 # how loud every test sound is (lpoco lab hear, and the suite's TEST_TONE_DBFS and TEST_VOLUME): the author, 2026-11-17 -
@@ -154,8 +135,8 @@ path = "/sys/kernel/debug/pinctrl/62b40000"
 why = "the LPASS LPI pin controller registered from 0x62b40000 includes the sensor DSP's pins; reading its pins or pinconf there faults the bus and hangs the phone (2026-11-17). The branch driver's controller at 62b52000 maps only the 14 pins after them"
 
 # The device layer (decision 2026-11-19-device-layer-declared-once): what is OURS and a base must carry, whichever
-# distro packs it (lpoco-manifest's [layer]). What only this lab phone needs (devlab-* units, the edge repository
-# list, the audio-heal helper) stays a [[flash.overlay]] above. Not yet a tagged release: the kernel is pinned by its exact commit and its config kept in kernel/surya.config.
+# distro packs it (lpoco-manifest's [layer]). What only this lab phone needs (devlab-* units, the
+# audio-heal helper) stays a [[flash.overlay]] above. Not yet a tagged release: the kernel is pinned by its exact commit and its config kept in kernel/surya.config.
 [layer]
 name = "xiaomi-surya"
 needs = ["qrtr", "rmtfs", "tqftpserv>=1.2", "hexagonrpcd", "q6voiced", "pd-mapper"]
@@ -202,24 +183,24 @@ from = "lab/q6voiced.conf"
 to = "/usr/share/xiaomi-surya/q6voiced.conf"
 kind = "config"
 
-# User configs the lab names when they drift (lpoco host check; item surya-user-config-declared). Each should equal
-# the sxmo package default; the 2026-11-18 migration read (research 2026-11-18-sxmo-migration-diff-read) found
-# ours carried no deliberate change. foot.ini has no live copy (the package default is used), so none is declared.
-[[user_config]]
-path = "/home/user/.config/sxmo/conky.conf"
-expect = "/usr/share/sxmo/appcfg/conky.conf"
+# The way back to the old system: the kept files, read-only. `dir` is a link of this lab, out of git, to the folder that holds them:
+# ln -s ~/.local/share/devlab/xiaomi-surya/way-back build/images
+# The first copies stay in ~/Projects/surya-audio (image-fresh-stock/ and image/); the build has rotated off its server (research
+# surya-base-image-source-recorded). The reflash: procedures/way-back-to-the-kept-image.md.
+[images]
+dir = "build/images"
 
-[[user_config]]
-path = "/home/user/.config/sxmo/bonsai_tree.json"
-expect = "/usr/share/sxmo/appcfg/bonsai_tree.json"
+[images.nura-stock]   # goes to userdata: Nura v26.06 with Sxmo, build 20261030-1151, as downloaded
+path = "20261030-1151-nura-v26.06-sxmo-de-sway-qcom-sm7150.img"
+sha256 = "202298d9c2eba1aaa8265044072d91e07169a254c7daa0d99c6ca14bb0a31c85"
 
-[[user_config]]
-path = "/home/user/.config/sxmo/profile"
-expect = "/usr/share/sxmo/appcfg/profile_template"
+[images.u-boot-huaxing]   # goes to boot: this phone's panel
+path = "u-boot-sm7150-xiaomi-surya-huaxing.img"
+sha256 = "279902a1055c9c86eca8b7ff0f3e8a479929e4cf1326887be452da4e10afe5e4"
 
-[[user_config]]
-path = "/home/user/.config/sxmo/sway"
-expect = "/usr/share/sxmo/appcfg/sway_template"
+[images.u-boot-tianma]   # the other panel of the same phone model
+path = "u-boot-sm7150-xiaomi-surya-tianma.img"
+sha256 = "452d55e3008b571c332589c7537a14a9ed31b4c9a156181f7b1d33e5d4b45545"
 
 # What only the attended session (procedures/attended-session.rs) needs, read at the top of its main (decision
 # 2026-11-19-attended-keys-in-the-manifest). The calls4 files are outside this repo (../../surya-audio, the keeper's
