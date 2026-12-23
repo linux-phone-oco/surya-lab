@@ -15,7 +15,7 @@ Debian from osfact, without a shell: docs' research `surya-on-debian`, and `tad 
   holds the phone for each change; the lab's hooks refuse a hand-written ssh to it (`lpoco lab guard`).
 - **Secrets** stay on the lab machine, mode 600, never in this repository: `~/.config/surya-lab/`
   (`wifi-ssid`, `wifi-password`).
-- **Images**: the stock Sxmo reference is `~/Projects/surya-audio/image-fresh-stock/...img` and its
+- **Images**: the stock Sxmo reference is `~/Projects/surya-audio/image-fresh-stock/...img` (a checked copy and the reflash: `procedures/way-back-to-the-kept-image.md`) and its
   device tree's sha256 starts `a43d069d0a49adcd`. Check a device tree's fingerprint before trusting a
   flash: a "reference" image once carried an old WCD test device tree (no sound card).
 - **Flashing**: `lpoco lab flash now IMAGE BOOTLOADER`, with the manifest's fixes baked in; no depmod from the PC (it made Plasma
