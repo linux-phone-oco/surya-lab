@@ -1,0 +1,64 @@
+#!/bin/sh
+# in-the-root.sh now - inside the arm64 trixie root check.sh made: installs surya's packages, lays its files, checks them.
+set -eu
+[ "${1:-}" = now ] || { echo "usage: in-the-root.sh now (it changes the root it runs in: only check.sh runs it)" >&2; exit 2; }
+[ "$(dpkg --print-architecture)" = arm64 ]
+export DEBIAN_FRONTEND=noninteractive PATH=/usr/sbin:/usr/bin:/sbin:/bin
+printf '#!/bin/sh\nexit 101\n' >/usr/sbin/policy-rc.d; chmod 755 /usr/sbin/policy-rc.d   # nothing is started here
+echo 'APT::Sandbox::User "root";' >/etc/apt/apt.conf.d/99-check
+cat >/etc/apt/sources.list.d/debian.sources <<'S'
+Types: deb
+URIs: http://deb.debian.org/debian
+Suites: trixie trixie-updates testing
+Components: main non-free-firmware
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+S
+# trixie, and three packages by name from testing: trixie's are too old for this phone (docs research surya-on-debian)
+cat >/etc/apt/preferences.d/surya <<'S'
+Package: *
+Pin: release n=trixie*
+Pin-Priority: 700
+
+Package: *
+Pin: release a=testing
+Pin-Priority: 100
+
+Package: tqftpserv iio-sensor-proxy libssc2
+Pin: release a=testing
+Pin-Priority: 900
+S
+apt-get update -qq
+apt-get install -y -qq --no-install-recommends systemd systemd-sysv dbus udev kmod /check/packages/*.deb firmware-qcom-soc \
+	firmware-atheros alsa-ucm-conf alsa-utils qcom-phone-utils network-manager modemmanager rmtfs qrtr-tools tqftpserv \
+	iio-sensor-proxy wireless-regdb >/tmp/apt.log 2>&1 || { tail -40 /tmp/apt.log; exit 1; }
+echo "== installed"
+dpkg-query -W -f '${Package} ${Version} ${db:Status-Status}\n' firmware-xiaomi-surya hexagonrpcd-sns tqftpserv iio-sensor-proxy \
+	libssc2 modemmanager rmtfs qrtr-tools qcom-phone-utils alsa-ucm-conf firmware-atheros firmware-qcom-soc network-manager systemd
+test -z "$(dpkg --audit)"
+# shellcheck disable=SC2046  # package names, one word each
+echo "== what testing brought"; apt-cache policy $(dpkg-query -W -f '${Package} ') 2>/dev/null | awk '/^[^ ]/{p=$1} /\*\*\*/{v=$2; getline; if ($0 ~ /testing/) print p, v}'
+echo "== our files"
+for part in sound calls modem sensors way-back; do cp -r --no-preserve=ownership "/check/rootfs/$part/usr" /; done
+chmod 755 /usr/libexec/surya-audio-heal /usr/libexec/surya-call-uplink /usr/lib/systemd/system-sleep/surya-sensors-resume
+chmod 600 /usr/lib/NetworkManager/system-connections/mobile.nmconnection
+systemctl --root=/ enable -q surya-audio-heal surya-call-uplink hexagonrpcd-adsp-sensorspd
+systemd-analyze verify --man=no surya-audio-heal.service surya-call-uplink.service hexagonrpcd-adsp-sensorspd.service q6voiced.service \
+	qcom-modem-setup.service rmtfs.service tqftpserv.service iio-sensor-proxy.service ModemManager.service NetworkManager.service
+grep -qx "ExecStart=/usr/libexec/q6voiced hw:0,6" /usr/lib/systemd/system/q6voiced.service.d/surya.conf; test -x /usr/libexec/q6voiced
+udevadm verify /usr/lib/udev/rules.d/90-surya-sensors.rules /usr/lib/udev/rules.d/60-hexagonrpcd-sns.rules
+systemd-tmpfiles --create surya-sensors.conf
+s=/var/lib/hexagonrpcd-sensors
+test "$(stat -c %U:%G $s/sensors/persist/registry/registry)" = fastrpc:fastrpc
+diff -r $s/sensors/registry $s/sensors/persist/registry/registry
+test -z "$(find $s ! -user fastrpc)"
+echo "written by the DSP" >$s/sensors/persist/registry/registry/kept; systemd-tmpfiles --create surya-sensors.conf
+test -e $s/sensors/persist/registry/registry/kept   # a second start leaves the DSP's writing alone
+modprobe --showconfig 2>/dev/null | grep '^softdep qcom_q6v5_pas pre: qcom_pd_mapper'
+/usr/libexec/hexagonrpcd-sns -h 2>&1 | grep "invalid option"   # it runs: it reads its options and refuses this one
+test -e /usr/lib/firmware/updates/ath10k/WCN3990/hw1.0/board-2.bin
+grep -q "variant=xiaomi_surya" /usr/lib/firmware/updates/ath10k/WCN3990/hw1.0/board-2.bin
+nmcli --offline connection modify connection.id mobile </usr/lib/NetworkManager/system-connections/mobile.nmconnection | grep "^type=gsm"
+# qcom-phone-utils writes the boot partition on a kernel install, but only when the command line names the model: ours never may
+grep -q "mobile.model=" /etc/kernel/postinst.d/zz-qcom-bootimg
+echo "== enabled"; systemctl --root=/ list-unit-files --state=enabled --no-legend --no-pager | awk '{print $1}' | tr '\n' ' '; echo
+echo "all checks passed"

@@ -1,0 +1,4 @@
+#!/bin/sh
+set -e
+[ "$1" = configure ] && systemd-sysusers hexagonrpcd-sns.conf
+exit 0

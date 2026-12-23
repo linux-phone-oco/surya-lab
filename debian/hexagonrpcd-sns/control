@@ -1,0 +1,13 @@
+Package: hexagonrpcd-sns
+Version: 0.5.0+24.g40e5041-1
+Architecture: arm64
+Section: misc
+Priority: optional
+Maintainer: linux-phone-oco <surya-lab@localhost>
+Depends: systemd
+Conflicts: hexagonrpcd
+Homepage: https://github.com/linux-msm/hexagonrpc
+Description: hexagonrpcd that lets the audio DSP write its sensor registry
+ hexagonrpc pull request 27 (40e5041) and one patch of ours: the DSP can write
+ its registry's version file, without which it crashes. Static. It brings the
+ fastrpc user and the device rule; the unit that runs it is the device's.

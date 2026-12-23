@@ -1,4 +1,4 @@
-# surya's speakers are stereo: the UCM profile (ucm/Xiaomi/surya/HiFi.conf) gives the speaker device two
+# surya's speakers are stereo: the UCM profile (rootfs/sound: Xiaomi/surya/HiFi.conf) gives the speaker device two
 # channels, the top amplifier left and the bottom right; a sound server that opened it in mono would play
 # both amplifiers the same signal (carried over from the retired tests/automatic/checks.sh)
 . /usr/lib/lpoco-health/lib.sh
