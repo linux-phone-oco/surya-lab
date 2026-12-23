@@ -2180,3 +2180,50 @@ About
 
 Material
 : research/surya-bare-root-packed/2026-12-23-ram/
+
+
+<a id="surya-kmsg-outlives-the-switch"></a>
+### surya-kmsg-outlives-the-switch
+
+Date
+: 2026-12-23
+
+Brief
+: A sender of /dev/kmsg started in surya's ramdisk shell outlives switch_root, systemd and the root's network restart (virtual machine); a panic's first lines got through
+
+Question
+: What tells us when surya's Debian root dies early, with no words kept over a restart and telnet gone at the switch?
+
+Found
+: SHOWN in qemu with surya's own kernel, the second image's ramdisk and the packed root (a STAND-IN hand-over): 'setsid nc -l -p 9002 < /dev/kmsg &' from the image's shell stays through switch_root, systemd's start, a restart of systemd-networkd and dnsmasq (run c) and a failed unit, and ends at systemd's shutdown. It carries the kernel's and petter's lines and systemd's early words; with printk.devkmsg=on systemd.journald.forward_to_kmsg=1 also journald's and a failed unit's. After 'echo c > /proc/sysrq-trigger' the first four lines of the panic arrived. The shared init need only leave running the processes it did not start. NOT SHOWN: the USB gadget on the phone (a panic's words need a USB transfer to complete), a link that goes down. netconsole: CONFIG_NETCONSOLE is not set in surya's kernel.
+
+About
+: surya-bare-root-first-boot
+
+Material
+: research/surya-bare-root-first-boot/2026-12-23-log-stream/
+
+
+<a id="surya-way-back-two-places"></a>
+### surya-way-back-two-places
+
+Date
+: 2026-12-23
+
+Brief
+: surya's way back lies on two devices, the lab machine and the Pixel 2, one archive with the same sha256, read back after a restart; it guards against the loss of the lab machine's disk
+
+Question
+: Is there a second, checked copy of surya's way back, and what does it guard against?
+
+Found
+: Yes, on two devices since 2026-12-23. One archive holds the stock image, both U-Boot images, their SHA256SUMS and the page that says how to flash them: surya-way-back.tar.zst, 688858621 bytes, sha256 f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d. It was unpacked again on the lab machine and the three files matched their sums.
+Where: the lab machine, ~/.local/share/devlab/xiaomi-surya/way-back-copy/ (the unpacked files beside it in way-back/); and the lab's Pixel 2, /data/local/tmp/surya-way-back/surya-way-back.tar.zst, its sum read on the phone before and after one Android restart (google-walleye-lab run 50, #2143, research walleye-way-back-copy; reported by walleye's coordinator, not read by surya's lane).
+What it guards against: the loss of the lab machine's one disk. Not against the loss of both, which lie on one desk, nor against a factory reset or `fastboot -w` of the Pixel, which walleye's plan does not hold.
+Not encrypted, on purpose: a key kept only on the lab machine would be lost with the disk this copy is for. The files are as downloaded and hold nothing private. They are never published, because of the firmware in the image.
+
+About
+: surya-stock-image-second-copy
+
+Supersedes
+: surya-way-back-copied

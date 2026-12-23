@@ -3523,15 +3523,14 @@ Opened
 ### A second, checked copy of the way back (the kept image and both U-Boot images), and the reflash written down
 
 Status
-: in-progress
+: done
 
 Note
 : Copied and checked on the lab machine (research surya-way-back-copied), the reflash written (procedures/way-back-to-the-kept-image.md).
 Left: the same files on a second device, read back by the SHA256SUMS beside them. The lab machine has one disk, so this copy does not outlive it. The second device is one we have: the Pixel 2's own storage, asked of walleye's coordinator on 2026-12-23 (room, whether its userdata is about to be wiped). These files hold no private data; they are only not for publishing. It holds back the wipe alone, not a start from memory. The read-off folder is private and is not part of this copy: the wipe writes userdata and boot only, so the calibration partitions stay on the phone as their own original, and the folder is their second copy.
 Walleye's coordinator, 2026-12-23: not a yes yet; they read the free space and set a rule first (does userdata outlive their own work). They note that both devices lie on one desk, so it guards against a failed disk only; a second disk costs money and would be the author's word, asked only after that reading.
 
-Waits
-: walleye's keeper: the archive copied to the Pixel 2 and its sum read after a restart (google-walleye-lab item walleye-keeps-surya-way-back-copy)
+Done 2026-12-23: the archive is on the Pixel 2 and its sum was read there before and after a restart (research surya-way-back-two-places).
 
 Waits kind
 : none
