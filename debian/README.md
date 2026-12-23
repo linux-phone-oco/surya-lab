@@ -1,9 +1,13 @@
 # debian - what surya needs that Debian does not ship
 
-Two packages for trixie, built on the lab machine, and the check that they and `rootfs/` fit a real arm64 trixie root.
+Three packages for trixie, built on the lab machine, and the check that they and `rootfs/` fit a real arm64 trixie root.
 
 ```bash
 sh debian/build-packages.sh OUT
+```
+
+```bash
+sh debian/pack-kernel.sh KERNEL OUT
 ```
 
 ```bash
@@ -14,6 +18,7 @@ sh debian/check.sh OUT WORK
 |---|---|---|
 | `firmware-xiaomi-surya` | sm7150-mainline's firmware for this phone at 971dfbf, and the Wi-Fi board file with surya in it, under `updates/`, where the kernel looks before Debian's own | **never**: no licence lets anyone pass it on |
 | `hexagonrpcd-sns` | hexagonrpc's pull request 27 with our patch: the DSP can write its sensor registry's version, else it crashes; static, with the `fastrpc` user and the device rule | not decided |
+| `linux-xiaomi-surya` | the kernel, both device trees and 838 modules, from the build kept on the lab machine (`pack-kernel.sh`; no compile) | free software; publishing it means its source beside it: not decided |
 
 Nothing built here enters git. The last build is kept in `~/.local/share/devlab/xiaomi-surya/packages/`.
 

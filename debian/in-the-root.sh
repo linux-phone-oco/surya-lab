@@ -73,5 +73,11 @@ test -z "$(run-parts --test /etc/kernel/postinst.d | grep qcom)"
 NetworkManager --print-config | grep "^unmanaged-devices=interface-name:usb0"
 test ! -e /usr/bin/qrtr-ns   # our kernel has the name service built in; this one would only sleep
 test ! -e /etc/systemd/system/multi-user.target.wants/rmtfs-dir.service   # it would serve copies in place of the partitions
+# the kernel package, when it is among them: its modules are found, and the PD mapper comes before the signal processors
+if dpkg-query -W linux-xiaomi-surya >/dev/null 2>&1; then
+	r=$(ls /usr/lib/modules)
+	for m in qcom_q6v5_pas ath10k_snoc qcom_wdt fastrpc usb_f_ecm snd_soc_wcd937x_sdw; do modinfo -k "$r" -F filename "$m"; done
+	modprobe -S "$r" --show-depends qcom_q6v5_pas | grep -B9 "qcom_q6v5_pas\.ko" | grep "qcom_pd_mapper\.ko"
+fi
 echo "== enabled"; systemctl --root=/ list-unit-files --state=enabled --no-legend --no-pager | awk '{print $1}' | tr '\n' ' '; echo
 echo "all checks passed"
