@@ -377,7 +377,7 @@ hard_limit = 900
 # osfact-v0.48.0; it moves to image-install's by item surya-osfact-landing-4.)
 # The distribution is osfact's reference Debian, as that release's tag holds it.
 [procedures.surya-pack-root]
-osfact = "0.60.0"
+osfact = "0.61.0"
 osfact_sha256 = "2c6ce66ad4809658caefc6a240f42f7fabf4f8ac2deb4a02a2c5ec6a33ccef57"   # the release's asset osfact-x86_64, its own .sha256
 distribution_sha256 = "d176e73eaf3ff73abd7cba0a1027b69a5b2fd7b3b5930b546d8342325ae7400e"   # osfact/distributions/debian/distribution.toml at that tag
 awake_sha256 = "97da6ef87c88096e9efb78c1d707957c291adb3b11110a52402b90f6f2688849"   # parts/health/awake.toml of lab-tools at the same tag, the commons of the composition
