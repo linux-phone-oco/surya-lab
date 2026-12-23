@@ -1,0 +1,5 @@
+#!/bin/sh
+# Does nothing, on purpose. Debian's qcom-phone-utils puts a hook here that writes the phone's boot partition when a kernel
+# package is installed. Surya has one boot partition and no second slot: only the lab machine writes it, with an image that has
+# started before. This file stands in the hook's place, and does nothing even if it is run.
+exit 0

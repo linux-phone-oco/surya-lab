@@ -25,7 +25,7 @@ Two things that stop a mainline kernel on other phones are out of the way, read 
 | `qcom-wdt.ko` | loaded **first**: until then nothing watches the start |
 | `libcomposite.ko`, `u_ether.ko`, `usb_f_ncm.ko` | the network over USB; NCM, because the old system's ramdisk raises just that with this kernel on this phone |
 | `u_serial.ko`, `usb_f_acm.ko` | a serial line beside it: the words of the start, if the network does not come |
-| the petter, and the tool that restarts with a word (`bootloader`) | shared with walleye, being agreed; bounds in first-start-from-memory.md |
+| `lpoco-lease-petter`, and the tool that restarts with a word (`bootloader`) | lab-tools' shared parts, made from walleye's; bounds in first-start-from-memory.md |
 | `init` | the order below |
 
 The modules are the ones built with the kernel (`modules.tgz` in the same folder), unpacked from `.zst`. **Nothing else of the USB path is a
@@ -36,7 +36,8 @@ line that mounts or opens one.
 ## What init does, in this order
 
 1. `/proc`, `/sys`, `/dev`, and a first line to the kernel log, which the phone keeps over a restart (ramoops, `0x9d800000`).
-2. `qcom-wdt`, then the petter with its window.
+2. `qcom-wdt`, then the petter with its window and `--watchdog /dev/watchdog0`; it logs which watchdog it holds. If the watchdog is missing it says so,
+   and the start still ends by its window.
 3. The gadget: its own USB name and serial, **not** the old system's (`18d1:d001`, `postmarketOS`), so the lab machine sees which one is there.
 4. The network, at **172.16.44.1**. Not 172.16.42.1: the old system answers there, and a phone that fell back must never look like a start that worked.
    It gives the lab machine its address.
@@ -55,7 +56,7 @@ Every step says its number in the log, as walleye's does, so that a start that s
 | Needed | Whose | State |
 |---|---|---|
 | a boot image without a root, from a declaration | osfact, landing 3 | not landed |
-| the petter and the restart tool under shared names | surya makes them if walleye's lane agrees | asked 2026-12-23 |
+| the petter and the restart tool, released | lab-tools (docs' items `lease-petter-shared`, `reboot-to-a-word-shared`); surya does not build walleye's meanwhile | agreed 2026-12-23, not released |
 | an `init` made from a declaration (`lpoco-bringup initramfs init`), or ours by hand | lab-tools; walleye's research `walleye-generated-init-gaps` names what it lacks | to be looked at when the petter is there |
 | a run that knows both addresses and asks product and serial first | surya | not begun |
 

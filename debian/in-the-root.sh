@@ -43,7 +43,10 @@ apt-cache policy $(dpkg-query -W -f '${Package} ') 2>/dev/null | awk '/^[^ ]/{p=
 test "$(cut -d: -f1 /tmp/from-forky | sort | tr "\n" " ")" = "iio-sensor-proxy libssc2 rmtfs tqftpserv "   # those four and nothing else
 test "$(dpkg-query -W -f "\${Version}" rmtfs)" = 1.3-1
 echo "== our files"
-for part in sound calls modem sensors way-back; do cp -r --no-preserve=ownership "/check/rootfs/$part/usr" /; done
+for part in sound calls modem sensors way-back; do
+	for top in usr etc; do [ ! -d "/check/rootfs/$part/$top" ] || cp -r --no-preserve=ownership "/check/rootfs/$part/$top" /; done
+done
+chmod 644 /etc/kernel/postinst.d/zz-qcom-bootimg
 chmod 755 /usr/libexec/surya-audio-heal /usr/libexec/surya-call-uplink /usr/lib/systemd/system-sleep/surya-sensors-resume
 chmod 600 /usr/lib/NetworkManager/system-connections/mobile.nmconnection
 systemctl --root=/ enable -q surya-audio-heal surya-call-uplink hexagonrpcd-adsp-sensorspd
@@ -63,7 +66,10 @@ modprobe --showconfig 2>/dev/null | grep '^softdep qcom_q6v5_pas pre: qcom_pd_ma
 test -e /usr/lib/firmware/updates/ath10k/WCN3990/hw1.0/board-2.bin
 grep -q "variant=xiaomi_surya" /usr/lib/firmware/updates/ath10k/WCN3990/hw1.0/board-2.bin
 nmcli --offline connection modify connection.id mobile </usr/lib/NetworkManager/system-connections/mobile.nmconnection | grep "^type=gsm"
-# qcom-phone-utils writes the boot partition on a kernel install, but only when the command line names the model: ours never may
-grep -q "mobile.model=" /etc/kernel/postinst.d/zz-qcom-bootimg
+# Debian's hook that writes the boot partition is replaced by one that does nothing, run or not (by run-parts, as the kernel does)
+test -z "$(grep -vE "^(#|exit 0$)" /etc/kernel/postinst.d/zz-qcom-bootimg)"
+test -z "$(run-parts --test /etc/kernel/postinst.d | grep qcom)"
+# NetworkManager reads that usb0 is not its own; that it keeps off a real usb0 is for the first virtual start
+NetworkManager --print-config | grep "^unmanaged-devices=interface-name:usb0"
 echo "== enabled"; systemctl --root=/ list-unit-files --state=enabled --no-legend --no-pager | awk '{print $1}' | tr '\n' ' '; echo
 echo "all checks passed"
