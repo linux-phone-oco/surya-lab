@@ -3,8 +3,8 @@
 The image of [first-start-from-memory.md](first-start-from-memory.md), said whole. It starts Linux, answers over USB, keeps itself alive only
 while the lab machine asks for it, and restarts. It mounts nothing and writes nothing. It is packed by `rust-script --force
 procedures/pack-small-image.rs` (the released tools read through a link kept out of git: `ln -s ~/.local/share/devlab/xiaomi-surya/tools
-build/tools`), **so far with the petter in it but not started by init** (`boot-surya-small-petter-not-started.img`): such an image cannot
-restart itself and is not started on the phone. Written 2026-12-23; nothing here has started on the phone.
+build/tools`) as `boot-surya-small.img`, whose sha256 is device.toml's `image_sha256`. Written 2026-12-23; nothing here has started on
+the phone.
 
 ## The boot image
 
@@ -27,7 +27,7 @@ Two things that stop a mainline kernel on other phones are out of the way, read 
 | `qcom-wdt.ko` | loaded **first**: until then nothing watches the start |
 | `libcomposite.ko`, `u_ether.ko`, `usb_f_ecm.ko` | the network over USB. ECM, the one network lab-tools' init raises; the old system's ramdisk raises NCM with this kernel, so **ECM is not seen on surya yet** |
 | `u_serial.ko`, `usb_f_acm.ko` | a serial line beside it: the words of the start, if the network does not come |
-| `lpoco-lease-petter` and `restart2` (restart with the word `bootloader`), in `/bin` | lab-tools' releases, by sha256. **The init does not start the petter yet**; bounds in first-start-from-memory.md |
+| `lpoco-lease-petter` and `restart2` (restart with the word `bootloader`), in `/bin` | lab-tools' releases, by sha256; the petter is started by the init, bounds in first-start-from-memory.md |
 | `/etc/image-name`, `init` | the image's name, asked by the run; the order below |
 
 The modules are the ones built with the kernel (`modules.tgz` in the same folder), kept as `.zst`: the ramdisk's busybox hands them to the
@@ -41,16 +41,16 @@ opens one.
 It is `lpoco bringup initramfs init` from `[boot.gadget]`, so this is what that tool writes today:
 
 1. `/proc`, `/sys`, `/dev`, and `surya-small: up, kernel ...` to the kernel log, which the phone keeps over a restart (ramoops, `0x9d800000`).
-2. The modules, `qcom-wdt` first.
+2. The modules, `qcom-wdt` first; once it is loaded the petter is started (`[[boot.start]]`), and the init restarts the phone if it ever
+   ends. Where the module is not listed or does not load, the petter is started after the list all the same.
 3. The gadget: its own USB name and serial, **not** the old system's (`18d1:d001`, `postmarketOS`), so the lab machine sees which one is there.
 4. The network, at **172.16.44.1**. Not 172.16.42.1: the old system answers there, and a phone that fell back must never look like a start
    that worked. It gives the lab machine 172.16.44.2.
 5. A shell on the network (telnet, no password), open to the cable only, and on the serial line. It says nothing by itself: the run asks for
    the kernel's release, `/etc/image-name` and the uptime.
 
-**Lacking in the generated init, asked of lab-tools** (docs' items `init-starts-a-program`, `init-says-ready-without-usb0`,
-`bringup-image-smaller-gaps`): a line that starts the petter after `qcom-wdt`; a number on each step's log line; it
-says `telnetd on ...` and `ready` also when the network did not come up.
+**Lacking in the generated init** (docs' items `init-says-ready-without-usb0`, `bringup-image-smaller-gaps`): a number on each step's log
+line; it says `telnetd on ...` and `ready` also when the network did not come up, so nothing the run reads rests on `ready`.
 
 ## The petter's line
 
@@ -83,13 +83,11 @@ It says which on the kernel log, at every change and once a minute, and **the la
 `procedures/pack-small-image.rs` checks the header against the table above and that two packings from nothing are the same bytes. The
 ramdisk was started with this kernel on an emulated arm64 machine (research `surya-small-image-emulated`): the six modules load, the two
 gadget functions and the gadget's names are made, nothing of the storage is mounted. Not shown there, only by the phone: the bootloader
-taking the image, our device tree, the watchdog, the USB controller and so the network and the shell. The petter is in the image and is not
-started by it. Started by hand on emulated machines, what was tried of its contract held, without a watchdog on our kernel and with one on
-another (research `surya-petter-emulated`, which names what was not tried); none of that is the phone's watchdog.
+taking the image, our device tree, the watchdog, the USB controller and so the network and the shell. Started by the init from the packed
+image on an emulated machine with no watchdog, the petter wrote `UNGUARDED` within seconds, restarted at its window by itself, and the init
+restarted when it was killed (research `surya-petter-started`); the guarded way was tried on another emulated machine (research
+`surya-petter-emulated`, which names what was not tried). None of that is the phone's watchdog.
 
 ## What is still missing
 
-| Needed | Whose |
-|---|---|
-| the petter's line in `lpoco bringup initramfs init` | lab-tools (docs' item `init-starts-a-program`) |
-| then: the image's sha256 in device.toml `image_sha256`, its name without `-petter-not-started` | surya |
+Nothing to pack. What is left is the run with the phone: first-start-from-memory.md, "The visit".

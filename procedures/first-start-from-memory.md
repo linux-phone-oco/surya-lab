@@ -49,7 +49,61 @@ Walleye's run 43 lost its start because the host set its own address 3 s late: t
 address, not only for the USB device.
 
 `rust-script --force procedures/start-from-memory.rs` does all of this, with the values of device.toml
-`[procedures.surya-start-from-memory]`. Until an image whose init starts the petter is built it stops at its first step.
+`[procedures.surya-start-from-memory]`.
+
+## The visit
+
+One visit, at the lab machine, about **10 to 35 minutes**; an answer you are asked for has no limit of its own.
+
+**Before you go to the machine** (the lab's part, done by an agent): `lpoco --version` is 0.63.0 or newer; the image is there with
+its sum (`~/.local/share/devlab/xiaomi-surya/small-image/`); the dry run has been run, so nothing is left to compile.
+
+**You bring and plug**
+- surya, charged (more than half), and its USB cable into the lab machine. Unplug nothing else: another phone may stay, in fastboot or not.
+
+**You do, in this order**
+1. Bring surya to its bootloader: switch it off, then hold **volume down and power** until the screen says **FASTBOOT**. Leave it on the
+   cable.
+2. In a terminal on the lab machine, one line:
+
+       cd ~/Projects/linux-phone-oco/surya-lab && git pull --ff-only && rust-script --force procedures/start-from-memory.rs
+
+3. Stay near and leave the terminal open. It prints each step. You are asked for something only when a bound has run out:
+   - "hold volume down and power until the fastboot screen is there": between the two starts, if the old system's restart to the
+     bootloader does not work (not seen on surya yet). Do it, then answer `ok`.
+   - "hold the power key until the phone restarts": only if the old system did not come back within 4 minutes. Do it, then answer `ok`.
+
+   Any other answer is taken as what you saw, and stops the run. The lab machine is held awake by the program.
+
+**How long**
+
+| Part | At least | At most |
+|---|---|---|
+| the checks before the phone is touched | seconds | 1 min |
+| the first start: started, read, restarted, the old system back | 2 min | 12 min |
+| back to the bootloader | 15 s | 3 min, and your answer |
+| the second start: held past its window, let go, the old system back | 4 min | 20 min |
+
+**How it ends.** Everything read is in `~/.local/share/devlab/xiaomi-surya/start-from-memory/DATE/`.
+
+| You see | What it means | The phone is left |
+|---|---|---|
+| both starts, then `the report` | started from memory, and the lease held and let go | running its old system |
+| stopped at the second start: `the lease was not tried` | started from memory, but no watchdog guards it: a finding, the next step is its driver's name | running its old system |
+| stopped: `refused, with the bootloader's words: ...` | this bootloader does not start from memory | at the FASTBOOT screen; hold power about 10 s and it starts its old system |
+| stopped: `started but not seen: ...` | the bootloader took the image and it did not answer as itself | running its old system, or at the FASTBOOT screen where the text says so |
+| stopped with anything else (the old system or the bootloader did not come, the second start failed on its lease, `fastboot boot` was not seen to leave) | said in the last lines; nothing more is tried | look at the phone, below |
+
+**If the run stopped and the phone does not say where it is:** at the FASTBOOT screen, hold power about 10 s and it starts its old
+system. Anything else: wait 15 minutes from the last start (no image lives longer), then, if the old system is not back, hold power
+until it restarts. Keep the terminal's text and the run's folder; they are what the lab reads next.
+
+Nothing is written to the phone on any of these. If the terminal or the lab machine is lost on the way:
+- while the image runs, it restarts by itself (at its window of 3 minutes, or at most 15 minutes where a lease was being kept) and the
+  phone comes back to its old system;
+- between the two starts the phone waits at the FASTBOOT screen: hold power about 10 s;
+- a start that hangs before the image's watchdog petter runs has only the power key.
+
 ## Both ways after the question
 
 **It starts from memory.** The image answers, says its kernel, and restarts. Then the same again with the lease let go on purpose, to
