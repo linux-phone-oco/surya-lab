@@ -1,0 +1,22 @@
+fastboot -s $XIAOMI_SURYA_SERIAL boot /home/mll/.cache/agent-build/e549e3/root-start/reh/set/boot.img
+wait for the connection 172.16.44.1:23 (60 s)
+the lease /run/surya/lease: from the connection's answer to the plan's end, every 30 s, in a shell of its own at 172.16.44.1:23, then over ssh to root@172.16.44.1:22 once the root has taken over: mkdir -p /run/surya && echo $(( $(cut -d. -f1 /proc/uptime) + 90 )) > /run/surya/lease (then the lease lapses: the device falls back by itself within 90 s; never held past 900 s of uptime; while a root hands over neither answers: the deadline written before it must reach across, or the handover lie inside the image's own window; the lease's reader holds the root's mount once it is entered: nothing unmounts it)
+push root.tar.gz to 172.16.44.1:9001 as /tmp/root.tar.gz, sha256 e32739ef818f82d040b87ca11d2b4324aa37861fa0982c750fcff343ba2414b5 checked on the device (receiver: sh -c 'n=0; until dmesg | grep -q "lpoco-lease-petter: GUARDED: "; do n=$((n+1)); [ $n -lt 60 ] || exit 3; sleep 1; done; exec nc -l -p 9001')
+enter root: switch-root /mm /sbin/init (unpacked into a 1024 MiB tmpfs)
+on the device: mkdir -p /mm
+on the device: mount -t tmpfs -o size=1024m tmpfs /mm
+on the device: gzip -dc /tmp/root.tar.gz | tar -x -C /mm
+on the device: rm -f /tmp/root.tar.gz
+on the device: switch_root /mm /sbin/init
+wait for the root's sshd at root@172.16.44.1:22 (90 s)
+over ssh to root@172.16.44.1:22: sh -c 's=$(timeout 50 systemctl is-system-running --wait); [ "$s" = running ] || [ "$s" = degraded ]' (tried every second for 180 s)
+after the last step: the device stays in the root until its lease lapses, then falls back by itself (after = "stay")
+way back: in the shell `sync; echo b > /proc/sysrq-trigger` (wait 240 s for xiaomi-surya)
+way back once the root has taken over: over ssh to root@172.16.44.1:22 `reboot`
+way back confirmed by: lpoco lab --device /home/mll/Projects/linux-phone-oco/surya-lab/device.toml phone find (until it ends with status 0, 240 s)
+the run's log: /home/mll/.cache/agent-build/e549e3/root-start/reh/set/install.log
+step 1 (boot boot)
+step 2 (push root)
+step 3 (enter root)
+the lease /run/surya/lease was written 3 times, 1 writes failed, the last one too: over ssh it ended with status 255: ssh: connect to host 172.16.44.1 port 22: Connection refused; in the booted image's shell: the shell closed the connection; it is no longer renewed: the device falls back by itself within 90 s
+the run is done: the way back is not run (after = "stay"); the device stays in the root it entered until its lease lapses, then falls back by itself

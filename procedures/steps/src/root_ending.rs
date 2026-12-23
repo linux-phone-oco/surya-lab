@@ -105,9 +105,10 @@ impl From<ending::Letter> for Letter {
     }
 }
 
-/// The step image-install says it failed at, as a letter: `output` is what its run printed, `left_fastboot` whether
-/// the phone was gone from the bootloader after it. None: it says no step failed.
-pub fn of_install(output: &str, left_fastboot: bool) -> Option<Letter> {
+/// The step image-install says it failed at, as a letter: `output` is what its run printed. None: it says no step
+/// failed. A boot that failed is an image not seen only where image-install says it waited for its shell: after any
+/// other failure it sends `fastboot reboot` itself, so a phone gone from fastboot says nothing.
+pub fn of_install(output: &str) -> Option<Letter> {
     // the error may run over several lines (fastboot's whole text is in it): from its first line to the end
     let at = output
         .split_inclusive('\n')
@@ -125,7 +126,7 @@ pub fn of_install(output: &str, left_fastboot: bool) -> Option<Letter> {
     Some(if step("boot") {
         if failed.contains("(remote:") {
             Letter::D
-        } else if left_fastboot {
+        } else if failed.contains("no connection to ") {
             Letter::E
         } else {
             Letter::G
@@ -213,17 +214,19 @@ mod tests {
             ),
         ];
         for (step, why, letter) in cases {
-            assert_eq!(of_install(&failed(step, why), true), Some(letter), "{why}");
+            assert_eq!(of_install(&failed(step, why)), Some(letter), "{why}");
         }
         // fastboot says it over several lines, and the phone stays where it was
         let refused = failed(
             "step 1 (boot boot)",
             "fastboot boot ended with exit 1: Sending 'boot.img' OKAY\nBooting FAILED (remote: 'x')\nfastboot: error: Command failed",
         );
-        assert_eq!(of_install(&refused, false), Some(Letter::D));
-        assert_eq!(
-            of_install("step 1 (boot boot)\nthe run is done", true),
-            None
+        assert_eq!(of_install(&refused), Some(Letter::D));
+        let cut = failed(
+            "step 1 (boot boot)",
+            "fastboot boot did not end within 60 s",
         );
+        assert_eq!(of_install(&cut), Some(Letter::G));
+        assert_eq!(of_install("step 1 (boot boot)\nthe run is done"), None);
     }
 }

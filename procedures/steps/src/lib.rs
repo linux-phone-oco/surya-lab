@@ -14,6 +14,8 @@ pub mod reach;
 pub mod read_off;
 pub mod root;
 pub mod root_ending;
+pub mod root_start;
+pub mod root_start_rig;
 pub mod small_image;
 pub mod storage;
 pub mod to_fastboot;

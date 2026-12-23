@@ -1,0 +1,92 @@
+#!/usr/bin/env -S rust-script --force
+//! surya's Debian root started from memory (procedures/first-root-from-memory.md), by a keeper with the phone on USB,
+//! at its fastboot screen or on its old system. Nothing is written to the phone and no person is asked anything.
+//!   lpoco lab keeper take surya-keeper && rust-script --force procedures/start-root-from-memory.rs
+//! `--force` builds it anew: rust-script 0.36 does not see a change in steps/ and would run an older build.
+//! `--dry-run` walks every step and touches nothing. What is read goes to
+//! ~/.local/share/devlab/xiaomi-surya/start-root-from-memory/DATE/ (mode 700, files 600), never into a repository.
+//! The values: device.toml [install], [procedures.surya-start-root-from-memory] and
+//! [procedures.surya-start-from-memory]; the steps: procedures/steps (root_start.rs, root_start_rig.rs); the letters
+//! a run ends on: procedures/steps (root_ending.rs).
+//!
+//! ```cargo
+//! [dependencies]
+//! surya-steps = { path = "steps" }
+//! ```
+
+use surya_steps::lpoco_attended::prelude::*;
+use surya_steps::root_start_rig::RootStart;
+
+const WHAT_WILL_HAPPEN: &str = "\
+surya, its Debian root started from memory, read, and restarted. The phone is on USB at its fastboot screen or on
+its old system. Nothing is written to a partition by us: no flash, erase, format, slot or oem command. Another phone
+may sit in fastboot beside it: only the one with device.toml's serial is spoken to.
+  Before anything is sent: the second image, the pushed root and image-install's plan are the declared ones, and the
+  root carries the health check: a trial root is given to no phone.
+  On its old system: restart2 and the fuse, as in the start from memory.
+  The start: image-install boots the image from memory, keeps its lease, pushes the root once the petter says
+  GUARDED, unpacks it into memory and hands over to it. The kernel log is read over the cable from the first answer.
+  The root is asked over ssh what it shows, its health check is run (at most 300 s), then it is told to restart; the
+  old system is awaited.
+  No person is asked anything. However the run ends, the last lines and outcome.txt give its letter, what was seen
+  and where the phone is left. No image lives past 900 s.
+";
+
+fn main() {
+    let _run = procedure("surya start root from memory", "xiaomi-surya");
+    println!("{WHAT_WILL_HAPPEN}");
+    let run = RootStart::from_device();
+    run_group(
+        group(
+            "surya's Debian root from memory",
+            [
+                Step::new(
+                    Kind::Do,
+                    "the image, the root and the plan are the declared ones",
+                    run.the_files_are_the_declared_ones(),
+                ),
+                Step::new(
+                    Kind::Do,
+                    "the lab machine has the programs",
+                    run.the_lab_machine_is_ready(),
+                ),
+                Step::new(
+                    Kind::Do,
+                    "the lease is held; surya is at its fastboot screen, or goes there from its old system by restart2",
+                    run.surya_is_brought_to_fastboot(),
+                ),
+                Step::new(
+                    Kind::Do,
+                    "in fastboot it is surya and its battery is enough",
+                    run.the_phone_may_be_started(),
+                ),
+                Step::new(
+                    Kind::Do,
+                    "start the image from memory, push the root and hand over to it",
+                    run.the_root_is_started_and_entered(),
+                ),
+                Step::new(Kind::Do, "ask the root what it shows", run.the_root_is_read()),
+                Step::new(
+                    Kind::Do,
+                    "run the root's health check and keep its report",
+                    run.the_health_check_is_run(),
+                ),
+                Step::new(
+                    Kind::Do,
+                    "restart the root by command and see the old system back",
+                    run.the_root_restarts_and_the_old_system_is_back(),
+                ),
+                Step::new(
+                    Kind::Do,
+                    "leave surya on its old system and write the outcome",
+                    run.the_phone_is_left_and_the_outcome_written(),
+                ),
+            ],
+        )
+        .way_back(Step::new(
+            Kind::Do,
+            "leave surya on its old system and write the outcome",
+            run.the_same_after_a_stop(),
+        )),
+    );
+}

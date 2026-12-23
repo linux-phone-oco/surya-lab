@@ -1,0 +1,15 @@
+#!/bin/sh
+# the rehearsal's stand-in for fastboot: one phone, surya's serial, and another in fastboot beside it that is never spoken to
+echo "fastboot $*" >> "$REH/calls"
+case "$*" in
+  devices) [ -f "$REH/booted" ] || printf 'fcbd04b4\tfastboot\n'; printf 'FA81N1A00790\tfastboot\n' ;;
+  "-s fcbd04b4 boot "*)
+    [ "$(sha256sum < "$4")" = "$(sha256sum < "$REH/img/boot-surya-root.img")" ] || { echo "FAILED (remote: 'not the rehearsal image')" >&2; exit 1; }
+    : > "$REH/booted"
+    setsid "$QEMU" -M virt -cpu max -smp 4 -m 4096 -display none -no-reboot -kernel "$KERNEL" -initrd "$REH/img/ramdisk-surya-root.gz" \
+      -append "console=ttyAMA0 clk_ignore_unused panic=5 sysctl.kernel.panic_on_rcu_stall=1 ignore_loglevel" \
+      -netdev tap,id=n,ifname=tap0,script=no,downscript=no -device e1000,netdev=n,mac=52:54:00:44:00:01 \
+      -serial file:"$REH/console" > "$REH/qemu.log" 2>&1 < /dev/null &
+    echo $! > "$REH/qemu.pid" ;;
+  *) exit 1 ;;
+esac

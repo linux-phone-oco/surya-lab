@@ -1,0 +1,16 @@
+#!/bin/sh
+# the rehearsal's stand-in for `lpoco lab`: the lease, the bootloader's variables and, once the virtual machine is
+# gone, the old system
+echo "lpoco $*" >> "$REH/calls"
+back() { [ -f "$REH/booted" ] && ! kill -0 "$(cat "$REH/qemu.pid")" 2>/dev/null; }
+case "$*" in
+  "lab keeper status") echo "kept by surya-keeper, a rehearsal" ;;
+  "lab fastboot getvar product") echo surya ;;
+  "lab fastboot getvar serialno") echo fcbd04b4 ;;
+  "lab fastboot getvar battery-voltage") echo 4100 ;;
+  "lab fastboot getvar battery-soc-ok") echo yes ;;
+  "lab manifest check") ;;
+  "lab phone root") script=$(cat); back || exit 1; case $script in *compatible*) echo xiaomi,surya ;; esac ;;
+  "lab --device "*" phone find") back ;;
+  *) exit 1 ;;
+esac

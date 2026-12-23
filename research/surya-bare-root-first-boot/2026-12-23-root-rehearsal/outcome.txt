@@ -1,0 +1,5 @@
+battery, as the bootloader says it: battery-voltage 4100 mV, battery-soc-ok yes; floor 3700 mV
+the root was up as it should be and the old system is back
+The phone: on its old system, seen by ssh
+OUTCOME (a): the Debian root started from memory as it should be, was restarted by command, and the old system came back
+NEXT (a): read root.txt against debian/first-start.md into its record; the next run may carry the health check

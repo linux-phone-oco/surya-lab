@@ -10,7 +10,7 @@ use crate::from_memory::{
 use crate::keep::Folder;
 use crate::reach::{base, declared_path, home, run, Lab, Phone, Said};
 use crate::to_fastboot::bring_to_fastboot;
-use lpoco_attended::{dev, proc};
+use lpoco_attended::dev;
 use osfact::device::Live;
 use osfact::install::{Connection, Device};
 use osfact::lease::{HandedOver, Keeper};
@@ -29,6 +29,8 @@ const BOOT_S: &str = "300";
 impl Facts {
     /// Read at the top of main, where a dry run finds a missing key. What another table owns is read from it.
     pub fn from_device() -> Facts {
+        // the table by its name, not the running procedure's: the root's run reads it too
+        let proc = |key: &str| dev(&format!("procedures.surya-start-from-memory.{key}"));
         let secs = |key: &str| {
             u64::try_from(proc(key).int()).unwrap_or_else(|_| panic!("{key} is negative"))
         };
@@ -279,16 +281,51 @@ mod tests {
 }
 
 /// This run on the lab machine.
-struct Bench {
-    facts: Facts,
-    image: Image,
+pub(crate) struct Bench {
+    pub(crate) facts: Facts,
+    pub(crate) image: Image,
     start: Instant,
     root: PathBuf,
     folder: OnceCell<Folder>,
 }
 
+/// The started image's shell at the address the image was packed for, with the lease of the start from memory.
+pub(crate) fn image_of(facts: &Facts) -> Image {
+    let net = dev("procedures.surya-pack-small-image.net").int();
+    let proc = |key: &str| dev(&format!("procedures.surya-start-from-memory.{key}"));
+    let port =
+        u16::try_from(proc("shell_port").int()).unwrap_or_else(|_| panic!("shell_port is no port"));
+    let wait = u32::try_from(facts.answer_wait).unwrap_or(u32::MAX);
+    let seconds = |v: u64| u32::try_from(v).unwrap_or(u32::MAX);
+    let lease = osfact::lease::Lease {
+        path: proc("lease").text(),
+        reach: seconds(facts.lease.reach),
+        period: seconds(facts.lease.period),
+        hard_limit: seconds(facts.lease.hard_limit),
+    };
+    Image::new(&facts.serial, image_connection(net, port, wait), lease)
+}
+
 impl Bench {
-    fn folder(&self) -> Result<&Folder, String> {
+    /// A run whose folders lie in `~/.local/share/devlab/CODENAME/NAME/`.
+    pub(crate) fn from_device(name: &str) -> Bench {
+        let facts = Facts::from_device();
+        let image = image_of(&facts);
+        let root = home()
+            .unwrap_or_default()
+            .join(".local/share/devlab")
+            .join(dev("device.codename").text())
+            .join(name);
+        Bench {
+            facts,
+            image,
+            start: Instant::now(),
+            root,
+            folder: OnceCell::new(),
+        }
+    }
+
+    pub(crate) fn folder(&self) -> Result<&Folder, String> {
         if let Some(folder) = self.folder.get() {
             return Ok(folder);
         }
@@ -465,32 +502,8 @@ pub struct Start {
 
 impl Start {
     pub fn from_device() -> Start {
-        let facts = Facts::from_device();
-        let net = dev("procedures.surya-pack-small-image.net").int();
-        let port = u16::try_from(proc("shell_port").int())
-            .unwrap_or_else(|_| panic!("shell_port is no port"));
-        let wait = u32::try_from(facts.answer_wait).unwrap_or(u32::MAX);
-        let seconds = |v: u64| u32::try_from(v).unwrap_or(u32::MAX);
-        let lease = osfact::lease::Lease {
-            path: proc("lease").text(),
-            reach: seconds(facts.lease.reach),
-            period: seconds(facts.lease.period),
-            hard_limit: seconds(facts.lease.hard_limit),
-        };
-        let image = Image::new(&facts.serial, image_connection(net, port, wait), lease);
-        let root = home()
-            .unwrap_or_default()
-            .join(".local/share/devlab")
-            .join(dev("device.codename").text())
-            .join("start-from-memory");
         Start {
-            bench: Rc::new(Bench {
-                facts,
-                image,
-                start: Instant::now(),
-                root,
-                folder: OnceCell::new(),
-            }),
+            bench: Rc::new(Bench::from_device("start-from-memory")),
             tale: Rc::default(),
             ended: Rc::default(),
         }
@@ -627,7 +640,7 @@ fn old_system_can_be_seen() -> Result<(), String> {
 
 /// Everything on the lab machine that would otherwise fail a run half way: the programs, a `lpoco lab` that reads
 /// this device.toml, and the old system's password.
-fn lab_machine_is_ready() -> Result<(), String> {
+pub(crate) fn lab_machine_is_ready() -> Result<(), String> {
     on_the_path(&["lpoco", "fastboot", "timeout", "date"])?;
     old_system_can_be_seen()?;
     let mut check = Command::new("timeout");

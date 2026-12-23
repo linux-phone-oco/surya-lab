@@ -634,16 +634,14 @@ mod tests {
         let install = &file["install"];
         let start = &file["procedures"]["surya-start-from-memory"];
         let lease = &install["lease"]["surya-root"];
-        for (ours, theirs) in [
-            ("path", "lease"),
-            ("reach", "reach"),
-            ("period", "period"),
-            ("hard_limit", "hard_limit"),
-        ] {
+        for (ours, theirs) in [("path", "lease"), ("hard_limit", "hard_limit")] {
             assert_eq!(lease[ours], start[theirs], "{ours}");
         }
-        // the petter takes no deadline further ahead than its lease_ahead, and image-install does not ask
-        assert!(lease["reach"].as_integer() < start["lease_ahead"].as_integer());
+        // the new root's own reach and period: the petter takes no deadline further ahead than its lease_ahead, and
+        // image-install does not ask that one lost write (10 s) and two periods fit short of the reach
+        let secs = |key: &str| lease[key].as_integer().unwrap();
+        assert!(secs("reach") < start["lease_ahead"].as_integer().unwrap());
+        assert!(secs("reach") > 2 * secs("period") + 10);
         let net = file["procedures"]["surya-pack-small-image"]["net"]
             .as_integer()
             .unwrap();
@@ -663,6 +661,12 @@ mod tests {
         // nothing is pushed to an image whose petter holds no watchdog, by the petter's own words
         let receive = install["root"]["receive"].as_str().unwrap();
         assert!(receive.contains(crate::petter::GUARDED), "{receive}");
+        // nor before the lab machine reads the kernel log: the hand-over is not asked of an image nobody would read
+        let log_port = &file["procedures"]["surya-start-root-from-memory"]["log_port"];
+        assert!(
+            receive.contains(&format!("\":{log_port} .*ESTABLISHED\"")),
+            "{receive}"
+        );
         // a degraded root goes through, to be judged by what it says
         let check = install["root"]["check"].as_str().unwrap();
         assert!(check.contains("degraded"), "{check}");

@@ -2246,3 +2246,25 @@ Found
 
 About
 : surya-bare-root-first-boot
+
+
+<a id="surya-root-run-rehearsed"></a>
+### surya-root-run-rehearsed
+
+Date
+: 2026-12-23
+
+Brief
+: The run that starts surya's root from memory went through to outcome (a) in a virtual machine, with image-install 0.1.0 and lab-tools' unreleased hand-over
+
+Question
+: Does the program, its hand-over and its log sender work as one, before a phone is touched?
+
+Found
+: SHOWN in qemu with surya's kernel, the second image's ramdisk and root 3a360b511ba6: the whole program ran against stand-ins for fastboot and lpoco and ended on (a): plan accepted, push after the petter's GUARDED line, switch_root taken by the init as PID 1 (as written in lab-tools' unreleased worktree), the kernel log sender outliving it, the root running with no failed unit and nothing of a disk mounted, restarted by command. Lease writes failed during the hand-over; the petter keeps the furthest deadline it has read, so what was written before still holds. Run with the lease of that day (90 s every 30 s) and a receiver that did not wait for the log reader. NOT SHOWN: petter, watchdog, restart2, USB gadget, the phone.
+
+About
+: surya-bare-root-first-boot
+
+Material
+: research/surya-bare-root-first-boot/2026-12-23-root-rehearsal/

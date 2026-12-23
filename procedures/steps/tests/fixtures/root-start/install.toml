@@ -1,0 +1,65 @@
+[install]
+device = "xiaomi-surya"
+serial_env = "XIAOMI_SURYA_SERIAL"
+
+[install.connection]
+address = "172.16.44.1"
+shell_port = 23
+wait = 60
+
+[install.root_connection]
+address = "172.16.44.1"
+port = 22
+user = "root"
+key = "/home/mll/lab-material/surya/surya-test-image-ed25519"
+wait = 90
+
+[install.lease]
+path = "/run/surya/lease"
+reach = 90
+period = 30
+hard_limit = 900
+
+[[install.image]]
+name = "boot"
+file = "/home/mll/.local/share/devlab/xiaomi-surya/root/3a360b511ba6/boot.img"
+sha256 = "d0a78645d333dfdc75ed14049f39efd1a3f4b942998c4d6fa12692f16ba75d40"
+
+[[install.image]]
+name = "root"
+file = "/home/mll/.local/share/devlab/xiaomi-surya/root/3a360b511ba6/root.tar.gz"
+sha256 = "aaa139092e1ed2e4e4183506eb64e691f085544f770fd3dd72726e25819a9bdf"
+compression = "gzip"
+
+[[install.step]]
+do = "boot-from-ram"
+write = "boot"
+via = "fastboot"
+
+[[install.step]]
+do = "push"
+write = "root"
+via = "network"
+port = 9001
+receive = """sh -c 'n=0; until dmesg | grep -q "lpoco-lease-petter: GUARDED: "; do n=$((n+1)); [ $n -lt 60 ] || exit 3; sleep 1; done; exec nc -l -p 9001'"""
+to = "/tmp/root.tar.gz"
+wait = 180
+
+[[install.step]]
+do = "enter"
+write = "root"
+via = "shell"
+how = "switch-root"
+root = "/mm"
+size_mib = 1024
+command = "/sbin/init"
+check = 's=$(timeout 50 systemctl is-system-running --wait); [ "$s" = running ] || [ "$s" = degraded ]'
+check_wait = 180
+
+[install.way_back]
+via = "shell"
+do = "reboot"
+wait = 240
+command = "sync; echo b > /proc/sysrq-trigger"
+root_command = "reboot"
+back_on = ["lpoco", "lab", "--device", "/home/mll/Projects/linux-phone-oco/surya-lab/device.toml", "phone", "find"]

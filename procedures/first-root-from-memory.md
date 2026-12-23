@@ -1,36 +1,80 @@
 # How surya's Debian root is started from memory
 
 The course and the letters of the run that enters the Debian root (item `surya-bare-root-first-boot`, design: research
-`surya-way-into-root`). Nothing is written to the phone. A keeper runs it. `procedures/start-root-from-memory.rs` is
-NOT WRITTEN yet: it waits on lab-tools' hand-over in the generated init and on the shared values below.
+`surya-way-into-root`). Nothing is written to the phone. A keeper runs it:
+
+    lpoco lab keeper take surya-keeper && rust-script --force procedures/start-root-from-memory.rs; lpoco lab keeper release surya-keeper
+
+It gives no phone a start until three things are so, and says which is not under (g): the second image is declared by
+its sum (`[procedures.surya-start-root-from-memory] image_sha256`); its init hands over (lab-tools `[boot]
+hand_over`: once the installed lpoco has it, `root_hand_over = "yes"`, pack-small-image, the sum, pack-root, then `set` and
+`root_sha256`); and the packed root carries `lab/health`. A root without the health check is a trial, and no phone is
+given one. Rehearsed whole in a virtual machine (research `surya-root-run-rehearsed`), with the lease and receiver of
+that day.
 
 ## The course
 
 1. On the lab machine, all of it before anything is sent (the fuse of the way to fastboot may stay armed in the
-   bootloader): the second image, `restart2` and the packed set are the declared ones; image-install's plan is made,
-   its dry run speaks only `fastboot -s fcbd04b4 boot` and `reboot`, has no slot step and `after = "stay"`.
+   bootloader): the second image, its init, the pushed root and its composition are the declared ones; image-install's
+   plan is made, its dry run speaks only `fastboot -s` the declared serial, `boot` and `reboot`, has no slot step and
+   leaves the root up.
 2. The lab machine has the programs and the key.
 3. The lease is held; surya is at its fastboot screen or goes there from its old system by `restart2`
    (first-start-from-memory.md).
 4. In fastboot: surya by its product and serial, the battery enough. Then at once, nothing slow between:
-5. `image-install run now`: `fastboot boot` of `boot-surya-root.img`, the lease from the first answer of its shell, the
+5. `image-install run now`: `fastboot boot` of the second image, the lease from the first answer of its shell, the
    root pushed, checked, unpacked into memory and handed over to. Its receiver waits for the petter's `GUARDED` line
    before it listens, so nothing is pushed to an unguarded image. The run follows the kernel log from the first answer
    (below) and takes the lab machine's own USB log.
 6. Over ssh, the lease renewed before each question: `systemctl is-system-running --wait`, failed units, the lines of
    debian/first-start.md, `findmnt` with no `/dev` source, `/proc/swaps` empty, the petter's last word.
-7. The root restarts by command; the old system must come back.
-8. The last lines and `outcome.txt` give the letter, what was seen and where the phone is.
+7. The root's health check, started apart (`lpoco-health run`, at most 300 s, the lease renewed at each look), its
+   report kept as `health.txt`. Its own verdict counts: a `fail` line it holds against the phone is (n), a test not
+   measured is not.
+8. The root restarts by command; the old system must come back.
+9. The last lines and `outcome.txt` give the letter, what was seen and where the phone is.
+
+## The lease across the hand-over, in numbers
+
+The image's petter keeps the furthest deadline it has read, in its own memory, so what was written before the
+hand-over still holds the boot after it, though the root's `/run` starts empty; until 180 s of uptime the window holds
+it whatever is written. The root's own lease is `[install.lease.surya-root]`: reach 115 s (the petter refuses more than
+`--lease-ahead` 120), period 10 s. The small image's start keeps its own values.
+
+| From | To | Seconds | Known by |
+|---|---|---|---|
+| the image's shell answers | the root pushed (97 MB) and its sum read | 3.3 + 0.63 | measured on the old system (research `surya-unpack-time`); the image pushes by `nc` and its CPU frequency is not measured, so inferred there |
+| | unpacked into memory (265 MB) | 3.15; 6.8 on the six little cores, 8.6 on one | the same |
+| the hand-over asked | the root's init starts | 3 and `switch_root` | lab-tools `bringup/src/handover/pid1.sh` |
+| the image's last write | the hand-over | at most 11: the period and one write | image-install 0.1.0 `src/lease.rs` |
+| the hand-over | the deadline runs out | at least 104 (115 less those 11), and never before 180 s of uptime | from the two above |
+| the hand-over | the root's sshd answers | at most 90, or the run ends (k or l) | `[install.root_connection] wait` |
+| sshd answers | the first write in the root is taken | at most one failed write and one write | below |
+
+After the hand-over is asked, the writer goes over ssh on its very next beat, and tries the image's shell only while it
+is still open. One failed write is over in 5 s where nothing answers (ssh's `ConnectTimeout`), and in at most 10 s for
+each of its two tries (`WRITE_S`), so the first one after the hand-over can outlast the period; the beat is fixed, so
+the next follows at once. At the very worst the first write in the root lands 21 s after sshd answers: an sshd that
+answers within 83 s of the hand-over keeps the lease, later than that it lapses at or after 104 s (l, the old system
+back). How long surya's Debian takes to its sshd is not known: it is the one tight part. In an emulated machine the
+whole userspace start was 43 s.
+
+The start program writes the same reach before each question (each at most 60 s) and every 20 s while the health check
+runs. The whole run in the hard limit of 900 s of uptime: the root pushed, unpacked and handed over to by about 30 s,
+sshd within 90 s, `is-system-running` within 180 s, the root read within 60 s, the health check within 300 s with its
+start and its report within 60 s each, the restart asked within 60 s: 840 s with every one of them at its bound, and up
+to 80 s more where the health check's last look is slow too. So a run that is slow everywhere can meet the 900 s: the
+petter then restarts the phone, and the old system is back (h or m).
 
 ## What tells us when Debian dies early
 
 The kernel log is read over the cable from the image's first answer on: in its shell,
-`setsid nc -l -p 9002 < /dev/kmsg &`, and the lab machine reads that port into `kernel-stream.txt`. Shown in a
-virtual machine with surya's own kernel, ramdisk and root (research `surya-kmsg-outlives-the-switch`): the sender
-outlives `switch_root`, systemd's start, a restart of the root's network and a failed unit, and ends at systemd's
-shutdown. It carries the kernel's and the petter's lines and systemd's early words; with
-`printk.devkmsg=on systemd.journald.forward_to_kmsg=1` on the command line also journald's. A panic's first lines got
-through in the machine; on surya's USB gadget that is not known. `netconsole` is not in surya's kernel.
+`setsid nc -l -p 9002 < /dev/kmsg &` (its standard input is also why the hand-over does not end it), and the lab machine
+reads that port into `kernel-stream.txt`. Shown in a virtual machine with surya's own kernel, ramdisk and root (research
+`surya-kmsg-outlives-the-switch`): the sender outlives `switch_root`, systemd's start, a restart of the root's network
+and a failed unit, and ends at systemd's shutdown. It carries the kernel's and the petter's lines, systemd's early words
+and, through the root's part `lab/words-to-the-kernel-log`, journald's. A panic's first lines got through in the
+machine; on surya's USB gadget that is not known. `netconsole` is not in surya's kernel.
 
 `usb.txt`: the lab machine's kernel log of the run (the gadget seen, gone, back).
 

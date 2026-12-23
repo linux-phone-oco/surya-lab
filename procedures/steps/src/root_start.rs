@@ -1,0 +1,570 @@
+//! The run that starts surya's Debian root from memory (procedures/first-root-from-memory.md): what is checked
+//! before anything is sent, what image-install's run came to, what the root is asked and how the answers are judged,
+//! and the letter the run ends on. What is reached is behind [`RootRig`], so every ending is rehearsed without a
+//! phone. Nothing here flashes, erases or writes.
+
+use crate::ending::{self, Tale};
+use crate::from_memory::Reached;
+use crate::petter::{last_word, Word};
+use crate::reach::Said;
+use crate::root_ending::{of_install, Letter};
+
+/// The part of the root that carries the health check. A root without it is a trial, and no phone is given one.
+pub const HEALTH_PART: &str = "lab/health";
+
+/// Seconds after `restart2` was sent in which a phone that goes from fastboot by itself fits the fuse: it lights 3 s
+/// after the script and bites 30 s on (to_fastboot.rs).
+const FUSE_WINDOW_S: std::ops::RangeInclusive<u64> = 25..=60;
+
+/// Seconds one question to the root may take on the lab machine. Short of the lease's reach, so that the lease
+/// written at its start outlives it.
+pub const QUESTION_S: u64 = 60;
+
+/// Seconds the root's own part of a question waits for systemd to be up: short of [`QUESTION_S`].
+const SETTLE_S: u64 = 30;
+
+/// What device.toml says of the run.
+#[derive(Debug, Clone)]
+pub struct RootFacts {
+    /// the sha256 of the second image; none: not packed with the released hand-over yet
+    pub image_sha256: Option<String>,
+    /// the sha256 of the pushed root.tar.gz
+    pub root_sha256: String,
+    /// `[install.lease.surya-root]`: the file and how far ahead a write reaches
+    pub lease_path: String,
+    pub reach: u64,
+}
+
+/// What is read of the lab machine's files before anything is sent.
+pub struct Held {
+    /// the second image's bytes and its ramdisk's `/init`
+    pub image: Result<Vec<u8>, String>,
+    pub init: Result<String, String>,
+    /// the pushed root's sha256 and its `/usr/share/osfact/composition`
+    pub root_sha256: Result<String, String>,
+    pub composition: Result<String, String>,
+    /// image-install's plan as it was just made, and what its dry run lists
+    pub plan: Result<String, String>,
+    pub dry_run: Result<String, String>,
+}
+
+/// What the run of image-install came to.
+pub struct Installed {
+    pub ok: bool,
+    pub output: String,
+    /// the kernel log as it was read over the cable
+    pub kernel_log: String,
+}
+
+/// What the run reaches.
+pub trait RootRig {
+    fn seconds(&self) -> u64;
+    fn pause(&self, seconds: u64);
+    fn say(&self, line: &str);
+    fn keep(&self, name: &str, text: &str);
+    fn held(&self) -> Held;
+    /// The shared way from the old system to fastboot, and the shared conditions (from_memory.rs).
+    fn to_fastboot(&self, tale: &mut Tale) -> Result<(), ending::Ending>;
+    fn conditions(&self, tale: &mut Tale) -> Result<(), ending::Ending>;
+    /// `image-install run now`, the kernel log followed from the image's first answer.
+    fn install(&self) -> Installed;
+    fn in_fastboot(&self) -> bool;
+    /// A root script in the root, over ssh, ended within [`QUESTION_S`].
+    fn ask(&self, script: &str) -> Result<Said, String>;
+    fn await_old(&self, tale: &mut Tale) -> Reached;
+    /// The old system's uptime in seconds, once it answers.
+    fn old_uptime(&self) -> Result<u64, String>;
+    /// Nothing answers: the start from memory's own ending of that.
+    fn nothing_answers(&self, tale: &Tale) -> ending::Ending;
+    /// Leave surya on its old system: where it is left (from_memory.rs).
+    fn leave(&self, tale: &mut Tale) -> String;
+    /// The logs of the run into its folder: after every ending, one that sends the phone nothing too.
+    fn keep_the_logs(&self);
+}
+
+/// What the run has found so far.
+#[derive(Debug, Default)]
+pub struct RootTale {
+    pub shared: Tale,
+    pub found: Vec<(Letter, String)>,
+    /// the root was read, restarted and the old system came back
+    pub passed: bool,
+}
+
+impl RootTale {
+    fn end_on(&mut self, letter: Letter, why: impl Into<String>) -> String {
+        let why = why.into();
+        self.found.push((letter, why.clone()));
+        why
+    }
+
+    fn shared_end(&mut self, ending: ending::Ending) -> String {
+        let why = ending.why.clone();
+        self.shared.found.push(ending);
+        why
+    }
+}
+
+/// The plan as image-install made it, and its dry run: nothing is written, the images are the declared ones and the
+/// root is left up to be read.
+pub fn check_plan(facts: &RootFacts, image: &str, plan: &str, dry_run: &str) -> Result<(), String> {
+    let plan: toml::Value =
+        toml::from_str(plan).map_err(|e| format!("the plan does not read: {e}"))?;
+    let install = plan
+        .get("install")
+        .ok_or("the plan has no [install]: nothing is started")?;
+    if install.get("slot_step").is_some() || install.get("partition_root").is_some() {
+        return Err("the plan has steps that write to the phone: nothing is started".into());
+    }
+    // image-install leaves the default out of the plan, and its default is "stay"
+    if install
+        .get("after")
+        .is_some_and(|a| a.as_str() != Some("stay"))
+    {
+        return Err(
+            "the plan takes the root away before it is read (after is not \"stay\")".into(),
+        );
+    }
+    let text = |i: &toml::Value, key: &str| i.get(key).and_then(|v| v.as_str().map(String::from));
+    let sum = |name: &str| {
+        install
+            .get("image")
+            .and_then(|i| i.as_array())
+            .into_iter()
+            .flatten()
+            .find(|i| text(i, "name").as_deref() == Some(name))
+            .and_then(|i| text(i, "sha256"))
+    };
+    if sum("boot").as_deref() != Some(image) {
+        return Err(
+            "the plan's boot image is not the declared second image: pack the root again".into(),
+        );
+    }
+    if sum("root").as_deref() != Some(facts.root_sha256.as_str()) {
+        return Err("the plan's root.tar.gz is not the declared one".into());
+    }
+    // every fastboot call must name the phone by the variable the plan takes its serial from
+    let env = text(install, "serial_env").ok_or("the plan names no variable for the serial")?;
+    let mine = format!("fastboot -s ${env} ");
+    for line in dry_run.lines() {
+        let writes = [
+            " flash",
+            " erase",
+            " format",
+            "set_active",
+            " oem ",
+            " flashing",
+        ];
+        if writes.iter().any(|w| line.contains(w)) && line.contains("fastboot") {
+            return Err(format!(
+                "the dry run lists a write: {line}: nothing is started"
+            ));
+        }
+        if let Some((_, rest)) = line.split_once("fastboot -s ") {
+            let call = format!("fastboot -s {rest}");
+            let allowed = call.strip_prefix(&mine).is_some_and(|c| {
+                c.starts_with("boot ") || c == "reboot" || c.starts_with("reboot ")
+            });
+            if !allowed {
+                return Err(format!(
+                    "the dry run lists a fastboot call that is not ours: {line}"
+                ));
+            }
+        }
+    }
+    if !dry_run.contains(&format!("{mine}boot ")) {
+        return Err("the dry run lists no start from memory".into());
+    }
+    Ok(())
+}
+
+/// The boot image image-install will start: the bytes of the file its plan names, not of one beside it. It hashes
+/// what it pushes and never what it boots (install.rs, boot-from-ram), so this is the only check of those bytes.
+pub fn started_image(
+    plan: &str,
+    read: impl Fn(&str) -> Result<Vec<u8>, String>,
+) -> Result<Vec<u8>, String> {
+    let plan: toml::Value =
+        toml::from_str(plan).map_err(|e| format!("the plan does not read: {e}"))?;
+    let file = plan
+        .get("install")
+        .and_then(|i| i.get("image"))
+        .and_then(toml::Value::as_array)
+        .into_iter()
+        .flatten()
+        .find(|i| i.get("name").and_then(toml::Value::as_str) == Some("boot"))
+        .and_then(|i| i.get("file"))
+        .and_then(toml::Value::as_str)
+        .ok_or("the plan names no boot file")?;
+    read(file)
+}
+
+/// The lab machine's files are the declared ones and may be given to the phone. Anything else ends the run with
+/// nothing sent.
+pub fn files_may_be_started(facts: &RootFacts, held: Held) -> Result<(), String> {
+    let image = facts.image_sha256.as_deref().ok_or(
+        "the second image is not declared by its sum: it is not packed with the released hand-over yet",
+    )?;
+    if crate::keep::sha256_hex(&held.image?) != image {
+        return Err("the second image has not the declared sha256".into());
+    }
+    let init = held.init?;
+    if !init.contains("/run/handover") {
+        return Err(
+            "the image's init has no hand-over (lab-tools, [boot] hand_over): switch_root would be refused".into(),
+        );
+    }
+    if !init.contains("--root /mm") {
+        return Err("the image's petter is not told where the root is".into());
+    }
+    if held.root_sha256? != facts.root_sha256 {
+        return Err("root.tar.gz has not the declared sha256".into());
+    }
+    let composition = held.composition?;
+    let has_health = composition
+        .lines()
+        .any(|l| l.split_whitespace().take(2).eq(["part", HEALTH_PART]));
+    if !has_health {
+        return Err(format!(
+            "a trial root: it has no part {HEALTH_PART}, so it carries no health check, and no phone is given it"
+        ));
+    }
+    check_plan(facts, image, &held.plan?, &held.dry_run?)
+}
+
+/// A phone that went from fastboot by itself soon after `restart2`: said, where the time fits the fuse.
+pub fn fuse_fits(restart2_at: Option<u64>, now: u64) -> Option<String> {
+    let after = now.saturating_sub(restart2_at?);
+    FUSE_WINDOW_S.contains(&after).then(|| {
+        format!(
+            "it went {after} s after restart2 was sent: this fits the fuse of the way to fastboot, which may stay \
+             armed in the bootloader"
+        )
+    })
+}
+
+/// The lease written, then `script`: one question to the root, which the lease outlives.
+pub fn leased(facts: &RootFacts, script: &str) -> String {
+    let folder = facts
+        .lease_path
+        .rsplit_once('/')
+        .map_or("/run", |(folder, _)| folder);
+    format!(
+        "mkdir -p {folder} && echo $(( $(cut -d. -f1 /proc/uptime) + {} )) > {}\n{script}",
+        facts.reach, facts.lease_path
+    )
+}
+
+/// What the root is asked (debian/first-start.md, and the run's own lines). Each answer is one line; the last says
+/// the question was whole.
+pub fn questions() -> String {
+    format!(
+        "echo \"@state=$(timeout {SETTLE_S} systemctl is-system-running --wait)\"\n\
+         echo \"@failed=$(systemctl --failed --no-legend --plain | cut -d' ' -f1 | tr '\\n' ' ')\"\n\
+         echo \"@dev=$(findmnt -rno SOURCE | grep '^/dev/' | tr '\\n' ' ')\"\n\
+         echo \"@swaps=$(tail -n +2 /proc/swaps | wc -l)\"\n\
+         echo \"@cmdline=$(cat /proc/cmdline)\"\n\
+         echo \"@panic=$(cat /proc/sys/kernel/panic) $(cat /proc/sys/kernel/panic_on_rcu_stall)\"\n\
+         echo \"@keys=$(ls /etc/ssh/ssh_host_*_key | wc -l)\"\n\
+         echo \"@passwords=$(cut -d: -f1,2 /etc/shadow | grep -v ':[*!]' | cut -d: -f1 | tr '\\n' ' ')\"\n\
+         echo \"@petter=$(dmesg | grep 'lpoco-lease-petter: .*GUARDED: ' | tail -n 1)\"\n\
+         echo \"@up=$(cut -d. -f1 /proc/uptime)\"\n\
+         echo @whole\n"
+    )
+}
+
+/// What is not as it should be in the root's answers: nothing, one line each. None: the answers are not whole.
+pub fn judge(said: &str) -> Option<Vec<String>> {
+    said.lines().any(|l| l.trim() == "@whole").then(|| {
+        let value = |key: &str| {
+            said.lines()
+                .find_map(|l| l.trim().strip_prefix(key))
+                .map(str::trim)
+        };
+        let mut wrong = Vec::new();
+        let mut expect = |key: &str, want: &str, what: &str| {
+            let is = value(key);
+            if is != Some(want) {
+                wrong.push(format!("{what}: {}", is.unwrap_or("not said")));
+            }
+        };
+        expect("@state=", "running", "the system's state");
+        expect("@failed=", "", "failed units");
+        expect("@dev=", "", "mounted from a disk");
+        expect("@swaps=", "0", "swaps");
+        expect("@panic=", "5 1", "kernel.panic and panic_on_rcu_stall");
+        expect("@keys=", "3", "ssh host keys");
+        expect("@passwords=", "", "accounts with a password");
+        if value("@cmdline=").is_none_or(|c| c.contains("mobile.model=")) {
+            wrong.push(
+                "the command line is not said, or names the model to the boot partition's hook"
+                    .into(),
+            );
+        }
+        match value("@petter=").and_then(last_word) {
+            Some(Ok(Word::Guarded { .. })) => {}
+            _ => wrong.push("the petter's last word in the root is not GUARDED".into()),
+        }
+        wrong
+    })
+}
+
+/// The files are checked before anything is sent: between `restart2` and the start nothing slow is done.
+pub fn files_are_declared(
+    rig: &dyn RootRig,
+    facts: &RootFacts,
+    tale: &mut RootTale,
+) -> Result<(), String> {
+    files_may_be_started(facts, rig.held()).map_err(|why| tale.end_on(Letter::G, why))
+}
+
+pub fn brought_to_fastboot(rig: &dyn RootRig, tale: &mut RootTale) -> Result<(), String> {
+    rig.to_fastboot(&mut tale.shared)
+        .map_err(|e| tale.shared_end(e))
+}
+
+pub fn may_be_started(rig: &dyn RootRig, tale: &mut RootTale) -> Result<(), String> {
+    rig.conditions(&mut tale.shared).map_err(|mut e| {
+        if !rig.in_fastboot() {
+            if let Some(fuse) = fuse_fits(tale.shared.restart2_at, rig.seconds()) {
+                e.why = format!("{}\n{fuse}", e.why);
+            }
+        }
+        tale.shared_end(e)
+    })
+}
+
+/// image-install starts the image, pushes the root and hands over to it.
+pub fn started_and_entered(
+    rig: &dyn RootRig,
+    _facts: &RootFacts,
+    tale: &mut RootTale,
+) -> Result<(), String> {
+    let started_at = rig.seconds();
+    tale.shared.started_at = Some(started_at);
+    let done = rig.install();
+    rig.keep("install.txt", &done.output);
+    let guard = last_word(&done.kernel_log);
+    if let Some(Ok(Word::Unguarded { why })) = &guard {
+        tale.end_on(Letter::C, format!("the petter: UNGUARDED: {why}"));
+    }
+    if done.ok {
+        return if guard.is_some_and(|w| matches!(w, Ok(Word::Unguarded { .. }))) {
+            Err("no lease holds the image".into())
+        } else {
+            Ok(())
+        };
+    }
+    let letter = of_install(&done.output).unwrap_or(Letter::I);
+    let mut why = format!(
+        "image-install's run did not go through: {}",
+        done.output.trim()
+    );
+    if letter == Letter::E {
+        if let Some(fuse) = fuse_fits(tale.shared.restart2_at, started_at) {
+            why = format!("{why}\n{fuse}");
+        }
+    }
+    Err(tale.end_on(letter, why))
+}
+
+/// The root is asked its lines over ssh, the lease renewed before the question.
+pub fn read(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Result<(), String> {
+    let said = match rig.ask(&leased(facts, &questions())) {
+        Ok(said) => said,
+        Err(why) => {
+            return Err(tale.end_on(
+                Letter::M,
+                format!("Debian answered and then did not: {why}"),
+            ))
+        }
+    };
+    let text = format!("{}{}", said.out, said.err);
+    rig.keep("root.txt", &text);
+    match judge(&said.out) {
+        None => Err(tale.end_on(
+            Letter::M,
+            format!(
+                "the root's answers were cut off: it ended while it was asked. {}",
+                said.err.trim()
+            ),
+        )),
+        Some(wrong) if wrong.is_empty() => Ok(()),
+        Some(wrong) => {
+            tale.end_on(Letter::N, wrong.join("\n"));
+            // the run goes on: the root is restarted as after a good one
+            Ok(())
+        }
+    }
+}
+
+/// Seconds the health check may take: a quarter of an hour is the image's hard limit, and the start had its share.
+const HEALTH_S: u64 = 300;
+
+/// Seconds between two looks at the health check: each renews the lease, so well short of its reach.
+const HEALTH_EVERY_S: u64 = 20;
+
+/// The health check started apart from the connection, so that a long run holds no question open.
+const HEALTH_START: &str = "setsid sh -c 'lpoco-health run > /run/surya-health.txt 2>&1; echo $? > /run/surya-health.status' < /dev/null > /dev/null 2>&1 &";
+
+const HEALTH_STATUS: &str = "echo \"@health=$(cat /run/surya-health.status 2>/dev/null)\"";
+
+/// What the check left: its own words, and its latest report, one JSON line a test.
+const HEALTH_REPORT: &str = "cat /run/surya-health.txt; lpoco-health latest";
+
+/// The `fail` lines of a report: component, test and detail. A `skip` is a test not measured, and none of these.
+pub fn failed_tests(report: &str) -> Vec<String> {
+    report
+        .lines()
+        .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())
+        .filter(|v| v["outcome"] == "fail")
+        .map(|v| {
+            let word = |key: &str| v[key].as_str().unwrap_or("?").to_string();
+            format!("{} {}: {}", word("component"), word("test"), word("detail"))
+        })
+        .collect()
+}
+
+/// The root's health check, run in it and its report kept. Its verdict is its own exit: a known gap and a test not
+/// measured make it no fail.
+pub fn health(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Result<(), String> {
+    let gone = |tale: &mut RootTale, why: String| {
+        Err(tale.end_on(
+            Letter::M,
+            format!("the root ended under its health check: {why}"),
+        ))
+    };
+    if let Err(why) = rig.ask(&leased(facts, HEALTH_START)) {
+        return gone(tale, why);
+    }
+    let began = rig.seconds();
+    let status = loop {
+        let said = match rig.ask(&leased(facts, HEALTH_STATUS)) {
+            Ok(said) => said,
+            Err(why) => return gone(tale, why),
+        };
+        let status = said
+            .out
+            .lines()
+            .find_map(|l| l.trim().strip_prefix("@health="))
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(String::from);
+        if status.is_some() || rig.seconds().saturating_sub(began) >= HEALTH_S {
+            break status;
+        }
+        rig.pause(HEALTH_EVERY_S);
+    };
+    let report = match rig.ask(&leased(facts, HEALTH_REPORT)) {
+        Ok(said) => said.out,
+        Err(why) => return gone(tale, why),
+    };
+    rig.keep("health.txt", &report);
+    match status.as_deref() {
+        Some("0") => {}
+        Some(status) => {
+            let mut why = vec![format!("the health check ended with status {status}")];
+            why.extend(failed_tests(&report));
+            tale.end_on(Letter::N, why.join("\n"));
+        }
+        None => {
+            tale.end_on(
+                Letter::N,
+                format!("the health check did not end within {HEALTH_S} s"),
+            );
+        }
+    }
+    Ok(())
+}
+
+/// The root restarts by command; the old system must come back.
+pub fn restarted(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Result<(), String> {
+    // the link goes with the restart: its answer says nothing. The lease just written lapses `reach` after this, so
+    // only a kernel of the old system that began sooner was the restart's own
+    let asked_at = rig.seconds();
+    let _ = rig.ask(&leased(facts, "reboot"));
+    match rig.await_old(&mut tale.shared) {
+        Reached::Old => {
+            let began = match rig.old_uptime() {
+                Ok(up) => rig.seconds().saturating_sub(up).saturating_sub(asked_at),
+                Err(why) => {
+                    return Err(tale.end_on(
+                        Letter::I,
+                        format!("the old system is back and its uptime was not read, so it is not known that the restart asked for brought it: {why}"),
+                    ))
+                }
+            };
+            if began >= facts.reach {
+                return Err(tale.end_on(
+                    Letter::I,
+                    format!(
+                        "the old system's kernel began {began} s after the restart was asked, not sooner than the lease \
+                         reaches ({} s): the lease or the hard limit may have ended the root, and not the restart",
+                        facts.reach
+                    ),
+                ));
+            }
+            tale.passed = true;
+            Ok(())
+        }
+        Reached::Fastboot => Err(tale.end_on(
+            Letter::I,
+            "told to restart, the phone is at its fastboot screen, not at its old system",
+        )),
+        Reached::Nothing => {
+            let gone = rig.nothing_answers(&tale.shared);
+            Err(tale.shared_end(gone))
+        }
+    }
+}
+
+/// The end of every run: the phone is left on its old system where that can be done, and the letter is said and kept.
+pub fn end_of_run(rig: &dyn RootRig, tale: &mut RootTale) -> Letter {
+    let first = |tale: &RootTale| {
+        tale.shared
+            .found
+            .iter()
+            .map(|e| (Letter::from(e.letter), e.why.clone()))
+            .chain(tale.found.iter().cloned())
+            .collect::<Vec<_>>()
+    };
+    if first(tale).is_empty() {
+        let (letter, why) = if tale.passed {
+            (
+                Letter::A,
+                "the root was up as it should be and the old system is back",
+            )
+        } else if tale.shared.started_at.is_some() {
+            (Letter::I, "the run was stopped before its end")
+        } else {
+            (Letter::G, "the run was stopped before anything was started")
+        };
+        tale.found.push((letter, why.into()));
+    }
+    let gone = first(tale).iter().any(|(l, _)| *l == Letter::F);
+    let phone = if gone {
+        "nothing more is sent to it".into()
+    } else {
+        rig.leave(&mut tale.shared)
+    };
+    rig.keep_the_logs();
+    let all = first(tale);
+    let letter = all.iter().map(|(l, _)| *l).min().unwrap_or(Letter::I);
+    let mut told = tale.shared.notes.clone();
+    told.extend(all.into_iter().map(|(_, why)| why));
+    told.push(format!("The phone: {phone}"));
+    let c = letter.letter();
+    let text = format!(
+        "{}\nOUTCOME ({c}): {}\nNEXT ({c}): {}",
+        told.join("\n"),
+        letter.words(),
+        letter.next()
+    );
+    rig.keep("outcome.txt", &text);
+    rig.say(&text);
+    letter
+}
+
+#[cfg(test)]
+#[path = "root_start_tests.rs"]
+mod tests;

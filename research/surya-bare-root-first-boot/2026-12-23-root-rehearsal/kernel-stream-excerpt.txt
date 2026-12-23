@@ -1,0 +1,10 @@
+12,266,4204373,-;surya-small: up, kernel 7.1.0-sm7150-calls+
+12,267,4357737,-;surya-small: starting /bin/lpoco-lease-petter
+12,268,4381880,-;lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt stand-in
+12,269,5684874,-;surya-small: NO UDC after 60 s: the USB controller did not probe
+12,272,5868579,-;surya-small: usb0 is 172.16.44.1
+12,273,5917016,-;surya-small: telnetd on 172.16.44.1:23
+12,274,5946405,-;surya-small: ready
+12,276,66487870,-;surya-small: switch_root /mm /sbin/init: handing over - udhcpd, telnetd and the shells are ended, /proc, /sys and /dev moved
+30,278,71467018,-;systemd[1]: systemd 257.13-1~deb13u1 running in system mode (+PAM +AUDIT +SELINUX +APPARMOR +IMA +IPE +SMACK +SECCOMP +GCRYPT -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 -IDN +IPTC +KMOD +LIBCRYPTSETUP +LIBCR
+30,456,114449471,-;systemd[1]: Startup finished in 1min 10.306s (kernel) + 43.313s (userspace) = 1min 53.620s.
