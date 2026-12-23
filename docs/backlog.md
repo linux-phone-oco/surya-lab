@@ -4055,22 +4055,23 @@ Rank
 
 
 <a id="surya-small-image-started"></a>
-### Surya's small image started from memory, twice, by a keeper
+### Surya's small image started from memory by a keeper: first by command, then with the lease let go
 
 Status
-: open
+: done
 
 Note
-: RUN 2026-12-23 (test run 20261223-145219, research surya-first-from-ram): outcome (b); the go below is USED, do not run on it again. The first start's result stands; the proof (started twice) is not met. NEXT: (1) the program keeps what the old system answers to the bootloader restart and reads its boot id before and after, so that 'not restarted' and 'restarted into the old system' can be told apart; (2) the second start (the lapse) once surya is at its fastboot screen.
+: RUN 2 2026-12-23 (test run 20261223-145653, research surya-lease-lapse, surya-restart2-reaches): outcome (a), the proof is met with the first start's pass. The go was opened by the lane coordinator, 2026-12-23 14:57 UTC, for this one run (the program started 14:56:53 UTC by the lab machine's clock); it is USED. Lease released, read back free; surya on its old system. NEXT: surya-bare-root-first-boot, the Debian root from memory.
 
-The used go, as it was: A keeper's run, no person (decision 2026-12-23-surya-runs-its-own-phone-steps). GO (surya's lane coordinator, 2026-12-23), OPEN ONLY when: the program asks nobody any more (item surya-start-asks-nobody), the repository is clean (surya-old-half-cleaned), both read back from main; the dry run from main and an emulated start of this very image passed that day; walleye's coordinator has agreed the time.
-WHAT, from main, once: `lpoco lab keeper take surya-keeper && rust-script --force procedures/start-from-memory.rs; lpoco lab keeper release surya-keeper`, the image boot-surya-small.img sha256 1bff0dfc5597e2d62d39883601a109bbfc80c396dce6f992dcf74b17b7aed7ca and no other. From memory only: no flash, erase, format, slot or oem command; every fastboot call with serial fcbd04b4; the other phone on the bus is not touched.
-CONDITIONS, measured first by the program, by reading only: the lease is surya-keeper's; surya in fastboot, product surya; battery-voltage at least 3700 mV ([health] battery_floor_mv, walleye's value, not measured) and battery-soc-ok not no; a voltage the bootloader does not say stops nothing and is reported. Under the floor or on no: nothing is started and the phone is sent to its old system to charge.
-OUTCOMES, the letter in the last lines and in outcome.txt (the command's exit status says nothing); of several that fit one run the first of f h d g e i c b a: (a) both starts, the lease held past the window and let go, the image restarted itself, the old system back -> the way is open for the Debian root from memory. (b) the first start answered and the old system came back, but it does not reach the bootloader by command -> the first start's result stands; the lapse waits for the next time surya is in fastboot. (c) started, but the petter says UNGUARDED: the lease was not tried -> next is the watchdog's name or module, from the driver it saw. (d) refused, with the bootloader's words -> the words are kept, a plain `fastboot reboot` sends it to its old system to charge; only boot is written next, on the author's go. (e) it left fastboot and the image was not seen -> read the last start's words from pstore (the run's folder); no second try. (f) nothing answers within all bounds (an image lives at most 900 s, then 240 s for the old system) -> nothing more is sent; tell the lane coordinator: the author is asked for one key press. (g) a condition not met: the start it was for was not made (this also covers the lab machine's own, and a failed transfer of `fastboot boot`) -> put it right. (h) the image outlives its window or its lapsed lease -> the petter's fault; it was told to restart; no third start. (i) a start was made and did not go as planned: the image ended before its window or before the lease could lapse, the lease lapsed while it was being renewed, the phone went to its fastboot screen after a restart, or the run was stopped -> read the kept words; no third start.
-AFTER, in every case but (f) and (h): surya runs its old system and charges, not left in fastboot (the report says where it is left); the lease released and read back as free; the run's folder and a test-run row; the outcome by its letter.
+Earlier: RUN 2026-12-23 (test run 20261223-145219, research surya-first-from-ram): outcome (b). The first start's result stands; that go is USED. The program now brings the phone to fastboot itself by restart2 and makes the one start left, the lease-lapse one (procedures/first-start-from-memory.md; the way itself is NOT YET TRIED on surya, research surya-to-fastboot-emulated and surya-word-misses-abl). No words are kept over a restart (research surya-restart-loses-words).
 
-Waits
-: a new go from surya's lane coordinator (the one of 2026-12-23 is used); the second start needs the phone at its fastboot screen
+THE NEXT RUN'S GO, written by the builder; NOT OPEN until surya's lane coordinator writes here: opened by the lane coordinator.
+A keeper's run, no person (decision 2026-12-23-surya-runs-its-own-phone-steps). OPEN ONLY when also: the dry run from main passed that day and walleye's coordinator has agreed the time.
+WHAT, from main, once: `lpoco lab keeper take surya-keeper && rust-script --force procedures/start-from-memory.rs; lpoco lab keeper release surya-keeper`, the image boot-surya-small.img sha256 1bff0dfc5597e2d62d39883601a109bbfc80c396dce6f992dcf74b17b7aed7ca and no other, the tool restart2 sha256 7ef0d1055fe31da1f32ddc80cf4f9d6b79c455719107aec570d9a03db7951fdd. The phone may be on its old system or at its fastboot screen. From memory only: no flash, erase, format, slot or oem command; every fastboot call with serial fcbd04b4; the other phone on the bus is not touched. On the old system: restart2 put into /run, checked, its dry run asked, sync, the root remounted read-only (sysrq s, u), PMIC 0x88f read, then apart from the connection a fuse on the SoC watchdog (the one whose device link ends in 17c10000.watchdog, BusyBox `watchdog -T 30` killed hard, never another watchdog) and `restart2 --command bootloader`, not run when the fuse was not lit; a root that is read-only or was asked to be, and did not leave, is restarted plainly.
+CONDITIONS, measured first by the program, by reading only: the lease is surya-keeper's; on the old system, surya by its device tree and the lowest battery voltage_now at least 3700 mV; in fastboot, product surya, battery-voltage at least 3700 mV ([health] battery_floor_mv, walleye's value, not measured) and battery-soc-ok not no. A voltage not said stops nothing and is reported.
+OUTCOMES, the letter in the last lines and in outcome.txt (the command's exit status says nothing); of several that fit one run the first of f h d g e i c b a: (a) the lease held past the window and let go, the image restarted itself, the old system back -> with the first start's earlier pass the proof is met: the way is open for the Debian root from memory. (b) restart2 did not bring the phone to fastboot, no start made -> read to-fastboot*.txt (boot ids, 0x88f, restart2's words, the seconds from the send to the old system's next kernel): under 33 s fits the word not heeded, and next is the kernel that also writes the IMEM word; 33 s or more fits the fuse having ended it (a frozen shutdown, or restart2 come back; a slow restart is not ruled out) and shows nothing of the word; no second try. (c) started, but the petter says UNGUARDED: the lease was not tried -> the watchdog's name or module. (d) refused, with the bootloader's words -> a plain `fastboot reboot`; only boot is written next, on the author's go. (e) it left fastboot and the image was not seen -> read the run's folder; no words are kept over a restart; no second try. (f) nothing answers within all bounds -> nothing more is sent; tell the lane coordinator: the author is asked for one key press. (g) a condition not met, the check of the tool, of the fuse (no such watchdog, no BusyBox watchdog, or not lit) or of the read-only root among them, or whether restart2 was started is not known -> put it right. (h) the image outlives its window or its lapsed lease -> the petter's fault; no other start. (i) a start that did not go as planned -> read the run's folder; no other start.
+Where the report's `The phone:` line says it was told to restart and came back to fastboot, the reboot word may stick (0x88f): the keeper tells the lane coordinator.
+AFTER, in every case but (f) and (h): surya runs its old system and charges, not left in fastboot (the report says where it is left); the lease released and read back as free; the run's folder kept; the outcome by its letter. Where the run is recorded: item surya-start-runs-place.
 
 Blocked by
 : surya-small-image-packed,surya-start-asks-nobody,surya-old-half-cleaned
@@ -4098,7 +4099,7 @@ Note
 : Step 9 of docs' research surya-on-debian. The plan is procedures/first-start-from-memory.md: read it before building the small image. The small image alone first: it shows whether surya starts from memory, and comes back by itself as walleye's do. Then the Debian root is pushed and entered, and the suite reports. If the bootloader refuses, only boot is written, on the author's go, never the wipe first. To build: walleye-petter under a shared name (its owner is walleye's lane; not asked yet), qcom-wdt and the USB gadget modules in the ramdisk. No person is asked for: a keeper runs it (decision 2026-12-23-surya-runs-its-own-phone-steps). It writes nothing on the phone, so it does not wait for the second copy of the way back; only the wipe does.
 
 Waits
-: something that enters a root started from memory (osfact's or image-install's)
+: lpoco bringup's init with a hand-over to switch_root (research surya-way-into-root); image-install's release
 
 Blocked by
 : surya-small-image-started,surya-bare-root-packed
@@ -4343,7 +4344,7 @@ Status
 : open
 
 Note
-: The keeper's run of 2026-12-23 (id 20261223-145219) is in test_runs with three lines, because there is no other place, and so it is surya's newest run there: `lpoco lab suite latest` readers and the board could take it for a health suite's result. Look first at where walleye records its starts from memory; use the same place, and move this row there.
+: The keeper's runs of 2026-12-23 (ids 20261223-145219 and 20261223-145653) are in test_runs, because there is no other place, and so the later one is surya's newest run there: `lpoco lab suite latest` readers and the board could take it for a health suite's result. Look first at where walleye records its starts from memory; use the same place, and move these rows there.
 
 About
 : surya-small-image-started
@@ -4378,3 +4379,25 @@ Needs
 
 Rank
 : 21
+
+
+<a id="surya-generated-pages"></a>
+### The rendered pages are marked as generated, so a rebase settles them by itself
+
+Status
+: open
+
+Note
+: Asked through orchestration, 2026-12-23, no hurry: after the first Debian start, between two landings. land 0.3.128 settles files marked `linguist-generated` (or `merge=binary`) in a rebase by main's side and then runs `make land-regen`; today surya's rendered pages conflicted in several rebases. In .gitattributes mark exactly the pages this base's render writes, never a blanket docs/**, and hold the marks equal to what the render writes by a check in `make verify`: docs' Makefile has it as RENDERED, to copy. Conflicts in data/ must stay visible.
+
+Blocked by
+: surya-bare-root-first-boot
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Rank
+: 25

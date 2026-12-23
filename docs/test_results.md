@@ -387934,3 +387934,96 @@ Kernel
 
 Shell
 : swmo
+
+
+<a id="20261223-145653-kernel-small-image-from-memory"></a>
+### 20261223-145653-kernel-small-image-from-memory
+
+Run
+: 20261223-145653
+
+Device id
+: xiaomi-surya
+
+Component id
+: kernel
+
+Test
+: small-image-from-memory
+
+Outcome
+: pass
+
+Detail
+: fastboot boot of boot-surya-small.img (sha256 1bff0dfc...): answered 0 s after the command returned, 8 s after its kernel began; petter GUARDED on qcom_wdt; nothing written
+
+Run at
+: 2026-12-23 14:56:53
+
+Kernel
+: 7.1.0-sm7150-calls+
+
+Shell
+: none
+
+
+<a id="20261223-145653-kernel-lease-lapse-restarts"></a>
+### 20261223-145653-kernel-lease-lapse-restarts
+
+Run
+: 20261223-145653
+
+Device id
+: xiaomi-surya
+
+Component id
+: kernel
+
+Test
+: lease-lapse-restarts
+
+Outcome
+: pass
+
+Detail
+: lease held past the 180 s window to uptime 249 s, then not renewed: the image stopped answering 95 s later and the old system came back; outcome (a)
+
+Run at
+: 2026-12-23 14:56:53
+
+Kernel
+: 7.1.0-sm7150-calls+
+
+Shell
+: none
+
+
+<a id="20261223-145653-power-old-system-reboots-to-bootloader"></a>
+### 20261223-145653-power-old-system-reboots-to-bootloader
+
+Run
+: 20261223-145653
+
+Device id
+: xiaomi-surya
+
+Component id
+: power
+
+Test
+: old-system-reboots-to-bootloader
+
+Outcome
+: pass
+
+Detail
+: by restart2 --command bootloader behind a 30 s watchdog fuse: in fastboot about 11 s after the send; 0x88f read 00 before. systemctl's order did not reach it the same day (run 20261223-145219)
+
+Run at
+: 2026-12-23 14:56:53
+
+Kernel
+: 7.1.0-sm7150-calls+
+
+Shell
+: none

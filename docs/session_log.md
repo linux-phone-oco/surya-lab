@@ -3154,3 +3154,60 @@ Considered
 
 About
 : surya-bare-root-first-boot
+
+---
+
+
+<a id="2026-12-23-surya-goes-to-fastboot-by-command"></a>
+### surya goes to fastboot by command
+
+Entry date
+: 2026-12-23
+
+Done
+: The start program brings surya from its old system to fastboot with lab-tools' restart2 (root read-only first, 0x88f and boot id read around it) and makes the lease-lapse start alone; the image's log is taken over its shell. Tested without the phone and on the emulated kept image. Not run on surya.
+
+Considered
+: Making the first start again, then the lapse: two trips to fastboot by a way not yet tried. lab-tools' [boot.to_bootloader] step: it pushes over scp as the user and restarts at once, with no place for the read-only remount and the readings.
+
+Rejected
+: Both starts: a run that reaches fastboot once must try the lapse, and the first start had passed.
+
+About
+: surya-small-image-started
+
+---
+
+
+<a id="2026-12-23-a-fuse-before-restart2-on-the-old-system"></a>
+### a fuse before restart2 on the old system
+
+Entry date
+: 2026-12-23
+
+Done
+: The script run apart from the connection lights a 30 s fuse on the SoC watchdog (17c10000.watchdog, BusyBox watchdog killed hard) before restart2; no such watchdog stops the way with nothing remounted, a fuse not lit leaves restart2 unrun. A new boot is read by the seconds from the send to its kernel: under 33 s the word not heeded, later fits a freeze the fuse ended. Go text and page follow; go still NOT open. Not tried on a phone.
+
+Rejected
+: restart2 without a fuse where it was not lit: a freeze would again need the power key; three readings of the seconds: nothing measured places a third bound
+
+About
+: surya-small-image-started
+
+---
+
+
+<a id="2026-12-23-1513-how-the-phone-stands"></a>
+### How the phone stands
+
+Entry date
+: 2026-12-23
+
+Done
+: surya runs its old system after the lease-lapse start (outcome (a), research surya-lease-lapse): nothing written to the phone. At 15:13 UTC, under the lease, bl_power set to 4 and read back 4 (the restart had lit the screen again; a runtime setting, a restart undoes it). Battery then 3815 mV, capacity 41, charger says Charging (3831 mV, 44 before the run). Uptime 613 s. No health suite run. Lease released, read back free.
+
+Considered
+: next: surya-bare-root-first-boot. A first take of the lease at 15:12 was refused: lpoco-host follow on the lab machine held it for under a minute; nothing was sent then.
+
+About
+: surya-bare-root-first-boot
