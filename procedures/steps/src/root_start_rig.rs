@@ -12,6 +12,7 @@ use crate::from_memory_rig::{image_of, lab_machine_is_ready, Bench};
 use crate::keep::sha256_hex;
 use crate::reach::{base, declared_path, manifest, run, Said};
 use crate::root_ending::Letter;
+use crate::root_hour;
 use crate::root_start::{self, Held, Installed, RootFacts, RootRig, RootTale, QUESTION_S};
 use crate::to_fastboot::bring_to_fastboot;
 use lpoco_attended::{dev, proc};
@@ -71,7 +72,7 @@ impl Files {
     }
 }
 
-fn root_facts() -> RootFacts {
+pub(crate) fn root_facts() -> RootFacts {
     let file = manifest();
     let lease = &file["install"]["lease"]["surya-root"];
     let sha256 = proc("image_sha256").text();
@@ -83,6 +84,13 @@ fn root_facts() -> RootFacts {
             .as_integer()
             .and_then(|r| u64::try_from(r).ok())
             .unwrap_or_default(),
+        set: proc("set")
+            .text()
+            .rsplit('/')
+            .next()
+            .unwrap_or_default()
+            .to_string(),
+        hold: u64::try_from(proc("hold").int()).unwrap_or_default(),
     }
 }
 
@@ -299,6 +307,34 @@ impl RootRig for Real {
         self.put(name, text);
     }
 
+    fn add(&self, name: &str, text: &str) {
+        if let Err(why) = self
+            .bench
+            .folder()
+            .and_then(|folder| folder.append(name, text))
+        {
+            self.bench.say(&format!("  {name} was not kept: {why}"));
+        }
+    }
+
+    fn renew_keeper(&self) -> Result<(), String> {
+        let mut command = Command::new("timeout");
+        command
+            .args([
+                "30",
+                "lpoco",
+                "lab",
+                "keeper",
+                "renew",
+                &self.bench.facts.keeper,
+            ])
+            .current_dir(base());
+        let said = run(command, "")?;
+        said.ok
+            .then_some(())
+            .ok_or_else(|| format!("{}{}", said.out, said.err).trim().to_string())
+    }
+
     fn held(&self) -> Held {
         let plan = self.plan();
         let image = plan.as_ref().map_err(Clone::clone).and_then(|plan| {
@@ -421,6 +457,33 @@ impl RootRig for Real {
         } else {
             Err(format!("ssh: {}", said.err.trim()))
         }
+    }
+
+    fn password_login(&self, user: &str) -> Result<(bool, String), String> {
+        let mut command = Command::new("timeout");
+        command
+            .arg(QUESTION_S.to_string())
+            .args(["ssh", "-F", "/dev/null"])
+            .args([
+                "-o",
+                "PreferredAuthentications=password,keyboard-interactive",
+                "-o",
+                "PubkeyAuthentication=no",
+                "-o",
+                "BatchMode=yes",
+                "-o",
+                "ConnectTimeout=5",
+                "-o",
+                "StrictHostKeyChecking=no",
+                "-o",
+                "UserKnownHostsFile=/dev/null",
+                "-o",
+                "IdentityAgent=none",
+            ])
+            .arg(format!("{user}@{}", self.files.address))
+            .arg("true");
+        let said = run(command, "")?;
+        Ok((said.ok, said.err))
     }
 
     fn await_old(&self, tale: &mut Tale) -> Reached {
@@ -561,6 +624,24 @@ impl RootStart {
         &self,
     ) -> impl FnOnce() -> Result<(), String> {
         self.step(root_start::restarted)
+    }
+
+    pub fn the_root_is_held_for_the_hour(&self) -> impl FnOnce() -> Result<(), String> {
+        self.step(root_hour::held)
+    }
+
+    pub fn the_health_check_is_run_again_at_the_end(&self) -> impl FnOnce() -> Result<(), String> {
+        self.step(root_hour::health_at_the_end)
+    }
+
+    pub fn a_password_login_is_refused(&self) -> impl FnOnce() -> Result<(), String> {
+        self.step(root_hour::passwords_refused)
+    }
+
+    pub fn the_lease_lapses_and_the_old_system_is_back(
+        &self,
+    ) -> impl FnOnce() -> Result<(), String> {
+        self.step(root_hour::lapsed)
     }
 
     fn end(&self) -> Letter {

@@ -3,6 +3,9 @@
 //! at its fastboot screen or on its old system. Nothing is written to the phone and no person is asked anything.
 //!   lpoco lab keeper take surya-keeper && rust-script --force procedures/start-root-from-memory.rs
 //! `--force` builds it anew: rust-script 0.36 does not see a change in steps/ and would run an older build.
+//! `--stage hour` holds the root for [procedures.surya-start-root-from-memory] `hold` seconds after its check, runs
+//! the check again at the end and tries a password login before the restart; `--stage lapse` lets the lease lapse
+//! inside Debian instead of restarting it. `procedures/compare-starts.rs` judges three starts.
 //! `--dry-run` walks every step and touches nothing. What is read goes to
 //! ~/.local/share/devlab/xiaomi-surya/start-root-from-memory/DATE/ (mode 700, files 600), never into a repository.
 //! The values: device.toml [install], [procedures.surya-start-root-from-memory] and
@@ -32,10 +35,46 @@ may sit in fastboot beside it: only the one with device.toml's serial is spoken 
   and where the phone is left. No image lives past 4500 s.
 ";
 
+fn restart(run: &RootStart) -> Step {
+    Step::new(
+        Kind::Do,
+        "restart the root by command and see the old system back",
+        run.the_root_restarts_and_the_old_system_is_back(),
+    )
+}
+
 fn main() {
     let _run = procedure("surya start root from memory", "xiaomi-surya");
     println!("{WHAT_WILL_HAPPEN}");
     let run = RootStart::from_device();
+    // what stands between the health check and the phone being left, by --stage
+    let after_the_check = match stage().as_deref() {
+        None => vec![restart(&run)],
+        Some("hour") => vec![
+            Step::new(
+                Kind::Do,
+                "hold the root for an hour by the lease, noting memory, temperature, battery and uptime",
+                run.the_root_is_held_for_the_hour(),
+            ),
+            Step::new(
+                Kind::Do,
+                "run the health check again at the hour's end",
+                run.the_health_check_is_run_again_at_the_end(),
+            ),
+            Step::new(
+                Kind::Do,
+                "try a password login, as root and as a made-up user: both refused",
+                run.a_password_login_is_refused(),
+            ),
+            restart(&run),
+        ],
+        Some("lapse") => vec![Step::new(
+            Kind::Do,
+            "stop renewing the lease inside Debian and see the old system back by itself",
+            run.the_lease_lapses_and_the_old_system_is_back(),
+        )],
+        Some(other) => unknown_stage(other, &["hour", "lapse"]),
+    };
     run_group(
         group(
             "surya's Debian root from memory",
@@ -71,17 +110,14 @@ fn main() {
                     "run the root's health check and keep its report",
                     run.the_health_check_is_run(),
                 ),
-                Step::new(
-                    Kind::Do,
-                    "restart the root by command and see the old system back",
-                    run.the_root_restarts_and_the_old_system_is_back(),
-                ),
-                Step::new(
-                    Kind::Do,
-                    "leave surya on its old system and write the outcome",
-                    run.the_phone_is_left_and_the_outcome_written(),
-                ),
-            ],
+            ]
+            .into_iter()
+            .chain(after_the_check)
+            .chain([Step::new(
+                Kind::Do,
+                "leave surya on its old system and write the outcome",
+                run.the_phone_is_left_and_the_outcome_written(),
+            )]),
         )
         .way_back(Step::new(
             Kind::Do,

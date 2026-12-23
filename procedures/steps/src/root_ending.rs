@@ -50,7 +50,7 @@ impl Letter {
     /// What was seen.
     pub fn words(self) -> &'static str {
         match self {
-            Letter::A => "the Debian root started from memory as it should be, was restarted by command, and the old system came back",
+            Letter::A => "the Debian root started from memory as it should be, was left as the run says, and the old system came back",
             Letter::B => "surya's old system did not bring it to its bootloader by restart2: no start was made",
             Letter::C => "started, but the petter says UNGUARDED: no lease holds the image",
             Letter::D => "refused, with the bootloader's words",

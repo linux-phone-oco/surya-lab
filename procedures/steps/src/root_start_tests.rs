@@ -4,6 +4,7 @@
 use super::*;
 use crate::ending::{Ending, Letter as Shared};
 use crate::keep::sha256_hex;
+use crate::root_hour;
 use std::cell::RefCell;
 
 const PLAN: &str = include_str!("../tests/fixtures/root-start/install.toml");
@@ -24,6 +25,8 @@ fn facts() -> RootFacts {
         root_sha256: ROOT.into(),
         lease_path: "/run/surya/lease".into(),
         reach: 90,
+        set: "3a360b511ba6".into(),
+        hold: 3600,
     }
 }
 
@@ -298,7 +301,24 @@ struct Course {
     old_uptime: Result<u64, &'static str>,
     /// what the root answers to the last question on the storage
     written: &'static str,
+    /// what follows the health check: the entry file's --stage
+    then: Then,
+    /// what a password login comes to
+    login: (bool, &'static str),
+    /// the root shows a younger uptime under the hold
+    restarts_under_the_hold: bool,
+    /// the phone's lease is no longer the run's, under the hold
+    keeper_lost: bool,
 }
+
+#[derive(Clone, Copy, PartialEq)]
+enum Then {
+    Restart,
+    Hour,
+    Lapse,
+}
+
+const REFUSED: &str = "root@172.16.44.1: Permission denied (publickey).";
 
 fn good() -> Course {
     Course {
@@ -315,6 +335,10 @@ fn good() -> Course {
         back_after: 60,
         old_uptime: Ok(20),
         written: "@written=\n",
+        then: Then::Restart,
+        login: (false, REFUSED),
+        restarts_under_the_hold: false,
+        keeper_lost: false,
     }
 }
 
@@ -346,7 +370,28 @@ impl RootRig for Stand {
     }
     fn say(&self, _: &str) {}
     fn keep(&self, name: &str, text: &str) {
+        // the run's folder writes a file once (keep.rs `put`): a second write of one name is lost there
+        let again = format!("{name}: ");
+        assert!(
+            !self.kept.borrow().iter().any(|k| k.starts_with(&again)),
+            "{name} kept twice"
+        );
         self.kept.borrow_mut().push(format!("{name}: {text}"));
+    }
+    fn add(&self, name: &str, text: &str) {
+        let start = format!("{name}: ");
+        let mut kept = self.kept.borrow_mut();
+        match kept.iter_mut().find(|k| k.starts_with(&start)) {
+            Some(file) => file.push_str(text),
+            None => kept.push(format!("{start}{text}")),
+        }
+    }
+    fn renew_keeper(&self) -> Result<(), String> {
+        self.call("renew");
+        if self.course.keeper_lost && self.waited.get() > 100 {
+            return Err("kept by another".into());
+        }
+        Ok(())
     }
     fn held(&self) -> Held {
         (self.course.held)()
@@ -383,11 +428,34 @@ impl RootRig for Stand {
             out,
             err: String::new(),
         };
-        // the check is the root's own timer's: the run only asks whether it has ended
+        // the check is the root's own timer's: the run only asks whether it has ended. It starts one of its own only
+        // at the end of the hold
         assert!(
-            !script.contains("lpoco-health run") && !script.contains("systemctl start"),
+            !script.contains("lpoco-health run")
+                && (!script.contains("systemctl start") || script.contains("@was=")),
             "a second check beside the timer's: {script}"
         );
+        if script.contains("@was=") {
+            self.call("check again");
+            return Ok(said("@was=134000000\n".into()));
+        }
+        if script.contains("@end=") {
+            return Ok(said(format!(
+                "@end=3700000000\n@health={}\n",
+                self.course.health
+            )));
+        }
+        if script.contains("@battery=") {
+            let restarted = self.course.restarts_under_the_hold && self.waited.get() > 100;
+            let up = if restarted { 5 } else { self.seconds() };
+            return Ok(said(format!(
+                "@up={up}\n@mem=900000 kB\n@temp=\n@battery=\n"
+            )));
+        }
+        // a renewal alone
+        if script.ends_with('\n') && script.lines().count() == 1 {
+            return Ok(said(String::new()));
+        }
         if script.contains("@health=") {
             self.call("health");
             return Ok(said(format!("@health={}\n", self.course.health)));
@@ -405,6 +473,11 @@ impl RootRig for Stand {
             "ask"
         });
         self.course.answers.clone().map(said)
+    }
+    fn password_login(&self, user: &str) -> Result<(bool, String), String> {
+        self.call("password");
+        let (let_in, said) = self.course.login;
+        Ok((let_in, said.replace("root", user)))
     }
     fn await_old(&self, _: &mut Tale) -> Reached {
         self.call("await_old");
@@ -443,7 +516,14 @@ fn run(course: Course) -> (Letter, Stand) {
         .and_then(|()| started_and_entered(&stand, &facts, &mut tale))
         .and_then(|()| read(&stand, &facts, &mut tale))
         .and_then(|()| health(&stand, &facts, &mut tale))
-        .and_then(|()| restarted(&stand, &facts, &mut tale));
+        .and_then(|()| match stand.course.then {
+            Then::Restart => restarted(&stand, &facts, &mut tale),
+            Then::Hour => root_hour::held(&stand, &facts, &mut tale)
+                .and_then(|()| root_hour::health_at_the_end(&stand, &facts, &mut tale))
+                .and_then(|()| root_hour::passwords_refused(&stand, &facts, &mut tale))
+                .and_then(|()| restarted(&stand, &facts, &mut tale)),
+            Then::Lapse => root_hour::lapsed(&stand, &facts, &mut tale),
+        });
     let letter = end_of_run(&stand, &mut tale);
     (letter, stand)
 }
@@ -492,6 +572,79 @@ fn ends_on(course: Course) -> Letter {
 
 fn failed(why: &'static str) -> (bool, &'static str, &'static str) {
     (false, why, GUARDED)
+}
+
+#[test]
+fn the_hour_holds_checks_again_tries_the_passwords_and_restarts() {
+    let hour = || Course {
+        then: Then::Hour,
+        ..good()
+    };
+    let (letter, stand) = run(hour());
+    assert_eq!(letter, Letter::A);
+    let calls = stand.calls.borrow();
+    assert_eq!(calls.iter().filter(|c| **c == "password").count(), 2);
+    let at = |what: &str| calls.iter().position(|c| *c == what).unwrap();
+    assert!(at("check again") < at("password") && at("password") < at("reboot"));
+    assert!(calls.iter().filter(|c| **c == "renew").count() >= 60);
+    assert_eq!(
+        ends_on(Course {
+            keeper_lost: true,
+            ..hour()
+        }),
+        Letter::I
+    );
+    let kept = stand.kept.borrow();
+    let held = kept.iter().find(|k| k.starts_with("held.txt: ")).unwrap();
+    // one note a minute, and the hold's whole length
+    assert!(held.matches("@up=").count() >= 60, "{held}");
+    assert!(held.contains("held 3600 s"), "{held}");
+    assert!(kept.iter().any(|k| k.starts_with("health-end.txt: ")));
+    assert!(kept.iter().any(|k| k.starts_with("declared.txt: ")));
+    let ends = |course: Course| ends_on(course);
+    assert_eq!(
+        ends(Course {
+            login: (true, ""),
+            ..hour()
+        }),
+        Letter::N
+    );
+    assert_eq!(
+        ends(Course {
+            login: (false, "root@x: Permission denied (publickey,password)."),
+            ..hour()
+        }),
+        Letter::N
+    );
+    assert_eq!(
+        ends(Course {
+            login: (false, "ssh: connect to host x: Connection refused"),
+            ..hour()
+        }),
+        Letter::N
+    );
+    assert_eq!(
+        ends(Course {
+            restarts_under_the_hold: true,
+            ..hour()
+        }),
+        Letter::M
+    );
+}
+
+#[test]
+fn a_lease_let_lapse_brings_the_old_system_back_no_sooner_than_it_reaches() {
+    let lapse = |back_after, old_uptime| Course {
+        then: Then::Lapse,
+        back_after,
+        old_uptime: Ok(old_uptime),
+        ..good()
+    };
+    // the old system's kernel began 160 s after the last write; the lease reaches 90 s
+    let (letter, stand) = run(lapse(180, 20));
+    assert_eq!(letter, Letter::A);
+    assert!(!stand.calls.borrow().contains(&"reboot"));
+    assert_eq!(ends_on(lapse(60, 40)), Letter::I);
 }
 
 #[test]
