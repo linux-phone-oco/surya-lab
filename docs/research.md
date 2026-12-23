@@ -2023,3 +2023,24 @@ Found
 
 About
 : surya-bare-root-first-boot
+
+
+<a id="surya-word-misses-abl"></a>
+### surya-word-misses-abl
+
+Date
+: 2026-12-23
+
+Brief
+: surya restarted normally on systemctl's bootloader word but came up as the old system; not settled: restart2 is tried next, then the IMEM word Xiaomi's kernel also writes
+
+Question
+: Why does surya's restart not reach its bootloader by command, and what else could?
+
+Found
+: Not settled. Measured 2026-12-23: `systemctl reboot --reboot-argument=bootloader` on the old system restarted it normally (34 s from the order to the next kernel's start, by the lab machine's clock; the phone's own clock was behind and misled at first) and the old system came up again. The qcom-pon reboot-mode driver is bound and mode-bootloader = 2 is in the device tree. PMIC register 0x88f read 00 in the boot that followed: never written, lost in the reset, or cleared by the bootloader. systemd's known ways to lose the word were not there in that next boot: no /run/initramfs/shutdown, no kexec kernel loaded.
+From the sources: systemd 261 writes the word itself to /run/systemd/reboot-param and calls RESTART2 with it. Our kernel writes the same bits as Xiaomi's kernel to 0x88f; Xiaomi's (surya-q-oss, msm-poweroff.c) also writes 0x77665500 to IMEM at 0x65c, programs a hard PMIC reset and resets by PS_HOLD, not PSCI. Which of the two Xiaomi's bootloader reads is in closed code. walleye reaches its bootloader by reboot(2) RESTART2 with the word, through the same driver, on another phone and bootloader.
+Next, in this order: restart2 on the old system, 0x88f read before and after; if the old system comes again, a kernel that writes the IMEM word too; Power and Volume Down by hand only when both have failed.
+
+About
+: surya-small-image-started
