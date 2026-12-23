@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/osfact-v0.57.0/osfact/schema/part.schema.json
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/osfact-v0.60.0/osfact/schema/part.schema.json
 # NOT IN THE COMPOSITION (device.toml says why): ready for the day a root is built with lpoco-health. The lab's part of
 # the phone's health: surya's own checks (tests/health/) and health.env, device.toml's [health] and [hear] as
 # lab-tools' `suite put` writes them. Copies, as osfact takes a part's file as text only; procedures/pack-root.rs holds

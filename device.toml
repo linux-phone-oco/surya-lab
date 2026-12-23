@@ -360,7 +360,7 @@ hard_limit = 900
 # (procedures/steps/Cargo.toml's osfact tag is another thing: the library the small image's lease is kept with.)
 # The distribution is osfact's reference Debian, as that release's tag holds it.
 [procedures.surya-pack-root]
-osfact = "0.57.0"
+osfact = "0.60.0"
 osfact_sha256 = "6a5ed648dc2068de3ac7445f83a520a0a6d231c0501084bc2ea12a17f155d6de"   # the release's asset osfact-x86_64, its own .sha256
 distribution_sha256 = "d176e73eaf3ff73abd7cba0a1027b69a5b2fd7b3b5930b546d8342325ae7400e"   # osfact/distributions/debian/distribution.toml at that tag
 # lab-tools' image-install, which reads [install] and makes its plan: a first declaration, its moves are rhizoid's as osfact's are

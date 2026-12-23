@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/osfact-v0.57.0/osfact/schema/part.schema.json
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/osfact-v0.60.0/osfact/schema/part.schema.json
 # The text is rootfs/no-storage's, held equal by procedures/pack-root.rs. Sources: research surya-way-into-root; systemd.generator(7):
 # an empty file of a generator's name under /etc masks it.
 for = "the root starts from memory and mounts nothing of the storage: no partition is looked for and mounted by its type"
