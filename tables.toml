@@ -637,10 +637,6 @@ name = "what"
 type = "string"
 required = true
 
-[[tables.kinds.fields]]
-name = "seq"
-type = "integer"
-
 [tables.thing_questions]
 key = ["id"]
 
