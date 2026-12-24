@@ -307,6 +307,77 @@ fn the_touch_firmware_is_loaded_only_when_the_chip_says_so() {
     // a root that declares no touchscreen is not measured, never failing
     let line = touch_says(NO_FIRMWARE, "wifi touchscreen jack");
     assert!(line.starts_with("skip "), "{line}");
+    // once the chip ran its firmware, no try may fail again
+    let line = touch_says(&format!("{LOADED}{NO_FIRMWARE}"), "");
+    assert!(
+        line.starts_with("fail ") && line.contains("3 tries after that"),
+        "{line}"
+    );
+}
+
+/// The kernel's error lines of a start, as `journalctl -p err -o cat` gives them: here the captured messages of the
+/// tries, without the stream's own head.
+fn errors(count: usize) -> String {
+    let message = NO_FIRMWARE
+        .lines()
+        .find(|l| l.contains("request fw fail"))
+        .and_then(|l| l.split_once(';'))
+        .expect("a captured try")
+        .1;
+    format!("{message}\n").repeat(count)
+}
+
+#[test]
+fn an_error_that_repeats_itself_without_end_fails_and_is_named() {
+    let says_of = |log: &str| {
+        let dir = std::env::temp_dir().join(format!(
+            "surya-errors-{}-{}-{:?}",
+            std::process::id(),
+            log.len(),
+            std::thread::current().id()
+        ));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("klog"), log).unwrap();
+        std::fs::write(
+            dir.join("journalctl"),
+            format!("#!/bin/sh\ncat '{}'\n", dir.join("klog").display()),
+        )
+        .unwrap();
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(
+            dir.join("journalctl"),
+            std::fs::Permissions::from_mode(0o755),
+        )
+        .unwrap();
+        let out = Command::new("sh")
+            .arg(lab().join("tests/health/base/no-endless-error.sh"))
+            .env(
+                "LPOCO_HEALTH_LIB",
+                Path::new(env!("CARGO_MANIFEST_DIR"))
+                    .join("tests/fixtures")
+                    .join(LIBRARY),
+            )
+            .env(
+                "PATH",
+                format!("{}:{}", dir.display(), std::env::var("PATH").unwrap()),
+            )
+            .output()
+            .unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
+        String::from_utf8_lossy(&out.stdout).trim().to_string()
+    };
+    let line = says_of(&errors(910));
+    assert!(
+        line.starts_with("fail no-error-without-end kernel") && line.contains("910 times"),
+        "{line}"
+    );
+    let line = says_of(&errors(20));
+    assert!(line.starts_with("pass "), "{line}");
+    let line = says_of("");
+    assert!(
+        line.starts_with("pass ") && line.contains("0 times"),
+        "{line}"
+    );
 }
 
 #[test]

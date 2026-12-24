@@ -3,4 +3,4 @@
 # files alone: with them nothing else of the phone's firmware comes, so no processor starts.
 for = "the touch panel: its firmware, which the driver finds in the root on a later try"
 packages = ["firmware-xiaomi-surya-touch"]
-health = ["touch-device", "touch-firmware-loaded"]
+health = ["touch-device", "touch-firmware-loaded", "no-error-without-end"]
