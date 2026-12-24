@@ -1,7 +1,7 @@
 # idealkb:begin - kept by grenudi/ideal-knowledge-base at the release idealkb.toml names: change it there
-# a composed page is written whole by `ikb compose`, never merged by hand: a conflict in one is settled by taking main's
-# side and writing it again (land does it where the base declares make land-regen)
-docs/composed/** merge=binary linguist-generated=true
+# a page written whole by a command (a composed page by `ikb compose`, a rendered page) is never merged by hand: a base
+# marks the pages it generates, and only those, in its own lines of this file (`PATH merge=binary linguist-generated=true`),
+# and land settles a conflict in one by taking main's side and writing it again where the base declares make land-regen
 # idealkb:end
 # history that names a version, not config: rhizoid moves a pin and leaves these (git-rhizoid README, v0.7.0)
 data/** rhizoid-records
