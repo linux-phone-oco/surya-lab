@@ -93,6 +93,8 @@ pub trait RootRig {
     fn leave(&self, tale: &mut Tale) -> String;
     /// The logs of the run into its folder: after every ending, one that sends the phone nothing too.
     fn keep_the_logs(&self);
+    /// The lab machine's journal of NetworkManager since the run began, and the started phone's address on the cable.
+    fn cable(&self) -> Result<(String, String), String>;
 }
 
 /// What the run has found so far.

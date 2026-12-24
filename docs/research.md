@@ -2878,3 +2878,19 @@ Question
 
 Found
 : The one change is lab-tools #911: a plan names the declaration and the sha256 of what image-install reads of it ([device], [boot] back_wait, [install]); run, its dry run and check --plan refuse another. The start makes its plan itself (procedures/steps root_start_rig), so no kept set is refused; a kept plan from 0.1.0 names none and runs with a warning; 0.1.0 cannot read a 0.2.0 plan. Plans and run listings equal 0.1.0's but for [install.declaration] and the line 'declaration: FILE reads as when the plan was made'. The dry runs of pack-root and of the start's three stages pass. A start of 89b0eba624e0 in a virtual machine with 0.2.0 booted, pushed, entered and kept the lease; it ended (n) for lpoco-health.service failing with no phone hardware, as the 0.1.0 rehearsal did. No start on the phone with 0.2.0 yet.
+
+
+<a id="surya-cable-lease-refused"></a>
+### surya-cable-lease-refused
+
+Date
+: 2026-12-24
+
+Brief
+: surya's root refused the lab machine's lease renewals (dnsmasq DHCPNAK 'lease not found'): the address ran out 3600 s after the image gave it; dhcp-authoritative grants them
+
+Question
+: Why does the lab machine lose surya's address on the cable an hour after a start, and what cures it?
+
+Found
+: The lease is the ramdisk's udhcpd's (option lease 3600, lab-tools bringup/src/files/udhcpd.conf); after the hand-over the root's dnsmasq has no record of it and, without dhcp-authoritative, answers a unicast renewal with DHCPNAK lease not found (dnsmasq src/rfc2131.c, RENEWING or REBINDING). The hour runs' kernel-stream.txt show it from 1805 s of uptime on, every 60 s; the lab machine's NetworkManager acted on none and at 3600 s said no lease, then a new lease 3 s later (2026-12-24, 09:25:01 to 09:25:04). Reproduced in a private network with dnsmasq and busybox udhcpc: the server replaced by one with an empty lease file answers the renewal DHCPNAK without the word and DHCPACK with it. What the word else does on this cable (one interface, one address, one client), dnsmasq(8): requests for unknown leases are answered instead of ignored (a NAK where the address is not the range's), and replies carry priority 255. NetworkManager's own client (n-dhcp4) treats a NAK it receives as the lease retracted and starts over after 2 s, doubling; here the journal shows none received.

@@ -1,0 +1,10 @@
+Dec 24 08:20:35.852413 lab-machine NetworkManager[880]: <info>  [1798096835.8524] dhcp4 (enp10s0f3u2i2): activation: beginning transaction (timeout in 45 seconds)
+Dec 24 08:20:35.862082 lab-machine NetworkManager[880]: <info>  [1798096835.8620] dhcp4 (enp10s0f3u2i2): state changed no lease
+Dec 24 08:20:35.910174 lab-machine NetworkManager[880]: <info>  [1798096835.9101] dhcp4 (enp10s0f3u2i2): state changed new lease, address=172.16.44.2, acd pending
+Dec 24 08:20:35.910403 lab-machine NetworkManager[880]: <info>  [1798096835.9103] device (enp10s0f3u2i2): ip:dhcp4: restarting
+Dec 24 08:20:35.914707 lab-machine NetworkManager[880]: <info>  [1798096835.9146] dhcp4 (enp10s0f3u2i2): canceled DHCP transaction
+Dec 24 08:20:35.914726 lab-machine NetworkManager[880]: <info>  [1798096835.9147] dhcp4 (enp10s0f3u2i2): activation: beginning transaction (timeout in 45 seconds)
+Dec 24 08:20:35.914740 lab-machine NetworkManager[880]: <info>  [1798096835.9147] dhcp4 (enp10s0f3u2i2): state changed no lease
+Dec 24 08:20:35.914811 lab-machine NetworkManager[880]: <info>  [1798096835.9148] dhcp4 (enp10s0f3u2i2): activation: beginning transaction (timeout in 45 seconds)
+Dec 24 08:20:35.928842 lab-machine NetworkManager[880]: <info>  [1798096835.9288] dhcp4 (enp10s0f3u2i2): state changed new lease, address=172.16.44.2, acd pending
+Dec 24 08:20:36.074769 lab-machine NetworkManager[880]: <info>  [1798096836.0747] dhcp4 (enp10s0f3u2i2): state changed new lease, address=172.16.44.2

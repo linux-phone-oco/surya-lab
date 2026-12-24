@@ -5062,3 +5062,25 @@ Opened
 
 Needs
 : build
+
+
+<a id="surya-cable-lease"></a>
+### The lab machine's lease on the cable outlives the hand-over
+
+Status
+: open
+
+Note
+: Written, not packed, not landed: branch builder/surya-cable-lease (part lab/usb-access: dhcp-authoritative; the hour stage reads the lab machine's journal at its end; research surya-cable-lease-refused). Land it with the pack that carries the part: from the landing on, an hour's run of a root without the word ends (n) for the lost address. NEXT: the slot from surya's coordinator, then pack and one hour run. GO TEXT (the set's sum is named at the pack): procedures/start-root-from-memory.rs --stage hour of the packed set. (a) with cable.txt saying the address was kept past the ramdisk's lease: the root renews the image's lease; kernel-stream.txt shows DHCPACK and no 'lease not found' from 1800 s. (n) saying the cable's address was lost: read kernel-stream.txt's dnsmasq lines: the root still refuses, or the link dropped. cable.txt saying NOT proven: the hold was shorter than the lease, nothing is learned. (n) for another reason: judged by that reason.
+
+Opened
+: 2026-12-24
+
+Needs
+: build
+
+Proof
+: start-root-from-memory --stage hour: cable.txt says the address was kept past the ramdisk's 3600 s
+
+Rank
+: 2
