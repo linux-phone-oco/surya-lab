@@ -2756,6 +2756,7 @@ NOT SHOWN: whether the fuse stays armed in the bootloader; the watchdog's bite; 
 SEEN: the old system's USB gadget goes and comes back once about 11 s after it first appears.
 NEVER: a 180 degree sensor rule beside firmware 971dfbf; mobile.model= on the command line; surya-audio/image/ as a way back; the nopetter image on the phone; opening a watchdog whose driver is not qcom_wdt; the start program under nice or ionice.
 SINCE 2026-12-24, 09:30 CET: the proven root is 89b0eba624e0 (proven/1 with console/readable; 42 pass, 3 known gaps, 0 fail; surya-console-proven), not 858939dabcc5. Next change: touch. The agents' programs are started as a scope in app.slice with taskset -c 0-11, under an outer timeout.
+SINCE 2026-12-24, 14:45 CET: the proven root is a98105694984 (with touch; 47 pass, 3 known gaps, 0 fail; surya-touch-proven). Next change: sensors. The agents reading a running root: lpoco lab phone sh with a manifest whose [connection] is [install.root_connection], login key.
 
 About
 : surya-debian-packages-and-files
@@ -2926,3 +2927,25 @@ About
 
 Material
 : research/surya-way-back/2026-12-24/
+
+
+<a id="surya-touch-proven"></a>
+### surya-touch-proven
+
+Date
+: 2026-12-24
+
+Brief
+: touch's firmware proven: three starts agree, an hour held, the chip runs it, 904 error lines an hour gone to 4; a98105694984 is the proven root; image-install 0.2.0 ran once, (a)
+
+Question
+: Does the root with the panel's firmware keep everything the font's root has and make the touch chip run?
+
+Found
+: Yes (2026-12-24, set a98105694984, three starts from memory, plain, hour, plain, all (a), no sector written): 47 pass, 3 known gaps, 14 not measured, 0 fail in every report (20261224-123113, -123511, -133529, -133917); compare-starts: the three agree, no test worse than the font's, the three touch checks pass. 47, not the 45 expected: the two new checks' piece-file lines. Two firmware tries after "entered the root" looked in the ramdisk still: that is said before the switch. Separately, image-install 0.2.0's first start on the phone (2026-12-24-16, checkout 76c2e46): (a), the same outcomes. Not shown: a finger felt.
+
+About
+: surya-bare-root-default
+
+Material
+: research/surya-part-touch/2026-12-24-proven/
