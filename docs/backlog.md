@@ -4563,9 +4563,10 @@ Note
 : Three things the first start (2026-12-23, up for 48 s) did not show, in one or two runs from memory: (1) Debian up for an hour, sleep held off by health/awake, its lease renewed by the lab machine; the health check at the start and the end, no new fail, no failed unit, memory and temperature read each minute. The image's hard limit is 900 s, so this needs a petter line with a longer one for this run, set on purpose. (2) The lease let go inside Debian: the phone restarts by itself and the old system is back, the seconds read. (3) A login by password refused over ssh, for root and for a made-up name; the key works. Proof: the run's lines for each.
 
 (4) More than one start: docs decision 2026-12-23-the-default-is-the-newest-proven-composition proves a composition by its health over a stated time AND more than one start, held against the last one. So the root that is to be written passes three starts from memory in a row, each with its health check held against the first's, one of them for the hour.
+2026-12-24 (surya-hour-passwords): the hour was held once, (n) only for the password method sshd offers; (2), the lapse, was not run. Waits on surya-root-keys-only.
 
 Blocked by
-: surya-kernel-proven
+: surya-kernel-proven,surya-root-keys-only
 
 About
 : surya-bare-root-default
@@ -4925,3 +4926,22 @@ Needs
 
 Rank
 : 10
+
+
+<a id="surya-root-keys-only"></a>
+### The root's sshd offers keys only: no password method
+
+Status
+: open
+
+Note
+: Found by the hour of 2026-12-24 (surya-hour-passwords): sshd offers publickey,password. Turn password authentication off in the part that brings sshd, with a test on the built root, repack, declare the new sums; then surya-root-hour's starts run anew.
+
+About
+: surya-bare-root-default
+
+Opened
+: 2026-12-24
+
+Needs
+: build

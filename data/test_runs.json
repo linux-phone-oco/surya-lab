@@ -245,3 +245,7 @@
 {"id":"20261223-210618","device_id":"xiaomi-surya","run_at":"2026-12-23 21:06:18","kernel":"7.1.0-sm7150-calls+","shell":"none","passed":37,"failed":0,"gaps":3,"skipped":18}
 {"id":"20261223-210839","device_id":"xiaomi-surya","run_at":"2026-12-23 21:08:39","kernel":"7.1.0-sm7150-calls+","shell":"swmo","passed":89,"failed":0,"gaps":3,"skipped":8}
 {"id":"20261223-234148","device_id":"xiaomi-surya","run_at":"2026-12-23 23:41:48","kernel":"7.1.0-sm7150-proven-1","shell":"none","passed":38,"failed":0,"gaps":3,"skipped":17}
+{"id":"20261223-235147","device_id":"xiaomi-surya","run_at":"2026-12-23 23:51:47","kernel":"7.1.0-sm7150-proven-1","shell":"none","passed":38,"failed":0,"gaps":3,"skipped":17}
+{"id":"20261223-235545","device_id":"xiaomi-surya","run_at":"2026-12-23 23:55:45","kernel":"7.1.0-sm7150-proven-1","shell":"none","passed":38,"failed":0,"gaps":3,"skipped":17}
+{"id":"20261223-235920","device_id":"xiaomi-surya","run_at":"2026-12-23 23:59:20","kernel":"7.1.0-sm7150-proven-1","shell":"none","passed":38,"failed":0,"gaps":3,"skipped":17}
+{"id":"20261224-005949","device_id":"xiaomi-surya","run_at":"2026-12-24 00:59:49","kernel":"7.1.0-sm7150-proven-1","shell":"none","passed":38,"failed":0,"gaps":3,"skipped":17}

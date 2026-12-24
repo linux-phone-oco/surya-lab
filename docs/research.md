@@ -2461,41 +2461,6 @@ Material
 : research/surya-bare-root-first-boot/2026-12-23-root-timer/
 
 
-<a id="surya-how-it-stands"></a>
-### surya-how-it-stands
-
-Date
-: 2026-12-23
-
-Brief
-: surya's Debian root has run its own health check from memory (outcome a, 0 fail); the storage still holds the old system; the wipe waits on the author
-
-Question
-: Where does surya's move to Debian stand, what is next, and what must never be done?
-
-Found
-: WHERE IT STANDS, 2026-12-23, 22:15 CET. Second start from memory, outcome (a), with the timer, the clock and read-only storage shown (surya-root-run-timer); health-scheduled and storage-check-wider are done. Earlier: The Debian root started from memory on the phone once, outcome (a) (surya-root-from-memory); the small image before it (surya-first-from-ram, surya-lease-lapse). The storage holds the old system, which surya runs now; nothing was written. The phone's lease is free. The way back lies on two devices (surya-way-back-two-places).
-LAST RUN (surya-keeper, 22:15 CET): old system back, screen off (bl_power 4), lease free.
-NEXT: surya-osfact-parts (surya's parts in the root: call uplink, q6voiced, sensors, firmware); surya-pieces-on-debian; surya-root-clock; surya-health-checks-for-debian.
-LAST RUN (surya-keeper, 22:15 CET): old system back, screen off (bl_power 4), lease free.
-WAITS ON THE AUTHOR: the wipe (surya-bare-root-default), with a tool that writes a finished image to a named place.
-LAST RUN (surya-keeper, 22:15 CET): old system back, screen off (bl_power 4), lease free.
-NOT SHOWN: a lapsed lease bringing the Debian root back; anything past uptime 50 s; the petter after 180 s in the root; whether the fuse stays armed in the bootloader; the watchdog's bite.
-LAST RUN (surya-keeper, 22:15 CET): old system back, screen off (bl_power 4), lease free.
-SEEN: the old system's USB gadget goes and comes back once about 11 s after it first appears (surya-lease-lapse, surya-root-from-memory).
-LAST RUN (surya-keeper, 22:15 CET): old system back, screen off (bl_power 4), lease free.
-NEVER: a 180 degree sensor rule beside firmware 971dfbf; mobile.model= on the command line; surya-audio/image/ as a way back; the nopetter image on the phone; opening a watchdog whose driver is not qcom_wdt; the start program under nice or ionice.
-LAST RUN (surya-keeper, 22:15 CET): old system back, screen off (bl_power 4), lease free.
-OLD SYSTEM AS REFERENCE (surya-keeper, 2026-12-23 21:25 CET): read, by reading only (surya-old-as-reference, surya-recovery-kind); health 89 pass, 3 known gaps, 0 fail (run 20261223-202146); screen left off (bl_power 4), lease free.
-LAST RUN (surya-keeper, 22:15 CET): old system back, screen off (bl_power 4), lease free.
-
-About
-: surya-debian-packages-and-files
-
-Supersedes
-: surya-debian-how-it-stands
-
-
 <a id="surya-old-userdata"></a>
 ### surya-old-userdata
 
@@ -2579,3 +2544,49 @@ Found
 
 About
 : surya-write-read-back
+
+
+<a id="surya-hour-passwords"></a>
+### surya-hour-passwords
+
+Date
+: 2026-12-24
+
+Brief
+: Two starts (a), then the hour (n): the root's sshd offers password logins; 38 pass 0 fail at both ends, nothing written; lapse and compare not run
+
+Question
+: Do three starts of the proven root agree, does it hold for an hour, and does a lapsed lease bring the old system back?
+
+Found
+: Runs of 2026-12-24 from main 5ae49de, set f83094bc77fd. Starts 1 and 2: (a), 38 pass, 0 fail (20261223-235147, 20261223-235545). The hour: held by the lease to uptime 3753 s, health 38 pass 0 fail at both ends (20261223-235920, 20261224-005949), highest 37.8 C, nothing written; ended (n) because sshd offers root and a made-up user 'publickey,password'. Both logins were refused; the root holds no password. The lapse and compare-starts were not run. A changed root is a new sum: the starts count anew.
+
+About
+: surya-bare-root-default
+
+Material
+: research/surya-root-hour/2026-12-24/
+
+
+<a id="surya-how-it-stands"></a>
+### surya-how-it-stands
+
+Date
+: 2026-12-24
+
+Brief
+: surya's proven root held an hour from memory, 0 fail, but its sshd offers passwords (n); storage still the old system; the wipe waits on the author
+
+Question
+: Where does surya's move to Debian stand, what is next, and what must never be done?
+
+Found
+: WHERE IT STANDS, 2026-12-24, 02:10 CET. The root on the proven kernel (base alone) started from memory three times with outcome (a) (surya-proven-first-start, surya-hour-passwords) and once held for an hour: health 38 pass, 0 fail, nothing written, but the run ended (n): sshd offers password logins. Earlier: surya-root-run-timer, surya-root-from-memory, surya-first-from-ram, surya-lease-lapse. The storage holds the old system, which surya runs now; what only it held is copied off (surya-old-userdata). Screen off (bl_power 4), lease free. The way back lies on two devices (surya-way-back-two-places).
+NEXT: surya-root-keys-only (build), then surya-root-hour anew: three starts, the hour, compare-starts, the lapse. After that surya-osfact-parts, surya-pieces-on-debian, surya-root-clock, surya-health-checks-for-debian.
+WAITS ON THE AUTHOR: the wipe (surya-bare-root-default), with a tool that writes a finished image to a named place.
+NOT SHOWN: a lapsed lease bringing the Debian root back; whether the fuse stays armed in the bootloader; the watchdog's bite; sound and calls on Debian.
+SEEN: the old system's USB gadget goes and comes back once about 11 s after it first appears.
+NEVER: a 180 degree sensor rule beside firmware 971dfbf; mobile.model= on the command line; surya-audio/image/ as a way back; the nopetter image on the phone; opening a watchdog whose driver is not qcom_wdt; the start program under nice or ionice.
+
+About
+: surya-debian-packages-and-files
