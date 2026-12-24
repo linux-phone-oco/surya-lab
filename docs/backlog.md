@@ -4595,6 +4595,8 @@ LETTERS (procedures/first-root-from-memory.md): b, c, d, e, g: no start of the r
 
 ALSO MEASURED (from proven/1's hour, run 2026-12-24-8: 910 of about 950 kernel error lines were the touch driver asking for its firmware every 4 s): touch-firmware-loaded fails if any try fails after "Touch IC fw loaded ok", and no-error-without-end (surya's own, tests/health/base/no-endless-error.sh: no kernel error line more than 20 times, numbers taken out; the hour's next most was 10) goes into root_checks with this part. Expected: the lines only for the tries before the root is entered, the hour's errors about 40. must_pass gains no-error-without-end.
 
+READY (2026-12-24 08:25): branch builder/surya-part-touch stands on the font's composition (288c64a), its candidate keys filled but for the set and sum (candidate_must_pass touch-device touch-firmware-loaded no-error-without-end). If the font passes, the base is its set 89b0eba624e0 and its runs; pack then: `rust-script --force procedures/pack-root.rs` in the branch's worktree.
+
 Waits
 : lab-tools' shared parts no-storage, words-to-the-kernel-log and usb-access's shape (one-flow design, piece 9)
 
