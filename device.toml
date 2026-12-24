@@ -94,7 +94,7 @@ name = "xiaomi-surya"
 
 [layer.kernel]
 tree = "https://github.com/linux-phone-oco/linux"
-tag = "int/surya/proven/fd78d17954a8/1"   # proven/1: the base alone, commit fd78d17954a86ea6ceb0c535e618ea129e09f8dd, tree 2834969df75bc757786ccc57c89169f5d03c67d6, 7.1.0-sm7150-proven-1 (kernel/topics.toml); a local tag, as the running list's
+tag = "int/surya/proven/fd78d17954a8/1"   # proven/1: the base alone, commit fd78d17954a86ea6ceb0c535e618ea129e09f8dd, tree 2834969df75bc757786ccc57c89169f5d03c67d6, 7.1.0-sm7150-proven-1 (kernel/topics.toml); published on GitHub, its image is [images.surya-root]
 config = "kernel/surya.config"   # minimal defconfig form
 dtbs = ["qcom/sm7150-xiaomi-surya-huaxing.dtb", "qcom/sm7150-xiaomi-surya-tianma.dtb"]
 
@@ -121,6 +121,7 @@ sha256 = "452d55e3008b571c332589c7537a14a9ed31b4c9a156181f7b1d33e5d4b45545"
 # The small image of kernel proven/1 with its petter given `--root /mm` (procedures/pack-small-image.rs).
 [images.surya-root]
 path = "boot-surya-root.img"   # in the small image packer.s out folder
+kernel_tag = "int/surya/proven/fd78d17954a8/1"   # proven from memory 2026-12-24; published by `lpoco bringup kernel publish`
 sha256 = "d6096c402ff2401c663aafd634d4f8f4eb63fb9503075e3cb576078d8d5b501c"
 root_sha256 = "ac93001216c0895ec9d8dcd709416df7533fbe15dff0aadf3b4b938de65b6a4a"   # its root image, rootfs.img, as the packer makes it twice
 
