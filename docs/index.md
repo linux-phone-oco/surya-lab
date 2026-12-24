@@ -9,13 +9,13 @@
 - [Hardware](hardware.md): 0
 - [Kinds](kinds.md): 7
 - [Parts](parts.md): 25
-- [Research](research.md): 124
+- [Research](research.md): 127
 - [Session Log](session_log.md): 185
 - [Sources](sources.md): 15
 - [Steps](steps.md): 113
 - [Summaries](summaries.md): 2
-- [Test Results](test_results.md): 13679
-- [Test Runs](test_runs.md): 255
+- [Test Results](test_results.md): 13979
+- [Test Runs](test_runs.md): 260
 - [Thing Answers](thing_answers.md): 0
 - [Thing Questions](thing_questions.md): 11
 - [Things](things.md): 0

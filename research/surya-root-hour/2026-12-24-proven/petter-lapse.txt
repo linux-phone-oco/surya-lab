@@ -1,0 +1,5 @@
+8.9 lpoco-lease-petter: lease taken at 8 s: held until 121 s
+12.9 lpoco-lease-petter: entered the root: the lease's place is there now, and in the ramdisk while it is there
+245.1 lpoco-lease-petter: falling back at 244 s: the lease lapsed at 244 s with no renewal
+245.1 sysrq: Emergency Sync
+245.1 Emergency Sync complete

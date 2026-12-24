@@ -2590,31 +2590,6 @@ Material
 : research/surya-root-hour/2026-12-24-lapse/
 
 
-<a id="surya-how-it-stands"></a>
-### surya-how-it-stands
-
-Date
-: 2026-12-24
-
-Brief
-: surya's proven root: an hour held, lapse shown, but sshd offers passwords (n); storage still the old system; the wipe waits on the author
-
-Question
-: Where does surya's move to Debian stand, what is next, and what must never be done?
-
-Found
-: WHERE IT STANDS, 2026-12-24, 02:25 CET. The root on the proven kernel (base alone) started from memory three times with outcome (a) (surya-proven-first-start, surya-hour-passwords) and once held for an hour: health 38 pass, 0 fail, nothing written, but the run ended (n): sshd offers password logins. Earlier: surya-root-run-timer, surya-root-from-memory, surya-first-from-ram, surya-lease-lapse. The storage holds the old system, which surya runs now; what only it held is copied off (surya-old-userdata). Screen off (bl_power 4), lease free. The way back lies on two devices (surya-way-back-two-places).
-LAPSE: a lapsed lease brings the old system back by itself, about 126 s after the last write (surya-lease-lapsed).
-NEXT: surya-root-keys-only (build), then surya-root-hour anew: three starts, the hour, compare-starts, the lapse. After that surya-osfact-parts, surya-pieces-on-debian, surya-root-clock, surya-health-checks-for-debian.
-WAITS ON THE AUTHOR: the wipe (surya-bare-root-default), with a tool that writes a finished image to a named place.
-NOT SHOWN: whether the fuse stays armed in the bootloader; the watchdog's bite; sound and calls on Debian.
-SEEN: the old system's USB gadget goes and comes back once about 11 s after it first appears.
-NEVER: a 180 degree sensor rule beside firmware 971dfbf; mobile.model= on the command line; surya-audio/image/ as a way back; the nopetter image on the phone; opening a watchdog whose driver is not qcom_wdt; the start program under nice or ionice.
-
-About
-: surya-debian-packages-and-files
-
-
 <a id="surya-set-858939-rehearsed"></a>
 ### surya-set-858939-rehearsed
 
@@ -2707,3 +2682,101 @@ Sources
 
 About
 : audio-speaker
+
+
+<a id="surya-default-boot-proofs"></a>
+### surya-default-boot-proofs
+
+Date
+: 2026-12-24
+
+Brief
+: D's proofs from memory: lapsed lease and killed petter reach fastboot; no hard limit holds only with the lease; the lab's word keeps D out of a present root (not yet built)
+
+Question
+: How is shown on the phone, before the write, that the default image's petter brings it to fastboot after the root was entered, and that a boot without a hard limit lasts only as long as its lease?
+
+Found
+: Two proofs of D on the phone, both from memory, nothing written; neither program is built yet. They need: lab-tools' petter with --fall-back bootloader and --hard-limit none (branch builder/lease-petter-falls-back-to-a-choice; released, or built from the branch and declared by sha256), the second image's petter line with both, and a huge number for [install.lease.surya-root] hard_limit (image-install's declaration takes a number).
+
+(1) THE LEASE LAPSES AFTER OUR ROOT IS ENTERED, AND THE PHONE REACHES FASTBOOT BY THE WORD. One start: start-root-from-memory.rs --stage lapse, its expected end changed from "the old system" to "surya's serial in fastboot". Bound: reach 115 s, a beat, at most 30 s of device shutdown. Letters, with where the phone is: a fastboot by the word after the lapse, then `fastboot reboot` and the old system seen - on the old system, the program. b the old system came instead of fastboot: the word was lost (a hung shutdown ended by sysrq b or the watchdog) or not honoured - on the old system. e neither, and the root still answers: the petter did not fall back; the root is told to reboot - program; a finding, no other start. f nothing answers: nothing more is sent; the lane coordinator, the author one key press. EVERY LETTER OF THE ROOT START CHANGES WITH THIS PETTER: where the root or the image ends by itself (h, j, k, l, m) the phone is in FASTBOOT, not on its old system, and the program's way back must `fastboot reboot` it, under the lease and only when it says it is surya.
+
+(2) NO HARD LIMIT: PAST THE OLD 4500 s ONLY WHILE THE LEASE IS KEPT. It rides on the hour of the last composition before the write (road-to-the-wipe: the composition that will be written gets three starts from memory and the hour), with that run's hold set to 4600 s and its end the lapse of (1). Letters: a past 4500 s of uptime the root answers and the petter says GUARDED, then the lease is let go and surya shows in fastboot - then old system by `fastboot reboot`. m ended sooner than the run let it (a lease not renewed, or an end at 4500 s: the flag not in the image) - in fastboot, the program reboots it. e still up after the lapse bound - the root told to reboot. f nothing answers - the author's key.
+
+OUR ROOT ON STORAGE IS NEVER MOUNTED READ-WRITE: read-only under a tmpfs overlay, mounted ro,noload on a node set read-only (a plain ro mount would replay the journal). The finder says "unclean" (exit 3) for our label with the journal left or errors marked: somebody wrote to it, a finding; the init then does what it does without a root, never a repair.
+
+(3) THE PETTER KILLED ON PURPOSE: before our root is entered, and once after. The phone must reach fastboot. It CANNOT pass with today's parts: what restarts after a dead petter is the init's shell wrapper, which knows no word, and after switch_root the emptied ramdisk holds no restart2 and no busybox, only the wrapper's held sysrq. It needs a resident parent that restarts by the word with the syscall (the petter's own binary, forked at its start; a piece of its own in lab-tools). With it: before the root, a test image whose [[boot.start]] kills the child after 20 s; after the root, `kill -9` of the child over ssh. Letters: a surya in fastboot, then `fastboot reboot` and the old system - program. b the old system came instead: restarted plainly (a bite, or the word lost) - on the old system. e the root or image still answers: nobody restarted it; the watchdog is not held by anyone - told to reboot, a finding. f nothing answers - nothing sent; the author one key press.
+(4) The plain restarts that stay, why the phone is still reachable, and what fails before the wait: procedures/first-write.md.
+
+(5) THE LAB'S WORD IS HEEDED WITH A ROOT OF OURS PRESENT. Without --restart the word on the port only ends the finder's wait and the program exits by its verdict (0 for a root), so the init would ENTER THE ROOT although the lab said bootloader - the moment the way out of a loop rests on. "The word came" gets its own exit code and the init then restarts by the word (lab-tools, a small piece of its own). Proof, the virtual machine first, then one start from memory with a root of ours present: the word sent, fastboot reached, the root not entered. Needed before D is written.
+
+About
+: surya-bare-root-default
+
+
+<a id="surya-proven-held"></a>
+### surya-proven-held
+
+Date
+: 2026-12-24
+
+Brief
+: proven/1's corrected root: three starts agree, an hour held, lapse brings the old system back, password refused; 41 pass 0 fail, nothing written
+
+Question
+: Do three starts of the proven root agree, does it hold for an hour, refuse a password, and end by itself when its lease lapses?
+
+Found
+: Yes (2026-12-24, set 858939dabcc5, four runs, all (a), no sector written): 41 pass, 3 known gaps, 16 not measured, 0 fail in every report (20261224-020640, -021500, -021928, -032008, -032431); compare-starts: the three starts agree; the hour ended as it began, highest 37.2 C; password logins refused with 'publickey' only; lapse: fallback 115 s after the last lease write, old kernel about 125 s after. Part stays-as-built, unproven when declared, is shown by 20261224-020640 and after. Sound and calls have no check on Debian.
+
+About
+: surya-bare-root-default
+
+Material
+: research/surya-root-hour/2026-12-24-proven/
+
+
+<a id="surya-way-shown"></a>
+### surya-way-shown
+
+Date
+: 2026-12-24
+
+Brief
+: Our image, from memory, finds no root of ours and reaches fastboot by itself, three starts in a row; nothing written
+
+Question
+: Does our image reach the bootloader by the word, by itself, when userdata holds no root of ours?
+
+Found
+: Yes, 2026-12-24, show-the-way-to-fastboot at 58d6dec, outcome (a): three starts from memory, each line {userdata, no-root, no-ext-filesystem, 0 sectors written and discarded}, each in fastboot by itself; the old system back after. Not shown: the petter's fall-back carrying the word, mounting a root and handing over.
+
+About
+: surya-bare-root-default
+
+Material
+: research/surya-starts-from-boot/2026-12-24-way/
+
+
+<a id="surya-how-it-stands"></a>
+### surya-how-it-stands
+
+Date
+: 2026-12-24
+
+Brief
+: proven/1 is proven from memory and our image reaches fastboot by itself; storage still the old system; the wipe waits on the author
+
+Question
+: Where does surya's move to Debian stand, what is next, and what must never be done?
+
+Found
+: WHERE IT STANDS, 2026-12-24, 04:35 CET. proven/1 (kernel base alone, root set 858939dabcc5, key logins only) is proven from memory: three starts agree, one for an hour, 41 pass 0 fail, and a lapsed lease brings the old system back about 125 s after the last write (surya-proven-held). Our image with no root of ours reaches fastboot by itself, three times (surya-way-shown). The storage holds the old system, which surya runs now; what only it held is copied off (surya-old-userdata). Screen off (bl_power 4), lease free. The way back lies on two devices (surya-way-back-two-places).
+NEXT: console/readable as the first N+1; surya-starts-from-boot (the default image: the petter's fall-back carrying the word, mount and hand over); surya-osfact-parts, surya-root-clock, surya-health-checks-for-debian, and the parts whose checks cover sound and calls.
+WAITS ON THE AUTHOR: the wipe (surya-bare-root-default), with a tool that writes a finished image to a named place.
+NOT SHOWN: whether the fuse stays armed in the bootloader; the watchdog's bite; sound and calls on Debian.
+SEEN: the old system's USB gadget goes and comes back once about 11 s after it first appears.
+NEVER: a 180 degree sensor rule beside firmware 971dfbf; mobile.model= on the command line; surya-audio/image/ as a way back; the nopetter image on the phone; opening a watchdog whose driver is not qcom_wdt; the start program under nice or ionice.
+
+About
+: surya-debian-packages-and-files
