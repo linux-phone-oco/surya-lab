@@ -2635,3 +2635,75 @@ About
 
 Material
 : research/surya-bare-root-first-boot/2026-12-24-set-858939dabcc5/
+
+
+<a id="surya-default-boot-design"></a>
+### surya-default-boot-design
+
+Date
+: 2026-12-24
+
+Brief
+: Default boot image D, design accepted: find userdata by name, read its label, serve the verdict, mount ro under tmpfs, hand over; else restart by the word bootloader. Shared part to lab-tools
+
+Question
+: What must surya's default boot image do with no lab machine beside it, what of it is the shared init's and petter's, and what is surya's own?
+
+Found
+: D, in order: the petter holds qcom_wdt (--root /mm); find the ONE partition with PARTNAME=userdata (sysfs, never a node letter); read its ext superblock and volume label; serve the verdict on usb0 for some seconds and take the word bootloader (the lab's catch of a panic circle); set the node read-only, mount ro,noload, tmpfs overlay; hand over. Any no restarts by the word bootloader. It writes nothing and keeps nothing.
+SHARED, asked of lab-tools: [boot.root] (partition, label, mount, overlay, listen seconds and port, command) done by the generated init; a small static Rust root finder with a declared one-line answer; [boot] fall_back=bootloader for the init's own giving up, a [[boot.start]] on_exit and the petter's --fall-back (item lease-petter-falls-back-to-a-choice: needed now); petter --hard-limit none (a huge number works today); [boot.gadget] shell=false, a flashed image carries no open shell; a root part health/up: a timer writes the petter's lease every 30 s, reach 600 s, only while ssh.service is active, so that first write is up and a later hang lapses to the bootloader, window 300 s to come up.
+SURYA'S OWN: the values; overlay.ko in the load list (CONFIG_OVERLAY_FS=m); the label (osfact's image says debian today); health/awake stays on, the petter's clock counts suspend. LIMIT: a panic or watchdog bite after the hand-over carries no word; only the listen window catches that circle.
+Built first: the image that shows the way to fastboot (procedures/way-to-fastboot.md), which needs no lab-tools change: [[boot.start]] runs root-finder/, a crate of this repository that moves to lab-tools whole. Its init as generated: init-as-generated.txt. Not run on the phone.
+
+About
+: surya-bare-root-default
+
+Material
+: research/surya-starts-from-boot/2026-12-24-way-to-fastboot/
+
+
+<a id="surya-radio-parts"></a>
+### surya-radio-parts
+
+Date
+: 2026-12-24
+
+Brief
+: Radio parts landed, not composed: rmtfs -r behind three locks; the modem starts only by rmtfs -s; Bluetooth's files are in no Debian package
+
+Question
+: How do surya's Wi-Fi and modem come into the Debian root with nothing written to storage?
+
+Found
+: BUILT 2026-12-24, landed and not composed: parts/wifi.toml (surya-lab #622), parts/modem-manager.toml (#627). Nothing was run on the phone or in the virtual machine; no candidate was packed to its end.
+TOUCHES: the modem's processor (and Wi-Fi's firmware on it); reads modemst1, modemst2, fsg, fsc; nothing is written. COULD GO WRONG: the processor does not start or crashes; rootfs.img (512 MiB) too small at packing; a lock refuses. THE READ-ONLY COPY: rmtfs -r reads each partition whole into memory, the modem's writes go to that copy and are gone at the restart.
+THE MODEM DOES NOT START BY ITSELF: linux fd78d17954a8 qcom_q6v5_pas.c, sm7150-mpss has auto_boot = false (ADSP, CDSP: true). Only rmtfs -s starts it, so nothing asks for the partitions before rmtfs -r.
+THREE LOCKS, held by the packer's check of the built root (procedures/steps/src/storage.rs): rmtfs -r in our unit in /etc; surya-storage-read-only.service (no condition of its own: a skipped unit still satisfies Requires=) sets and reads back every block device before rmtfs and tqftpserv; tqftpserv-populate-readwrite (it mounts persist without noload) and rmtfs-dir masked.
+WI-FI: no NetworkManager, no supplicant: nothing joins; the check wifi-scans counts by a passive scan. BLUETOOTH is not in the part: the chip asks qca/crbtfw01.tlv and crnv01.bin (btqca.c, WCN3998, rom_ver 01; old kernel log), Debian trixie ships only 21 and 32. The old system's two, from firmware-google-sunfish 2-r0: crbtfw01.tlv 210348 B sha256 8935c62aa9d0e0e27bafa1544772ba056983e11fc279069566a9d630962fafc9, crnv01.bin 4722 B sha256 828b430b09a2f459480386225d82e727d91065f12b273cef73a7bc113ff3c6fd. Its address there was made up by postmarketOS bootmac (02:00 and a hash of the serial).
+MODEM PART: ModemManager only, so nothing connects; a modem nothing enables, with a SIM, would fail sim-ready and lpoco-health's modem-registered (states 'disabled').
+PACKING, from the added packages' scripts and units: no timer in any; rootfs.img near full (about 445 of 512 MiB) unless pack gets --size-mib; wireless-regdb's default database is Debian-signed, which our kernel does not trust.
+
+About
+: surya-part-wifi
+
+
+<a id="surya-adsp-pd-mapper-order"></a>
+### surya-adsp-pd-mapper-order
+
+Date
+: 2026-12-24
+
+Brief
+: The ADSP's audio services are missing when it boots before the PD mapper serves: the kernel orders nothing; the AP must load the mapper first (upstream patch, or our softdep)
+
+Question
+: Why can a start come up with the ADSP lacking its audio services, and which side should wait for the other?
+
+Found
+: In surya's base kernel (fd78d17954a8, read 2026-12-24): rproc_start prepares the subdevices before ops->start, and qcom_common's pdm_notify_prepare only adds the auxiliary device qcom_common.pd-mapper (drivers/remoteproc/qcom_common.c); the service locator's server is that device's driver, qcom_pd_mapper, a module (CONFIG_QCOM_PD_MAPPER=m). Neither qcom_common nor qcom_q6v5_pas asks for it (no MODULE_SOFTDEP, no request_module; the built package's modules.softdep names it nowhere). So where udev loads qcom_q6v5_pas first, the mapper is loaded by the new device's own uevent, beside a DSP already booting. Upstream names the same race and puts the order into the kernel (the source; it saw modem watchdog crashes on Agatti, not audio). The DSP side does not wait: inferred from the old system, 8 of 42 starts without a card and 0 of 21 with the order held, and from the patch; its firmware is closed. The AP's users of the services do wait (protection domain restart notifications). So the AP must have the mapper serving before the ADSP starts. An order, not a retry: with the mapper loaded, device_add probes it before ops->start. Held by etc/modprobe.d/surya-pd-mapper.conf (parts/sensors.toml), which does what the patch does inside the module; CONFIG_QCOM_PD_MAPPER=y would hold it without a file. Not known: whether the race is gone on Debian (counted by health sound-card per start), and whether the patch is merged.
+
+Sources
+: src-poulain-pd-mapper
+
+About
+: audio-speaker

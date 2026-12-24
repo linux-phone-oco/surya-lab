@@ -4186,7 +4186,7 @@ Status
 : open
 
 Note
-: 8 of 42 starts of the old system had no sound card, 0 of 21 with the PD mapper loaded first (rootfs/sound). surya-audio-heal restarts the ADSP when the card is missing: its restart path has never run. On Debian: count the starts without a card first; if none, the heal goes; if some, read why. The WORKAROUND marker in rootfs/sound names this item.
+: 8 of 42 starts of the old system had no sound card, 0 of 21 with the PD mapper loaded first (now parts/sensors.toml, since the ADSP first starts with that part). surya-audio-heal, which restarted the ADSP, never ran its restart path and is left out of the Debian part sound (git history of rootfs/sound): on Debian count the starts without a card first (health sound-card per start); if none, this item closes; if some, read why. The WORKAROUND marker went with the script.
 
 Blocked by
 : surya-bare-root-to-baseline
@@ -4589,9 +4589,13 @@ Status
 : open
 
 Note
-: The smallest part that carries firmware, so it comes first: it shows the marked firmware package in a root, with no remote processor and no storage in play. The first starts' kernel log: `nt36xxx-spi spi0.0: request fw fail name=qcom/sm7150/xiaomi/surya/novatek_ts_huaxing_fw.bin`, asked at 5 s and 9 s, before the root is entered. Look when the driver asks again, or whether the file must be in the ramdisk. Proof: health's touch-device passes; a touch seen by a hand belongs to the one moment of hands.
+: Touch needs no kernel change: the built-in driver asks for its firmware every 4 s for ever (linux drivers/input/touchscreen/nt36xxx_core.c), and the root it runs in after switch_root is where it then looks, so a try a few seconds after the hand-over finds the file (read in the source and in the first start log; not yet run on the phone). The part brings firmware-xiaomi-surya-touch alone: the whole firmware package in a root would start ADSP and CDSP by itself, so it is split in four (-touch, -adsp, -radio, -other; debian/in-the-container.sh), and the pack holds a root to the firmware files device.toml names (root_firmware). Proof: health touch-device (the suite passes it with no firmware at all) AND touch-firmware-loaded (tests/health/base/touch-firmware.sh: the driver says the chip runs it); a touch seen by a hand belongs to the one moment of hands. The candidate (part touch, absent without touchscreen) is on branch builder/surya-part-touch, not landed until its run.
 
-Waits until lab-tools has the shared parts no-storage, words-to-the-kernel-log and the shape of usb-access (the design, section 13, 4): no further part is built on copies. Read on the old system 2026-12-23: there the touch firmware loads from the INITRAMFS, before the root (research material old-as-reference.md).
+GO TEXT: surya's root from memory with the one change `touch`. must_pass: touch-device touch-firmware-loaded. The boot image is unchanged.
+a with both passing: the built-in driver takes the panel's firmware from the root, no kernel change, no processor started for it. Not proven: that a finger is read (the moment of hands).
+n with touch-firmware-loaded failing: the driver's later tries do not find the file: then the driver as a module, a kernel change. n with another line: the part broke that. j, k, l, m: nothing about touch (0.3 MB and no unit added).
+BASE AND HOUR: the go names the newest proven set at that moment and the run folders of its proof (at 2026-12-24 04:00 proven/1: set 858939dabcc5, root.tar.gz 71388a07, runs 2026-12-24-6, -7 and -8 under ~/.local/share/devlab/xiaomi-surya/start-root-from-memory/, -8 without an outcome yet; if the console font has passed, its set and folders, the candidate repacked on it). Three starts from memory, one of them `--stage hour` (hold 3600 s, the health read at its end too: docs one-flow section 13, point 2), then procedures/compare-starts.rs. Command: under `lpoco lab keeper take surya-keeper`, `rust-script --force procedures/start-root-from-memory.rs [--stage hour]`. Set and sums: from the real pack. Nothing is written to the phone.
+LETTERS (procedures/first-root-from-memory.md): b, c, d, e, g: no start of the root; on the old system, or where it was (g). f: nothing answers, nothing more is sent: a person's hand on the power key. h: the run waited 355 s (back_wait 240 + lease reach 115) for the old system and the image still answers: it is told to restart; if it does not, the petter ends it 115 s after the last renewal and never past 4500 s of uptime; the old system comes back, no hand. i: cut short; old system. j, k, l, m: the root as a whole did not get in or hold; old system back (l once the lease lapses, at most about 2 min). n: up but not as it should be, restarted by command, old system back; composed-base failing there means two parts without a run: repack, no finding about this part.
 
 Waits
 : lab-tools' shared parts no-storage, words-to-the-kernel-log and usb-access's shape (one-flow design, piece 9)
@@ -4624,6 +4628,11 @@ Status
 Note
 : From memory, one part: the ADSP's firmware, hexagonrpcd-sns with libssc2 and iio-sensor-proxy (rootfs/sensors, debian/hexagonrpcd-sns). NEVER a 180 degree udev rule beside firmware 971dfbf. Proof: health's motion-and-light passes; no ADSP crash in the run.
 
+GO TEXT: surya's root from memory with the one change `sensors`. The ADSP starts (adsp.mbn, when udev loads qcom_q6v5_pas, the PD mapper loaded first); CDSP and modem have no file and do not start. must_pass: motion-and-light adsp-running.
+Missing file: kernel "remoteproc remoteproc0: Direct firmware load for qcom/sm7150/xiaomi/surya/adsp.mbn failed with error -2" and adsp-running fails as offline: packing fault. Processor failing: "crash detected in adsp" lines and no-processor-crashes fails, adsp-running may still pass after its recovery: the sensor daemon or its registry is the question. motion-and-light failing with the ADSP up and no crash: iio-sensor-proxy started before the DSP had built its registry (seen once on the old system's first fresh start; here every start is fresh): read, no restart by hand. l: a DSP that hangs the machine, the petter's end.
+BASE AND HOUR: the go names the newest proven set at that moment and the run folders of its proof (at 2026-12-24 04:00 proven/1: set 858939dabcc5, root.tar.gz 71388a07, runs 2026-12-24-6, -7 and -8 under ~/.local/share/devlab/xiaomi-surya/start-root-from-memory/, -8 without an outcome yet; if the console font has passed, its set and folders, the candidate repacked on it). Three starts from memory, one of them `--stage hour` (hold 3600 s, the health read at its end too: docs one-flow section 13, point 2), then procedures/compare-starts.rs. Command: under `lpoco lab keeper take surya-keeper`, `rust-script --force procedures/start-root-from-memory.rs [--stage hour]`. Set and sums: from the real pack. Nothing is written to the phone.
+LETTERS (procedures/first-root-from-memory.md): b, c, d, e, g: no start of the root; on the old system, or where it was (g). f: nothing answers, nothing more is sent: a person's hand on the power key. h: the run waited 355 s (back_wait 240 + lease reach 115) for the old system and the image still answers: it is told to restart; if it does not, the petter ends it 115 s after the last renewal and never past 4500 s of uptime; the old system comes back, no hand. i: cut short; old system. j, k, l, m: the root as a whole did not get in or hold; old system back (l once the lease lapses, at most about 2 min). n: up but not as it should be, restarted by command, old system back; composed-base failing there means two parts without a run: repack, no finding about this part.
+
 Blocked by
 : surya-part-touch
 
@@ -4651,6 +4660,12 @@ Note
 Who hears it: NO microphone is plugged into the lab machine (walleye's steward looked, 2026-12-23), so surya hears itself, as it does in a call: a quiet tone on the speaker, recorded by its own two microphones, then on the earpiece, by ALSA alone (docs health-sound-checks-without-a-graphical-session, lab-tools'). Shown for each: the tone's frequency in the recording, well above the same recording without a tone, and the left and right speaker told apart by two frequencies. One limit to say in the result: a speaker and a microphone of the same phone can also share a fault in the same digital path; the recording with the amplifiers off, where the tone must be gone, shows that it went through the air. The Pixel 2's microphone is a second ear, agreed with walleye's coordinator, if surya's own leaves a doubt. Low level: device.toml [hear], the author's word.
 Proof: health's sound-card passes; the tone found in the recording, and not found with the amplifiers off.
 
+GO TEXT: surya's root from memory with the one change `sound` and kernel proven/2 (the base and three sound topics, assembled by rhizoid; its own boot image, so a new boot sum). must_pass: sound-card ucm-loads mic-records speaker-left-heard speaker-right-heard earpiece-heard speakers-silent-amps-off.
+First tone: -47.9 dBFS digital (device.toml [hear]: -6 dBFS at 20 % on a cubic curve), amplifiers at 0 dB, earpiece 18 dB lower, 1 s each; the check refuses above -30 dBFS and plays nothing if the level cannot be computed.
+The card missing on any one of the three starts is (n), not a pass: kernel /2 is not proven until the race has its cause and cure (research surya-adsp-pd-mapper-order) or the count says 0 of 3. No healing restart is in the root. speakers-silent-amps-off failing: the tone went through the digital path, no proof of hearing. k or l may here be the kernel's; boot-warnings names a new warning.
+BASE AND HOUR: the go names the newest proven set at that moment and the run folders of its proof (at 2026-12-24 04:00 proven/1: set 858939dabcc5, root.tar.gz 71388a07, runs 2026-12-24-6, -7 and -8 under ~/.local/share/devlab/xiaomi-surya/start-root-from-memory/, -8 without an outcome yet; if the console font has passed, its set and folders, the candidate repacked on it). Three starts from memory, one of them `--stage hour` (hold 3600 s, the health read at its end too: docs one-flow section 13, point 2), then procedures/compare-starts.rs. Command: under `lpoco lab keeper take surya-keeper`, `rust-script --force procedures/start-root-from-memory.rs [--stage hour]`. Set and sums: from the real pack. Nothing is written to the phone.
+LETTERS (procedures/first-root-from-memory.md): b, c, d, e, g: no start of the root; on the old system, or where it was (g). f: nothing answers, nothing more is sent: a person's hand on the power key. h: the run waited 355 s (back_wait 240 + lease reach 115) for the old system and the image still answers: it is told to restart; if it does not, the petter ends it 115 s after the last renewal and never past 4500 s of uptime; the old system comes back, no hand. i: cut short; old system. j, k, l, m: the root as a whole did not get in or hold; old system back (l once the lease lapses, at most about 2 min). n: up but not as it should be, restarted by command, old system back; composed-base failing there means two parts without a run: repack, no finding about this part.
+
 Blocked by
 : surya-part-touch
 
@@ -4671,10 +4686,19 @@ Rank
 ### Wi-Fi and Bluetooth in the Debian root, with nothing written to storage
 
 Status
-: open
+: in-progress
 
 Note
-: From memory, one part. Wi-Fi (WCN3990) rests on the modem's processor. The line: nothing is written to the phone's storage; rmtfs normally writes modemst1 and modemst2, tqftpserv's helper mounts persist. The builder's research says whether it can be served from RAM or read-only. It can: the old system runs rmtfs -r, and those partitions show no sector written. A way that would write them is not taken at all: the gate's fifth point keeps calibration and radio out of every plan. Proof: wifi-interface and bt-controller pass, a scan sees networks (no joining, no password), and the storage's written-sectors counters are the same before and after.
+: Wi-Fi alone (Bluetooth: surya-part-bluetooth). Part landed, not composed (parts/wifi.toml; research surya-radio-parts). Packing waits for the coordinator's word (order: console font, touch, sensors, sound, Wi-Fi, modem); then: compose on what landed before (branch builder/surya-candidate-wifi as of main 65a0f1f, to be redone), pack twice equal, rehearse in the virtual machine with a disk of the partition names.
+
+PACK RISKS (from the packages' scripts and units; no pack finished): (1) rootfs.img is 512 MiB by osfact's default, about 445 used with this part: [procedures.surya-pack-root] size_mib gives more; of firmware-atheros' 95 MiB surya needs one file (ath10k/WCN3990/hw1.0/firmware-5.bin). (2) A stopped pack leaves files of the user namespace in OUT/.packing: the pack program removes them itself. (3) Adds 14 packages, the modem 19 more; no timer in any; rmtfs-dir and tqftpserv-populate-readwrite masked; shadow dates are fixed (SOURCE_DATE_EPOCH, read in the proven root). (4) wireless-regdb's default database is Debian-signed, our kernel trusts upstream's: one error line, a passive scan unaffected. (5) stays-as-built needs its run in the composition first, else two unproven parts fail 96-composed-base.
+
+GO. The newest proven root + the one part wifi, from memory, nothing written. Image boot-surya-root.img (the declared one, unchanged); root.tar.gz sum and set folder: from the pack. Stages, each from the candidate's worktree with rust-script --force procedures/start-root-from-memory.rs: plain; --stage hour; plain; then procedures/compare-starts.rs against the newest proven set of that moment.
+Conditions, measured by the run: the phone under surya-keeper's lease, answering on the old system; battery 3700 mV or more; files with the declared sums. SIM: none assumed; with one in, the modem may attach to the network by itself (not known).
+Health: pass wifi-interface, wifi-scans (a count above 0), modem-running, storage-untouched, root-stays-as-built, sshd-takes-no-password and all that passed before; skip wifi-connected, wifi-reaches-gateway, bt-controller, bt-powered, modem-seen, sim-ready; no fail.
+ABOVE ALL (n1): any sector written or discarded on any partition (written.txt) stops everything; the coordinator tells the Top; no further run until explained.
+Outcomes: (a) as above: Wi-Fi receives, the modem's processor runs with rmtfs -r; proves the part for memory starts, not joining, not Bluetooth. (g)/(b) nothing started; (c) unguarded; (d)(e) image not started; (f) nothing answers: stop, tell the coordinator; (h)/(m) root restarted or outlived its lease (a modem fault taking the machine down, where kernel-stream.txt ends in modem lines); (i) cut short; (j)(k)(l) root not pushed, handed over or answering.
+(n), in this order. n1 above. n2 surya-storage-read-only failed (no partition after 60 s, or not read-only): the lock refused, no modem server started. n3 modem-running fails, by kernel-stream.txt: MISSING FILE = request_firmware failed -2 for qcom/sm7150/xiaomi/surya/modem.mbn; NOT STARTED = no "powering up modem" line (rmtfs did not run: its unit, the lock, /dev/qcom_rmtfs_mem1); DEAD START = "Booting fw image .../modem.mbn" then "failed to authenticate image", "start timed out", "fatal error received", "watchdog received" or "crash detected in modem" with "handling crash"; no second try. n4 modem runs, wifi-interface fails: wlanmdsp.mbn not served (tqftpserv "failed to open"), or ath10k cannot fetch board-2.bin or firmware files; no ath10k line at all: Wi-Fi's firmware never announced itself. n5 interface there, wifi-scans fails: the scan did not run (ath10k lines) or 0 networks (look where the phone stands first). n6 another line fails (a new driver's warning, composed-base): named in health.txt.
 
 Blocked by
 : surya-part-touch
@@ -4696,10 +4720,18 @@ Rank
 ### The modem seen in the Debian root, without a SIM
 
 Status
-: open
+: in-progress
 
 Note
-: From memory, one part: ModemManager sees the modem, without a SIM (rootfs/modem, rootfs/calls with the empty boot-image hook). Same line as surya-part-wifi: nothing written to storage. Calls, SMS and data are measured after the wipe with the SIM back (surya-sim-back-measured). Proof: modem-seen passes, its firmware version read; IMEI and numbers go into no report in git.
+: Part landed, not composed (parts/modem-manager.toml, needs wifi; research surya-radio-parts). After Wi-Fi is proven: compose, take modem out of [health] absent, let sim-ready accept a disabled modem, pack on the coordinator's word, rehearse.
+
+PACK RISKS beyond Wi-Fi's: 19 more packages (ModemManager, polkit, dbus-broker...), no timer; users messagebus and polkitd, their shadow dates fixed by SOURCE_DATE_EPOCH.
+
+GO. The proven root with wifi + the one part modem-manager, from memory, nothing written. Image as for Wi-Fi; root.tar.gz sum and set folder from the pack. Stages: plain; --stage hour; plain; compare-starts against the newest proven set of that moment.
+Conditions: as for Wi-Fi. No SIM assumed: with one in, lpoco-health's modem-registered fails a modem nothing enables (lab-tools' to settle before that go).
+Health: pass modem-seen, modem-firmware (the revision, no identifier), and all of Wi-Fi's; skip modem-registered, sim-ready, mobile-data; no fail.
+ABOVE ALL: any sector written or discarded stops everything; the coordinator tells the Top.
+Outcomes: letters as for Wi-Fi. (a) ModemManager sees the modem and reads its firmware revision, nothing connects: proves the part; no calls, SMS or data. (n) in this order: n1 a sector written; n2 the lock refused; n3 modem-running fails (as Wi-Fi's: missing file, not started, dead start); n4 modem runs, modem-seen fails: ModemManager or polkit failed (failed units), or no port for it (qrtr, rmnet_ipa0: ipa_fws.mbn, the ipa driver's lines); n5 seen, modem-firmware fails: ModemManager gives no revision (its journal); n6 another line, by health.txt. Nothing may show the IMEI or a number: a report that does is a fault of the check, and stays on the lab machine.
 
 Blocked by
 : surya-part-wifi
@@ -4769,13 +4801,15 @@ Rank
 ### Debian starts by itself from boot, and falls back to the bootloader when it does not come up
 
 Status
-: open
+: in-progress
 
 Note
 : Written to boot, our image has no lab machine beside it. To design and prove before the wipe: it finds the root on userdata by its label and enters it; the petter holds the watchdog until the root says it is up (health's boot check, not a lease from the lab machine); when Debian does not come up in time, the phone goes to the BOOTLOADER by restart2's word (proven from the old system, not from our image), not round in circles; no count of failed starts is kept (the author's ruling of 2026-12-23: nothing is kept across starts), so ONE start that does not come up in time goes to the bootloader, where the lab or a person takes it from there; whether that is too strict for a phone in a pocket is said to the author beforehand, on the page of what changes, and holds up nothing. What a Debian upgrade may never touch: the boot partition (our empty zz-qcom-bootimg hook), no `mobile.model=`. Proof in a virtual machine: a good root starts by itself with no lab machine; a root whose init fails, one that hangs, and one without sshd each end at the bootloader's stand-in. On the phone, from memory, before the wipe: our image reaches fastboot by the word.
 FROM surya-recovery-second (2026-12-23), not known and not tried: does the bootloader start recovery by itself when boot fails, and does the restart word `recovery` reach it. The e/OS recovery there is also our one way out of a PMIC watchdog restart loop (its power-off): writing over it needs a replacement first.
 
 FROM THE WRITE'S TABLE, 2026-12-24 (procedures/first-write.md): (1) with no whole root of ours on userdata it restarts by the word `bootloader`, shown on the phone FROM MEMORY, three times, the old system in place, before anything is written; (2) the petter's own fall-back carries that word too (docs lease-petter-falls-back-to-a-choice: needed now, no longer "later"); (3) before it enters the root it waits some seconds on its USB network for the lab machine's "stay", so that a root that panics in a circle can be caught. NOT KNOWN: whether the word can be set beforehand (PMIC register 0x88f) so that ANY restart before the root is up, a panic or the watchdog, ends in fastboot; that would close the circle without a lab machine.
+
+2026-12-24: design recorded (research surya-default-boot-design). The image that shows the way to fastboot is packed and rehearsed in a virtual machine (procedures/way-to-fastboot.md); next: a keeper runs procedures/show-the-way-to-fastboot.rs. The default image itself waits for lab-tools' [boot.root] and fall-back.
 
 About
 : surya-bare-root-default
@@ -4946,3 +4980,28 @@ Opened
 
 Needs
 : build
+
+
+<a id="surya-part-bluetooth"></a>
+### Bluetooth in the Debian root, after Wi-Fi
+
+Status
+: open
+
+Note
+: The chip asks qca/crbtfw01.tlv and crnv01.bin, in no Debian package: the old system took them from firmware-google-sunfish 2-r0 (names and sums: research surya-radio-parts). Then bluez and its address: the old system made one up (bootmac), which needs a choice. Wi-Fi does not wait for it.
+
+Blocked by
+: surya-part-wifi
+
+About
+: surya-bare-root-default
+
+Opened
+: 2026-12-24
+
+Needs
+: build
+
+Rank
+: 19
