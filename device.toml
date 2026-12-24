@@ -123,7 +123,7 @@ sha256 = "452d55e3008b571c332589c7537a14a9ed31b4c9a156181f7b1d33e5d4b45545"
 path = "boot-surya-root.img"   # in the small image packer.s out folder
 kernel_tag = "int/surya/proven/fd78d17954a8/1"   # proven from memory 2026-12-24; published by `lpoco bringup kernel publish`
 sha256 = "d6096c402ff2401c663aafd634d4f8f4eb63fb9503075e3cb576078d8d5b501c"
-root_sha256 = "ac93001216c0895ec9d8dcd709416df7533fbe15dff0aadf3b4b938de65b6a4a"   # its root image, rootfs.img, as the packer makes it twice
+root_sha256 = "59969a242d27841f5bd88a14671c05b434b9f5a1c6bc9dd2023468a728bf2a76"   # the rootfs.img of the last pack, which the packer holds a pack to and no run reads: the candidate 89b0eba624e0 (proven/1, set 858939dabcc5: ac93001216c0895ec9d8dcd709416df7533fbe15dff0aadf3b4b938de65b6a4a)
 
 # The read-off before the wipe (procedures/read-off-before-the-wipe.rs, item surya-read-off-before-the-wipe): where the
 # old system keeps what only the phone holds, as docs' research surya-on-debian lists it. Lists are words apart.
@@ -301,6 +301,9 @@ log_port = 9002          # the port the image's shell sends its kernel log on
 # seconds the root is held by lease renewals in `--stage hour` (item surya-root-hour); short of the second image's hard limit
 # by more than the start and the second check take
 hold = 3600
+candidate_set = "~/.local/share/devlab/xiaomi-surya/root/89b0eba624e0"
+candidate_root_sha256 = "9a96f2697df4133575797774bb90f32f2dbb0a506482df500c2a946cd5ef10a7"
+candidate_must_pass = "console-readable"
 
 # The packages that are files of the lab, named by sha256 (osfact reads them; debian/pack-kernel.sh makes the kernel's, research
 # surya-kernel-is-a-deb). `dir` is a link of this lab, out of git: ln -s ~/.local/share/devlab/xiaomi-surya/packages build/packages.
@@ -339,11 +342,16 @@ sha256 = "69b1770aceec59e819c1f268e6b2a0f119451b0c5780d3a84ab1c69122fe14ee"
 
 # lpoco-health 0.65.6, the arm64 .deb of lab-tools release lpoco-health-v0.65.6 (health/README.md, "The arm64 .debs on a
 # release"), fetched into build/packages beside the others; its sum is the release's own .deb.sha256. Ours, 0BSD.
-# lpoco-console-scale of the same release is not taken: the health check only reads with modetest what it would set, and
-# no line of debian/first-start.md asks for a console font.
 [package_files.debian.lpoco-health]
 file = "lpoco-health_0.65.6_arm64.deb"
 sha256 = "7a6535e4864871974df3a2be62c054f1f5261db82963573164aef086ed7a8b20"
+may_be_passed_on = true
+
+# lpoco-console-scale 0.65.3, the arm64 .deb of lab-tools release lpoco-health-v0.65.3, for the part console/readable;
+# its sum is the release's own .deb.sha256. Ours, 0BSD.
+[package_files.debian.lpoco-console-scale]
+file = "lpoco-console-scale_0.65.3_arm64.deb"
+sha256 = "b8b1c05dc577374a661483891840748654aaf288e33f33801c9a10029def5a4e"
 may_be_passed_on = true
 
 # The first Debian root (item surya-osfact-parts): the parts under parts/, built by osfact. It carries the health check
@@ -393,9 +401,15 @@ run = "20261223-210618"
 name = "health/awake"
 run = "20261223-210618"
 
-# The root stays as it was built (parts/stays-as-built.toml). No run yet: proven/1's first starts found the timers.
+# The root stays as it was built (parts/stays-as-built.toml): proven/1's first starts found the timers.
 [[composition.part]]
 name = "stays-as-built"
+run = "20261224-021928"
+
+# The first change on proven/1 (item surya-part-console): lab-tools' shared part, as it is at the osfact tag. No run
+# yet: it is the one unproven part of the base.
+[[composition.part]]
+name = "console/readable"
 
 # How the root packed above is put in the started image's RAM and entered, nothing written to the phone (linux-phone-oco/lab-tools
 # image-install; research surya-way-into-root). image-install reads this, [device] and [boot] back_wait. The key is the lab's test-image
@@ -465,6 +479,7 @@ osfact_sha256 = "116e1d43fd9687ad8f4c74a5ca4b8b86174c0a65fc2712d63916eecfae236e8
 distribution_sha256 = "c5e105f93c1a6fbcbb5492e1ab5a5ebaaa065f864d8a78cbb5dab069e84c57bf"   # osfact/distributions/debian/distribution.toml at that tag
 awake_sha256 = "97da6ef87c88096e9efb78c1d707957c291adb3b11110a52402b90f6f2688849"   # parts/health/awake.toml of lab-tools at the same tag, the commons of the composition
 suite_sha256 = "14f3706240cd07e1a516e78a150f6c1f4cce6d8b718589b6b820b9600593081b"   # parts/health/suite.toml there, which lab/health takes (`needs`)
+console_sha256 = "199aa026accc381d165417ca62cefe6969970378babd3134b35a6dbfb2cbc8a2"   # parts/console/readable.toml there: the console font chosen at boot from the panel's own size
 # lab-tools' image-install, which reads [install] and makes its plan: a first declaration, its moves are rhizoid's as osfact's are
 image_install = "0.1.0"
 image_install_sha256 = "2176b7551cedc8c7bcd42228693af9569642e7a3cb7e0faf15c4f05af1f7c848"
@@ -476,7 +491,7 @@ out = "~/.local/share/devlab/xiaomi-surya/root"
 # a processor starts where its file is found, so each part names what it brings. None yet.
 root_firmware = ""
 # written into each kept folder as NOTE
-note = "For the phone, by the lane coordinator's go only: core, way-back, lab/usb-access, kernel, no-storage, lab/words-to-the-kernel-log, lab/health (lpoco-health 0.65.6 with surya's checks and health.env, run once after every boot by its timer), health/awake and stays-as-built (unproven); boot.img is the second small image, whose init hands over."
+note = "For the phone, by the lane coordinator's go only: core, way-back, lab/usb-access, kernel, no-storage, lab/words-to-the-kernel-log, lab/health (lpoco-health 0.65.6 with surya's checks and health.env, run once after every boot by its timer), health/awake, stays-as-built and console/readable (lpoco-console-scale 0.65.3); boot.img is the second small image, whose init hands over."
 # the checks of [health] `checks` that the part lab/health puts in this root: those that are true of it as it is composed.
 # The others wait for their parts and for a sound server (item surya-health-checks-for-debian). Words apart.
 root_checks = "base/boot-basics.sh base/clock-rests-on.sh base/buttons-rtc-sim.sh base/pon-reason.sh base/power-radios-basics.sh base/sleep-way-back.sh base/stays-as-built.sh"

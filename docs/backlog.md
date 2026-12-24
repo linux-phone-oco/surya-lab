@@ -4907,7 +4907,7 @@ Status
 : open
 
 Note
-: The author's word of 2026-12-23 names it as what every phone should have (docs decision 2026-12-23-the-default-is-the-newest-proven-composition). lab-tools' shared part console/readable with the font scale, taken as it is; its package lpoco-console-scale has an arm64 .deb in lpoco-health's releases. What it lacks for Debian goes into lab-tools' part, not into ours. device.toml's reason for leaving it out goes. No hand and no radio needed. Proof: console-readable passes in the health check on the phone (first Debian run: not measured, no modetest).
+: PACKED AND DECLARED (2026-12-24): candidate set 89b0eba624e0 beside proven/1, rehearsed in a virtual machine (research surya-set-89b0eb-rehearsed). LEFT: three starts on the phone (plain, hour, plain), then compare-starts. Expected there: console-readable pass, and one udevd error for console-setup-linux s rule (lab-tools item).
 
 Blocked by
 : surya-root-hour
