@@ -1,0 +1,51 @@
+battery, as the bootloader says it: battery-voltage 4100 mV, battery-soc-ok yes; floor 3700 mV
+the root's clock was moved by 21967287 s, from 1776109118 to 1798076405: the lab machine's time was 1798076405
+the system's state: degraded
+failed units: lpoco-health.service
+block devices with sectors written or discarded (name:written/discarded): unread. No further run until it is explained
+the health check ended with status 1
+display-panel panel-connected: panel: none
+display-panel backlight: brightness none
+haptics vibrator: no force-feedback input device
+nfc nfc-device: no NFC device
+usb-otg usb-role: no USB role switch
+fingerprint reader-exposed: fingerprint reader devices: 0
+camera-rear image-sensor: image sensors bound: 0
+camera-front image-sensor: image sensors bound: 0
+kernel composed-base: release 7.1.0-sm7150-calls+ is not the proven list's kernel (wanted: ...-proven-N)
+console shell-on-console: kernel console 'ttyAMA0', /dev/ttyMSM0 present (a login getty is its own step)
+usb gadget-enumerates: UDC none state unread (configured or suspended: the host enumerated the gadget; not_attached means no cable)
+power pmic-bound: 0 SPMI devices, 0 with a driver bound; unbound: *
+storage storage-untouched: mounted from /dev: none; swap: none; 0 block devices: none to read
+input buttons-report: key-capable input devices: none; missing: pm8941_pwrkey pm8941_resin gpio-keys (no key pressed: the report of a press is not proven here)
+sleep rtc-alarm-present: : RTC date year unreadable (the time is not taken from this RTC), wakealarm absent (no alarm set; power-on by alarm is not proven)
+power battery-gauge: : capacity unreadable % (0..100), status
+power charger-online: USB supplies with an online flag (online is 1 when plugged in): none
+power thermal-zones: 0 zones, each -20..100 C; outside or unreadable: :unreadable
+sleep way-back-ramoops-present: ramoops platform device bound (the region shows in /proc/iomem only as 'reserved'): 0; pstore files now: 0
+sleep way-back-apss-watchdog-by-identity: qcom_wdt (17c10000.watchdog) is /dev/none; found by that, never by number (the PMIC watchdog may be watchdog0)
+the health check at the hold's end ended with status 1
+display-panel panel-connected: panel: none
+display-panel backlight: brightness none
+haptics vibrator: no force-feedback input device
+nfc nfc-device: no NFC device
+usb-otg usb-role: no USB role switch
+fingerprint reader-exposed: fingerprint reader devices: 0
+camera-rear image-sensor: image sensors bound: 0
+camera-front image-sensor: image sensors bound: 0
+kernel composed-base: release 7.1.0-sm7150-calls+ is not the proven list's kernel (wanted: ...-proven-N)
+console shell-on-console: kernel console 'ttyAMA0', /dev/ttyMSM0 present (a login getty is its own step)
+usb gadget-enumerates: UDC none state unread (configured or suspended: the host enumerated the gadget; not_attached means no cable)
+power pmic-bound: 0 SPMI devices, 0 with a driver bound; unbound: *
+storage storage-untouched: mounted from /dev: none; swap: none; 0 block devices: none to read
+input buttons-report: key-capable input devices: none; missing: pm8941_pwrkey pm8941_resin gpio-keys (no key pressed: the report of a press is not proven here)
+sleep rtc-alarm-present: : RTC date year unreadable (the time is not taken from this RTC), wakealarm absent (no alarm set; power-on by alarm is not proven)
+power battery-gauge: : capacity unreadable % (0..100), status
+power charger-online: USB supplies with an online flag (online is 1 when plugged in): none
+power thermal-zones: 0 zones, each -20..100 C; outside or unreadable: :unreadable
+sleep way-back-ramoops-present: ramoops platform device bound (the region shows in /proc/iomem only as 'reserved'): 0; pstore files now: 0
+sleep way-back-apss-watchdog-by-identity: qcom_wdt (17c10000.watchdog) is /dev/none; found by that, never by number (the PMIC watchdog may be watchdog0)
+block devices with sectors written or discarded (name:written/discarded): unread. No further run until it is explained
+The phone: on its old system, seen by ssh
+OUTCOME (n): Debian is up but not as it should be: a failed unit, something of the storage mounted or swapped on, or a line of debian/first-start.md not met
+NEXT (n): read root.txt: the unit, the mount or the line; the part that brought it is changed and the root packed again

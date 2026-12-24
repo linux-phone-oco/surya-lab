@@ -122,7 +122,7 @@ sha256 = "452d55e3008b571c332589c7537a14a9ed31b4c9a156181f7b1d33e5d4b45545"
 [images.surya-root]
 path = "boot-surya-root.img"   # in the small image packer.s out folder
 sha256 = "d6096c402ff2401c663aafd634d4f8f4eb63fb9503075e3cb576078d8d5b501c"
-root_sha256 = "000e0ee2f3f0b15c639764832faf766bf085f8c4aaf6807f5d3bbfc789eec2f3"   # its root image, rootfs.img, as the packer makes it twice
+root_sha256 = "ac93001216c0895ec9d8dcd709416df7533fbe15dff0aadf3b4b938de65b6a4a"   # its root image, rootfs.img, as the packer makes it twice
 
 # The read-off before the wipe (procedures/read-off-before-the-wipe.rs, item surya-read-off-before-the-wipe): where the
 # old system keeps what only the phone holds, as docs' research surya-on-debian lists it. Lists are words apart.
@@ -272,8 +272,8 @@ back_wait = 240          # walleye's, until surya's first run
 image = "~/.local/share/devlab/xiaomi-surya/small-image/boot-surya-root.img"
 image_sha256 = "d6096c402ff2401c663aafd634d4f8f4eb63fb9503075e3cb576078d8d5b501c"
 # the pack of procedures/pack-root.rs that is pushed (its folder) and its root.tar.gz
-set = "~/.local/share/devlab/xiaomi-surya/root/f83094bc77fd"
-root_sha256 = "3b796bef55a5899e3167c3b7e05bdd59b70b425a1e32fa379c0eadec4473414e"
+set = "~/.local/share/devlab/xiaomi-surya/root/858939dabcc5"
+root_sha256 = "71388a07d8a40d28b48b2c0e6de640f8d27fc7e2c134c326afde513470e3d342"
 log_port = 9002          # the port the image's shell sends its kernel log on
 # seconds the root is held by lease renewals in `--stage hour` (item surya-root-hour); short of the second image's hard limit
 # by more than the start and the second check take
@@ -289,13 +289,13 @@ dir = "build/packages"
 file = "linux-xiaomi-surya_7.1.0+fd78d17954a8.2_arm64.deb"
 sha256 = "a92d1b09c9b3effd7ee7d4685a92532102cc460186032e492e0b2cf36f965b02"
 
-# lpoco-health 0.64.2, the arm64 .deb of lab-tools release lpoco-health-v0.64.2 (health/README.md, "The arm64 .debs on a
+# lpoco-health 0.65.6, the arm64 .deb of lab-tools release lpoco-health-v0.65.6 (health/README.md, "The arm64 .debs on a
 # release"), fetched into build/packages beside the others; its sum is the release's own .deb.sha256. Ours, 0BSD.
 # lpoco-console-scale of the same release is not taken: the health check only reads with modetest what it would set, and
 # no line of debian/first-start.md asks for a console font.
 [package_files.debian.lpoco-health]
-file = "lpoco-health_0.64.2_arm64.deb"
-sha256 = "648a0d92aab185efa543136ab624b3410a2af5cd08751aeed16d7029802ee5cf"
+file = "lpoco-health_0.65.6_arm64.deb"
+sha256 = "7a6535e4864871974df3a2be62c054f1f5261db82963573164aef086ed7a8b20"
 may_be_passed_on = true
 
 # The first Debian root (item surya-osfact-parts): the parts under parts/, built by osfact. It carries the health check
@@ -344,6 +344,10 @@ run = "20261223-210618"
 [[composition.part]]
 name = "health/awake"
 run = "20261223-210618"
+
+# The root stays as it was built (parts/stays-as-built.toml). No run yet: proven/1's first starts found the timers.
+[[composition.part]]
+name = "stays-as-built"
 
 # How the root packed above is put in the started image's RAM and entered, nothing written to the phone (linux-phone-oco/lab-tools
 # image-install; research surya-way-into-root). image-install reads this, [device] and [boot] back_wait. The key is the lab's test-image
@@ -420,7 +424,7 @@ image_install_sha256 = "2176b7551cedc8c7bcd42228693af9569642e7a3cb7e0faf15c4f05a
 image = "surya-root"
 out = "~/.local/share/devlab/xiaomi-surya/root"
 # written into each kept folder as NOTE
-note = "For the phone, by the lane coordinator's go only: core, way-back, lab/usb-access, kernel, no-storage, lab/words-to-the-kernel-log, lab/health (lpoco-health 0.64.2 with surya's checks and health.env, run once after every boot by its timer) and health/awake; boot.img is the second small image, whose init hands over."
+note = "For the phone, by the lane coordinator's go only: core, way-back, lab/usb-access, kernel, no-storage, lab/words-to-the-kernel-log, lab/health (lpoco-health 0.65.6 with surya's checks and health.env, run once after every boot by its timer), health/awake and stays-as-built (unproven); boot.img is the second small image, whose init hands over."
 # the checks of [health] `checks` that the part lab/health puts in this root: those that are true of it as it is composed.
 # The others wait for their parts and for a sound server (item surya-health-checks-for-debian). Words apart.
-root_checks = "base/boot-basics.sh base/clock-rests-on.sh base/buttons-rtc-sim.sh base/pon-reason.sh base/power-radios-basics.sh base/sleep-way-back.sh"
+root_checks = "base/boot-basics.sh base/clock-rests-on.sh base/buttons-rtc-sim.sh base/pon-reason.sh base/power-radios-basics.sh base/sleep-way-back.sh base/stays-as-built.sh"

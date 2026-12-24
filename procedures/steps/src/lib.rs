@@ -2,6 +2,7 @@
 //! root, what is read off the phone before the wipe. Whatever a second device would need too lives in
 //! lpoco-attended's step library. Nothing here reads like a procedure; the procedure file does.
 
+pub mod as_built;
 pub mod cpio;
 pub mod ending;
 pub mod from_memory;

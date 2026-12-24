@@ -470,6 +470,11 @@ impl Root {
         move || crate::storage::holds(&v.tree()?, &v.packing()?.join("packages"))
     }
 
+    pub fn the_root_stays_as_built(&self) -> impl FnOnce() -> Result<(), String> {
+        let v = self.clone();
+        move || crate::as_built::holds(&v.tree()?)
+    }
+
     /// `out/VERSION/`, VERSION the start of image-set.json's sha256, which names every image's sum: the same images are
     /// kept once, and another boot image over the same root is another folder. osfact's build folder is not kept;
     /// `kept/` (the package files) is, so the root can be packed again with no network.
@@ -781,7 +786,7 @@ mod tests {
         assert!(env.contains("SOUND_CARDS=''\nREMOTEPROCS=''\n"));
         assert!(env.contains("/usr/lib/lpoco-health/device/base/boot-basics.sh"));
         assert!(!env.contains("amplifiers.sh"));
-        assert_eq!(files.len(), 7, "six checks and health.env");
+        assert_eq!(files.len(), 8, "seven checks and health.env");
     }
 
     #[test]

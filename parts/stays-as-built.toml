@@ -1,0 +1,7 @@
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/osfact-v0.61.0/osfact/schema/part.schema.json
+# A composition stays as it was built (docs decision 2026-12-23-a-composition-depends-on-no-outer-state): Debian's timers that
+# change its packages or discard blocks, switched on by the packages' own scripts, are masked. Its own part and not no-storage:
+# that one leaves when the root is on userdata, and this must hold there most of all. For lab-tools to take as a shared part.
+# Source: the timers in the root f83094bc77fd; proven/1's hour saw apt-daily-upgrade start at 361 s of uptime.
+for = "the root stays as it was built: no timer upgrades or backs up its packages or discards its blocks"
+services_off = ["apt-daily.timer", "apt-daily-upgrade.timer", "dpkg-db-backup.timer", "e2scrub_all.timer", "fstrim.timer"]

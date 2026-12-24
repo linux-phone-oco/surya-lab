@@ -1,5 +1,5 @@
 //! surya's own checks of its Debian root that depend on what the root has: run by `sh` as the suite runs them, with the
-//! suite's library of lpoco-health 0.64.2 (captured from its .deb) and, under LPOCO_HEALTH_ROOT, what the root started
+//! suite's library of lpoco-health 0.65.6 (captured from its .deb) and, under LPOCO_HEALTH_ROOT, what the root started
 //! in a virtual machine said in /proc/mounts and /proc/swaps (captured, research surya-root-health-vm).
 
 use std::path::{Path, PathBuf};
@@ -8,7 +8,7 @@ use std::process::Command;
 const MOUNTS: &str = include_str!("fixtures/root-in-memory-mounts.cap");
 const MOUNTS_LOOP: &str = include_str!("fixtures/root-with-a-loop-mounted-mounts.cap");
 const SWAPS: &str = include_str!("fixtures/root-in-memory-swaps.cap");
-const LIBRARY: &str = "lpoco-health-0.64.2-lib.sh.cap";
+const LIBRARY: &str = "lpoco-health-0.65.6-lib.sh.cap";
 const PART: &str = include_str!("../../../parts/lab/health.toml");
 
 fn lab() -> PathBuf {

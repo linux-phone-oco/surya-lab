@@ -2613,3 +2613,25 @@ NEVER: a 180 degree sensor rule beside firmware 971dfbf; mobile.model= on the co
 
 About
 : surya-debian-packages-and-files
+
+
+<a id="surya-set-858939-rehearsed"></a>
+### surya-set-858939-rehearsed
+
+Date
+: 2026-12-24
+
+Brief
+: Set 858939dabcc5 packed twice equal; in a virtual machine both new checks pass and password logins are refused with (publickey) alone
+
+Question
+: Is the packed set what was meant, before the phone gets it?
+
+Found
+: Packed 2026-12-24 by procedures/pack-root.rs, all 14 steps: set 858939dabcc5, root.tar.gz 71388a07d8a40d28, rootfs.img ac93001216c0895e, boot.img d6096c402ff2401c unchanged. Against f83094bc77fd only lpoco-health 0.65.6 and its files, five timer masks, sshd drop-in, locale.conf, the new check, health.env, composition. Rehearsed with the 2026-12-23 vm-rehearsal files, --stage hour with hold 60 s: letter (n) from hardware the machine lacks; the harness boots the running kernel, not proven/1, so composed-base fails there.
+
+About
+: surya-bare-root-first-boot
+
+Material
+: research/surya-bare-root-first-boot/2026-12-24-set-858939dabcc5/

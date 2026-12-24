@@ -4510,7 +4510,7 @@ Status
 : open
 
 Note
-: Seen on surya's Debian root (research surya-root-from-memory): apk fails, the check says piece-packages skip and then still 'lpoco-health missing' as a pass, since the emptied list falls back to its default. The package is installed by dpkg. A shared-suite fault (lab-tools), sent through the lane coordinator.
+: Seen on surya's Debian root (research surya-root-from-memory): apk fails, the check says piece-packages skip and then still 'lpoco-health missing' as a pass, since the emptied list falls back to its default. The package is installed by dpkg. A shared-suite fault (lab-tools), sent through the lane coordinator. IN THE ROOT (2026-12-24, set 858939dabcc5): lpoco-health 0.65.6, which asks dpkg; in a virtual machine the report says piece-package-lpoco-health 0.65.6. Closes when the phone says it.
 
 Waits
 : lab-tools: health/suite/checks/base/94-lab-pieces.sh
