@@ -99,7 +99,7 @@ name = "xiaomi-surya"
 
 [layer.kernel]
 tree = "https://github.com/linux-phone-oco/linux"
-tag = "int/surya/proven/fd78d17954a8/1"   # proven/1: the base alone, commit fd78d17954a86ea6ceb0c535e618ea129e09f8dd, tree 2834969df75bc757786ccc57c89169f5d03c67d6, 7.1.0-sm7150-proven-1 (kernel/topics.toml); published on GitHub, its image is [images.surya-root]
+tag = "int/surya/proven/fd78d17954a8/2"   # the sound candidate: commit e9c8e188dea6, tree a11bd79ba42e, 7.1.0-sm7150-proven-2 (kernel/topics.toml); a local tag, never pushed before sound has passed
 config = "kernel/surya.config"   # minimal defconfig form
 dtbs = ["qcom/sm7150-xiaomi-surya-huaxing.dtb", "qcom/sm7150-xiaomi-surya-tianma.dtb"]
 
@@ -127,7 +127,7 @@ sha256 = "452d55e3008b571c332589c7537a14a9ed31b4c9a156181f7b1d33e5d4b45545"
 [images.surya-root]
 path = "boot-surya-root.img"   # in the small image packer.s out folder
 kernel_tag = "int/surya/proven/fd78d17954a8/1"   # proven from memory 2026-12-24; published by `lpoco bringup kernel publish`
-sha256 = "d6096c402ff2401c663aafd634d4f8f4eb63fb9503075e3cb576078d8d5b501c"
+sha256 = "108177dbc96ba8d89dbd0c171d9d55616dda3b01c19d5e8785033f3aa8ab9588"
 
 # The read-off before the wipe (procedures/read-off-before-the-wipe.rs, item surya-read-off-before-the-wipe): where the
 # old system keeps what only the phone holds, as docs' research surya-on-debian lists it. Lists are words apart.
@@ -210,20 +210,20 @@ release = "7.1.0-sm7150-calls+"
 load = "drivers/watchdog/qcom-wdt drivers/usb/gadget/libcomposite drivers/usb/gadget/function/u_serial drivers/usb/gadget/function/usb_f_acm drivers/usb/gadget/function/u_ether drivers/usb/gadget/function/usb_f_ecm"
 net = 44
 busybox = "busybox"
-out = "~/.local/share/devlab/xiaomi-surya/small-image"
 tools_dir = "~/.local/share/devlab/xiaomi-surya/tools"
+out = "~/.local/share/devlab/xiaomi-surya/small-image-candidate-a11bd79b"   # beside the proven images, never over them
 petter = "lpoco-lease-petter-aarch64-unknown-linux-gnu"
 petter_sha256 = "9f8bacebc59466122eec47c5459dded4ee4d4c0b8bf07d70dd538a67c4fab894"
 restart2 = "restart2-aarch64-unknown-linux-gnu"
 restart2_sha256 = "7ef0d1055fe31da1f32ddc80cf4f9d6b79c455719107aec570d9a03db7951fdd"
-# The second image's own: kernel proven/1 (the files' names as above), and the petter's hard limit, long enough for
+# The second image's own: the sound candidate's kernel, tree a11bd79b (the files' names as above), and the petter's hard limit, long enough for
 # the hour its root is held (item surya-root-hour); [install.lease.surya-root] says the same. The keys above are the
 # start from memory's image, kept with the old kernel.
-root_kernel_dir = "~/.local/share/devlab/xiaomi-surya/kernel/proven-fd78d17954a8-1"
-root_kernel_sha256 = "a9f6bcb1c4cb68436c48cfc458c654013907318b4615389b49eed8ab003fcc61"
-root_dtb_sha256 = "a43d069d0a49adcd3c6ba5e589940c91677c24f5a152d161ce1d1a5b6eb7a0dc"
-root_modules_sha256 = "269540be620d550263f17a97666333516260ce1fcfc115be6eb5b27547371823"
-root_release = "7.1.0-sm7150-proven-1"
+root_kernel_dir = "~/.local/share/devlab/xiaomi-surya/kernel/candidate-a11bd79b"
+root_kernel_sha256 = "f4f381ffaf400b8b77470c73c9aa4efb136403adaba88e1940dd609263fa4a83"
+root_dtb_sha256 = "b5e1e4dfb55f511cc41b7f5ffccea4f2a92b3e649ccebaee43862c9e3aea5841"
+root_modules_sha256 = "90321909e03a185fc84aaa80bc881bfbe3abaf16a3c26193c7e78d19d20f2834"
+root_release = "7.1.0-sm7150-proven-2"
 root_hard_limit = 4500
 
 # The image that shows the way to fastboot (procedures/way-to-fastboot.md, item surya-starts-from-boot): the small
@@ -235,8 +235,8 @@ root_hard_limit = 4500
 # packaging/build-static.sh from branch builder/root-finder-crate until it is released.
 [procedures.surya-way-to-fastboot]
 name = "surya-word"
-image = "~/.local/share/devlab/xiaomi-surya/small-image/boot-surya-word.img"
-image_sha256 = "ad7e58277035cb7a84faf5a2379984af97962ef483f05e82b3da36968d03e894"
+image = "~/.local/share/devlab/xiaomi-surya/small-image-candidate-a11bd79b/boot-surya-word.img"
+image_sha256 = "de5abf72f58989e314ee58b0bde2e912cf96ad3c8176163f50db2eac21e1173e"
 partition = "userdata"
 label = "debian"
 port = 9003
@@ -296,8 +296,8 @@ back_wait = 240          # walleye's, until surya's first run
 # way to fastboot are [procedures.surya-start-from-memory]'s.
 # `image_sha256`: `none` until the second image is packed with the released hand-over; then the packed file's.
 [procedures.surya-start-root-from-memory]
-image = "~/.local/share/devlab/xiaomi-surya/small-image/boot-surya-root.img"
-image_sha256 = "d6096c402ff2401c663aafd634d4f8f4eb63fb9503075e3cb576078d8d5b501c"
+image = "~/.local/share/devlab/xiaomi-surya/small-image-candidate-a11bd79b/boot-surya-root.img"
+image_sha256 = "108177dbc96ba8d89dbd0c171d9d55616dda3b01c19d5e8785033f3aa8ab9588"
 # the pack of procedures/pack-root.rs that is pushed (its folder) and its root.tar.gz
 set = "~/.local/share/devlab/xiaomi-surya/root/a98105694984"
 root_sha256 = "d921af9cdb24a7649b8ae8b3b57fdf3a1889a1e527bac5ce76d1e87045b31eb0"
@@ -316,8 +316,8 @@ candidate_must_pass = "sound-card ucm-loads mic-records speaker-left-heard speak
 dir = "build/packages"
 
 [package_files.debian.linux-xiaomi-surya]
-file = "linux-xiaomi-surya_7.1.0+fd78d17954a8.2_arm64.deb"
-sha256 = "a92d1b09c9b3effd7ee7d4685a92532102cc460186032e492e0b2cf36f965b02"
+file = "linux-xiaomi-surya_7.1.0+a11bd79b_arm64.deb"
+sha256 = "689d5524a31c71bbad817548727ecb5bd4cc4f17dd1be8f4d97dfd355a1ba672"
 
 # The radio firmware of the part wifi: the modem's, wlanmdsp.mbn, the data path's and the Wi-Fi board file with surya in
 # it, and no file of the other processors, which would start by themselves. debian/ builds it (branch of the part
