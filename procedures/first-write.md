@@ -62,6 +62,49 @@ What makes the table true, each to be shown before the write:
 5. D hanging before its petter runs is caught by nobody: only the power key. The bytes in `boot` are those seen starting
    from memory; that is what stands against it.
 
+## The one thing no start from memory shows: the bootloader starting our image from `boot`
+
+**Known, from the phone.** `boot` holds U-Boot today (the partition's first 630784 bytes, read off, are the way back's
+file, sha256 `279902a1...`), and the bootloader starts it at every start of the old system. That image (`lpoco bringup
+image info`) is header version 0, page 4096, kernel at `0x8000`, ramdisk `0x1000000`, tags `0x100`, an empty command
+line, no ramdisk, the device tree appended to the kernel, `msm_id` `0x16d`. Ours has the same header, addresses and
+`msm_id`, and differs in its command line, its ramdisk and its size (15 MB). Started by `fastboot boot`, our kernel
+reports after our command line the bootloader's own words (`androidboot.verifiedbootstate=orange`, the serial, the
+panel) and no `root=` (the kernel logs of the starts from memory).
+
+**Known, from Qualcomm's public source** (`QcomModulePkg`, tag `LA.UM.9.1.c25` of
+git.codelinaro.org/clo/la/abl/tianocore/edk2; which tag Xiaomi built from is not known, and its bootloader is closed):
+
+- `fastboot boot` and a start from `boot` both go through `LoadImageAndAuth` (`avb/VerifiedBoot.c`), then `BootLinux`
+  (`BootLib/BootLinux.c`). From memory, `boot` is not read or hashed, and recovery is never chosen.
+- The header's load addresses are not used on either path (`UpdateBootParams`). The appended device tree is chosen by
+  `msm-id`, `board-id` and `pmic-id` the same way (`DeviceTreeAppended`); `dtbo` is looked at on both, and ours is all
+  zero. The header's command line comes first, the bootloader's words after it (`UpdateCmdLine.c`).
+- Unlocked and without slots, an image from `boot` that `LoadImageAndAuth` or `BootLinux` refuses ends in fastboot, with
+  no screen that waits. Verified boot tolerates a wrong or missing signature when unlocked, and with `vbmeta`'s flags at
+  3, as read off, no hash is looked at.
+
+**So, inferred:** the image proven by `fastboot boot` starts the same from `boot`. **Not known:** that Xiaomi's build
+does what the public source does; what it does with a `boot` it refuses. The write checks before it starts that `dtbo`
+is still all zero and `vbmeta`'s flags still 3.
+
+### The way back from the first start from `boot`
+
+`boot` is written first, while the old `userdata` still stands untouched, so here the way back is `boot` alone.
+
+1. D starts, finds no root of ours in the old `userdata`, and restarts by the word: surya is in fastboot. Nothing is
+   lost; to go back, go on at 4.
+2. The bootloader refuses D: it is in fastboot by itself (inferred above). Go on at 4.
+3. D starts and goes round in circles, or nothing is seen: the lab machine answers D's wait with `bootloader`. Where D
+   never serves the wait (a hang before it), a hand holds volume down and power until the screen says FASTBOOT: this is
+   the one step that may need a finger.
+4. In fastboot, the lab machine asks `product` (`surya`) and `serialno` (`fcbd04b4`), and checks the way back's file
+   against its sha256 (`279902a1...`, the Huaxing panel's).
+5. It writes that file to `boot`, and nothing to any other partition (the command: way-back-to-the-kept-image.md; the
+   program is item `surya-way-back-rehearsed`).
+6. It restarts the phone, and the old system is seen answering over USB (ssh at 172.16.42.1). It is the system that
+   stood there before the write: its `userdata` was never touched.
+
 ## A plain restart that stays, and why the phone is still reachable
 
 Some restarts carry no word, whatever is built: the watchdog's bite, a kernel panic (`panic=5`), a device shutdown that
