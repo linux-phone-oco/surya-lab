@@ -25,6 +25,27 @@ dhcp-range=172.16.44.2,172.16.44.2,255.255.255.0,12h
 dhcp-leasefile=/run/dnsmasq.leases
 """
 
+# The login's two files below are every phone's, not surya's: they move as they are into the shared shape of this part in
+# lab-tools (docs research 2026-12-23 one-flow-and-lab-layout, section 7, piece 9).
+# sshd's is read before Debian's own lines (sshd_config's first line includes this folder, and the first value of a key
+# wins: sshd_config(5)). Each value is said, a default too.
+[[file]]
+path = "etc/ssh/sshd_config.d/10-lab.conf"
+content = """
+# root by the lab's key and by nothing else; no password, no X11
+PermitRootLogin prohibit-password
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+X11Forwarding no
+"""
+
+# Debian's /etc/default/locale is a link to this file, which a minbase root does not have: pam_env said so at every login.
+[[file]]
+path = "etc/locale.conf"
+content = """
+LANG=C.UTF-8
+"""
+
 [[file]]
 path = "root/.ssh/authorized_keys"
 mode = 0o600

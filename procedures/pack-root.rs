@@ -74,6 +74,10 @@ fn the_root_is_packed_and_kept(root: &Root) {
         "the root touches no storage",
         root.the_root_touches_no_storage(),
     );
+    step(
+        "the root stays as built: no timer changes it, and sshd takes no password",
+        root.the_root_stays_as_built(),
+    );
     step("keep them with their sums", root.keep_it_with_its_sums());
     step(
         "plan the install of the kept images",
