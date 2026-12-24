@@ -4,6 +4,7 @@
 
 | item | status | about | what |
 |---|---|---|---|
+| `debian-on-surya` | in-progress |  | surya runs Debian as its only system: where that stands |
 | `surya-root-clock` | in-progress | surya-bare-root-first-boot | surya's Debian root knows the time, so its health reports carry the right date |
 | `surya-part-wifi` | in-progress | surya-bare-root-default | Wi-Fi and Bluetooth in the Debian root, with nothing written to storage |
 | `surya-part-modem` | in-progress | surya-bare-root-default | The modem seen in the Debian root, without a SIM |

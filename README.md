@@ -30,16 +30,15 @@ A kernel change is a topic branch of the kernel fork, never a patch file here.
 
 ## Where surya stands
 
-The phone runs the old system (Nura v26.06 with the Sxmo shell, changed in place) and is not in use. There,
-speakers, both microphones, the earpiece, Wi-Fi, touch, the sensors, calls, SMS and mobile data have been measured
-working; cameras, fingerprint and deep sleep do not work, and GPS has not been tried. A result from that system may
-lean on its shell's own services. Each part with its run and date: `tad q phone-stands`, and `data/`'s `parts` and `steps`.
+How far Debian is on surya, and what comes next: [docs/composed/stands.md](docs/composed/stands.md).
 
-Nothing more is tried on it (decision `2026-12-23-surya-old-system-gets-no-more-work`). It is replaced by a bare
-Debian without a shell, made by lab-tools' `osfact` from `device.toml` and declared parts, with a kernel assembled
-from topics. **Of it, the root and the small image are here**; the root has not run on the phone. What is carried,
-replaced and dropped, and the steps in order: research row `surya-on-debian` in
-[linux-phone-oco/docs](https://github.com/linux-phone-oco/docs); the queue: `tad q next`.
+The old system (Nura v26.06 with the Sxmo shell, changed in place) is what the phone's storage holds; on it speakers,
+both microphones, the earpiece, Wi-Fi, touch, the sensors, calls, SMS and mobile data have been measured working;
+cameras, fingerprint and deep sleep do not work, and GPS has not been tried. A result from that system may lean on its
+shell's own services. Each part with its run and date: `tad q phone-stands`, and `data/`'s `parts` and `steps`. Nothing
+more is tried on it (decision `2026-12-23-surya-old-system-gets-no-more-work`): it is replaced by a bare Debian without a
+shell, made by lab-tools' `osfact` from `device.toml` and declared parts, with a kernel assembled from topics. The steps
+in order: research row `surya-on-debian` in [linux-phone-oco/docs](https://github.com/linux-phone-oco/docs).
 
 Kept of the old system until the wipe (item `surya-bare-root-default`): the way back ([procedures/way-back-to-the-kept-image.md](procedures/way-back-to-the-kept-image.md)),
 the read-off (`procedures/read-off-before-the-wipe.rs`), and in `device.toml` `[connection]`, `[images]`,

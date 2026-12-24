@@ -11,11 +11,10 @@ own sandbox.
 
 ## Where the lab stands
 
-The old system is being replaced by a bare Debian without a shell, made by osfact. **The phone is not in use and
-still runs the old system; nothing of ours has started on it.** Nothing more is tried on the old system (decision
-`2026-12-23-surya-old-system-gets-no-more-work`); what is still true of it is at the end of
-`procedures/way-back-to-the-kept-image.md`. Order of the steps: docs' research `surya-on-debian`; the queue:
-`tad q next`. Map: README.md.
+How it stands now, each claim with its record: [docs/composed/stands.md](docs/composed/stands.md), written from the
+summary `debian-on-surya` (renewed when a candidate becomes the proven root; a test holds it). Nothing more is tried on
+the old system (decision `2026-12-23-surya-old-system-gets-no-more-work`); what is still true of it is at the end of
+`procedures/way-back-to-the-kept-image.md`. The queue: `tad q next`. Map: README.md.
 
 ## How work is done
 
