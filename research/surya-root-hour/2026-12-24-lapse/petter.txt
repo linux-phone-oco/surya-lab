@@ -1,0 +1,13 @@
+4.7 surya-small: starting /bin/lpoco-lease-petter
+4.7 lpoco-lease-petter: found the watchdog /dev/watchdog0: watchdog0, driver qcom_wdt, device 17c10000.watchdog, identity not known - opening it
+4.7 lpoco-lease-petter: holding the watchdog /dev/watchdog0
+4.7 lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17c10000.watchdog
+8.7 lpoco-lease-petter: lease taken at 8 s: held until 121 s
+12.7 lpoco-lease-petter: entered the root: the lease's place is there now, and in the ramdisk while it is there
+64.8 lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17c10000.watchdog
+124.8 lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17c10000.watchdog
+184.9 lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17c10000.watchdog
+244.9 lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17c10000.watchdog
+264.9 lpoco-lease-petter: falling back at 264 s: the lease lapsed at 263 s with no renewal
+264.9 sysrq: Emergency Sync
+264.9 Emergency Sync complete
