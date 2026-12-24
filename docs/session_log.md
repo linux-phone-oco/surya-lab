@@ -3280,3 +3280,18 @@ Entry date
 
 Done
 : A builder emptied the scratchpad that all agents of a session share; the logs of two running jobs were followed out, the phone run's record lost nothing. Rule: a shared folder is listed before it is emptied, and only one's own names are removed.
+
+---
+
+
+<a id="2026-12-24-repack-gate"></a>
+### surya: a gate that packs the proven images again
+
+Entry date
+: 2026-12-24
+
+Done
+: procedures/repack-proven-equal.rs packs the three small images with the pinned lpoco bringup into a scratch folder and compares each with its declared sha256. With 0.65.6 all three were byte for byte the declared ones and the kept folder was unchanged; a sum changed by one digit failed by name; the host's 0.65.7 was refused.
+
+Rejected
+: A second packer, or comparing against the kept files: the gate runs the packer's own steps and compares with what the starts declare.

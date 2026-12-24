@@ -15,6 +15,7 @@ pub mod proof;
 pub mod ramdisk;
 pub mod reach;
 pub mod read_off;
+pub mod repack;
 pub mod root;
 pub mod root_ending;
 pub mod root_hour;

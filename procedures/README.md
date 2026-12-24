@@ -18,6 +18,12 @@ shows the way to fastboot), each
 packed twice from the kept kernel; one kept with its declared sum is left alone:
 `rust-script --force procedures/pack-small-image.rs`.
 
+`repack-proven-equal.rs`: on the lab machine, no phone: the gate on a new `lpoco bringup`. The small images are packed
+again with the version device.toml pins, by the same steps, into a scratch folder that is removed after; exit 0 only when
+each is byte for byte the one its start declares. The host's `lpoco` must be that version, and `build/tools` linked. The
+declared folders are not written. It asks nothing of the network where the static busybox is in the store:
+`procedures/repack-proven-equal.rs`.
+
 `start-from-memory.rs`: by a keeper, under the phone's lease, with the phone at its fastboot screen or on its old system (from there
 it is sent to fastboot by `restart2`): our small image started from memory once, held past its window by a lease, the lease let go,
 the old system seen back; nothing is written and no person is asked; each ending has a letter: `rust-script --force procedures/start-from-memory.rs`.
