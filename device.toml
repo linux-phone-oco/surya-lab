@@ -119,6 +119,7 @@ sha256 = "452d55e3008b571c332589c7537a14a9ed31b4c9a156181f7b1d33e5d4b45545"
 # The image the root is entered from, named for [install.lease.surya-root] (lpoco-lab reads a lease only of an image declared here).
 # The small image of kernel proven/1 with its petter given `--root /mm` (procedures/pack-small-image.rs).
 [images.surya-root]
+root_sha256 = "3588fab3f5133e60119947bfdac9ffc6bb4c50c2f4b4183f25968017fbdaf16c"   # the rootfs.img of the last pack, which the packer holds a pack to: the hung-restart-ends candidate 2e16307be842
 path = "boot-surya-root.img"   # in the small image packer.s out folder
 kernel_tag = "int/surya/proven/fd78d17954a8/1"   # proven from memory 2026-12-24; published by `lpoco bringup kernel publish`
 sha256 = "d6096c402ff2401c663aafd634d4f8f4eb63fb9503075e3cb576078d8d5b501c"
@@ -299,8 +300,8 @@ log_port = 9002          # the port the image's shell sends its kernel log on
 # seconds the root is held by lease renewals in `--stage hour` (item surya-root-hour); short of the second image's hard limit
 # by more than the start and the second check take
 hold = 3600
-candidate_set = "~/.local/share/devlab/xiaomi-surya/root/4782990482e4"
-candidate_root_sha256 = "f4ab48113a4a964979adf201cfe590031478b089ff758700b174de3a9c47ec37"
+candidate_set = "~/.local/share/devlab/xiaomi-surya/root/2e16307be842"
+candidate_root_sha256 = "55876ea35b9ccc216012c8be6e87ba6d90d49c953d03a36737657c0aefb421be"
 candidate_must_pass = "hung-restart-ends"
 
 # The packages that are files of the lab, named by sha256 (osfact reads them; debian/pack-kernel.sh makes the kernel's, research
