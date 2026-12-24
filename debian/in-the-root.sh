@@ -33,7 +33,8 @@ apt-get install -y -qq --no-install-recommends systemd systemd-sysv dbus udev km
 	firmware-atheros alsa-ucm-conf alsa-utils qcom-phone-utils network-manager modemmanager rmtfs tqftpserv \
 	iio-sensor-proxy wireless-regdb openssh-server >/tmp/apt.log 2>&1 || { tail -40 /tmp/apt.log; exit 1; }
 echo "== installed"
-dpkg-query -W -f '${Package} ${Version} ${db:Status-Status}\n' firmware-xiaomi-surya hexagonrpcd-sns tqftpserv iio-sensor-proxy \
+dpkg-query -W -f '${Package} ${Version} ${db:Status-Status}\n' firmware-xiaomi-surya-touch firmware-xiaomi-surya-adsp firmware-xiaomi-surya-radio firmware-xiaomi-surya-other \
+	hexagonrpcd-sns tqftpserv iio-sensor-proxy \
 	libssc2 modemmanager rmtfs qcom-phone-utils alsa-ucm-conf firmware-atheros firmware-qcom-soc network-manager systemd
 test -z "$(dpkg --audit)"
 test -s /etc/ssh/ssh_host_ed25519_key.pub   # Debian makes host keys at install: a packed root must drop them (first-start.md)

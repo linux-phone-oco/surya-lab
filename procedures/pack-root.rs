@@ -75,6 +75,10 @@ fn the_root_is_packed_and_kept(root: &Root) {
         root.the_root_touches_no_storage(),
     );
     step(
+        "the root carries the phone's firmware named, and no other",
+        root.the_root_carries_the_firmware_named(),
+    );
+    step(
         "the root stays as built: no timer changes it, and sshd takes no password",
         root.the_root_stays_as_built(),
     );

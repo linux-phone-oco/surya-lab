@@ -236,6 +236,79 @@ fn a_partition_is_named_by_its_label() {
     );
 }
 
+/// The kernel log while the ramdisk has no panel firmware, and across the hand-over to the root (captured, the root's
+/// first start of 2026-12-24); the lines of a chip that took its firmware (captured from the old system, 2026-12-23).
+const NO_FIRMWARE: &str = include_str!("fixtures/nt36xxx-no-firmware.cap");
+const LOADED: &str = include_str!("fixtures/nt36xxx-loaded.cap");
+
+/// The line `touch-firmware.sh` says of a kernel log, read as the suite's `klog` reads it: by `journalctl`; `absent` is
+/// `[health] absent`, as the phone's `health.env` carries it.
+fn touch_says(log: &str, absent: &str) -> String {
+    let dir = std::env::temp_dir().join(format!(
+        "surya-touch-{}-{:?}",
+        std::process::id(),
+        std::thread::current().id()
+    ));
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("klog"), log).unwrap();
+    std::fs::create_dir_all(dir.join("etc/lpoco-health")).unwrap();
+    std::fs::write(
+        dir.join("etc/lpoco-health/health.env"),
+        format!("ABSENT='{absent}'\n"),
+    )
+    .unwrap();
+    let journalctl = dir.join("journalctl");
+    std::fs::write(
+        &journalctl,
+        format!("#!/bin/sh\ncat '{}'\n", dir.join("klog").display()),
+    )
+    .unwrap();
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::set_permissions(&journalctl, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let out = Command::new("sh")
+        .arg(lab().join("tests/health/base/touch-firmware.sh"))
+        .env(
+            "LPOCO_HEALTH_LIB",
+            Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("tests/fixtures")
+                .join(LIBRARY),
+        )
+        .env("LPOCO_HEALTH_ROOT", &dir)
+        .env(
+            "PATH",
+            format!("{}:{}", dir.display(), std::env::var("PATH").unwrap()),
+        )
+        .output()
+        .unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+    String::from_utf8_lossy(&out.stdout).trim().to_string()
+}
+
+#[test]
+fn the_touch_firmware_is_loaded_only_when_the_chip_says_so() {
+    let line = touch_says(NO_FIRMWARE, "");
+    assert!(
+        line.starts_with("fail touch-firmware-loaded touchscreen") && line.contains("3 tries"),
+        "{line}"
+    );
+    // the phone's expected order: the ramdisk's tries, then the root's firmware
+    let line = touch_says(&format!("{NO_FIRMWARE}{LOADED}"), "");
+    assert!(
+        line.starts_with("pass ") && line.contains("after 3 tries"),
+        "{line}"
+    );
+    let line = touch_says(LOADED, "");
+    assert!(
+        line.starts_with("pass ") && line.contains("after 0 tries"),
+        "{line}"
+    );
+    let line = touch_says("", "");
+    assert!(line.starts_with("fail "), "{line}");
+    // a root that declares no touchscreen is not measured, never failing
+    let line = touch_says(NO_FIRMWARE, "wifi touchscreen jack");
+    assert!(line.starts_with("skip "), "{line}");
+}
+
 #[test]
 fn a_root_without_a_modem_asks_no_sim() {
     let part: toml::Value = toml::from_str(PART).unwrap();

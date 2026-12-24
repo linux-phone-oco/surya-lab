@@ -1,0 +1,4 @@
+[    8.887856] qcom-sm7150 kernel: nt36xxx-spi spi0.0: This is NVT touch IC, 36672, mapid 68
+[    8.888156] qcom-sm7150 kernel: nt36xxx-spi spi0.0: Novatek touchscreen initialized
+[    8.888744] qcom-sm7150 kernel: nt36xxx-spi spi0.0: This is NVT touch IC, 36672, mapid 68
+[    8.888985] qcom-sm7150 kernel: nt36xxx-spi spi0.0: Touch IC fw loaded ok

@@ -1,0 +1,12 @@
+Package: firmware-xiaomi-surya-radio
+Version: 2026.05.17+git971dfbf-2
+Architecture: all
+Section: non-free-firmware/kernel
+Priority: optional
+Maintainer: linux-phone-oco <surya-lab@localhost>
+Recommends: firmware-qcom-soc, firmware-atheros
+Description: radio firmware of the Xiaomi POCO X3 NFC (surya) - NEVER publish
+ The modem's (modem.mbn, its configurations, wlanmdsp.mbn), the data path's
+ (ipa_fws.mbn) and the Wi-Fi board file with surya in it, from
+ sm7150-mainline/firmware-xiaomi-surya and firmware-qcom-sm7150-ath10k. No
+ licence lets anyone pass it on: built and kept on the lab machine only.

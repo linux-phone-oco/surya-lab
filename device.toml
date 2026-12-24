@@ -423,6 +423,9 @@ image_install_sha256 = "2176b7551cedc8c7bcd42228693af9569642e7a3cb7e0faf15c4f05a
 # the image's name in the set: the one whose lease [install.lease] declares
 image = "surya-root"
 out = "~/.local/share/devlab/xiaomi-surya/root"
+# what of the phone's own firmware the root carries, the names in usr/lib/firmware/qcom/sm7150/xiaomi/surya (procedures/steps firmware.rs):
+# a processor starts where its file is found, so each part names what it brings. None yet.
+root_firmware = ""
 # written into each kept folder as NOTE
 note = "For the phone, by the lane coordinator's go only: core, way-back, lab/usb-access, kernel, no-storage, lab/words-to-the-kernel-log, lab/health (lpoco-health 0.65.6 with surya's checks and health.env, run once after every boot by its timer), health/awake and stays-as-built (unproven); boot.img is the second small image, whose init hands over."
 # the checks of [health] `checks` that the part lab/health puts in this root: those that are true of it as it is composed.
