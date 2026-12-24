@@ -134,7 +134,7 @@ root's `set` and `root_sha256` stay as they are:
     candidate_must_pass = "console-readable"                           # the added part's `health`
 
 While the keys are there, a start starts the candidate. `procedures/compare-starts.rs` wants its three starts to agree
-among themselves, and holds each of their reports against the proven root's first one: no test worse, the `must_pass`
+among themselves, and holds each of their reports against the proven root's first one: no test worse (one that was not measured and is gone is said, not held against), the `must_pass`
 checks pass. A new kernel warning is a fail of `boot-warnings`. A candidate that passes takes the place of the proven
 root's `set` and `root_sha256`, its part gets its run, and the keys go. `[images.surya-root]` `root_sha256` is
 another thing: the packer holds a pack's rootfs.img to it and no run reads it, so it is the candidate's from the pack on.

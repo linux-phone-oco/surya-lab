@@ -218,8 +218,9 @@ const CANDIDATE: [&str; 3] = [
 ];
 
 /// What stands against a report of the next root, held against one of the proven root's, a line each: no test is worse
-/// (a pass stays a pass, nothing else becomes a fail, none is gone) and each of the added part's checks passes. A new
-/// kernel warning is a fail of the report's own `boot-warnings`.
+/// (a pass stays a pass, nothing else becomes a fail, none that passed or failed is gone) and each of the added part's
+/// checks passes. A new kernel warning is a fail of the report's own `boot-warnings`. A test that was not measured and
+/// is gone is not worse; `gone_unmeasured` says it.
 pub fn against_the_root_before(before: &str, after: &str, must_pass: &[String]) -> Vec<String> {
     let (was, is) = (outcomes(before), outcomes(after));
     let mut against = Vec::new();
@@ -229,7 +230,8 @@ pub fn against_the_root_before(before: &str, after: &str, must_pass: &[String]) 
         let worse = match now {
             "pass" => false,
             "fail" => was != "fail",
-            _ => was == "pass" || now == "not there",
+            "not there" => was == "pass" || was == "fail",
+            _ => was == "pass",
         };
         if worse && !of_the_part(test) {
             against.push(format!("{test}: {now}, where the root before has {was}"));
@@ -257,6 +259,23 @@ pub fn against_the_root_before(before: &str, after: &str, must_pass: &[String]) 
         }
     }
     against
+}
+
+/// The line that says which tests of the proven root's report are gone and were not measured there, `component test`
+/// each; none where every one is still there. No test goes quietly.
+pub fn gone_unmeasured(before: &str, after: &str) -> Option<String> {
+    let is = outcomes(after);
+    let gone: Vec<String> = outcomes(before)
+        .into_iter()
+        .filter(|(test, was)| !is.contains_key(test) && !matches!(was.as_str(), "pass" | "fail"))
+        .map(|(test, _)| test)
+        .collect();
+    (!gone.is_empty()).then(|| {
+        format!(
+            "no longer there, was not measured before: {}",
+            gone.join(", ")
+        )
+    })
 }
 
 /// The runs kept under `root`, one folder each.
@@ -322,18 +341,23 @@ pub fn the_last_three_starts_agree() -> Result<(), String> {
     let report = |name: &String| runs.iter().find(|r| &r.name == name);
     let base = report(&proven[0]).ok_or("the proven root's run is gone")?;
     let mut against = Vec::new();
+    let mut gone = std::collections::BTreeSet::new();
     for run in starts.iter().filter_map(report) {
         let ends = [
             ("health.txt", &run.health),
             ("health-end.txt", &run.health_end),
         ];
         for (file, after) in ends.into_iter().filter(|(_, r)| !r.is_empty()) {
+            gone.extend(gone_unmeasured(&base.health, after));
             against.extend(
                 against_the_root_before(&base.health, after, &before.must_pass)
                     .into_iter()
                     .map(|why| format!("{}: {file}: {why}", run.name)),
             );
         }
+    }
+    for line in &gone {
+        println!("{line}");
     }
     if against.is_empty() {
         println!(
@@ -530,6 +554,37 @@ mod tests {
             against_the_root_before(&before, &worse, &added),
             ["kernel boot-warnings: fail, where the root before has pass"]
         );
+    }
+
+    /// The lines the suite wrote of a root that names no signal processors and of one whose ADSP runs
+    /// (lab-tools health/suite/checks/base/30-processors.sh): the first is gone in the second.
+    #[test]
+    fn a_gone_test_is_worse_only_if_it_was_measured_and_is_said_where_it_was_not() {
+        let line = |test: &str, outcome: &str| {
+            format!("{{\"component\":\"kernel\",\"test\":\"{test}\",\"outcome\":\"{outcome}\"}}\n")
+        };
+        let before = line("remoteprocs", "skip") + &line("linux-runs", "pass");
+        let after = line("adsp-running", "pass") + &line("linux-runs", "pass");
+        assert_eq!(
+            against_the_root_before(&before, &after, &[]),
+            Vec::<String>::new()
+        );
+        assert_eq!(
+            gone_unmeasured(&before, &after).as_deref(),
+            Some("no longer there, was not measured before: kernel remoteprocs")
+        );
+        assert_eq!(gone_unmeasured(&before, &before), None);
+        // a test that passed or failed and is gone stays worse, and is not said as unmeasured
+        for outcome in ["pass", "fail"] {
+            let before = line("linux-runs", outcome);
+            assert_eq!(
+                against_the_root_before(&before, &after.replace("linux-runs", "x"), &[]),
+                [format!(
+                    "kernel linux-runs: not there, where the root before has {outcome}"
+                )]
+            );
+            assert_eq!(gone_unmeasured(&before, &line("x", "pass")), None);
+        }
     }
 
     #[test]

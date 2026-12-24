@@ -49,6 +49,17 @@ fn what_the_dsp_is_served_is_made_anew_at_each_start_in_memory() {
     assert!(made.lines().any(|l| l.starts_with(&copy)), "{made}");
 }
 
+/// iio-sensor-proxy asks polkit before any claim of a sensor; without polkit's daemon it denies each, root's too, and
+/// no proximity is ever read.
+#[test]
+fn the_part_brings_the_daemon_the_sensor_claims_are_asked_of() {
+    let part: toml::Value = toml::from_str(PART).unwrap();
+    let packages = part["packages"].as_array().unwrap();
+    for name in ["iio-sensor-proxy", "polkitd"] {
+        assert!(packages.iter().any(|p| p.as_str() == Some(name)), "{name}");
+    }
+}
+
 /// An ADSP started before the PD mapper is loaded can come up without its audio services (8 of 42 starts, 0 of 21
 /// with the order held).
 #[test]
