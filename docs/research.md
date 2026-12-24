@@ -2949,3 +2949,25 @@ About
 
 Material
 : research/surya-part-touch/2026-12-24-proven/
+
+
+<a id="surya-hung-restart-vm"></a>
+### surya-hung-restart-vm
+
+Date
+: 2026-12-24
+
+Brief
+: In a VM with surya's qcom_wdt: without the part systemd is refused 10 min and disarms the watchdog; with it, it holds 30 s. The VM cannot bite
+
+Question
+: Before the phone: does systemd 257.13 on surya's root disarm the watchdog at a restart, and does the drop-in keep it held?
+
+Found
+: Both stages of start-root-from-memory ran whole on QEMU with surya's qcom_wdt on a device-tree node (at most 32 s). Without the part: 'Failed to set watchdog hardware timeout to 10min: Invalid argument', EN register 0, the hook's 60 s ran out. With it: 'Watchdog running with a hardware timeout of 30s.', EN stays 1 at 30 s. No bite in the VM. The kept kernel-stream.txt of surya's runs carry no systemd line about the watchdog: the log's sender is killed before it is opened.
+
+About
+: surya-reboot-hang-ends
+
+Material
+: research/surya-reboot-hang-ends/2026-12-24-vm/
