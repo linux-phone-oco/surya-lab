@@ -62,6 +62,30 @@ What makes the table true, each to be shown before the write:
 5. D hanging before its petter runs is caught by nobody: only the power key. The bytes in `boot` are those seen starting
    from memory; that is what stands against it.
 
+## A plain restart that stays, and why the phone is still reachable
+
+Some restarts carry no word, whatever is built: the watchdog's bite, a kernel panic (`panic=5`), a device shutdown that
+hangs and is ended by sysrq or the bite, and a restart whose word the bootloader or a kernel without a reboot-mode
+driver drops. The bootloader then starts `boot`, which is D again. The phone is reachable because that next start goes
+through D's wait for the lab machine's "stay" before it enters the root, and there the lab machine sends it to
+fastboot. That holds only with the lab machine on the cable and watching; with none, D goes on in a circle and each
+circle passes the wait again, so it is reachable as soon as the lab machine is there.
+
+**What fails before that wait, every time, is a loop only the power key ends.** The wait comes after these, and nothing
+else may be put before it:
+
+| Before the wait | Fails as | What makes it as good as impossible |
+|---|---|---|
+| the bootloader reading `boot` | it goes to fastboot (inferred): no loop | the first block written last, the partition read back |
+| the bootloader handing over to our kernel from `boot` | a hang or a restart | **not shown by any start from memory**: only the first write shows it; the old system's U-Boot goes back into `boot` from fastboot if the bootloader falls there |
+| the kernel up to the init: our command line, device tree, built-in drivers, UFS among them | panic (a circle) or hang (no watchdog yet) | the same bytes as the image proven by its starts from memory and the hour; nothing changes it after |
+| the init: its mounts, `qcom-wdt` and the petter, the USB modules and gadget, `usb0`'s address, the DHCP server | the lab never sees the wait | the same starts; the image carries no shell, no telnet and no module but the watchdog's and the USB path's; the finder is started without waiting for any of them |
+| the USB controller not coming up (the init waits up to 60 s for it) | the lab cannot reach the wait, and D goes on into the root | the same starts; where the root is then whole the phone runs; where it is not, the word sends it to fastboot |
+| the storage not answering | the finder says `unread` after its wait and the word sends it to fastboot | a read that hangs in the kernel is ended only by the watchdog: a circle that still passes the wait |
+
+So the condition for the write is: D's own starts from memory, with exactly the bytes that go to `boot`, each seen to
+serve the wait to the lab machine. A change to D after those starts is a new D.
+
 ## The lease during the write
 
 The lab machine renews W's lease every 10 s with a reach of 115 s, over a connection of its own beside the write; W's hard
