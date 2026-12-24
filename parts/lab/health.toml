@@ -259,6 +259,18 @@ check adsp-mapper-first sensors "$ok" "$detail"
 '''
 
 [[file]]
+path = "usr/lib/lpoco-health/device/base/hung-restart-ends.sh"
+content = '''
+# A restart that hangs ends by itself (parts/hung-restart-ends.toml): the time systemd will give the watchdog for a
+# restart, asked of systemd itself - its manager's RebootWatchdogUSec, written as a time span (systemd 257.13,
+# src/core/dbus-manager.c and src/shared/bus-print-properties.c). Its default, 10min, is more than surya's watchdog
+# holds. Nothing is changed.
+. "${LPOCO_HEALTH_LIB:-/usr/lib/lpoco-health/lib.sh}"
+t=$(systemctl show -p RebootWatchdogUSec --value 2>/dev/null)
+check hung-restart-ends kernel "$([ "$t" = 30s ] && echo true)" "systemd gives the watchdog of a restart: ${t:-not said} (30s: a hung restart is reset)"
+'''
+
+[[file]]
 path = "etc/lpoco-health/health.env"
 content = """
 # written by devlab from the device's manifest ([health]) - do not edit here
@@ -280,5 +292,5 @@ AWAKE_GATES=''
 COMPOSED_KERNEL_MARK='-proven-'
 TEST_TONE_DBFS='-6'
 TEST_VOLUME='20%'
-PIECE_FILES='/usr/lib/lpoco-health/device/base/adsp-mapper-first.sh /usr/lib/lpoco-health/device/base/boot-basics.sh /usr/lib/lpoco-health/device/base/buttons-rtc-sim.sh /usr/lib/lpoco-health/device/base/clock-rests-on.sh /usr/lib/lpoco-health/device/base/no-endless-error.sh /usr/lib/lpoco-health/device/base/pon-reason.sh /usr/lib/lpoco-health/device/base/power-radios-basics.sh /usr/lib/lpoco-health/device/base/sleep-way-back.sh /usr/lib/lpoco-health/device/base/stays-as-built.sh /usr/lib/lpoco-health/device/base/touch-firmware.sh'
+PIECE_FILES='/usr/lib/lpoco-health/device/base/adsp-mapper-first.sh /usr/lib/lpoco-health/device/base/boot-basics.sh /usr/lib/lpoco-health/device/base/buttons-rtc-sim.sh /usr/lib/lpoco-health/device/base/clock-rests-on.sh /usr/lib/lpoco-health/device/base/hung-restart-ends.sh /usr/lib/lpoco-health/device/base/no-endless-error.sh /usr/lib/lpoco-health/device/base/pon-reason.sh /usr/lib/lpoco-health/device/base/power-radios-basics.sh /usr/lib/lpoco-health/device/base/sleep-way-back.sh /usr/lib/lpoco-health/device/base/stays-as-built.sh /usr/lib/lpoco-health/device/base/touch-firmware.sh'
 """
