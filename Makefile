@@ -12,7 +12,9 @@ check:            ## every row and every rule across tables (tables.toml)
 canon:            ## rewrite the data in canonical form
 	$(TAD) canon
 land-regen: canon  ## what land runs after rebasing a branch onto a moved main (lab-machine bin/land, PR 79)
+	ikb compose
 verify: check     ## what CI runs: data is valid and canonical
+	ikb compose --check
 	@before="$$(find data -type f -print0 2>/dev/null | sort -z | xargs -0 sha256sum 2>/dev/null)"; \
 	$(TAD) canon; \
 	after="$$(find data -type f -print0 | sort -z | xargs -0 sha256sum)"; \

@@ -6,3 +6,5 @@
 # history that names a version, not config: rhizoid moves a pin and leaves these (git-rhizoid README, v0.7.0)
 data/** rhizoid-records
 docs/** rhizoid-records
+# the composed pages: written whole by ikb compose, never merged by hand
+docs/composed/** merge=binary linguist-generated=true

@@ -17,6 +17,10 @@ jobs:
         run: TAD_DEST="$HOME/.local/bin" ./bin/install-tad.sh && echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: every row and every rule
         run: tad check
+      - name: ikb, from its pinned release
+        run: IKB_DEST="$HOME/.local/bin" sh bin/install-ikb.sh
+      - name: the composed pages are what their queries write
+        run: ikb compose --check
       - name: canonical
         run: |
           tad canon
