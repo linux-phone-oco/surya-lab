@@ -1,0 +1,4 @@
+all starts passed
+OUTCOME (a): every start: no root of ours on userdata, nothing written, and surya in fastboot by itself
+NEXT (a): moments 0, 2 and 3 of procedures/first-write.md are shown: record it on the item surya-starts-from-boot
+sent from its fastboot screen to its old system, seen by ssh

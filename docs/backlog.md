@@ -4507,10 +4507,10 @@ Rank
 ### The health suite's lab-pieces check reads a Debian root's packages too, and says not known rather than missing
 
 Status
-: open
+: done
 
 Note
-: Seen on surya's Debian root (research surya-root-from-memory): apk fails, the check says piece-packages skip and then still 'lpoco-health missing' as a pass, since the emptied list falls back to its default. The package is installed by dpkg. A shared-suite fault (lab-tools), sent through the lane coordinator. IN THE ROOT (2026-12-24, set 858939dabcc5): lpoco-health 0.65.6, which asks dpkg; in a virtual machine the report says piece-package-lpoco-health 0.65.6. Closes when the phone says it.
+: DONE 2026-12-24 (surya-proven-held, test run 20261224-020640): the phone says piece-package-lpoco-health pass, lpoco-health 0.65.6.
 
 Waits
 : lab-tools: health/suite/checks/base/94-lab-pieces.sh
@@ -4557,14 +4557,10 @@ Rank
 ### Debian holds for an hour and over three starts, falls back when its lease lapses, refuses a password
 
 Status
-: open
+: done
 
 Note
-: Three things the first start (2026-12-23, up for 48 s) did not show, in one or two runs from memory: (1) Debian up for an hour, sleep held off by health/awake, its lease renewed by the lab machine; the health check at the start and the end, no new fail, no failed unit, memory and temperature read each minute. The image's hard limit is 900 s, so this needs a petter line with a longer one for this run, set on purpose. (2) The lease let go inside Debian: the phone restarts by itself and the old system is back, the seconds read. (3) A login by password refused over ssh, for root and for a made-up name; the key works. Proof: the run's lines for each.
-
-(4) More than one start: docs decision 2026-12-23-the-default-is-the-newest-proven-composition proves a composition by its health over a stated time AND more than one start, held against the last one. So the root that is to be written passes three starts from memory in a row, each with its health check held against the first's, one of them for the hour.
-2026-12-24 (surya-hour-passwords): the hour was held once, (n) only for the password method sshd offers; (2), the lapse, was not run. Waits on surya-root-keys-only.
-2026-12-24 (surya-lease-lapsed): (2), the lapse, shown once on the old sum: the old system back by itself, about 126 s after the last lease write. Nothing done yet.
+: DONE 2026-12-24 (surya-proven-held): (1) an hour, health at start and end alike; (2) the lapse, the old system about 125 s after the last lease write; (3) password refused for root and a made-up user, the key works; (4) three starts agree by compare-starts, one of them the hour.
 
 Blocked by
 : surya-kernel-proven,surya-root-keys-only
@@ -4811,6 +4807,10 @@ FROM THE WRITE'S TABLE, 2026-12-24 (procedures/first-write.md): (1) with no whol
 
 2026-12-24: design recorded (research surya-default-boot-design). The image that shows the way to fastboot is packed and rehearsed in a virtual machine (procedures/way-to-fastboot.md); next: a keeper runs procedures/show-the-way-to-fastboot.rs. The default image itself waits for lab-tools' [boot.root] and fall-back.
 
+2026-12-24: the root on storage is mounted ro,noload on a node set read-only, under a tmpfs overlay, never read-write (the init's mount options); 'ours and unclean' is its own verdict and ends as 'no root'. The two proofs of the default's petter on the phone are planned in research surya-default-boot-proofs: (1) a lapsed lease after the root reaches fastboot by the word, (2) no hard limit holds only with the lease.
+
+2026-12-24 (surya-way-shown): shown on the phone from memory, three starts in a row: no root of ours, nothing written, fastboot by the word.
+
 About
 : surya-bare-root-default
 
@@ -4850,13 +4850,10 @@ Rank
 ### Proven/1: the kernel's proven list is the base alone, and the root starts on it
 
 Status
-: open
+: done
 
 Note
-: Proven/1, by docs decision 2026-12-23-one-lab-layout-and-the-flow-to-the-default (design research/bringup/2026-12-23/one-flow-and-lab-layout.md, 6(b) and section 13): `[lists.proven]` in kernel/topics.toml is the base fd78d17954a8 ALONE, assembled by rhizoid as int/surya/proven/fd78d17954a8/1. None of the four topics of `running` (sound, calls) has a check on Debian, so a kernel with them is not called proven; they passed on the old system only, run 20261119-174310.
-Order, one change per step: (A) the root with the health check's timer, the clock and the written-sector counters, on today's kernel, one start: it brings the judge. (B) the same root with only the kernel changed to the base alone: `[health] composed_kernel_mark` set, `[images.surya-root]` with both sums, each part naming the run of its present content. (C) three starts and an hour (surya-root-hour). Then console/readable as the first N+1. Later each topic joins with the part whose check covers it: the sound topics with surya-part-sound, voice calls with the SIM.
-The kernel build runs at the lowest priority, after a word with walleye's coordinator. Not known yet: whether a base-only kernel passes the same 35 checks.
-STEP B done 2026-12-24 (surya-proven-first-start, test run 20261223-234148, outcome a, 38 pass 0 fail). Open: step C.
+: DONE 2026-12-24: steps A, B and C. proven/1 (the base alone) in the root started three times with agreeing health, once for an hour, and ended by a lapse (surya-proven-held). Next by the order: console/readable as the first N+1.
 
 Blocked by
 : surya-health-scheduled
@@ -4967,10 +4964,10 @@ Rank
 ### The root's sshd offers keys only: no password method
 
 Status
-: open
+: done
 
 Note
-: Found by the hour of 2026-12-24 (surya-hour-passwords): sshd offers publickey,password. Turn password authentication off in the part that brings sshd, with a test on the built root, repack, declare the new sums; then surya-root-hour's starts run anew.
+: DONE 2026-12-24 (surya-proven-held, test run 20261224-020640): sshd-takes-no-password pass on the phone; root and a made-up user refused with publickey only; the key works.
 
 About
 : surya-bare-root-default

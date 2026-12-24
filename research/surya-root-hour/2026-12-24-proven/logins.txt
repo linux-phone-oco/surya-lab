@@ -1,0 +1,2 @@
+root: Permission denied (publickey).
+nobody-of-ours: Permission denied (publickey).
