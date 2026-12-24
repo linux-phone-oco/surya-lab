@@ -122,7 +122,7 @@ sha256 = "452d55e3008b571c332589c7537a14a9ed31b4c9a156181f7b1d33e5d4b45545"
 [images.surya-root]
 path = "boot-surya-root.img"   # in the small image packer.s out folder
 sha256 = "d6096c402ff2401c663aafd634d4f8f4eb63fb9503075e3cb576078d8d5b501c"
-root_sha256 = "000e0ee2f3f0b15c639764832faf766bf085f8c4aaf6807f5d3bbfc789eec2f3"   # its root image, rootfs.img, as the packer makes it twice
+root_sha256 = "ac93001216c0895ec9d8dcd709416df7533fbe15dff0aadf3b4b938de65b6a4a"   # its root image, rootfs.img, as the packer makes it twice
 
 # The read-off before the wipe (procedures/read-off-before-the-wipe.rs, item surya-read-off-before-the-wipe): where the
 # old system keeps what only the phone holds, as docs' research surya-on-debian lists it. Lists are words apart.
@@ -272,8 +272,8 @@ back_wait = 240          # walleye's, until surya's first run
 image = "~/.local/share/devlab/xiaomi-surya/small-image/boot-surya-root.img"
 image_sha256 = "d6096c402ff2401c663aafd634d4f8f4eb63fb9503075e3cb576078d8d5b501c"
 # the pack of procedures/pack-root.rs that is pushed (its folder) and its root.tar.gz
-set = "~/.local/share/devlab/xiaomi-surya/root/f83094bc77fd"
-root_sha256 = "3b796bef55a5899e3167c3b7e05bdd59b70b425a1e32fa379c0eadec4473414e"
+set = "~/.local/share/devlab/xiaomi-surya/root/858939dabcc5"
+root_sha256 = "71388a07d8a40d28b48b2c0e6de640f8d27fc7e2c134c326afde513470e3d342"
 log_port = 9002          # the port the image's shell sends its kernel log on
 # seconds the root is held by lease renewals in `--stage hour` (item surya-root-hour); short of the second image's hard limit
 # by more than the start and the second check take
