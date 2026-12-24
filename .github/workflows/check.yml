@@ -50,3 +50,9 @@ jobs:
         run: |
           set -e
           for p in procedures/*.rs; do rust-script "$p" --dry-run --log "$RUNNER_TEMP/dry.log"; done
+  stand-ins:
+    name: tracked text holds only stand-ins
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: make tidy

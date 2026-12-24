@@ -1359,7 +1359,7 @@ Entry date
 : 2026-11-18
 
 Done
-: Took the lease; phone unreachable: 172.16.42.1 and its Wi-Fi 192.168.178.142 (MAC 02:20:43:87:8d:c8, stale in ARP) both time out, no USB gadget net on the host (lsusb shows only the Pixel). Nothing changed on the phone; could not read journalctl -b -1 / pstore for how the pull-down try came back.
+: Took the lease; phone unreachable: 172.16.42.1 and its Wi-Fi 192.0.2.142 (MAC 00:00:5e:00:53:01, stale in ARP) both time out, no USB gadget net on the host (lsusb shows only the Pixel). Nothing changed on the phone; could not read journalctl -b -1 / pstore for how the pull-down try came back.
 
 Considered
 : next: someone with hands checks the phone is on and on Wi-Fi/USB; then read journalctl -b -1, pstore, boot reason, address, record as research, then bt-suspend-gate. Rejected: guessing from the host side

@@ -20,3 +20,17 @@ verify: check     ## what CI runs: data is valid and canonical
 	  echo "data/ was not canonical and has been rewritten. Review and commit:"; \
 	  diff <(echo "$$before") <(echo "$$after") || true; exit 1; \
 	fi; echo "verify: data canonical"
+
+# Tracked text holds only stand-ins for hardware addresses, private network addresses and IMEI numbers: lab-tools'
+# text-tidy at the pinned commit (lab-tools pull request 918). `make mask` puts them in, with this lab machine's own map.
+TIDY_REV := e171f474ad98d811bd932d6a95190b2cbfec8b4c
+TIDY := $(HOME)/.cache/text-tidy/$(TIDY_REV)
+TIDY_MAP ?= $(HOME)/.config/devlab/xiaomi-surya/stand-ins.txt
+.PHONY: tidy mask
+$(TIDY)/bin/text-tidy:
+	cargo install --locked -q --git https://github.com/linux-phone-oco/lab-tools --rev $(TIDY_REV) --root $(TIDY) text-tidy
+tidy: $(TIDY)/bin/text-tidy
+	$< check
+mask: $(TIDY)/bin/text-tidy
+	$< mask --map $(TIDY_MAP)
+verify: tidy

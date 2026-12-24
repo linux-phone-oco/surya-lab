@@ -1,0 +1,5 @@
+# Values `text-tidy check` passes, each with its reason: VALUE  # reason
+02:42:ac:10:2c:01  # the root's USB network gadget, its device side: a constant of ours spelling the cable's own network
+02:42:ac:10:2c:02  # the same gadget's host side
+02:00:00:44:00:02  # the tap of a virtual machine, set by our own script
+00:00:00:00:00:01  # a scan test's made-up network, of no device
