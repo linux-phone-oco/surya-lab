@@ -1,0 +1,8 @@
+3,654,4588317,-;nt36xxx-spi spi0.0: request fw fail name=qcom/sm7150/xiaomi/surya/novatek_ts_huaxing_fw.bin
+12,657,4619911,-;lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17c10000.watchdog
+3,667,8739008,-;nt36xxx-spi spi0.0: request fw fail name=qcom/sm7150/xiaomi/surya/novatek_ts_huaxing_fw.bin
+12,668,12638157,-;lpoco-lease-petter: entered the root: the lease's place is there now, and in the ramdisk while it is there
+3,671,12902111,-;nt36xxx-spi spi0.0: request fw fail name=qcom/sm7150/xiaomi/surya/novatek_ts_huaxing_fw.bin
+3,697,17058701,-;nt36xxx-spi spi0.0: request fw fail name=qcom/sm7150/xiaomi/surya/novatek_ts_huaxing_fw.bin
+30,700,20116714,-;systemd[1]: Detected architecture arm64.
+12,694,16773869,-;surya-small: switch_root /mm /sbin/init: handing over - udhcpd, telnetd and the shells are ended, /pro

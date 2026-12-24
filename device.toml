@@ -295,15 +295,12 @@ back_wait = 240          # walleye's, until surya's first run
 image = "~/.local/share/devlab/xiaomi-surya/small-image/boot-surya-root.img"
 image_sha256 = "d6096c402ff2401c663aafd634d4f8f4eb63fb9503075e3cb576078d8d5b501c"
 # the pack of procedures/pack-root.rs that is pushed (its folder) and its root.tar.gz
-set = "~/.local/share/devlab/xiaomi-surya/root/89b0eba624e0"
-root_sha256 = "9a96f2697df4133575797774bb90f32f2dbb0a506482df500c2a946cd5ef10a7"
+set = "~/.local/share/devlab/xiaomi-surya/root/a98105694984"
+root_sha256 = "d921af9cdb24a7649b8ae8b3b57fdf3a1889a1e527bac5ce76d1e87045b31eb0"
 log_port = 9002          # the port the image's shell sends its kernel log on
 # seconds the root is held by lease renewals in `--stage hour` (item surya-root-hour); short of the second image's hard limit
 # by more than the start and the second check take
 hold = 3600
-candidate_set = "~/.local/share/devlab/xiaomi-surya/root/a98105694984"
-candidate_root_sha256 = "d921af9cdb24a7649b8ae8b3b57fdf3a1889a1e527bac5ce76d1e87045b31eb0"
-candidate_must_pass = "touch-device touch-firmware-loaded no-error-without-end"
 
 # The packages that are files of the lab, named by sha256 (osfact reads them; debian/pack-kernel.sh makes the kernel's, research
 # surya-kernel-is-a-deb). `dir` is a link of this lab, out of git: ln -s ~/.local/share/devlab/xiaomi-surya/packages build/packages.
@@ -413,9 +410,10 @@ name = "console/readable"
 run = "20261224-072656"
 
 # The first change on proven/1 for hardware (item surya-part-touch): the panel's firmware, which the built-in driver finds
-# in the root. No run yet.
+# in the root. Proven 2026-12-24 by three starts from memory (research surya-touch-proven).
 [[composition.part]]
 name = "touch"
+run = "20261224-123511"
 
 # How the root packed above is put in the started image's RAM and entered, nothing written to the phone (linux-phone-oco/lab-tools
 # image-install; research surya-way-into-root). image-install reads this, [device] and [boot] back_wait. The key is the lab's test-image

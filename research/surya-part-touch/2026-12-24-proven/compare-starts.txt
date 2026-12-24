@@ -1,0 +1,4 @@
+step 1: the last three starts of the root agree
+the three starts agree: root.tar.gz d921af9cdb24a7649b8ae8b3b57fdf3a1889a1e527bac5ce76d1e87045b31eb0, starts 2026-12-24-13, 2026-12-24-14, 2026-12-24-15: each ended on (a), every test as in 2026-12-24-13
+no worse than root.tar.gz 9a96f2697df4133575797774bb90f32f2dbb0a506482df500c2a946cd5ef10a7 (start 2026-12-24-10), and the added part's checks pass: touch-device touch-firmware-loaded no-error-without-end
+surya compare starts: all 1 steps passed

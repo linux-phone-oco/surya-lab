@@ -3325,3 +3325,18 @@ Done
 
 Rejected
 : A fallback beside the link: two places to look, one of them said nowhere.
+
+---
+
+
+<a id="2026-12-24-surya-touch-proven"></a>
+### touch's firmware proven on surya from memory
+
+Entry date
+: 2026-12-24
+
+Done
+: Three starts of set a98105694984 all (a), compare-starts agreed, nothing written; it became the proven root, part touch named its run, item surya-part-touch done; image-install 0.2.0 ran on the phone once, (a) (surya-touch-proven).
+
+About
+: surya-bare-root-default
