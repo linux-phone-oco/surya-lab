@@ -470,6 +470,7 @@ image_install_sha256 = "2176b7551cedc8c7bcd42228693af9569642e7a3cb7e0faf15c4f05a
 # the image's name in the set: the one whose lease [install.lease] declares
 image = "surya-root"
 out = "~/.local/share/devlab/xiaomi-surya/root"
+# `size_mib = N`: the root image's size (rootfs.img), where osfact's 512 MiB is too small; set with the first root that needs it
 # what of the phone's own firmware the root carries, the names in usr/lib/firmware/qcom/sm7150/xiaomi/surya (procedures/steps firmware.rs):
 # a processor starts where its file is found, so each part names what it brings. None yet.
 root_firmware = ""

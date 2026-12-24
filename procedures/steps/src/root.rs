@@ -149,6 +149,39 @@ fn with_from_suite(reference: &str, device: &toml::Value) -> Result<String, Stri
     ))
 }
 
+/// `pack`'s words for the root image's size, `[procedures.surya-pack-root] size_mib` in MiB; without the key none, and
+/// osfact's own size stands. The image is not what is pushed to the phone: root.tar.gz is the same whatever it says.
+fn size_args(device: &toml::Value) -> Result<Vec<String>, String> {
+    let Some(size) = device
+        .get("procedures")
+        .and_then(|t| t.get("surya-pack-root"))
+        .and_then(|t| t.get("size_mib"))
+    else {
+        return Ok(Vec::new());
+    };
+    let size = size
+        .as_integer()
+        .filter(|n| *n > 0)
+        .ok_or_else(|| format!("size_mib is a number of MiB, not {size}"))?;
+    Ok(vec!["--size-mib".into(), size.to_string()])
+}
+
+/// The folder a pack that was stopped left behind, removed. Its root trees hold files of the build's user namespace,
+/// which the lab user alone may not remove: then it is removed in such a namespace.
+fn remove_a_stopped_pack(out: &Path) -> Result<(), String> {
+    match std::fs::remove_dir_all(out) {
+        Ok(()) => Ok(()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(e) if e.kind() == std::io::ErrorKind::PermissionDenied => {
+            let mut rm = Command::new("unshare");
+            rm.args(["--map-auto", "--map-root-user", "rm", "-rf", "--"])
+                .arg(out);
+            said(rm).map(drop)
+        }
+        Err(e) => Err(at(out, e)),
+    }
+}
+
 /// The checks of `[health] checks` that are in the root (`[procedures.surya-pack-root] root_checks`, `LAYER/NAME.sh`).
 fn root_checks(device: &str) -> Result<Vec<String>, String> {
     let file: toml::Value = toml::from_str(device).map_err(|e| e.to_string())?;
@@ -450,20 +483,21 @@ impl Root {
         let v = self.clone();
         move || {
             let out = v.packing()?;
-            if out.exists() {
-                std::fs::remove_dir_all(&out).map_err(|e| at(&out, e))?;
-            }
-            v.osfact(&[
+            remove_a_stopped_pack(&out)?;
+            let built = v.built()?;
+            let mut verb = vec![
                 "pack",
                 "now",
                 "--built",
-                utf8(&v.built()?)?,
+                utf8(&built)?,
                 "--out",
                 utf8(&out)?,
                 "--image",
                 &v.0.image,
-            ])
-            .map(|s| println!("{s}"))
+            ];
+            let size = size_args(&manifest())?;
+            verb.extend(size.iter().map(String::as_str));
+            v.osfact(&verb).map(|s| println!("{s}"))
         }
     }
 
@@ -689,6 +723,27 @@ mod tests {
         assert_eq!(suite["suite"].as_str(), Some("forky"));
         assert_eq!(suite["only"].as_array().unwrap().len(), 2, "{with}");
         assert!(of("[procedures.surya-pack-root]\nfrom_suite = \"forky\"\n").is_err());
+    }
+
+    #[test]
+    fn the_images_size_is_said_to_pack_only_where_the_device_says_one() {
+        let of = |device: &str| size_args(&toml::from_str(device).expect("toml"));
+        assert_eq!(of(""), Ok(vec![]));
+        assert_eq!(
+            of("[procedures.surya-pack-root]\nsize_mib = 768\n"),
+            Ok(vec!["--size-mib".into(), "768".into()])
+        );
+        assert!(of("[procedures.surya-pack-root]\nsize_mib = \"768\"\n").is_err());
+    }
+
+    #[test]
+    fn what_a_stopped_pack_left_is_removed_and_nothing_there_is_no_fault() {
+        let out = std::env::temp_dir().join(format!("surya-stopped-{}", std::process::id()));
+        std::fs::create_dir_all(out.join("work/tree-1/etc")).unwrap();
+        std::fs::write(out.join("work/tree-1/etc/x"), "x").unwrap();
+        remove_a_stopped_pack(&out).unwrap();
+        assert!(!out.exists());
+        remove_a_stopped_pack(&out).unwrap();
     }
 
     #[test]
