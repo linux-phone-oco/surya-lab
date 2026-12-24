@@ -271,6 +271,21 @@ check hung-restart-ends kernel "$([ "$t" = 30s ] && echo true)" "systemd gives t
 '''
 
 [[file]]
+path = "usr/lib/lpoco-health/device/base/power-key.sh"
+content = '''
+# What a press of the power key does (parts/power-key.toml), asked of logind itself: its manager's HandlePowerKey and
+# HandlePowerKeyLongPress, as busctl writes a string (`s "ignore"`). Nothing is changed and no key is pressed.
+. "${LPOCO_HEALTH_LIB:-/usr/lib/lpoco-health/lib.sh}"
+asked() {
+	busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager "$1" 2>/dev/null
+}
+short=$(asked HandlePowerKey)
+long=$(asked HandlePowerKeyLongPress)
+check power-key input "$([ "$short" = 's "ignore"' ] && [ "$long" = 's "poweroff"' ] && echo true)" \
+	"logind says of the power key: short ${short:-not said}, long ${long:-not said} (short ignore, long poweroff)"
+'''
+
+[[file]]
 path = "etc/lpoco-health/health.env"
 content = """
 # written by devlab from the device's manifest ([health]) - do not edit here
@@ -292,5 +307,5 @@ AWAKE_GATES=''
 COMPOSED_KERNEL_MARK='-proven-'
 TEST_TONE_DBFS='-6'
 TEST_VOLUME='20%'
-PIECE_FILES='/usr/lib/lpoco-health/device/base/adsp-mapper-first.sh /usr/lib/lpoco-health/device/base/boot-basics.sh /usr/lib/lpoco-health/device/base/buttons-rtc-sim.sh /usr/lib/lpoco-health/device/base/clock-rests-on.sh /usr/lib/lpoco-health/device/base/hung-restart-ends.sh /usr/lib/lpoco-health/device/base/no-endless-error.sh /usr/lib/lpoco-health/device/base/pon-reason.sh /usr/lib/lpoco-health/device/base/power-radios-basics.sh /usr/lib/lpoco-health/device/base/sleep-way-back.sh /usr/lib/lpoco-health/device/base/stays-as-built.sh /usr/lib/lpoco-health/device/base/touch-firmware.sh'
+PIECE_FILES='/usr/lib/lpoco-health/device/base/adsp-mapper-first.sh /usr/lib/lpoco-health/device/base/boot-basics.sh /usr/lib/lpoco-health/device/base/buttons-rtc-sim.sh /usr/lib/lpoco-health/device/base/clock-rests-on.sh /usr/lib/lpoco-health/device/base/hung-restart-ends.sh /usr/lib/lpoco-health/device/base/no-endless-error.sh /usr/lib/lpoco-health/device/base/pon-reason.sh /usr/lib/lpoco-health/device/base/power-key.sh /usr/lib/lpoco-health/device/base/power-radios-basics.sh /usr/lib/lpoco-health/device/base/sleep-way-back.sh /usr/lib/lpoco-health/device/base/stays-as-built.sh /usr/lib/lpoco-health/device/base/touch-firmware.sh'
 """

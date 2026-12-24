@@ -1,0 +1,19 @@
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/osfact-v0.61.0/osfact/schema/part.schema.json
+# Sources, read upstream. systemd 257, logind.conf: HandlePowerKey= defaults to poweroff and HandlePowerKeyLongPress= to
+# ignore; a long press is 5 s (src/login/logind-button.c, LONG_PRESS_DURATION). surya's key reports press and release
+# (pm8941_pwrkey, pm6150.dtsi at fd78d17954a8). Item surya-power-key. Not yet run on the phone, the key not pressed.
+for = "a short press of the power key does nothing, a long press switches surya off in good order"
+# logind is what reads the key; named so that the part holds on any base
+packages = ["dbus", "libpam-systemd"]
+health = ["power-key"]
+
+[[file]]
+path = "etc/systemd/logind.conf.d/surya-power-key.conf"
+mode = 0o644
+content = '''
+# A phone's power key is pressed many times a day: a short press is left to a screen interface, which is not there yet.
+# The PMIC's own reset by a held key is untouched.
+[Login]
+HandlePowerKey=ignore
+HandlePowerKeyLongPress=poweroff
+'''
