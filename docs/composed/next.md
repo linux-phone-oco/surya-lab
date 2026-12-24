@@ -6,6 +6,7 @@
 |---|---|---|---|
 | `debian-on-surya` | in-progress |  | surya runs Debian as its only system: where that stands |
 | `surya-root-clock` | in-progress | surya-bare-root-first-boot | surya's Debian root knows the time, so its health reports carry the right date |
+| `surya-reboot-hang-ends` | in-progress | surya-bare-root-default | A restart of surya's Debian that hangs ends by itself |
 | `surya-part-wifi` | in-progress | surya-bare-root-default | Wi-Fi and Bluetooth in the Debian root, with nothing written to storage |
 | `surya-part-modem` | in-progress | surya-bare-root-default | The modem seen in the Debian root, without a SIM |
 | `surya-starts-from-boot` | in-progress | surya-bare-root-default | Debian starts by itself from boot, and falls back to the bootloader when it does not come up |
@@ -16,7 +17,6 @@
 | `surya-debian-root-check-is-shell-logic` | open |  | debian/in-the-root.sh is a kept check that parses apt and systemctl text in shell and types the parts, packages and snapshot again |
 | `surya-part-sensors` | open | surya-bare-root-default | Sensors in the Debian root |
 | `surya-part-sound` | open | surya-bare-root-default | Sound in the Debian root, heard by surya's own microphones |
-| `surya-reboot-hang-ends` | open | surya-bare-root-default | A restart of surya's Debian that hangs ends by itself |
 | `surya-part-bluetooth` | open | surya-bare-root-default | Bluetooth in the Debian root, after Wi-Fi |
 | `surya-write-read-back` | open | surya-bare-root-default | Debian's root and boot image written to named partitions and read back |
 | `surya-bare-root-to-baseline` | open |  | Parts added to the bare root one at a time until it passes what run 20261119-174310 passed |
