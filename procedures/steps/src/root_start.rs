@@ -99,6 +99,8 @@ pub trait RootRig {
     fn hook_log(&self) -> String;
     /// Whether anything still answers at the root's address: a refused connection is an answer.
     fn answers(&self) -> bool;
+    /// The notes of the proven root's latest hour held to its end: its folder's name and held.txt.
+    fn proven_hour(&self) -> Option<(String, String)>;
 }
 
 /// What the run has found so far.
