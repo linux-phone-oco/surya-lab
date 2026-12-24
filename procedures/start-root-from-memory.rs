@@ -101,6 +101,11 @@ fn main() {
             ),
             Step::new(
                 Kind::Do,
+                "read the lab machine's journal: the cable's address was never lost",
+                run.the_cable_kept_its_address(),
+            ),
+            Step::new(
+                Kind::Do,
                 "try a password login, as root and as a made-up user: both refused",
                 run.a_password_login_is_refused(),
             ),

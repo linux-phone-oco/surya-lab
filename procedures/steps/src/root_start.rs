@@ -99,6 +99,8 @@ pub trait RootRig {
     fn hook_log(&self) -> String;
     /// Whether anything still answers at the root's address: a refused connection is an answer.
     fn answers(&self) -> bool;
+    /// The lab machine's journal of NetworkManager since the run began, and the started phone's address on the cable.
+    fn cable(&self) -> Result<(String, String), String>;
 }
 
 /// What the run has found so far.

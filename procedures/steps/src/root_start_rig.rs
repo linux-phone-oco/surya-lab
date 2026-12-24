@@ -340,6 +340,27 @@ impl Real {
 }
 
 impl RootRig for Real {
+    fn cable(&self) -> Result<(String, String), String> {
+        let mut command = Command::new("journalctl");
+        command.args([
+            "-u",
+            "NetworkManager",
+            "--no-pager",
+            "-o",
+            "short-precise",
+            &format!("--since=@{}", self.began),
+        ]);
+        let said = run(command, "")?;
+        said.ok
+            .then(|| (said.out, self.files.address.clone()))
+            .ok_or_else(|| {
+                format!(
+                    "the lab machine's journal was not read: {}",
+                    said.err.trim()
+                )
+            })
+    }
+
     fn seconds(&self) -> u64 {
         self.bench.seconds()
     }
@@ -739,6 +760,10 @@ impl RootStart {
 
     pub fn the_health_check_is_run_again_at_the_end(&self) -> impl FnOnce() -> Result<(), String> {
         self.step(root_hour::health_at_the_end)
+    }
+
+    pub fn the_cable_kept_its_address(&self) -> impl FnOnce() -> Result<(), String> {
+        self.step(root_hour::cable_kept)
     }
 
     pub fn a_password_login_is_refused(&self) -> impl FnOnce() -> Result<(), String> {

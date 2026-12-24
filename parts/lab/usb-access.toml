@@ -23,6 +23,8 @@ dhcp-option=3
 dhcp-option=6
 dhcp-range=172.16.44.2,172.16.44.2,255.255.255.0,12h
 dhcp-leasefile=/run/dnsmasq.leases
+# the lab machine's lease came from the ramdisk's udhcpd, not from us: this word grants its renewal, which else is refused
+dhcp-authoritative
 """
 
 # The login's two files below are every phone's, not surya's: they move as they are into the shared shape of this part in

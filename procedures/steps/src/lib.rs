@@ -3,6 +3,7 @@
 //! lpoco-attended's step library. Nothing here reads like a procedure; the procedure file does.
 
 pub mod as_built;
+pub mod cable;
 pub mod cpio;
 pub mod ending;
 pub mod firmware;
