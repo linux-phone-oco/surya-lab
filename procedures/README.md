@@ -40,7 +40,9 @@ planned by the pinned image-install (`install.toml`, never run): `rust-script --
 `--stage parts` builds nothing (CI). It needs the small images packed first. The root for the phone carries the health check and keeps
 the phone awake; it is given to a phone by the lane coordinator's go only.
 
-`way-back-to-the-kept-image.md`: the reflash of the system surya had before Debian, by a person at the lab machine.
+`way-back-to-the-kept-image.rs`, `.md`: the reflash of the system surya had before Debian, from the lab machine, one
+command: `rust-script --force procedures/way-back-to-the-kept-image.rs` checks the files; `--stage` reads the phone or
+writes `boot`, or `userdata` and `boot`.
 
 `read-off-before-the-wipe.rs`: by a keeper with the phone on USB, everything only the phone holds read off it; it only
 reads: `rust-script --force procedures/read-off-before-the-wipe.rs`.

@@ -25,6 +25,8 @@ pub mod small_image;
 pub mod storage;
 pub mod to_fastboot;
 pub mod visit;
+pub mod way_back;
+pub mod way_back_rig;
 pub mod way_to_fastboot;
 pub mod way_to_fastboot_rig;
 

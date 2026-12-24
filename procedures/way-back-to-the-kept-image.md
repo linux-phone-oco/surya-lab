@@ -1,9 +1,8 @@
 # The way back to the kept image
 
-How a person puts surya (POCO X3 NFC, Huaxing panel) back on the system it had before Debian, from the lab machine, when
-nothing else starts. **It erases everything in the phone's `userdata`.** Written 2026-12-23 from what flashed it on
-2026-11-10 (`flash/flash.sh` in git history before aa7da08, and lab-tools' `devlab/src/flash.rs`: the same two
-writes); these lines as they stand here have not been run on the phone.
+How surya (POCO X3 NFC, Huaxing panel) is put back on the system it had before Debian, from the lab machine, when
+nothing else starts. **With `userdata` written, everything in it is erased.** The writes are those that flashed it on
+2026-11-10 (`flash/flash.sh` in git history before aa7da08); the program has not written to the phone.
 
 ## What it uses
 
@@ -22,43 +21,42 @@ of `~/Projects/surya-audio/image-fresh-stock/` and of the U-Boot images in `~/Pr
 `f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d`, these files, their sums and this page in one archive.
 If the lab machine's disk is lost: ask walleye's lane for it (`adb pull`), check the sum, `zstd -dc FILE | tar xf -`.
 
-## The steps
+## The way back is one program
 
-1. Check the files. Every line must say `OK`; if one does not, stop and use `surya-audio/image-fresh-stock/`, checked the same way.
+Nobody types a flash command: `procedures/way-back-to-the-kept-image.rs`, on the lab machine, surya at its fastboot
+screen (from a root of ours it gets there by the word; by hand, volume down and power until it says FASTBOOT).
+`--dry-run` lists every write of a stage and does nothing.
 
-   ```bash
-   cd ~/.local/share/devlab/xiaomi-surya/way-back && sha256sum -c SHA256SUMS
-   ```
+| Stage | What it does |
+|---|---|
+| `--stage files` (or none) | the two files by their sums and the list beside them; says where the second copy lies, does not read it |
+| `--stage read` | asks surya `product`, `serialno`, `unlocked`, the size of `boot` and `userdata`, `max-download-size`, the battery: `getvar` only |
+| `--stage put-back-boot` | writes `boot`, restarts, waits for the old system over ssh: for when `userdata` was never touched |
+| `--stage put-back-boot-and-userdata` | writes `userdata`, then `boot`, restarts, waits for an answer at its address over the cable: leave it powered, its screen says whether the system is up |
 
-2. Phone off, on USB, held in its bootloader: volume down and power together until it says FASTBOOT.
-3. Ask it who it is. Surya answers `product: surya` and `serialno: fcbd04b4`. If either differs, stop: it is another phone.
+The two writing stages run whole (`--from` is refused), need the phone's lease, make every check of `read` before the first write, and sum each file
+again just before it is written. Nothing but `boot` and `userdata` can be named in the program. A run that ends early
+says a letter and where the phone is: **g** a condition not met, nothing written; **w** the write of `userdata`
+failed; **b** the write of `boot` failed; **r** the restart not taken; **n** restarted and nothing seen. After w or b
+the phone stays at its fastboot screen: do not restart it, run the stage again.
 
-   ```bash
-   fastboot -s fcbd04b4 getvar product
-   ```
+### Why `userdata` goes back first
 
-   ```bash
-   fastboot -s fcbd04b4 getvar serialno
-   ```
+The writes are made from the bootloader's own fastboot, so a restart in the middle is a crash or a lost cable and
+battery. What `boot` holds then decides where it lands (first-write.md). While `userdata` is being written `boot` still
+holds our image, which finds no root there and goes to the bootloader by itself. U-Boot first would instead stand in its
+menu over a half written `userdata`, where only a key helps. So U-Boot goes back last, when the system it starts is
+whole. Where `boot` already holds U-Boot (after `put-back-boot`), a restart during the `userdata` write stands in that
+menu: hold volume down and power for FASTBOOT and run the stage again.
 
-4. Write U-Boot, then the image. No other partition is written.
+No partition can be read back over `fastboot`: what shows the write is the system that starts. The first start of the
+downloaded image is slow, because it grows the system to fill the storage: that is not a hang.
 
-   ```bash
-   fastboot -s fcbd04b4 flash boot u-boot-sm7150-xiaomi-surya-huaxing.img
-   ```
+## With the lab machine gone
 
-   ```bash
-   fastboot -s fcbd04b4 flash userdata 20261030-1151-nura-v26.06-sxmo-de-sway-qcom-sm7150.img
-   ```
-
-5. Restart it.
-
-   ```bash
-   fastboot -s fcbd04b4 reboot
-   ```
-
-The first start is slow, because it grows the system to fill the storage: that is not a hang.
-
+The files are in the archive on the Pixel 2 (above). On any machine with `fastboot`: check them with
+`sha256sum -c SHA256SUMS`, make sure `fastboot getvar product` says `surya`, then `fastboot flash userdata` with the
+`.img` of 2.8 GB, then `fastboot flash boot` with the `huaxing` U-Boot, then `fastboot reboot`. No other partition.
 ## What comes back, and what does not
 
 The image comes back as it was downloaded: Nura v26.06 with Sxmo, its own kernel, sshd off, none of our sound work.
@@ -77,7 +75,8 @@ it. Nothing more is tried on it (decision `2026-12-23-surya-old-system-gets-no-m
   from the downloaded image, so a reflash does not bring that back.
 - The downloaded image's device tree has a sha256 starting `a43d069d0a49adcd`. Compare before trusting a flash: an image
   called the reference once carried an old test device tree, without a sound card.
-- `lpoco lab flash` is refused (`[fastboot]` has no `writes`): the reflash is the steps above, by a person.
+- `lpoco lab flash` is refused (`[fastboot]` has no `writes`): the way back writes with `fastboot` itself, by the
+  program above, on the coordinator's go only.
 - A reflashed phone has sshd off (above), so `lpoco lab`, the read-off and the start's "the old system is back" do not
   reach it until ssh is switched on again; how that is done on this image is not written down.
 - The image's sectors are 4096 bytes: a tool that opens it must be told so (`lpoco lab flash` takes 512 unless said).
