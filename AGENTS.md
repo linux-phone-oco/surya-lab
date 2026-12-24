@@ -21,7 +21,7 @@ still runs the old system; nothing of ours has started on it.** Nothing more is 
 
 - **Kernel**: topic branches of linux-phone-oco/linux, listed in `kernel/topics.toml` and assembled by rhizoid; the
   config is `kernel/surya.config`. A change is a commit on a topic, never a patch file here.
-- **Root**: osfact parts (`parts/`), our files under `rootfs/PART/`, taken by `device.toml` `[[composition]]`. A part
+- **Root**: osfact parts (`parts/`, a file's text in its part; `rootfs/PART/` holds only what is not yet a part), taken by `device.toml` `[[composition]]`. A part
   is proven only by a run on the phone, which it then names. What Debian lacks: `debian/`.
 - **Packers**, on the lab machine, no phone: `procedures/pack-root.rs` (the root), `procedures/pack-small-image.rs`
   (the small image), `debian/pack-kernel.sh` and `debian/build-packages.sh`.

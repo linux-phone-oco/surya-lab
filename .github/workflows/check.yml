@@ -33,8 +33,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: cargo install --locked rust-script
-      # no root is built here: the pinned osfact reads device.toml and parts/, and what it composes holds rootfs/'s own
-      # files, the lab's health checks and health.env. Before the tests: it fetches the pinned image-install, whose words
+      # no root is built here: the pinned osfact reads device.toml and parts/, and what it composes holds the lab's
+      # health checks and health.env, and any rootfs/ file of a part it takes. Before the tests: it fetches the pinned image-install, whose words
       # a test holds
       - name: the root's parts read and carry the lab's own files
         run: rust-script --force procedures/pack-root.rs --stage parts --log "$RUNNER_TEMP/parts.log"

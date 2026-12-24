@@ -86,8 +86,8 @@ path = "/sys/kernel/debug/pinctrl/62b40000"
 why = "the LPASS LPI pin controller registered from 0x62b40000 includes the sensor DSP's pins; reading its pins or pinconf there faults the bus and hangs the phone (2026-11-17). The branch driver's controller at 62b52000 maps only the 14 pins after them"
 
 # The device layer (decision 2026-11-19-device-layer-declared-once). Only what a tool reads is here: osfact takes the
-# kernel tag, and debian/pack-kernel.sh packs the kernel package from this table. Our own files are rootfs/PART/, each carried
-# by its part once that is written (way-back so far, rootfs/README.md); none is listed here. Not yet a tagged release: the kernel is pinned by its exact
+# kernel tag, and debian/pack-kernel.sh packs the kernel package from this table. Our own files are in their parts (parts/), or,
+# for a part not yet one, in rootfs/PART/ (rootfs/README.md); none is listed here. Not yet a tagged release: the kernel is pinned by its exact
 # commit and its config kept in kernel/surya.config.
 [layer]
 name = "xiaomi-surya"

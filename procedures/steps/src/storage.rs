@@ -285,6 +285,8 @@ mod tests {
         std::fs::write(path, text).unwrap();
     }
 
+    const NO_STORAGE: &str = include_str!("../../../parts/no-storage.toml");
+
     /// A root that touches nothing, at the paths the packed root has these files.
     fn clean(name: &str) -> PathBuf {
         let tree =
@@ -297,17 +299,13 @@ mod tests {
             HUGEPAGES,
         );
         put(&tree, GPT_GENERATOR, "");
-        put(
-            &tree,
-            "etc/modprobe.d/surya-no-pmic-watchdog.conf",
-            include_str!("../../../rootfs/kernel/etc/modprobe.d/surya-no-pmic-watchdog.conf"),
-        );
+        let watchdog = "etc/modprobe.d/surya-no-pmic-watchdog.conf";
+        let kernel = include_str!("../../../parts/kernel.toml");
+        put(&tree, watchdog, &crate::placed(kernel, watchdog));
         put(
             &tree,
             READ_ONLY_RULE,
-            include_str!(
-                "../../../rootfs/no-storage/etc/udev/rules.d/60-surya-storage-read-only.rules"
-            ),
+            &crate::placed(NO_STORAGE, READ_ONLY_RULE),
         );
         put(&tree, "usr/sbin/blockdev", "");
         tree
@@ -408,8 +406,7 @@ mod tests {
 
     #[test]
     fn the_part_places_the_mask_and_the_composition_takes_it() {
-        let part: toml::Value = toml::from_str(include_str!("../../../parts/no-storage.toml"))
-            .expect("parts/no-storage.toml");
+        let part: toml::Value = toml::from_str(NO_STORAGE).expect("parts/no-storage.toml");
         assert_eq!(part["file"][0]["path"].as_str(), Some(GPT_GENERATOR));
         assert_eq!(part["file"][0]["content"].as_str(), Some(""));
         let device = crate::reach::manifest();

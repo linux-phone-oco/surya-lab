@@ -1,6 +1,7 @@
 # debian - what surya needs that Debian does not ship
 
-Three packages for trixie, built on the lab machine, and the check that they and `rootfs/` fit a real arm64 trixie root.
+Three packages for trixie, built on the lab machine, and the check that they, and the files in `rootfs/` of the parts not yet
+osfact parts, fit a real arm64 trixie root. What a part in `parts/` places is checked on the packed root (`procedures/pack-root.rs`).
 
 ```bash
 sh debian/build-packages.sh OUT

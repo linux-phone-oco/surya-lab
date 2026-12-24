@@ -620,11 +620,19 @@ mod tests {
 
     /// What the pinned osfact's `compose --format json` said of this lab's device.toml and parts/; renewed with the pin.
     const COMPOSED: &str = include_str!("../tests/fixtures/compose.cap");
-    const WAY_BACK: &str =
-        include_str!("../../../rootfs/way-back/usr/lib/sysctl.d/90-lpoco-way-back.conf");
 
     fn composed() -> Composed {
         serde_json::from_str(COMPOSED).expect("osfact's answer")
+    }
+
+    /// The text osfact's answer says the composition places at `SYSCTL`, way-back's one file.
+    fn sysctl_text() -> String {
+        composed()
+            .files
+            .into_iter()
+            .find(|f| f.path == SYSCTL)
+            .expect("way-back's file in the answer")
+            .content
     }
 
     #[test]
@@ -738,16 +746,17 @@ mod tests {
 
     #[test]
     fn the_same_text_at_the_same_path_agrees() {
-        let ours = [way_back(WAY_BACK, SYSCTL, false)];
+        let ours = [way_back(&sysctl_text(), SYSCTL, false)];
         assert_eq!(disagreements(&composed(), &ours), Vec::<String>::new());
     }
 
     #[test]
     fn another_text_a_missing_file_and_another_mode_are_each_said() {
+        let text = sysctl_text();
         let ours = [
             way_back("kernel.panic = 6\n", SYSCTL, false),
-            way_back(WAY_BACK, "etc/none.conf", false),
-            way_back(WAY_BACK, SYSCTL, true),
+            way_back(&text, "etc/none.conf", false),
+            way_back(&text, SYSCTL, true),
         ];
         let found = disagreements(&composed(), &ours);
         assert_eq!(found.len(), 3, "{found:?}");
@@ -758,7 +767,7 @@ mod tests {
 
     #[test]
     fn a_file_a_part_places_that_we_no_longer_have_is_said() {
-        let ours = [way_back(WAY_BACK, "etc/renamed.conf", false)];
+        let ours = [way_back(&sysctl_text(), "etc/renamed.conf", false)];
         let found = disagreements(&composed(), &ours);
         assert!(
             found
@@ -799,9 +808,14 @@ mod tests {
     }
 
     #[test]
-    fn rootfs_way_back_is_read_with_its_path_on_the_phone() {
-        let ours = our_files(&base().join("rootfs")).expect("rootfs/");
-        assert!(ours.contains(&way_back(WAY_BACK, SYSCTL, false)));
-        assert!(ours.iter().all(|f| f.path != "README.md"));
+    fn a_parts_folder_is_read_with_each_files_path_on_the_phone() {
+        let rootfs = std::env::temp_dir().join(format!("surya-rootfs-{}", std::process::id()));
+        let part = rootfs.join("way-back");
+        std::fs::create_dir_all(part.join("usr/lib/sysctl.d")).unwrap();
+        std::fs::write(part.join(SYSCTL), sysctl_text()).unwrap();
+        std::fs::write(part.join("README.md"), "not of the phone\n").unwrap();
+        let ours = our_files(&rootfs);
+        std::fs::remove_dir_all(&rootfs).unwrap();
+        assert_eq!(ours, Ok(vec![way_back(&sysctl_text(), SYSCTL, false)]));
     }
 }
