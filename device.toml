@@ -227,12 +227,12 @@ root_release = "7.1.0-sm7150-proven-1"
 root_hard_limit = 4500
 
 # The image that shows the way to fastboot (procedures/way-to-fastboot.md, item surya-starts-from-boot): the small
-# image's petter, the second image's kernel, and our root-finder/ started by the init once the modules are in. It looks
+# image's petter, the second image's kernel, and lab-tools' lpoco-root-finder started by the init once the modules are in. It looks
 # for a root of ours on `userdata`, says what it finds on the kernel log and on port `port`, and restarts by the word
 # `bootloader` whatever it found, after at most `listen_for` seconds. It only reads. procedures/pack-small-image.rs packs
 # it; procedures/show-the-way-to-fastboot.rs starts it from memory `starts` times in a row.
 # `label`: what osfact's rootfs.img carries today. `finder`: lab-tools' lpoco-root-finder in `tools_dir`, built by its
-# packaging/build-static.sh from branch builder/root-finder-crate until it is released.
+# packaging/build-static.sh before its release (0.1.0): the released binary comes in when this image is packed again.
 [procedures.surya-way-to-fastboot]
 name = "surya-word"
 image = "~/.local/share/devlab/xiaomi-surya/small-image/boot-surya-word.img"
