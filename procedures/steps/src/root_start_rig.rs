@@ -9,8 +9,9 @@ use crate::from_memory::{
     await_old, conditions, leave_home, nothing_answers, Facts, Reached, Rig as _,
 };
 use crate::from_memory_rig::{image_of, lab_machine_is_ready, Bench};
+use crate::hour_notes::latest_hour;
 use crate::keep::sha256_hex;
-use crate::proof::{declared, proven, Declared};
+use crate::proof::{self, declared, proven, Declared};
 use crate::reach::{base, declared_path, manifest, run, Said};
 use crate::root_ending::Letter;
 use crate::root_hang;
@@ -563,6 +564,15 @@ impl RootRig for Real {
 
     fn leave(&self, tale: &mut Tale) -> String {
         leave_home(self.bench.as_ref(), &self.bench.facts, tale)
+    }
+
+    fn proven_hour(&self) -> Option<(String, String)> {
+        let root = declared_root();
+        let proven = root.before.map_or(root.root_sha256, |b| b.root_sha256);
+        let folder = self.bench.folder().ok()?.path().to_path_buf();
+        let runs = proof::kept(folder.parent()?).ok()?;
+        let this = folder.file_name()?.to_string_lossy();
+        latest_hour(&runs, &proven, &this).map(|(name, held)| (name.to_string(), held.to_string()))
     }
 
     fn hook_log(&self) -> String {

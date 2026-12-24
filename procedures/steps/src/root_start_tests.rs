@@ -512,6 +512,10 @@ impl RootRig for Stand {
     fn keep_the_logs(&self) {
         self.call("logs");
     }
+    fn proven_hour(&self) -> Option<(String, String)> {
+        let held = include_str!("../tests/fixtures/held-hour.cap");
+        Some(("2026-12-24-18".into(), held.into()))
+    }
     fn hook_log(&self) -> String {
         let hung = &self.course.hung;
         let Some(since) = self.since_the_hook_began() else {
@@ -808,6 +812,10 @@ fn the_hour_holds_checks_again_tries_the_passwords_and_restarts() {
     // one note a minute, and the hold's whole length
     assert!(held.matches("@up=").count() >= 60, "{held}");
     assert!(held.contains("held 3600 s"), "{held}");
+    assert!(
+        held.contains("beside the proven root's (2026-12-24-18): cpu C "),
+        "{held}"
+    );
     assert!(kept.iter().any(|k| k.starts_with("health-end.txt: ")));
     assert!(kept.iter().any(|k| k.starts_with("declared.txt: ")));
     let ends = |course: Course| ends_on(course);

@@ -2,6 +2,7 @@
 //! [`crate::root_start`]: what a check at boot alone does not see (docs research one-flow-and-lab-layout, section 13).
 
 use crate::from_memory::Reached;
+use crate::hour_notes::{self, beside, idle_percent, top, PROCS};
 use crate::root_ending::Letter;
 use crate::root_start::{
     failed_tests, leased, written_last, RootFacts, RootRig, RootTale, HEALTH_EVERY_S, HEALTH_S,
@@ -17,11 +18,24 @@ const RETRY_AFTER_S: u64 = 5;
 /// beats, and both uptimes are whole seconds.
 const LAPSE_SLACK_S: u64 = 10;
 
-/// One note: uptime, memory, every temperature the kernel names, and what each power supply says of the battery.
+/// One note: uptime, memory, every temperature the kernel names, what each power supply says of the battery, and the
+/// cores' time so far (the idle share since the last note is worked out here).
 pub const NOTE: &str = "echo \"@up=$(cut -d. -f1 /proc/uptime)\"\n\
      echo \"@mem=$(sed -n 's/^MemAvailable: *//p' /proc/meminfo)\"\n\
      echo \"@temp=$(for z in /sys/class/thermal/thermal_zone*; do t=$(cat $z/temp 2>/dev/null) && printf '%s:%s ' \"$(cat $z/type)\" \"$t\"; done)\"\n\
-     echo \"@battery=$(grep -hE '_(CAPACITY|VOLTAGE_NOW|TEMP|STATUS)=' /sys/class/power_supply/*/uevent 2>/dev/null | tr '\\n' ' ')\"\n";
+     echo \"@battery=$(grep -hE '_(CAPACITY|VOLTAGE_NOW|TEMP|STATUS)=' /sys/class/power_supply/*/uevent 2>/dev/null | tr '\\n' ' ')\"\n\
+     echo \"@stat=$(sed -n 1p /proc/stat)\"\n";
+
+/// The processes with the most CPU time, as held.txt keeps them under `word`; a root that does not answer this keeps
+/// none, and the hold is judged by its notes alone.
+fn keep_the_top(rig: &dyn RootRig, facts: &RootFacts, word: &str) {
+    if let Ok(said) = ask(rig, facts, PROCS) {
+        let lines = top(&said);
+        if !lines.is_empty() {
+            rig.add("held.txt", &format!("{word}\n{}\n", lines.join("\n")));
+        }
+    }
+}
 
 /// The check run once more, by its own service: the moment the last run ended is said first, so that this run's end is
 /// told from it.
@@ -44,6 +58,9 @@ pub fn held(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Result
     let began = rig.seconds();
     let mut next_note = began;
     let mut up = 0;
+    // the notes as they are kept, for the line at the end, and the last reading of the cores' time
+    let (mut notes, mut stat) = (String::new(), String::new());
+    keep_the_top(rig, facts, "@top at the hold's start:");
     loop {
         let due = rig.seconds() >= next_note;
         let passed = rig.seconds().saturating_sub(began);
@@ -71,7 +88,14 @@ pub fn held(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Result
             (Ok(said), None) => {
                 if due {
                     next_note += NOTE_EVERY_S;
-                    rig.add("held.txt", &said);
+                    let now = value(&said, "@stat=").unwrap_or_default();
+                    let mut note = said.clone();
+                    if let Some(idle) = idle_percent(&stat, now) {
+                        note.push_str(&format!("@idle={idle:.1}\n"));
+                    }
+                    stat = now.to_string();
+                    notes.push_str(&note);
+                    rig.add("held.txt", &note);
                 }
             }
             (Err(why), _) | (Ok(_), Some(why)) => {
@@ -82,7 +106,16 @@ pub fn held(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Result
             }
         }
         if passed >= facts.hold {
-            rig.add("held.txt", &format!("held {passed} s, uptime {up} s\n"));
+            keep_the_top(rig, facts, "@top at the hold's end:");
+            let proven = rig
+                .proven_hour()
+                .map(|(name, held)| (name, hour_notes::hour(&held)));
+            let line = beside(&hour_notes::hour(&notes), proven.as_ref());
+            rig.say(&format!("  {line}"));
+            rig.add(
+                "held.txt",
+                &format!("{line}\nheld {passed} s, uptime {up} s\n"),
+            );
             return Ok(());
         }
         rig.pause(RENEW_EVERY_S);
