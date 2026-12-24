@@ -248,6 +248,38 @@ starts = 3
 line_wait = 90        # for the line on the port, from the moment the phone left fastboot
 fastboot_wait = 120   # for the phone in fastboot again, from the word
 
+# D, the default boot image (item surya-starts-from-boot; research surya-default-boot-design, surya-default-boot-proofs):
+# the second image's kernel, and lab-tools' init entering the root of ours by itself. Its declaration is derived from
+# this file (procedures/steps ramdisk.rs): `[boot] fall_back`, `[boot.root]` and its petter's line stand in that one
+# alone, as the pinned reader refuses them here. `[boot.root]`'s partlabel, ext4_label and port, and the word, are
+# [procedures.surya-way-to-fastboot]'s: one finder, one partition. `overlay` is loaded after
+# [procedures.surya-pack-small-image] load (CONFIG_OVERLAY_FS=m; ext4 is built in).
+# `pack-small-image.rs --stage default` packs it, `show-the-way-to-fastboot.rs --stage default` shows it from memory.
+# NOT FILLED until lab-tools releases (`none`: D is not packed); each is set from its release, and nothing else changes:
+#   bringup: the first lpoco-bringup after 0.65.9 with `[boot] fall_back` and `[boot.root]`;
+#   petter_sha256: the first lpoco-lease-petter after 0.3.0, with --fall-back and --hard-limit none;
+#   finder_sha256: the first lpoco-root-finder after 0.1.0, where the word on the port is its own exit status, so that
+#   the lab machine's word keeps D out of a root that is there.
+# The two released files go to `tools_dir` under their release names; restart2 is [procedures.surya-pack-small-image]'s.
+[procedures.surya-default-boot]
+name = "surya-default"
+image = "~/.local/share/devlab/xiaomi-surya/small-image/boot-surya-default.img"
+image_sha256 = "none"
+fall_back = "bootloader"
+path = "/mm"
+command = "/sbin/init"
+listen_wait = 45      # seconds of every default boot in which the lab machine can say the word
+window = 300          # for the root to start writing the lease
+hard_limit = "none"
+lease_ahead = 660     # past the reach of the root's renewer (600 s)
+overlay = "fs/overlayfs/overlay"
+bringup = "none"
+tools_dir = "~/.local/share/devlab/xiaomi-surya/tools/default-boot"
+petter = "lpoco-lease-petter-aarch64-unknown-linux-gnu"
+petter_sha256 = "none"
+finder = "lpoco-root-finder-aarch64-unknown-linux-gnu"
+finder_sha256 = "none"
+
 # surya's small image started from memory (procedures/start-from-memory.rs; procedures/first-start-from-memory.md).
 # Nothing is written to the phone. The image's address, name, release, log word, the phone's serial and compatible and
 # read from the tables that own them.

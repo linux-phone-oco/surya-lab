@@ -30,7 +30,8 @@ the old system seen back; nothing is written and no person is asked; each ending
 
 `way-to-fastboot.md`, `show-the-way-to-fastboot.rs`: by a keeper, under the phone's lease: our image started from memory
 with the old system in place finds no root of ours and reaches fastboot by the word, three times in a row; nothing is
-written: `rust-script --force procedures/show-the-way-to-fastboot.rs`.
+written: `rust-script --force procedures/show-the-way-to-fastboot.rs`. With `--stage default` it starts D, the default
+boot image, which `pack-small-image.rs --stage default` packs once its lab-tools releases are pinned.
 
 `pack-root.rs`: on the lab machine, no phone: the Debian root and its images packed by the pinned osfact (built twice,
 equal): `rootfs.img`, `boot.img` (the second small image) and `root.tar.gz`, the root as it is pushed

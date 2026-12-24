@@ -1,16 +1,17 @@
-//! The steps of `procedures/pack-small-image.rs`: surya's three small images packed on the lab machine, each twice,
+//! The steps of `procedures/pack-small-image.rs`: surya's small images packed on the lab machine, each twice,
 //! from the kept kernel and lab-tools' `lpoco bringup`. No phone is asked anything. Values come from device.toml.
 //!
-//! The first is the start from memory's own; the second (`root_name`) is the one a pushed root is entered from, the
-//! same but for its name and its petter told where that root is mounted; the third shows the way to fastboot: the
-//! first's petter, the second's kernel, and our `root-finder` in it. An image that is kept with the sha256 its
-//! start declares is neither packed again nor written over.
+//! Three of them by default. The first is the start from memory's own; the second (`root_name`) is the one a pushed
+//! root is entered from, the same but for its name and its petter told where that root is mounted; the third shows
+//! the way to fastboot: the first's petter, the second's kernel, and our `root-finder` in it. With `--stage default`,
+//! D alone: the default boot image, whose init enters the root of ours by itself. An image that is kept with the
+//! sha256 its start declares is neither packed again nor written over.
 
 use crate::keep::sha256_hex;
 use crate::ramdisk::{
-    declares_the_start, device_for_the_root, device_for_the_way_to_fastboot, finder_line,
-    hands_over, holds_what_its_name_says, image_name, modules_list, petter_line, second_line, spec,
-    Module, FINDER, PETTER, RESTART2,
+    declares_the_start, default_line, default_load, finder_line, hands_over,
+    holds_what_its_name_says, image_name, modules_list, petter_line, second_line, spec, Init,
+    Module, DEFAULT_BOOT, FINDER, PETTER, RESTART2,
 };
 use crate::reach::{base, declared_path, manifest, run};
 use lpoco_attended::{dev, Val};
@@ -18,9 +19,13 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::rc::Rc;
 
+/// The packer's own table, and the image that shows the way to fastboot's.
+const PACKING: &str = "surya-pack-small-image";
+const WAY: &str = "surya-way-to-fastboot";
+
 /// A value of the packer's own table, by whatever procedure it is read.
 fn packing(key: &str) -> Val {
-    dev(&format!("procedures.surya-pack-small-image.{key}"))
+    dev(&format!("procedures.{PACKING}.{key}"))
 }
 
 /// One image as it was packed: what its start declares of it, and where the first packing left it.
@@ -38,13 +43,6 @@ struct Kept {
 }
 
 impl Kept {
-    fn declared(key: &str) -> Kept {
-        Kept {
-            file: packing(key).text(),
-            sha256: packing(&format!("{key}_sha256")).text(),
-        }
-    }
-
     fn read(&self, dir: &Path) -> Result<PathBuf, String> {
         let path = dir.join(&self.file);
         let bytes = std::fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
@@ -85,40 +83,146 @@ impl Build {
     }
 }
 
+/// A released tool in an image's /bin, from the folder its release's file is kept in.
+struct Tool {
+    /// its name in /bin
+    name: &'static str,
+    /// the `[procedures.TABLE] KEY` that names the file, its sum at `KEY_sha256`
+    table: &'static str,
+    key: &'static str,
+    /// the folder, as the `tools_dir` it is taken from says it
+    dir: String,
+    kept: Kept,
+}
+
+impl Tool {
+    /// `tools_of`: the table whose `tools_dir` holds the file.
+    fn declared(
+        name: &'static str,
+        table: &'static str,
+        key: &'static str,
+        tools_of: &str,
+    ) -> Tool {
+        let of = |key: &str| dev(&format!("procedures.{table}.{key}")).text();
+        Tool {
+            name,
+            table,
+            key,
+            dir: dev(&format!("procedures.{tools_of}.tools_dir")).text(),
+            kept: Kept {
+                file: of(key),
+                sha256: of(&format!("{key}_sha256")),
+            },
+        }
+    }
+
+    fn read(&self) -> Result<PathBuf, String> {
+        self.kept.read(&the_tools_folder(&self.dir)?)
+    }
+}
+
 /// One of the images.
 struct Image {
     name: String,
     /// the kernel it is made of
     build: Build,
-    /// where the pushed root is mounted, for the image that enters one
-    root: Option<String>,
+    /// the modules its init loads, in order
+    load: String,
+    /// the version of `lpoco bringup` it is made with, and the table that says it
+    bringup: String,
+    table: &'static str,
+    tools: Vec<Tool>,
+    /// what its init does beside starting the petter
+    kind: Init,
     /// the petter's line its init must run
     line: Vec<String>,
-    /// its init hands over to a root
-    hands_over: bool,
     /// the sha256 the program that starts it declares (`none` until the image is packed)
     declared: Option<String>,
-    /// the finder's line, for the image that holds it
-    finder: Option<Vec<String>>,
+}
+
+impl Image {
+    /// One of the three small images: the packer's own `bringup`, load list and released tools. `prefix` names its
+    /// kernel, `start` the table of the program that starts it.
+    fn small(name: String, prefix: &str, start: &str, line: Vec<String>, kind: Init) -> Image {
+        let mut tools = vec![
+            Tool::declared(PETTER, PACKING, "petter", PACKING),
+            Tool::declared(RESTART2, PACKING, "restart2", PACKING),
+        ];
+        if kind.finder().is_some() {
+            tools.push(Tool::declared(FINDER, WAY, "finder", PACKING));
+        }
+        Image {
+            name,
+            build: Build::declared(prefix),
+            load: packing("load").text(),
+            bringup: packing("bringup").text(),
+            table: PACKING,
+            tools,
+            kind,
+            line,
+            declared: declared_sum(start),
+        }
+    }
+
+    /// D: the second image's kernel with the overlay loaded too, made with releases of its own; restart2 is the small
+    /// images'.
+    fn default_boot() -> Image {
+        let own = |key: &str| dev(&format!("procedures.{DEFAULT_BOOT}.{key}")).text();
+        let file = manifest();
+        let said = |read: Result<String, String>| read.unwrap_or_else(|why| panic!("{why}"));
+        Image {
+            name: own("name"),
+            build: Build::declared("root_"),
+            load: said(default_load(&file)),
+            bringup: own("bringup"),
+            table: DEFAULT_BOOT,
+            tools: vec![
+                Tool::declared(PETTER, DEFAULT_BOOT, "petter", DEFAULT_BOOT),
+                Tool::declared(RESTART2, PACKING, "restart2", PACKING),
+                Tool::declared(FINDER, DEFAULT_BOOT, "finder", DEFAULT_BOOT),
+            ],
+            kind: Init::default_of(&file).unwrap_or_else(|why| panic!("{why}")),
+            line: default_line(&file).unwrap_or_else(|why| panic!("{why}")),
+            declared: declared_sum(DEFAULT_BOOT),
+        }
+    }
+
+    /// The keys it is made with that are not filled.
+    fn unfilled(&self) -> Vec<String> {
+        let bringup =
+            (self.bringup == UNFILLED).then(|| format!("[procedures.{}] bringup", self.table));
+        let tools = self
+            .tools
+            .iter()
+            .filter(|t| t.kept.sha256 == UNFILLED)
+            .map(|t| format!("[procedures.{}] {}_sha256", t.table, t.key));
+        bringup.into_iter().chain(tools).collect()
+    }
+}
+
+/// What device.toml says of a value that waits for its release, and of an image not yet packed.
+const UNFILLED: &str = "none";
+
+fn pinned(unfilled: Vec<String>) -> Result<(), String> {
+    if unfilled.is_empty() {
+        return Ok(());
+    }
+    Err(format!(
+        "not filled: {}. Each waits for the lab-tools release device.toml says beside it; nothing is packed",
+        unfilled.join(", ")
+    ))
 }
 
 fn declared_sum(table: &str) -> Option<String> {
     let said = dev(&format!("procedures.{table}.image_sha256")).text();
-    (said != "none").then_some(said)
+    (said != UNFILLED).then_some(said)
 }
 
 /// What device.toml says of the images; read at the top of main, where a dry run finds a missing key.
 struct Facts {
-    images: [Image; 3],
-    finder: Kept,
-    /// the version of `lpoco bringup` the images are made with
-    bringup: String,
-    load: String,
+    images: Vec<Image>,
     net: i64,
     out: String,
-    tools_dir: String,
-    petter: Kept,
-    restart2: Kept,
     /// whether device.toml's [[boot.start]] runs the petter as its values say
     starts: Result<bool, String>,
 }
@@ -127,50 +231,50 @@ struct Facts {
 pub struct SmallImage(Rc<Facts>);
 
 impl SmallImage {
+    /// The three small images.
     pub fn from_device() -> SmallImage {
         let line = petter_line(&manifest()).unwrap_or_default();
         let mount = packing("root_mount").text();
-        SmallImage(Rc::new(Facts {
-            images: [
-                Image {
-                    name: packing("name").text(),
-                    build: Build::declared(""),
-                    root: None,
-                    line: line.clone(),
-                    hands_over: false,
-                    declared: declared_sum("surya-start-from-memory"),
-                    finder: None,
-                },
-                Image {
-                    name: packing("root_name").text(),
-                    build: Build::declared("root_"),
-                    line: second_line(&manifest(), &mount).unwrap_or_default(),
-                    root: Some(mount),
+        SmallImage::of(vec![
+            Image::small(
+                packing("name").text(),
+                "",
+                "surya-start-from-memory",
+                line.clone(),
+                Init::AsDeclared,
+            ),
+            Image::small(
+                packing("root_name").text(),
+                "root_",
+                "surya-start-root-from-memory",
+                second_line(&manifest(), &mount).unwrap_or_default(),
+                Init::Pushed {
+                    mount,
                     hands_over: hands_over(&manifest()),
-                    declared: declared_sum("surya-start-root-from-memory"),
-                    finder: None,
                 },
-                Image {
-                    name: dev("procedures.surya-way-to-fastboot.name").text(),
-                    build: Build::declared("root_"),
-                    line: line.clone(),
-                    root: None,
-                    hands_over: false,
-                    declared: declared_sum("surya-way-to-fastboot"),
-                    finder: Some(finder_line(&manifest()).unwrap_or_else(|why| panic!("{why}"))),
+            ),
+            Image::small(
+                dev(&format!("procedures.{WAY}.name")).text(),
+                "root_",
+                WAY,
+                line,
+                Init::ShowsTheWay {
+                    finder: finder_line(&manifest()).unwrap_or_else(|why| panic!("{why}")),
                 },
-            ],
-            finder: Kept {
-                file: dev("procedures.surya-way-to-fastboot.finder").text(),
-                sha256: dev("procedures.surya-way-to-fastboot.finder_sha256").text(),
-            },
-            bringup: packing("bringup").text(),
-            load: packing("load").text(),
+            ),
+        ])
+    }
+
+    /// D, the default boot image, alone (`[procedures.surya-default-boot]`).
+    pub fn the_default_boot() -> SmallImage {
+        SmallImage::of(vec![Image::default_boot()])
+    }
+
+    fn of(images: Vec<Image>) -> SmallImage {
+        SmallImage(Rc::new(Facts {
+            images,
             net: packing("net").int(),
             out: packing("out").text(),
-            tools_dir: packing("tools_dir").text(),
-            petter: Kept::declared("petter"),
-            restart2: Kept::declared("restart2"),
             starts: declares_the_start(&manifest()),
         }))
     }
@@ -246,9 +350,10 @@ impl SmallImage {
         Ok([work.join("a"), work.join("b")])
     }
 
-    /// The released tools' folder, as device.toml names it.
-    fn tools(&self) -> Result<PathBuf, String> {
-        the_tools_folder(&self.0.tools_dir)
+    /// What each image is made with is pinned: a version or sum still `none` waits for its release, and stops here.
+    pub fn what_it_is_made_with_is_pinned(&self) -> impl FnOnce() -> Result<(), String> {
+        let v = self.clone();
+        move || pinned(v.0.images.iter().flat_map(Image::unfilled).collect())
     }
 
     pub fn the_inputs_are_the_declared_ones(&self) -> impl FnOnce() -> Result<(), String> {
@@ -260,16 +365,21 @@ impl SmallImage {
                     .into_iter()
                     .try_for_each(|k| k.read(&dir).map(drop))?;
             }
-            let tools = v.tools()?;
-            [&v.0.petter, &v.0.restart2, &v.0.finder]
-                .into_iter()
-                .try_for_each(|k| k.read(&tools).map(drop))
+            v.0.images
+                .iter()
+                .flat_map(|i| &i.tools)
+                .try_for_each(|t| t.read().map(drop))
         }
     }
 
     pub fn the_hosts_packer_is_the_pinned_one(&self) -> impl FnOnce() -> Result<(), String> {
         let v = self.clone();
-        move || the_declared_bringup(&lpoco(&["bringup", "--version"])?, &v.0.bringup)
+        move || {
+            let said = lpoco(&["bringup", "--version"])?;
+            v.0.images
+                .iter()
+                .try_for_each(|image| the_declared_bringup(&said, &image.bringup))
+        }
     }
 
     /// Ramdisk and boot image of each image that is not kept, packed from nothing into each of two folders.
@@ -316,8 +426,7 @@ impl SmallImage {
         dir: &Path,
         busybox: &Path,
     ) -> Result<(), String> {
-        let f = &self.0;
-        let modules = Module::list(&f.load)?;
+        let modules = Module::list(&image.load)?;
         let root = dir.join("root");
         if dir.exists() {
             std::fs::remove_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
@@ -325,13 +434,9 @@ impl SmallImage {
         std::fs::create_dir_all(&root).map_err(|e| format!("{}: {e}", root.display()))?;
         std::fs::copy(busybox, root.join("busybox"))
             .map_err(|e| format!("busybox, from {}: {e}", busybox.display()))?;
-        for (tool, name) in [(&f.petter, PETTER), (&f.restart2, RESTART2)] {
-            std::fs::copy(tool.read(&self.tools()?)?, root.join(name))
-                .map_err(|e| format!("{name}: {e}"))?;
-        }
-        if image.finder.is_some() {
-            std::fs::copy(f.finder.read(&self.tools()?)?, root.join(FINDER))
-                .map_err(|e| format!("{FINDER}: {e}"))?;
+        for tool in &image.tools {
+            std::fs::copy(tool.read()?, root.join(tool.name))
+                .map_err(|e| format!("{}: {e}", tool.name))?;
         }
         self.write_the_init(image, dir, &root.join("init"))?;
         let files = dir.join("files");
@@ -344,20 +449,17 @@ impl SmallImage {
             &(image_name(&image.name, self.starts()?) + "\n"),
         )?;
         put(&root.join("modules.list"), &modules_list(&modules))?;
-        put(&root.join("spec"), &spec(&modules, image.finder.is_some()))
+        put(
+            &root.join("spec"),
+            &spec(&modules, image.kind.finder().is_some()),
+        )
     }
 
-    /// lab-tools' init, from device.toml; for the image that enters a root, from a copy of it that differs in the
-    /// petter's line alone; for the one that shows the way to fastboot, from a copy that starts the finder too.
+    /// lab-tools' init, from device.toml or from the copy of it this image's kind is made from.
     fn write_the_init(&self, image: &Image, dir: &Path, init: &Path) -> Result<(), String> {
         let mut args = vec!["bringup", "initramfs", "init", "--out", utf8(init)?];
         let device = dir.join("device.toml");
-        let changed = match (&image.root, &image.finder) {
-            (Some(mount), _) => Some(device_for_the_root(&manifest(), mount)?),
-            (None, Some(_)) => Some(device_for_the_way_to_fastboot(&manifest())?),
-            (None, None) => None,
-        };
-        if let Some(changed) = changed {
+        if let Some(changed) = image.kind.declaration(&manifest())? {
             put(
                 &device,
                 &toml::to_string(&changed).map_err(|e| format!("device.toml: {e}"))?,
@@ -436,21 +538,17 @@ impl SmallImage {
                 if !unpacked.status.success() {
                     return Err(format!("gzip could not unpack {}", ramdisk.display()));
                 }
-                let f = &v.0;
-                let mut tools = vec![
-                    (PETTER, f.petter.sha256.as_str()),
-                    (RESTART2, f.restart2.sha256.as_str()),
-                ];
-                if image.finder.is_some() {
-                    tools.push((FINDER, f.finder.sha256.as_str()));
-                }
+                let tools: Vec<(&str, &str)> = image
+                    .tools
+                    .iter()
+                    .map(|t| (t.name, t.kept.sha256.as_str()))
+                    .collect();
                 holds_what_its_name_says(
                     &unpacked.stdout,
                     &image.line,
                     v.starts()?,
-                    image.hands_over,
+                    &image.kind,
                     &tools,
-                    image.finder.as_deref(),
                 )
             })
         }
@@ -530,7 +628,7 @@ fn the_tools_folder(declared: &str) -> Result<PathBuf, String> {
     let dir = base().join(declared_path(declared)?);
     dir.is_dir().then_some(dir.clone()).ok_or_else(|| {
         format!(
-            "{} is not there ([procedures.surya-pack-small-image] tools_dir): the lab-tools releases are kept in it",
+            "{} is not there (the tools_dir device.toml declares): the lab-tools releases are kept in it",
             dir.display()
         )
     })
@@ -623,6 +721,51 @@ mod tests {
         assert_eq!(
             file["procedures"]["surya-pack-small-image"]["name"].as_str(),
             Some("surya-small")
+        );
+    }
+
+    #[test]
+    fn an_image_whose_releases_are_not_pinned_says_which_and_is_not_packed() {
+        pinned(Vec::new()).unwrap();
+        let why = pinned(vec![
+            "[procedures.surya-default-boot] bringup".into(),
+            "[procedures.surya-default-boot] petter_sha256".into(),
+        ])
+        .unwrap_err();
+        assert!(
+            why.contains("bringup, [procedures.surya-default-boot] petter_sha256"),
+            "{why}"
+        );
+        assert!(why.contains("nothing is packed"), "{why}");
+    }
+
+    /// D is read by these keys; the ones a release fills say `none` until then, and the image is not packed.
+    #[test]
+    fn this_bases_device_toml_holds_what_the_default_image_is_packed_by() {
+        let file = manifest();
+        let own = &file["procedures"][DEFAULT_BOOT];
+        for key in [
+            "name",
+            "image",
+            "image_sha256",
+            "overlay",
+            "bringup",
+            "tools_dir",
+            "petter",
+            "petter_sha256",
+            "finder",
+            "finder_sha256",
+        ] {
+            assert!(own[key].as_str().is_some(), "{key}");
+        }
+        let small = &file["procedures"][PACKING];
+        // releases of its own, kept apart from the ones the small images are made with
+        assert_ne!(own["tools_dir"], small["tools_dir"]);
+        assert_ne!(own["name"], small["name"]);
+        let out = small["out"].as_str().unwrap();
+        assert_eq!(
+            own["image"].as_str().unwrap(),
+            format!("{out}/boot-{}.img", own["name"].as_str().unwrap())
         );
     }
 

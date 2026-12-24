@@ -5,6 +5,7 @@ use crate::ending::Tale;
 use crate::from_memory::Rig;
 use crate::from_memory_rig::{image_connection, lab_machine_is_ready, Bench};
 use crate::keep::sha256_hex;
+use crate::ramdisk::DEFAULT_BOOT;
 use crate::reach::declared_path;
 use crate::way_to_fastboot::{brought_to_fastboot, closed, starts, Cable, Letter, Stop, Way};
 use lpoco_attended::dev;
@@ -50,21 +51,47 @@ impl Cable for Port {
     }
 }
 
+/// Which image a run starts. What the finder looks for, the word and the waits are one for both
+/// (`[procedures.surya-way-to-fastboot]`): D looks where that image looks, and is judged by the same verdict.
+#[derive(Debug, Clone, Copy)]
+struct Shown {
+    /// the `[procedures.TABLE]` that declares its `image` and `image_sha256`
+    table: &'static str,
+    /// where the run keeps what it reads, under the lab machine's folder of this phone
+    folder: &'static str,
+    /// the command that packs it
+    packed_by: &'static str,
+}
+
+const THE_WAY: Shown = Shown {
+    table: "surya-way-to-fastboot",
+    folder: "way-to-fastboot",
+    packed_by: "procedures/pack-small-image.rs",
+};
+
+const THE_DEFAULT: Shown = Shown {
+    table: DEFAULT_BOOT,
+    folder: "default-boot-way-to-fastboot",
+    packed_by: "procedures/pack-small-image.rs --stage default",
+};
+
 struct Run {
     bench: Bench,
     port: Port,
     way: Way,
+    shown: Shown,
 }
 
 impl Run {
-    fn from_device() -> Run {
+    fn from_device(shown: Shown) -> Run {
         let way = |key: &str| dev(&format!("procedures.surya-way-to-fastboot.{key}"));
         let secs = |key: &str| {
             u64::try_from(way(key).int()).unwrap_or_else(|_| panic!("{key} is negative"))
         };
-        let mut bench = Bench::from_device("way-to-fastboot");
-        let image = way("image").text();
-        let sha256 = way("image_sha256").text();
+        let own = |key: &str| dev(&format!("procedures.{}.{key}", shown.table)).text();
+        let mut bench = Bench::from_device(shown.folder);
+        let image = own("image");
+        let sha256 = own("image_sha256");
         bench.facts.image = declared_path(&image).unwrap_or_else(|_| PathBuf::from(&image));
         bench.facts.image_sha256 = (sha256 != "none").then_some(sha256);
         let net = dev("procedures.surya-pack-small-image.net").int();
@@ -80,6 +107,7 @@ impl Run {
                 line_wait: secs("line_wait"),
                 fastboot_wait: secs("fastboot_wait"),
             },
+            shown,
         }
     }
 
@@ -87,14 +115,17 @@ impl Run {
     fn declared(&self) -> Result<(), String> {
         let facts = &self.bench.facts;
         facts.check()?;
-        let sum = facts
-            .image_sha256
-            .as_ref()
-            .ok_or("[procedures.surya-way-to-fastboot] image_sha256 is \"none\": not packed")?;
-        let path = facts.image.display();
-        let bytes = self.bench.image().ok_or_else(|| {
-            format!("{path} cannot be read: procedures/pack-small-image.rs packs it")
+        let Shown {
+            table, packed_by, ..
+        } = self.shown;
+        let sum = facts.image_sha256.as_ref().ok_or_else(|| {
+            format!("[procedures.{table}] image_sha256 is \"none\": {packed_by} packs it")
         })?;
+        let path = facts.image.display();
+        let bytes = self
+            .bench
+            .image()
+            .ok_or_else(|| format!("{path} cannot be read: {packed_by} packs it"))?;
         if sha256_hex(&bytes) != *sum {
             return Err(format!("{path} has not the sha256 device.toml declares"));
         }
@@ -115,9 +146,19 @@ pub struct Show {
 }
 
 impl Show {
+    /// The image that only shows the way to fastboot.
     pub fn from_device() -> Show {
+        Show::of(THE_WAY)
+    }
+
+    /// D, the default boot image: its starts from memory, the old `userdata` in place.
+    pub fn of_the_default_boot() -> Show {
+        Show::of(THE_DEFAULT)
+    }
+
+    fn of(shown: Shown) -> Show {
         Show {
-            run: Rc::new(Run::from_device()),
+            run: Rc::new(Run::from_device(shown)),
             tale: Rc::default(),
             ran: Rc::default(),
             ended: Rc::default(),
@@ -202,5 +243,26 @@ fn not_met(why: String) -> Stop {
     Stop {
         letter: Letter::G,
         why,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::reach::manifest;
+
+    /// Both runs start an image of their own, packed by its own command, and keep what they read apart.
+    #[test]
+    fn each_run_is_told_its_own_image() {
+        let file = manifest();
+        let image = |shown: Shown| {
+            let own = &file["procedures"][shown.table];
+            assert!(own["image_sha256"].as_str().is_some(), "{}", shown.table);
+            own["image"].as_str().unwrap().to_string()
+        };
+        assert!(image(THE_WAY).ends_with("/boot-surya-word.img"));
+        assert!(image(THE_DEFAULT).ends_with("/boot-surya-default.img"));
+        assert_ne!(THE_WAY.folder, THE_DEFAULT.folder);
+        assert!(THE_DEFAULT.packed_by.ends_with("--stage default"));
     }
 }

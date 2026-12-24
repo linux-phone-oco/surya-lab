@@ -20,8 +20,9 @@ run. A key pressed by a person is the last resort, never a step.
 ## The images
 
 - **W**, the writer: today's second small image, started from memory. It writes; it is never written.
-- **D**, the default's boot image (item `surya-starts-from-boot`, not built): finds our root on `userdata` by label, enters
-  it, and when there is none, or it does not say in time that it is up, restarts by the word `bootloader`.
+- **D**, the default's boot image (item `surya-starts-from-boot`; declared, not packed: it waits on lab-tools releases,
+  `way-to-fastboot.md`): finds our root on `userdata` by label, enters it, and when there is none, or it does not say in
+  time that it is up, restarts by the word `bootloader`.
 
 ## Order A: `userdata`, then D from memory on it, then `boot`
 
