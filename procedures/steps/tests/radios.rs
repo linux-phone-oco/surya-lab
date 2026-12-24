@@ -1,6 +1,6 @@
-//! The part wifi without a phone: the script `parts/wifi.toml` places holds every block device read-only before the
-//! modem's servers start or fails, and the check of a scan says a count and nothing else. The scripts are run by `sh`
-//! with stand-ins for the programs of the phone on PATH.
+//! The radios' parts without a phone: the script `parts/wifi.toml` places holds every block device read-only before the
+//! modem's servers start or fails, and the checks say a count and a firmware revision and nothing else. The scripts are
+//! run by `sh` with stand-ins for the programs of the phone on PATH.
 
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
@@ -174,4 +174,26 @@ printf 'BSS 00:00:00:00:00:00(on wlan0)\n\tSSID: nobody\n\tBSS Load:\nBSS 00:00:
     assert!(tree.check("wifi-scans.sh").contains("did not run"));
     tree.put("etc/lpoco-health/health.env", "ABSENT='wifi'\n");
     assert!(tree.check("wifi-scans.sh").starts_with("skip "));
+}
+
+/// ModemManager's words of surya's modem, the lines of no identifier: `mmcli -m any` on the old system 2026-12-23
+/// (research surya-old-as-reference, the private capture radios-touch-sound-sensors-modem.txt).
+const MMCLI: &str = "\
+  Hardware |      manufacturer: QUALCOMM INCORPORATED
+           |             model: 0
+           | firmware revision: MPSS.AT.4.4.c6-00071-RENNELL_GEN_PACK-3.30805.9  1  [May 30 2023 08:00:00]
+           |      h/w revision: 10000
+           |         supported: gsm-umts, lte
+";
+
+#[test]
+fn the_modems_firmware_revision_is_said_alone() {
+    let tree = Tree::new("firmware");
+    tree.program("mmcli", &format!("cat <<'EOF'\n{MMCLI}EOF"));
+    assert_eq!(
+        tree.check("modem-firmware.sh").trim(),
+        "pass modem-firmware modem-data firmware revision: MPSS.AT.4.4.c6-00071-RENNELL_GEN_PACK-3.30805.9  1  [May 30 2023 08:00:00]"
+    );
+    tree.program("mmcli", "echo 'error: couldn'\\''t find modem' >&2; exit 1");
+    assert!(tree.check("modem-firmware.sh").starts_with("fail "));
 }
