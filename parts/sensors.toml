@@ -7,7 +7,7 @@
 for = "motion, light and proximity, served by the audio DSP's sensor core"
 # polkitd: iio-sensor-proxy asks polkit before it lets anyone claim a sensor (src/iio-sensor-proxy.c,
 # check_claim_permission, 3.9); without its daemon every claim is denied, root's too.
-packages = ["hexagonrpcd-sns", "firmware-xiaomi-surya-adsp", "iio-sensor-proxy", "libssc2", "polkitd"]
+packages = ["hexagonrpcd-sns", "firmware-xiaomi-surya-adsp", "iio-sensor-proxy", "libssc2", "libssc-bin", "polkitd"]
 services = ["hexagonrpcd-adsp-sensorspd", "surya-order-log"]
 health = ["motion-and-light", "adsp-running", "no-processor-crashes", "adsp-mapper-first", "light-reads"]
 
@@ -113,4 +113,46 @@ content = '''
 # sensors, no identity of the phone.
 [Service]
 Environment=G_MESSAGES_DEBUG=all
+'''
+
+[[file]]
+path = "usr/libexec/surya-sensors-named"
+mode = 0o755
+content = '''
+#!/bin/sh
+# shell-logic: phone-side
+# Before iio-sensor-proxy starts: wait until the DSP names every sensor this part declares. libssc asks once for each
+# data type, right after the DSP names its registry, and a sensor named later is never served (item surya-part-sensors).
+# Each is asked by ssccli, whose exit 0 means it was found and enabled. At the bound the missing ones are said by name
+# and the proxy starts all the same, so that one lost sensor does not cost the others.
+ROUNDS=20
+missing="accelerometer light proximity"
+round=0
+while [ $round -lt $ROUNDS ]; do
+	round=$((round + 1))
+	left=
+	for s in $missing; do
+		ssccli --sensor "$s" --timeout 1 >/dev/null 2>&1 || left="$left $s"
+	done
+	missing=${left# }
+	if [ -z "$missing" ]; then
+		echo "surya-sensors-named: the DSP names all, at round $round"
+		exit 0
+	fi
+	sleep 1
+done
+echo "surya-sensors-named: not named after $ROUNDS rounds: $missing"
+exit 0
+'''
+
+[[file]]
+path = "etc/systemd/system/iio-sensor-proxy.service.d/surya-named.conf"
+content = '''
+# See /usr/libexec/surya-sensors-named. A round asks the DSP three times; libssc itself waits for the registry up to 30 s.
+[Unit]
+After=hexagonrpcd-adsp-sensorspd.service
+
+[Service]
+ExecStartPre=/usr/libexec/surya-sensors-named
+TimeoutStartSec=180
 '''

@@ -506,7 +506,7 @@ out = "~/.local/share/devlab/xiaomi-surya/root"
 root_firmware = "novatek_ts_huaxing_fw.bin novatek_ts_tianma_fw.bin adsp.mbn adspr.jsn adsps.jsn adspua.jsn"
 # rmtfs and tqftpserv of wifi, and the sensors' two, from testing: the reference pins the release, this adds the names
 from_suite = "forky"
-from_suite_packages = "iio-sensor-proxy libssc2"
+from_suite_packages = "iio-sensor-proxy libssc2 libssc-bin"
 # written into each kept folder as NOTE
 note = "For the phone, by the lane coordinator's go only: core, way-back, lab/usb-access, kernel, no-storage, lab/words-to-the-kernel-log, lab/health (lpoco-health 0.65.6 with surya's checks and health.env, run once after every boot by its timer), health/awake, stays-as-built, console/readable (lpoco-console-scale 0.65.3), touch and sensors (unproven); boot.img is the second small image, whose init hands over."
 # the checks of [health] `checks` that the part lab/health puts in this root: those that are true of it as it is composed.
