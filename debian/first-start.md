@@ -26,7 +26,7 @@ The root: trixie as of `snapshot.debian.org` 20261218T000000Z, the day osfact's 
 | it comes up by itself, and by when | `systemctl is-system-running --wait`: `running`, or `degraded` with every failed unit in the list below |
 | host keys made now | `sshd-keygen.service` ran before `ssh.service`; the three key files are dated this start |
 | login by the lab's key works; by password it is refused | ssh from outside, both tried |
-| our units | `surya-call-uplink`: active. `surya-audio-heal`: ended well, saying `no adsp remoteproc`. `hexagonrpcd-adsp-sensorspd`: skipped, its device is absent, **not failed** |
+| our units | `surya-call-uplink`: active. `hexagonrpcd-adsp-sensorspd`: skipped, its device is absent, **not failed** |
 | Debian's units with our setting | `q6voiced` was started with `hw:0,6` |
 | the sensor files' writable copy | `/run/hexagonrpcd-sensors` is there, owned by `fastrpc`, made at this start (only with part `sensors`) |
 | the cable | `usb0` is 172.16.44.1 and the lab machine gets its address: after how many seconds each. NetworkManager lists `usb0` as unmanaged; `systemd-networkd-wait-online` holds nothing |
