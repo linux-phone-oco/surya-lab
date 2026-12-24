@@ -120,7 +120,7 @@ sha256 = "452d55e3008b571c332589c7537a14a9ed31b4c9a156181f7b1d33e5d4b45545"
 # The image the root is entered from, named for [install.lease.surya-root] (lpoco-lab reads a lease only of an image declared here).
 # The small image of kernel proven/1 with its petter given `--root /mm` (procedures/pack-small-image.rs).
 [images.surya-root]
-root_sha256 = "159e74e716d95797565f1779540967c2bb7b9c70192a6016ba99b8281317d394"   # the rootfs.img of the last pack, which the packer holds a pack to: the touch candidate a98105694984
+root_sha256 = "159e74e716d95797565f1779540967c2bb7b9c70192a6016ba99b8281317d394"   # the rootfs.img of the last pack, which the packer holds a pack to: a98105694984, the proven root (proven/1 with console/readable and touch)
 path = "boot-surya-root.img"   # in the small image packer.s out folder
 kernel_tag = "int/surya/proven/fd78d17954a8/1"   # proven from memory 2026-12-24; published by `lpoco bringup kernel publish`
 sha256 = "d6096c402ff2401c663aafd634d4f8f4eb63fb9503075e3cb576078d8d5b501c"
