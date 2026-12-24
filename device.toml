@@ -59,8 +59,8 @@ battery_source = "fastboot-getvar"
 # CONFIG_LOCALVERSION, [layer.kernel] tag): 96-composed-base.sh holds the running kernel and the root's composition to it.
 composed_kernel_mark = "-proven-"
 checks = "tests/health"   # surya's own; which of them are in the root: [procedures.surya-pack-root] root_checks
-absent = [                 # the suite's names (lab-tools health/suite/checks); touchscreen and Wi-Fi wait for the firmware package
-  "wifi", "modem", "bluetooth", "sensors", "touchscreen", "jack",
+absent = [                 # the suite's names (lab-tools health/suite/checks)
+  "wifi", "modem", "bluetooth", "sensors", "jack",
 ]
 data_budget_mb = 250       # mobile data the checks may spend a month (the telephony layer's mobile-data, lab-tools):
                           # the author gave a SIM with 3 GB for tests; ~150 kB a boot and 5 MB a week stay under it
@@ -120,10 +120,10 @@ sha256 = "452d55e3008b571c332589c7537a14a9ed31b4c9a156181f7b1d33e5d4b45545"
 # The image the root is entered from, named for [install.lease.surya-root] (lpoco-lab reads a lease only of an image declared here).
 # The small image of kernel proven/1 with its petter given `--root /mm` (procedures/pack-small-image.rs).
 [images.surya-root]
+root_sha256 = "159e74e716d95797565f1779540967c2bb7b9c70192a6016ba99b8281317d394"   # the rootfs.img of the last pack, which the packer holds a pack to: the touch candidate a98105694984
 path = "boot-surya-root.img"   # in the small image packer.s out folder
 kernel_tag = "int/surya/proven/fd78d17954a8/1"   # proven from memory 2026-12-24; published by `lpoco bringup kernel publish`
 sha256 = "d6096c402ff2401c663aafd634d4f8f4eb63fb9503075e3cb576078d8d5b501c"
-root_sha256 = "59969a242d27841f5bd88a14671c05b434b9f5a1c6bc9dd2023468a728bf2a76"   # the rootfs.img of the last pack, which the packer holds a pack to and no run reads: 89b0eba624e0, the proven root (proven/1 with console/readable)
 
 # The read-off before the wipe (procedures/read-off-before-the-wipe.rs, item surya-read-off-before-the-wipe): where the
 # old system keeps what only the phone holds, as docs' research surya-on-debian lists it. Lists are words apart.
@@ -301,6 +301,9 @@ log_port = 9002          # the port the image's shell sends its kernel log on
 # seconds the root is held by lease renewals in `--stage hour` (item surya-root-hour); short of the second image's hard limit
 # by more than the start and the second check take
 hold = 3600
+candidate_set = "~/.local/share/devlab/xiaomi-surya/root/a98105694984"
+candidate_root_sha256 = "d921af9cdb24a7649b8ae8b3b57fdf3a1889a1e527bac5ce76d1e87045b31eb0"
+candidate_must_pass = "touch-device touch-firmware-loaded no-error-without-end"
 
 # The packages that are files of the lab, named by sha256 (osfact reads them; debian/pack-kernel.sh makes the kernel's, research
 # surya-kernel-is-a-deb). `dir` is a link of this lab, out of git: ln -s ~/.local/share/devlab/xiaomi-surya/packages build/packages.
@@ -409,6 +412,11 @@ run = "20261224-021928"
 name = "console/readable"
 run = "20261224-072656"
 
+# The first change on proven/1 for hardware (item surya-part-touch): the panel's firmware, which the built-in driver finds
+# in the root. No run yet.
+[[composition.part]]
+name = "touch"
+
 # How the root packed above is put in the started image's RAM and entered, nothing written to the phone (linux-phone-oco/lab-tools
 # image-install; research surya-way-into-root). image-install reads this, [device] and [boot] back_wait. The key is the lab's test-image
 # key of surya (parts/lab/usb-access.toml lets it in), a mode-600 file outside git. NOT YET A RUN: the generated init has no
@@ -486,10 +494,10 @@ image = "surya-root"
 out = "~/.local/share/devlab/xiaomi-surya/root"
 # `size_mib = N`: the root image's size (rootfs.img), where osfact's 512 MiB is too small; set with the first root that needs it
 # what of the phone's own firmware the root carries, the names in usr/lib/firmware/qcom/sm7150/xiaomi/surya (procedures/steps firmware.rs):
-# a processor starts where its file is found, so each part names what it brings. None yet.
-root_firmware = ""
+# a processor starts where its file is found, so each part names what it brings (touch: the panel's two files).
+root_firmware = "novatek_ts_huaxing_fw.bin novatek_ts_tianma_fw.bin"
 # written into each kept folder as NOTE
-note = "For the phone, by the lane coordinator's go only: core, way-back, lab/usb-access, kernel, no-storage, lab/words-to-the-kernel-log, lab/health (lpoco-health 0.65.6 with surya's checks and health.env, run once after every boot by its timer), health/awake, stays-as-built and console/readable (lpoco-console-scale 0.65.3); boot.img is the second small image, whose init hands over."
+note = "For the phone, by the lane coordinator's go only: core, way-back, lab/usb-access, kernel, no-storage, lab/words-to-the-kernel-log, lab/health (lpoco-health 0.65.6 with surya's checks and health.env, run once after every boot by its timer), health/awake, stays-as-built, console/readable (lpoco-console-scale 0.65.3) and touch (unproven); boot.img is the second small image, whose init hands over."
 # the checks of [health] `checks` that the part lab/health puts in this root: those that are true of it as it is composed.
 # The others wait for their parts and for a sound server (item surya-health-checks-for-debian). Words apart.
-root_checks = "base/boot-basics.sh base/clock-rests-on.sh base/buttons-rtc-sim.sh base/pon-reason.sh base/power-radios-basics.sh base/sleep-way-back.sh base/stays-as-built.sh"
+root_checks = "base/boot-basics.sh base/clock-rests-on.sh base/buttons-rtc-sim.sh base/pon-reason.sh base/power-radios-basics.sh base/sleep-way-back.sh base/stays-as-built.sh base/touch-firmware.sh base/no-endless-error.sh"

@@ -909,11 +909,11 @@ mod tests {
         assert!(env.contains("DEVICE='xiaomi-surya'\n"), "{env}");
         assert!(env.contains("GAPS='fingerprint camera-rear camera-front'\n"));
         // nothing is expected of parts this root has not
-        assert!(env.contains("ABSENT='wifi modem bluetooth sensors touchscreen jack'\n"));
+        assert!(env.contains("ABSENT='wifi modem bluetooth sensors jack'\n"));
         assert!(env.contains("SOUND_CARDS=''\nREMOTEPROCS=''\n"));
         assert!(env.contains("/usr/lib/lpoco-health/device/base/boot-basics.sh"));
         assert!(!env.contains("amplifiers.sh"));
-        assert_eq!(files.len(), 8, "seven checks and health.env");
+        assert_eq!(files.len(), 10, "nine checks and health.env");
     }
 
     #[test]
