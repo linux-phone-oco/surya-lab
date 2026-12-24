@@ -236,6 +236,8 @@ struct Facts {
     image: String,
     out: String,
     note: String,
+    /// what of the phone's own firmware the root carries (`firmware.rs`), words apart
+    root_firmware: String,
     /// the folder the pack was kept in, once it is
     kept: OnceCell<PathBuf>,
 }
@@ -256,6 +258,7 @@ impl Root {
             image: proc("image").text(),
             out: proc("out").text(),
             note: proc("note").text(),
+            root_firmware: proc("root_firmware").text(),
             kept: OnceCell::new(),
         }))
     }
@@ -503,6 +506,11 @@ impl Root {
     pub fn the_root_touches_no_storage(&self) -> impl FnOnce() -> Result<(), String> {
         let v = self.clone();
         move || crate::storage::holds(&v.tree()?, &v.packing()?.join("packages"))
+    }
+
+    pub fn the_root_carries_the_firmware_named(&self) -> impl FnOnce() -> Result<(), String> {
+        let v = self.clone();
+        move || crate::firmware::holds(&v.tree()?, &v.0.root_firmware)
     }
 
     pub fn the_root_stays_as_built(&self) -> impl FnOnce() -> Result<(), String> {

@@ -1,0 +1,10 @@
+Package: firmware-xiaomi-surya-touch
+Version: 2026.05.17+git971dfbf-2
+Architecture: all
+Section: non-free-firmware/kernel
+Priority: optional
+Maintainer: linux-phone-oco <surya-lab@localhost>
+Description: touch panel firmware of the Xiaomi POCO X3 NFC (surya) - NEVER publish
+ novatek_ts_huaxing_fw.bin and novatek_ts_tianma_fw.bin from
+ sm7150-mainline/firmware-xiaomi-surya. No licence lets anyone pass them on:
+ built and kept on the lab machine only.

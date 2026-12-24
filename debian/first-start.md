@@ -28,7 +28,7 @@ The root: trixie as of `snapshot.debian.org` 20261218T000000Z, the day osfact's 
 | login by the lab's key works; by password it is refused | ssh from outside, both tried |
 | our units | `surya-call-uplink`: active. `surya-audio-heal`: ended well, saying `no adsp remoteproc`. `hexagonrpcd-adsp-sensorspd`: skipped, its device is absent, **not failed** |
 | Debian's units with our setting | `q6voiced` was started with `hw:0,6` |
-| the sensor files' writable copy | `/var/lib/hexagonrpcd-sensors` is there, owned by `fastrpc` (only with the firmware package) |
+| the sensor files' writable copy | `/var/lib/hexagonrpcd-sensors` is there, owned by `fastrpc` (only with `firmware-xiaomi-surya-adsp`) |
 | the cable | `usb0` is 172.16.44.1 and the lab machine gets its address: after how many seconds each. NetworkManager lists `usb0` as unmanaged; `systemd-networkd-wait-online` holds nothing |
 | the way-back settings | `kernel.panic` 5, `kernel.panic_on_rcu_stall` 1 |
 | the health report is written | by `lpoco-health.timer`, once, 120 s after the start (part `health/suite`); `lpoco-health latest`. A part the root has not says `skip`; what the root should have can fail |

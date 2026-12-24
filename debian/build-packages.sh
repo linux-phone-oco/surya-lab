@@ -1,6 +1,6 @@
 #!/bin/sh
-# build-packages.sh OUT - surya's two Debian packages, built on the lab machine into the new folder OUT. The firmware one is
-# NEVER published: no licence lets anyone pass its files on. Sources at pinned commits; Debian trixie by digest; the same
+# build-packages.sh OUT - surya's Debian packages, built on the lab machine into the new folder OUT. The firmware ones are
+# NEVER published: no licence lets anyone pass their files on. Sources at pinned commits; Debian trixie by digest; the same
 # inputs give the same bytes (debian/check.sh builds twice and compares).
 set -eu
 out=${1:?usage: build-packages.sh OUT (a folder that is not there yet)}

@@ -1,0 +1,14 @@
+6,637,4551661,-;nt36xxx-spi spi0.0: This is NVT touch IC, 36672, mapid 68
+6,639,4571820,-;nt36xxx-spi spi0.0: Novatek touchscreen initialized
+6,652,4663971,-;nt36xxx-spi spi0.0: This is NVT touch IC, 36672, mapid 68
+4,653,4677653,-;nt36xxx-spi spi0.0: Direct firmware load for qcom/sm7150/xiaomi/surya/novatek_ts_huaxing_fw.bin failed with error -2
+3,655,4689565,-;nt36xxx-spi spi0.0: request fw fail name=qcom/sm7150/xiaomi/surya/novatek_ts_huaxing_fw.bin
+6,665,8846906,-;nt36xxx-spi spi0.0: This is NVT touch IC, 36672, mapid 68
+4,666,8853659,-;nt36xxx-spi spi0.0: Direct firmware load for qcom/sm7150/xiaomi/surya/novatek_ts_huaxing_fw.bin failed with error -2
+3,667,8865558,-;nt36xxx-spi spi0.0: request fw fail name=qcom/sm7150/xiaomi/surya/novatek_ts_huaxing_fw.bin
+6,669,13007579,-;nt36xxx-spi spi0.0: This is NVT touch IC, 36672, mapid 68
+4,670,13014428,-;nt36xxx-spi spi0.0: Direct firmware load for qcom/sm7150/xiaomi/surya/novatek_ts_huaxing_fw.bin failed with error -2
+3,671,13026363,-;nt36xxx-spi spi0.0: request fw fail name=qcom/sm7150/xiaomi/surya/novatek_ts_huaxing_fw.bin
+12,694,15878189,-;surya-small: switch_root /mm /sbin/init: handing over - udhcpd, telnetd and the shells are ended, /proc, /sys and /dev moved
+6,695,17175153,-;nt36xxx-spi spi0.0: This is NVT touch IC, 36672, mapid 68
+4,696,17181922,-;nt36xxx-spi spi0.0: Direct firmware load for qcom/sm7150/xiaomi/surya/novatek_ts_huaxing_fw.bin failed with error -2

@@ -1,0 +1,11 @@
+Package: firmware-xiaomi-surya-adsp
+Version: 2026.05.17+git971dfbf-2
+Architecture: all
+Section: non-free-firmware/kernel
+Priority: optional
+Maintainer: linux-phone-oco <surya-lab@localhost>
+Description: audio and sensor DSP firmware of the Xiaomi POCO X3 NFC (surya) - NEVER publish
+ adsp.mbn, its JSON and the files it is served (sensor registry, DSP
+ libraries, calibration) from sm7150-mainline/firmware-xiaomi-surya. Where it
+ is installed the kernel starts the ADSP. No licence lets anyone pass it on:
+ built and kept on the lab machine only.

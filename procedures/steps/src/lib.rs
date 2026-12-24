@@ -5,6 +5,7 @@
 pub mod as_built;
 pub mod cpio;
 pub mod ending;
+pub mod firmware;
 pub mod from_memory;
 pub mod from_memory_rig;
 pub mod keep;
