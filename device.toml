@@ -487,7 +487,7 @@ awake_sha256 = "97da6ef87c88096e9efb78c1d707957c291adb3b11110a52402b90f6f2688849
 suite_sha256 = "14f3706240cd07e1a516e78a150f6c1f4cce6d8b718589b6b820b9600593081b"   # parts/health/suite.toml there, which lab/health takes (`needs`)
 console_sha256 = "199aa026accc381d165417ca62cefe6969970378babd3134b35a6dbfb2cbc8a2"   # parts/console/readable.toml there: the console font chosen at boot from the panel's own size
 # lab-tools' image-install, which reads [install] and makes its plan: a first declaration, its moves are rhizoid's as osfact's are
-image_install = "0.1.0"
+image_install = "0.2.0"
 image_install_sha256 = "2176b7551cedc8c7bcd42228693af9569642e7a3cb7e0faf15c4f05af1f7c848"
 # the image's name in the set: the one whose lease [install.lease] declares
 image = "surya-root"
