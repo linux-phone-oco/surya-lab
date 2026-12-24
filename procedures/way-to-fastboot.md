@@ -14,7 +14,7 @@ the start from memory, and at the end it is restarted to the old system. About 6
 
 `boot-surya-word.img`, packed by `rust-script --force procedures/pack-small-image.rs`, sha256 in device.toml
 `[procedures.surya-way-to-fastboot]`: kernel proven/1, the small image's petter (window 180 s, so an image that goes
-nowhere ends by itself), `restart2`, and `lpoco-root-finder` (`root-finder/`), which the init starts once the modules are in.
+nowhere ends by itself), `restart2`, and lab-tools' `lpoco-root-finder`, which the init starts once the modules are in.
 The finder says one line on the kernel log and on `172.16.44.1:9003`, waits there at most 60 s for the word, and runs
 `restart2 --command bootloader` whatever it found. So the image reaches fastboot with no lab machine too.
 

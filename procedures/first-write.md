@@ -40,7 +40,7 @@ The whole of the long write, its read-back and the trial stand over a gap that o
 | | Moment | An unplanned restart lands | Brought back by | What is lost by then |
 |---|---|---|---|---|
 | 0 | D started from MEMORY, the old system in place | the old system | itself; D itself must reach fastboot by the word | nothing |
-| 1 | `boot` being written (14 MB, a second or two) | fastboot (inferred: its header is not there) | the lab machine: U-Boot back into `boot` | nothing |
+| 1 | `boot` being written (14 MB, a second or two) | fastboot (see "a cut while boot is written" below) | the lab machine: U-Boot back into `boot` | nothing |
 | 2 | `boot` holds D, `userdata` still the old one | D, finds no root of ours, fastboot by the word | the lab machine: go on, or U-Boot back and the old system starts whole | nothing |
 | 3 | `userdata` cleared or half written | D, finds no whole root, fastboot by the word | the lab machine: W again, write again | the old `userdata` |
 | 4 | `userdata` written, not read back yet | D enters it; not up in time: fastboot by the word | itself, or the lab machine | the same |
@@ -159,6 +159,22 @@ else may be put before it:
 
 So the condition for the write is: D's own starts from memory, with exactly the bytes that go to `boot`, each seen to
 serve the wait to the lab machine. A change to D after those starts is a new D.
+
+## A cut while `boot` is written
+
+Moment 1 holds only with a writer that leaves no believed header over a broken body. **Qualcomm's public source says**
+(`QcomModulePkg`, tag `LA.UM.9.1.c25`; surya's bootloader is Xiaomi's and closed): `LoadImageAndAuth` looks at the
+header alone, not at the kernel, and with `vbmeta`'s flags at 3 at no hash. A header over zeros is refused later:
+`BootLinux` finds no device tree where the zeros are and returns, and the loader goes on to fastboot. A header over a
+body with bytes changed in the middle of the gzip stream may also decompress (no checksum of the stream is checked) and
+be jumped into: then the phone restarts or hangs until Volume Down is held at power-on. So block 0 has to be cleared
+before the rest, written last, and zeroed again when the read-back differs.
+
+The write as it stood at lab-tools `e3dd2405` (not reviewed as a whole, tried on virtual disks only) did not do that: a
+cut inside the clearing of the first MiB left the old header over zeroed blocks, and a read-back mismatch left the new
+header over the wrong body. It is being reworked; the cases that must turn good are in the harness
+`tests/write-on-virtual-disks` (branch `builder/surya-write-on-virtual-disks`, not landed; moment 1 is its case
+`moment-1`).
 
 ## The lease during the write
 
