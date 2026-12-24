@@ -74,7 +74,8 @@ It must behave as what it is: it never ends in fastboot. The word is given only 
   One way it would still end in fastboot: a shutdown that takes longer than the lease has left. So the default root
   writes, as its shutdown starts, a lease longer than its longest stop timeout. A second: after the petter has died the
   watchdog it held runs on, and Debian's systemd (257.13, read upstream) opens it for the reboot and asks for its
-  default of 10 minutes; this watchdog holds 32 s at most (read in its driver), so systemd is refused and disarms it:
+  default of 10 minutes; this watchdog holds 32 s at most (`qcom-wdt.c` at fd78d17954a8: 0xFFFFF ticks, over the 32000 Hz sleep clock our
+  device tree declares; the phone's own sysfs does not say it), so systemd is refused and disarms it:
   a reboot that hangs after that hangs for good. So the default root sets `RebootWatchdogSec=30s` (part
   `parts/hung-restart-ends.toml`, not yet shown on the phone).
 - **`poweroff`.** Systemd never takes the watchdog at a power-off (the same source): from the petter's death, at the
