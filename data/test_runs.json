@@ -258,3 +258,5 @@
 {"id":"20261224-021928","device_id":"xiaomi-surya","run_at":"2026-12-24 02:19:28","kernel":"7.1.0-sm7150-proven-1","shell":"none","passed":41,"failed":0,"gaps":3,"skipped":16}
 {"id":"20261224-032008","device_id":"xiaomi-surya","run_at":"2026-12-24 03:20:08","kernel":"7.1.0-sm7150-proven-1","shell":"none","passed":41,"failed":0,"gaps":3,"skipped":16}
 {"id":"20261224-032431","device_id":"xiaomi-surya","run_at":"2026-12-24 03:24:31","kernel":"7.1.0-sm7150-proven-1","shell":"none","passed":41,"failed":0,"gaps":3,"skipped":16}
+{"id":"20261224-020917","device_id":"xiaomi-surya","run_at":"2026-12-24 02:09:17","kernel":"7.1.0-sm7150-calls+","shell":"swmo","passed":89,"failed":0,"gaps":3,"skipped":8}
+{"id":"20261224-033111","device_id":"xiaomi-surya","run_at":"2026-12-24 03:31:11","kernel":"7.1.0-sm7150-calls+","shell":"swmo","passed":89,"failed":0,"gaps":3,"skipped":8}
