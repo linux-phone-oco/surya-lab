@@ -1,14 +1,16 @@
-//! The steps of `procedures/pack-small-image.rs`: surya's two small images packed on the lab machine, each twice,
+//! The steps of `procedures/pack-small-image.rs`: surya's three small images packed on the lab machine, each twice,
 //! from the kept kernel and lab-tools' `lpoco bringup`. No phone is asked anything. Values come from device.toml.
 //!
 //! The first is the start from memory's own; the second (`root_name`) is the one a pushed root is entered from, the
-//! same but for its name and its petter told where that root is mounted. An image that is kept with the sha256 its
+//! same but for its name and its petter told where that root is mounted; the third shows the way to fastboot: the
+//! first's petter, the second's kernel, and our `root-finder` in it. An image that is kept with the sha256 its
 //! start declares is neither packed again nor written over.
 
 use crate::keep::sha256_hex;
 use crate::ramdisk::{
-    declares_the_start, device_for_the_root, hands_over, holds_what_its_name_says, image_name,
-    modules_list, petter_line, second_line, spec, Module, PETTER, RESTART2,
+    declares_the_start, device_for_the_root, device_for_the_way_to_fastboot, finder_line,
+    hands_over, holds_what_its_name_says, image_name, modules_list, petter_line, second_line, spec,
+    Module, FINDER, PETTER, RESTART2,
 };
 use crate::reach::{base, declared_path, manifest, run};
 use lpoco_attended::{dev, proc};
@@ -71,7 +73,7 @@ impl Build {
     }
 }
 
-/// One of the two images.
+/// One of the images.
 struct Image {
     name: String,
     /// the kernel it is made of
@@ -84,6 +86,8 @@ struct Image {
     hands_over: bool,
     /// the sha256 the program that starts it declares (`none` until the image is packed)
     declared: Option<String>,
+    /// the finder's line, for the image that holds it
+    finder: Option<Vec<String>>,
 }
 
 fn declared_sum(table: &str) -> Option<String> {
@@ -93,7 +97,8 @@ fn declared_sum(table: &str) -> Option<String> {
 
 /// What device.toml says of the images; read at the top of main, where a dry run finds a missing key.
 struct Facts {
-    images: [Image; 2],
+    images: [Image; 3],
+    finder: Kept,
     /// the version of `lpoco bringup` the images are made with
     bringup: String,
     load: String,
@@ -122,6 +127,7 @@ impl SmallImage {
                     line: line.clone(),
                     hands_over: false,
                     declared: declared_sum("surya-start-from-memory"),
+                    finder: None,
                 },
                 Image {
                     name: proc("root_name").text(),
@@ -130,8 +136,22 @@ impl SmallImage {
                     root: Some(mount),
                     hands_over: hands_over(&manifest()),
                     declared: declared_sum("surya-start-root-from-memory"),
+                    finder: None,
+                },
+                Image {
+                    name: dev("procedures.surya-way-to-fastboot.name").text(),
+                    build: Build::declared("root_"),
+                    line: line.clone(),
+                    root: None,
+                    hands_over: false,
+                    declared: declared_sum("surya-way-to-fastboot"),
+                    finder: Some(finder_line(&manifest()).unwrap_or_else(|why| panic!("{why}"))),
                 },
             ],
+            finder: Kept {
+                file: dev("procedures.surya-way-to-fastboot.finder").text(),
+                sha256: dev("procedures.surya-way-to-fastboot.finder_sha256").text(),
+            },
             bringup: proc("bringup").text(),
             load: proc("load").text(),
             net: proc("net").int(),
@@ -214,7 +234,7 @@ impl SmallImage {
                     .try_for_each(|k| k.read(&dir).map(drop))?;
             }
             let tools = v.tools()?;
-            [&v.0.petter, &v.0.restart2]
+            [&v.0.petter, &v.0.restart2, &v.0.finder]
                 .into_iter()
                 .try_for_each(|k| k.read(&tools).map(drop))
         }
@@ -276,6 +296,10 @@ impl SmallImage {
             std::fs::copy(tool.read(&self.tools()?)?, root.join(name))
                 .map_err(|e| format!("{name}: {e}"))?;
         }
+        if image.finder.is_some() {
+            std::fs::copy(f.finder.read(&self.tools()?)?, root.join(FINDER))
+                .map_err(|e| format!("{FINDER}: {e}"))?;
+        }
         self.write_the_init(image, dir, &root.join("init"))?;
         let files = dir.join("files");
         lpoco(&["bringup", "initramfs", "files", "--out", utf8(&files)?])?;
@@ -287,16 +311,20 @@ impl SmallImage {
             &(image_name(&image.name, self.starts()?) + "\n"),
         )?;
         put(&root.join("modules.list"), &modules_list(&modules))?;
-        put(&root.join("spec"), &spec(&modules))
+        put(&root.join("spec"), &spec(&modules, image.finder.is_some()))
     }
 
     /// lab-tools' init, from device.toml; for the image that enters a root, from a copy of it that differs in the
-    /// petter's line alone.
+    /// petter's line alone; for the one that shows the way to fastboot, from a copy that starts the finder too.
     fn write_the_init(&self, image: &Image, dir: &Path, init: &Path) -> Result<(), String> {
         let mut args = vec!["bringup", "initramfs", "init", "--out", utf8(init)?];
         let device = dir.join("device.toml");
-        if let Some(mount) = &image.root {
-            let changed = device_for_the_root(&manifest(), mount)?;
+        let changed = match (&image.root, &image.finder) {
+            (Some(mount), _) => Some(device_for_the_root(&manifest(), mount)?),
+            (None, Some(_)) => Some(device_for_the_way_to_fastboot(&manifest())?),
+            (None, None) => None,
+        };
+        if let Some(changed) = changed {
             put(
                 &device,
                 &toml::to_string(&changed).map_err(|e| format!("device.toml: {e}"))?,
@@ -376,12 +404,20 @@ impl SmallImage {
                     return Err(format!("gzip could not unpack {}", ramdisk.display()));
                 }
                 let f = &v.0;
+                let mut tools = vec![
+                    (PETTER, f.petter.sha256.as_str()),
+                    (RESTART2, f.restart2.sha256.as_str()),
+                ];
+                if image.finder.is_some() {
+                    tools.push((FINDER, f.finder.sha256.as_str()));
+                }
                 holds_what_its_name_says(
                     &unpacked.stdout,
                     &image.line,
                     v.starts()?,
                     image.hands_over,
-                    [(PETTER, &f.petter.sha256), (RESTART2, &f.restart2.sha256)],
+                    &tools,
+                    image.finder.as_deref(),
                 )
             })
         }

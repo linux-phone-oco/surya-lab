@@ -24,6 +24,8 @@ pub mod small_image;
 pub mod storage;
 pub mod to_fastboot;
 pub mod visit;
+pub mod way_to_fastboot;
+pub mod way_to_fastboot_rig;
 
 /// The text a part places at `path`, read from the part itself: there is no copy of it elsewhere.
 pub(crate) fn placed(part: &str, path: &str) -> String {

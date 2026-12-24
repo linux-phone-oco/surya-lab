@@ -1,0 +1,2 @@
+{"partition":"userdata","verdict":"no-root","reason":"no-ext-filesystem","sectors":{"written":0,"discarded":0}}
+machine ended 0

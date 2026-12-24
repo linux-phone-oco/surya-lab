@@ -192,7 +192,7 @@ root_mount = "/mm"
 # reader would refuse it, and the kept small image is not changed. `bringup`: the version of `lpoco bringup` the images
 # are made with; another one stops the packing, so that a later release on the lab host does not make another image
 # silently.
-bringup = "0.65.0"
+bringup = "0.65.6"
 root_hand_over = "yes"
 kernel_dir = "~/.local/share/devlab/xiaomi-surya/kernel/running-fd78d17954a8-1"
 kernel = "Image.gz"
@@ -220,6 +220,28 @@ root_dtb_sha256 = "a43d069d0a49adcd3c6ba5e589940c91677c24f5a152d161ce1d1a5b6eb7a
 root_modules_sha256 = "269540be620d550263f17a97666333516260ce1fcfc115be6eb5b27547371823"
 root_release = "7.1.0-sm7150-proven-1"
 root_hard_limit = 4500
+
+# The image that shows the way to fastboot (procedures/way-to-fastboot.md, item surya-starts-from-boot): the small
+# image's petter, the second image's kernel, and our root-finder/ started by the init once the modules are in. It looks
+# for a root of ours on `userdata`, says what it finds on the kernel log and on port `port`, and restarts by the word
+# `bootloader` whatever it found, after at most `listen_for` seconds. It only reads. procedures/pack-small-image.rs packs
+# it; procedures/show-the-way-to-fastboot.rs starts it from memory `starts` times in a row.
+# `label`: what osfact's rootfs.img carries today. `finder`: lab-tools' lpoco-root-finder in `tools_dir`, built by its
+# packaging/build-static.sh from branch builder/root-finder-crate until it is released.
+[procedures.surya-way-to-fastboot]
+name = "surya-word"
+image = "~/.local/share/devlab/xiaomi-surya/small-image/boot-surya-word.img"
+image_sha256 = "ad7e58277035cb7a84faf5a2379984af97962ef483f05e82b3da36968d03e894"
+partition = "userdata"
+label = "debian"
+port = 9003
+listen_for = 60
+word = "bootloader"
+finder = "lpoco-root-finder-aarch64-unknown-linux-gnu"
+finder_sha256 = "724ee3a56ccb315601f15373e6353e238a869b1e4048f995923ed31ec74345f2"
+starts = 3
+line_wait = 90        # for the line on the port, from the moment the phone left fastboot
+fastboot_wait = 120   # for the phone in fastboot again, from the word
 
 # surya's small image started from memory (procedures/start-from-memory.rs; procedures/first-start-from-memory.md).
 # Nothing is written to the phone. The image's address, name, release, log word, the phone's serial and compatible and

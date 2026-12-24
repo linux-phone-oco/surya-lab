@@ -1,0 +1,168 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Report",
+  "description": "The one line the finder says.",
+  "type": "object",
+  "properties": {
+    "partition": {
+      "description": "the partition's name that was looked for",
+      "type": "string"
+    },
+    "sectors": {
+      "description": "the whole disks' counters since the machine started; null: they could not be read",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Sectors"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "description": "a whole filesystem with our label, on the partition's node of this name",
+      "type": "object",
+      "properties": {
+        "device": {
+          "type": "string"
+        },
+        "verdict": {
+          "type": "string",
+          "const": "root"
+        }
+      },
+      "required": [
+        "verdict",
+        "device"
+      ]
+    },
+    {
+      "description": "read, and it is not a root of ours",
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "const": "no-root"
+        }
+      },
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "type": "string",
+              "const": "no-partition"
+            }
+          },
+          "required": [
+            "reason"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "count": {
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0
+            },
+            "reason": {
+              "type": "string",
+              "const": "several-partitions"
+            }
+          },
+          "required": [
+            "reason",
+            "count"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "type": "string",
+              "const": "no-ext-filesystem"
+            }
+          },
+          "required": [
+            "reason"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string",
+              "const": "other-label"
+            }
+          },
+          "required": [
+            "reason",
+            "label"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "type": "string",
+              "const": "needs-recovery"
+            }
+          },
+          "required": [
+            "reason"
+          ]
+        }
+      ],
+      "required": [
+        "verdict"
+      ]
+    },
+    {
+      "description": "not known: something could not be read",
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "const": "unread"
+        },
+        "why": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "verdict",
+        "why"
+      ]
+    }
+  ],
+  "required": [
+    "partition"
+  ],
+  "definitions": {
+    "Sectors": {
+      "type": "object",
+      "properties": {
+        "discarded": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "written": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "written",
+        "discarded"
+      ]
+    }
+  }
+}
