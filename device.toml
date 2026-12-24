@@ -123,7 +123,7 @@ sha256 = "452d55e3008b571c332589c7537a14a9ed31b4c9a156181f7b1d33e5d4b45545"
 path = "boot-surya-root.img"   # in the small image packer.s out folder
 kernel_tag = "int/surya/proven/fd78d17954a8/1"   # proven from memory 2026-12-24; published by `lpoco bringup kernel publish`
 sha256 = "d6096c402ff2401c663aafd634d4f8f4eb63fb9503075e3cb576078d8d5b501c"
-root_sha256 = "59969a242d27841f5bd88a14671c05b434b9f5a1c6bc9dd2023468a728bf2a76"   # its root image, rootfs.img, as the packer makes it twice
+root_sha256 = "59969a242d27841f5bd88a14671c05b434b9f5a1c6bc9dd2023468a728bf2a76"   # the rootfs.img of the last pack, which the packer holds a pack to and no run reads: the candidate 89b0eba624e0 (proven/1, set 858939dabcc5: ac93001216c0895ec9d8dcd709416df7533fbe15dff0aadf3b4b938de65b6a4a)
 
 # The read-off before the wipe (procedures/read-off-before-the-wipe.rs, item surya-read-off-before-the-wipe): where the
 # old system keeps what only the phone holds, as docs' research surya-on-debian lists it. Lists are words apart.
