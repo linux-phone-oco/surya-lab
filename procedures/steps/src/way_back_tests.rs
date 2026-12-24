@@ -11,6 +11,10 @@ const BOOT_SIZE: u64 = 64 << 10;
 const USERDATA_SIZE: u64 = 1 << 20;
 const MOST: u64 = 128 << 10;
 
+/// image-install's own log of a write of `userdata`, written by its code against its stand-in device (lab-tools
+/// 3ae7416b, `tests/partition_write.rs`, `run_partition_logged`).
+const WRITE_LOG: &str = include_str!("../tests/fixtures/write-userdata.cap");
+
 struct Standin {
     dir: PathBuf,
     /// what `getvar` answers
@@ -28,6 +32,8 @@ struct Standin {
     /// the lease is another's once this many pieces are written
     lease_lost_after: Cell<Option<u32>>,
     clock: Cell<u64>,
+    /// the logs under the folder our write is run from
+    write_logs: RefCell<Vec<String>>,
 }
 
 impl Standin {
@@ -119,6 +125,9 @@ impl Rig for Standin {
         self.clock.set(self.clock.get() + seconds);
     }
     fn say(&self, _: &str) {}
+    fn write_logs(&self) -> Result<(String, Vec<String>), String> {
+        Ok(("the-write-folder".into(), self.write_logs.borrow().clone()))
+    }
 }
 
 /// Bytes that differ along the file and between files, so that a piece in the wrong place shows.
@@ -182,6 +191,7 @@ fn rig(name: &str) -> (Standin, Facts) {
         other_answers: false,
         lease_lost_after: Cell::new(None),
         clock: Cell::new(0),
+        write_logs: RefCell::new(vec![WRITE_LOG.into()]),
     };
     (standin, facts)
 }
@@ -189,6 +199,7 @@ fn rig(name: &str) -> (Standin, Facts) {
 /// The run as the entry file walks it.
 fn run(rig: &Standin, facts: &Facts, form: Form) -> Result<(), String> {
     files(rig, facts)?;
+    may_erase(rig, form)?;
     leased(rig)?;
     phone(rig, facts)?;
     silent(rig, form)?;
@@ -325,6 +336,75 @@ fn a_file_changed_after_the_checks_is_not_written() {
     let why = write(&rig, &facts, Form::BootAndUserdata, Target::Userdata).unwrap_err();
     assert!(why.contains("has not the sha256"), "{why}");
     assert_eq!(writes(&rig), Vec::<String>::new());
+}
+
+/// The log up to the line before the writer's first byte on `userdata`: what a write refused before it began leaves.
+fn before_the_clearing() -> String {
+    WRITE_LOG
+        .lines()
+        .take_while(|l| !l.contains("> dd if=/dev/zero of="))
+        .map(|l| format!("{l}\n"))
+        .collect()
+}
+
+#[test]
+fn both_writes_wait_for_the_writers_word_that_userdata_was_cleared() {
+    assert!(cleared_userdata(WRITE_LOG));
+    let before = before_the_clearing();
+    assert!(before.contains("PARTNAME=userdata "), "{before}");
+    for (name, logs) in [("no-log", vec![]), ("not-begun", vec![before])] {
+        let (rig, facts) = rig(name);
+        *rig.write_logs.borrow_mut() = logs;
+        let why = run(&rig, &facts, Form::BootAndUserdata).unwrap_err();
+        assert!(why.starts_with("OUTCOME (g)"), "{name}: {why}");
+        assert!(why.contains("under the-write-folder"), "{name}: {why}");
+        assert_eq!(writes(&rig), Vec::<String>::new(), "{name}");
+    }
+    // one log among several that says it is enough
+    let (rig, facts) = rig("among");
+    *rig.write_logs.borrow_mut() = vec![before_the_clearing(), WRITE_LOG.into()];
+    assert_eq!(run(&rig, &facts, Form::BootAndUserdata), Ok(()));
+}
+
+#[test]
+fn a_clearing_counts_only_by_its_own_status() {
+    // the captured log, its first clearing line's answer changed; the lines after it are cut, so no other one counts
+    let lines: Vec<&str> = WRITE_LOG.lines().collect();
+    let sent = lines
+        .iter()
+        .position(|l| l.contains("> dd if=/dev/zero of="))
+        .expect("the clearing");
+    let answer = lines[sent + 1];
+    assert!(answer.ends_with(" shell status 0"), "{answer}");
+    let with = |after: &[String]| {
+        let mut log: Vec<String> = lines[..=sent].iter().map(|l| l.to_string()).collect();
+        log.extend_from_slice(after);
+        cleared_userdata(&log.join("\n"))
+    };
+    assert!(with(&[answer.to_string()]));
+    assert!(!with(&[]));
+    assert!(!with(&[answer.replace("status 0", "status 1")]));
+    assert!(!with(&[
+        answer.replace("shell status 0", "shell failed: no answer")
+    ]));
+    // the lease's own lines between the clearing and its answer change nothing
+    let other = "[    0.2 s] second: > mkdir -p /run/x".to_string();
+    let answered = "[    0.2 s] second: < (up to 10 s) shell status 1".to_string();
+    assert!(with(&[other, answered, answer.to_string()]));
+}
+
+#[test]
+fn an_old_system_that_answers_is_never_erased_and_boot_alone_needs_no_log() {
+    let (mut rig, facts) = rig("old-answers");
+    rig.ssh = true;
+    let why = run(&rig, &facts, Form::BootAndUserdata).unwrap_err();
+    assert!(
+        why.starts_with("OUTCOME (g)") && why.contains("stands whole"),
+        "{why}"
+    );
+    assert_eq!(writes(&rig), Vec::<String>::new());
+    rig.write_logs.borrow_mut().clear();
+    assert_eq!(run(&rig, &facts, Form::Boot), Ok(()));
 }
 
 #[test]

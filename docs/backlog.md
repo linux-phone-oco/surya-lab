@@ -4853,7 +4853,7 @@ Status
 : in-progress
 
 Note
-: Program procedures/way-back-to-the-kept-image.rs landed with tests and dry runs; the image started in a VM (research surya-way-back-rehearsed-read). NEXT: a keeper runs --stage read while surya is in fastboot, on the coordinator's go (getvar only), and walleye's keeper checks the archive's sum on the Pixel 2; then done. The writing stages run only if the day needs them, on the coordinator's go; before that, the lab's word that fastboot writes are refused ([fastboot] writes) needs the decision AGENTS.md names.
+: Program procedures/way-back-to-the-kept-image.rs landed with tests and dry runs; the image started in a VM (research surya-way-back-rehearsed-read); walleye's keeper read the Pixel 2 archive's sum equal on 2026-12-24 at 08:17 and 13:35 (walleye's coordinator to surya's). NEXT: a keeper runs --stage read (the program brings surya to fastboot and home itself) on the coordinator's go; then done. The writing stages run only if the day needs them, on the coordinator's go (decision 2026-12-24-surya-fastboot-writes-by-the-way-back); the write of surya is run from a folder under ~/.local/share/devlab/xiaomi-surya/write/, so that image-install's log, which it appends to, lies there for put-back-boot-and-userdata to ask. A record as data of 'userdata cleared' is lab-tools' to give; until then the log's text is read.
 
 About
 : surya-bare-root-default

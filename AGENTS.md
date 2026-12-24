@@ -42,7 +42,8 @@ still runs the old system; nothing of ours has started on it.** Nothing more is 
   research sessions never touch it. The author gives the go for writes, and his hands, eyes and ears.
 - **Which phone**: surya answers `product: surya` and `serialno: fcbd04b4` in its bootloader. Another phone (walleye)
   may be on the lab machine: ask the product before anything is started or written. Nothing is written over fastboot
-  by the lab's tools until a recorded decision turns `[fastboot] writes` on.
+  by the lab's tools but by the way back's two writing stages, to `boot` and `userdata`, once our own write has begun and on
+  the coordinator's go (decision `2026-12-24-surya-fastboot-writes-by-the-way-back`).
 - **The running system** is reached only through `lpoco lab` (`lpoco lab phone sh` / `root` with the commands on
   standard input, `put`, `reboot`), which reads `device.toml`; its hooks refuse a hand-written ssh. Paths that hang
   this phone when read are `[[hazard]]`.

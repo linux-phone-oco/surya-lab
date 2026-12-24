@@ -1,0 +1,91 @@
+[    0.1 s] > open a second connection
+[    0.1 s] < second connection opened
+[    0.1 s] > fastboot boot /home/mll/.cache/agent-build/e549e3/surya-builder-wlog/target/tmp/write-capture/writer.img
+[    0.1 s] < boot ended
+[    0.1 s] > connect (up to 60 s)
+[    0.1 s] < connect answered
+[    0.1 s] second: > connect (up to 10 s)
+[    0.1 s] second: < connect answered
+[    0.1 s] second: > mkdir -p /run/surya && echo $(( $(cut -d. -f1 /proc/uptime) + 115 )) > /run/surya/lease
+[    0.1 s] second: < (up to 10 s) shell status 0
+[    0.1 s] > dmesg | grep -qF -- 'lpoco-lease-petter: GUARDED: '
+[    0.1 s] < (up to 10 s) shell status 0
+[    0.1 s] > c=0; for u in /sys/class/block/*/uevent; do if grep -qxF PARTNAME=userdata "$u"; then d=${u%/uevent}; c=$((c+1)); n=/dev/${d##*/}; [ -b $n ] && b=block || b=none; echo "PART""ITION $n $b $(cat $d/size) $(grep -c -e " $(cat $d/dev) " -e " $n " /proc/self/mountinfo) $(ls $d/holders | wc -l) $(grep -c "^$n " /proc/swaps) $(cat /sys/class/block/loop*/loop/backing_file 2>/dev/null | grep -cxF $n)"; fi; done; echo "COUN""TED $c"
+[    0.1 s] < (up to 15 s) shell status 0
+[    0.1 s] < PARTITION /dev/sda16 block 219836184 0 0 0 0
+[    0.1 s] < COUNTED 1
+[    0.1 s] > c=0; for u in /sys/class/block/*/uevent; do if grep -qxF PARTNAME=boot "$u"; then d=${u%/uevent}; c=$((c+1)); n=/dev/${d##*/}; [ -b $n ] && b=block || b=none; echo "PART""ITION $n $b $(cat $d/size) $(grep -c -e " $(cat $d/dev) " -e " $n " /proc/self/mountinfo) $(ls $d/holders | wc -l) $(grep -c "^$n " /proc/swaps) $(cat /sys/class/block/loop*/loop/backing_file 2>/dev/null | grep -cxF $n)"; fi; done; echo "COUN""TED $c"
+[    0.1 s] < (up to 15 s) shell status 0
+[    0.1 s] < PARTITION /dev/sde46 block 262144 0 0 0 0
+[    0.1 s] < COUNTED 1
+[    0.1 s] > fsync /dev/sde46 && blockdev --flushbufs /dev/sde46
+[    0.1 s] < (up to 299 s) shell status 0
+[    0.1 s] > [ -b /dev/sde46 ] && head -c 1048581 /dev/sde46 | sha256sum
+[    0.1 s] < (up to 299 s) shell status 0
+[    0.1 s] < d2897f64ad6d62b86bdd97a06faa5a6066249ba00396842b4119d7540f9d63e9  -
+[    0.1 s] > netstat -tln | grep -q ":9001 "
+[    0.2 s] < (up to 15 s) shell status 1
+[    0.2 s] > rm -f /tmp/image-install.write.status /tmp/image-install.write.head
+[    0.2 s] < (up to 15 s) shell status 0
+[    0.2 s] > ( nc -l -p 9001 > /tmp/image-install.write.head; echo $? > /tmp/image-install.write.status ) </dev/null > /dev/null 2>&1 &
+[    0.2 s] < (up to 15 s) shell status 0
+[    0.2 s] > netstat -tln | grep -q ":9001 "
+[    0.2 s] < (up to 15 s) shell status 0
+[    0.2 s] > send bytes 0..1048576 of /home/mll/.cache/agent-build/e549e3/surya-builder-wlog/target/tmp/write-capture/rootfs.img to port 9001 (up to 300 s)
+[    0.2 s] < send 1048576 bytes
+[    0.2 s] > cat /tmp/image-install.write.status
+[    0.2 s] < (up to 5 s) shell status 0
+[    0.2 s] < 0
+[    0.2 s] > sha256sum /tmp/image-install.write.head
+[    0.2 s] < (up to 299 s) shell status 0
+[    0.2 s] < 26450f78bfb50a21b83aee3e789ef8b5fd32b87d23eedfa2f417876109997d98  head
+[    0.2 s] > cut -d. -f1 /proc/uptime
+[    0.2 s] < (up to 15 s) shell status 0
+[    0.2 s] < 100
+[    0.2 s] > c=0; for u in /sys/class/block/*/uevent; do if grep -qxF PARTNAME=userdata "$u"; then d=${u%/uevent}; c=$((c+1)); n=/dev/${d##*/}; [ -b $n ] && b=block || b=none; echo "PART""ITION $n $b $(cat $d/size) $(grep -c -e " $(cat $d/dev) " -e " $n " /proc/self/mountinfo) $(ls $d/holders | wc -l) $(grep -c "^$n " /proc/swaps) $(cat /sys/class/block/loop*/loop/backing_file 2>/dev/null | grep -cxF $n)"; fi; done; echo "COUN""TED $c"
+[    0.2 s] < (up to 15 s) shell status 0
+[    0.2 s] < PARTITION /dev/sda16 block 219836184 0 0 0 0
+[    0.2 s] < COUNTED 1
+[    0.2 s] > dd if=/dev/zero of=/dev/sda16 bs=1048576 count=1 conv=notrunc,fsync
+[    0.2 s] < (up to 299 s) shell status 0
+[    0.2 s] > blkdiscard /dev/sda16
+[    0.2 s] < (up to 299 s) shell status 0
+[    0.2 s] > dd if=/dev/zero of=/dev/sda16 bs=1048576 count=1 conv=notrunc,fsync
+[    0.2 s] < (up to 299 s) shell status 0
+[    0.2 s] > dd if=/dev/zero of=/dev/sda16 bs=512 seek=219834136 count=2048 conv=notrunc,fsync
+[    0.2 s] < (up to 299 s) shell status 0
+[    0.2 s] > netstat -tln | grep -q ":9001 "
+[    0.2 s] < (up to 15 s) shell status 1
+[    0.2 s] > [ -b /dev/sda16 ] && rm -f /tmp/image-install.write.fifo /tmp/image-install.write.status /tmp/image-install.write.count && mkfifo /tmp/image-install.write.fifo
+[    0.2 s] < (up to 15 s) shell status 0
+[    0.2 s] > ( [ -b /dev/sda16 ] || exit 1; dd if=/tmp/image-install.write.fifo of=/dev/sda16 bs=1048576 seek=1 conv=notrunc,fsync iflag=fullblock & d=$!; set -o pipefail; nc -l -p 9001 | tee /tmp/image-install.write.fifo | wc -c > /tmp/image-install.write.count; a=$?; wait $d; echo $((a + $?)) > /tmp/image-install.write.status ) </dev/null > /dev/null 2>&1 &
+[    0.2 s] < (up to 15 s) shell status 0
+[    0.2 s] > netstat -tln | grep -q ":9001 "
+[    0.2 s] < (up to 15 s) shell status 0
+[    0.2 s] > send bytes 1048576..2622217 of /home/mll/.cache/agent-build/e549e3/surya-builder-wlog/target/tmp/write-capture/rootfs.img to port 9001 (up to 300 s)
+[    0.7 s] < send 1573641 bytes
+[    0.7 s] > cat /tmp/image-install.write.status
+[    0.7 s] < (up to 5 s) shell status 0
+[    0.7 s] < 0
+[    0.7 s] > cat /tmp/image-install.write.count
+[    0.7 s] < (up to 5 s) shell status 0
+[    0.7 s] < 1573641
+[    0.7 s] > fsync /dev/sda16 && blockdev --flushbufs /dev/sda16
+[    0.7 s] < (up to 299 s) shell status 0
+[    0.7 s] > [ -b /dev/sda16 ] && dd if=/dev/sda16 bs=1048576 skip=1 2>/dev/null | head -c 1573641 | sha256sum
+[    0.8 s] < (up to 299 s) shell status 0
+[    0.8 s] < 5c4459ed8802bdca7cbbd7df349b29f54933a017a1f68125b13bf0743caa8e09  -
+[    0.8 s] > dd if=/tmp/image-install.write.head of=/dev/sda16 bs=4096 skip=1 seek=1 conv=notrunc,fsync
+[    1.1 s] < (up to 299 s) shell status 0
+[    1.1 s] > dd if=/tmp/image-install.write.head of=/dev/sda16 bs=4096 count=1 conv=notrunc,fsync
+[    1.1 s] < (up to 299 s) shell status 0
+[    1.1 s] > fsync /dev/sda16 && blockdev --flushbufs /dev/sda16
+[    1.1 s] < (up to 299 s) shell status 0
+[    1.1 s] > [ -b /dev/sda16 ] && head -c 2622217 /dev/sda16 | sha256sum
+[    1.1 s] second: > mkdir -p /run/surya && echo $(( $(cut -d. -f1 /proc/uptime) + 115 )) > /run/surya/lease
+[    1.1 s] second: < (up to 10 s) shell status 0
+[    1.1 s] < (up to 299 s) shell status 0
+[    1.1 s] < 29eb466b9563a5f8edefa143cbc9c42014f365a655f4deb64625cdeb14512106  -
+[    1.1 s] > blkid /dev/sda16
+[    1.1 s] < (up to 299 s) shell status 0
+[    1.1 s] < /dev/sda16: LABEL="debian" UUID="0" TYPE="ext4"

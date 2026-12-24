@@ -30,15 +30,22 @@ screen (from a root of ours it gets there by the word; by hand, volume down and 
 | Stage | What it does |
 |---|---|
 | `--stage files` (or none) | the two files by their sums and the list beside them; says where the second copy lies, does not read it |
-| `--stage read` | asks surya `product`, `serialno`, `unlocked`, the size of `boot` and `userdata`, `max-download-size`, the battery: `getvar` only |
+| `--stage read` | brings surya to its fastboot screen itself (from its old system by `restart2`), asks `product`, `serialno`, `unlocked`, the size of `boot` and `userdata`, `max-download-size`, the battery by `getvar` only, and sends it home again |
 | `--stage put-back-boot` | writes `boot`, restarts, waits for the old system over ssh: for when `userdata` was never touched |
-| `--stage put-back-boot-and-userdata` | writes `userdata`, then `boot`, restarts, waits for an answer at its address over the cable: leave it powered, its screen says whether the system is up |
+| `--stage put-back-boot-and-userdata` | writes `userdata`, then `boot`, restarts, waits for an answer at its address over the cable: leave it powered; its first start may stop at `Press Enter to continue` on its screen |
 
-The two writing stages run whole (`--from` is refused), need the phone's lease, make every check of `read` before the first write, and sum each file
-again just before it is written. Nothing but `boot` and `userdata` can be named in the program. A run that ends early
-says a letter and where the phone is: **g** a condition not met, nothing written; **w** the write of `userdata`
-failed; **b** the write of `boot` failed; **r** the restart not taken; **n** restarted and nothing seen. After w or b
-the phone stays at its fastboot screen: do not restart it, run the stage again.
+The two writing stages run whole (`--from` is refused), need the phone's lease, make every check of `read` before the
+first write, and sum each file again just before it is written. Nothing but `boot` and `userdata` can be named in the
+program.
+
+`put-back-boot-and-userdata` erases `userdata`, so until our own write has begun it refuses: where surya's old system
+answers, and where no log under `~/.local/share/devlab/xiaomi-surya/write/` is image-install's log of a write that zeroed
+`userdata`'s first MiB. Our write is run from a folder there, so that its log lies there by itself. No switch passes
+over either.
+
+A run that ends early says a letter and where the phone is: **g** a condition not met, nothing written; **w** the write
+of `userdata` failed; **b** the write of `boot` failed; **r** the restart not taken; **n** restarted and nothing seen.
+After w or b the phone stays at its fastboot screen: do not restart it, run the stage again.
 
 ### Why `userdata` goes back first
 
