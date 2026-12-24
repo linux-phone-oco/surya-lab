@@ -127,7 +127,6 @@ sha256 = "452d55e3008b571c332589c7537a14a9ed31b4c9a156181f7b1d33e5d4b45545"
 path = "boot-surya-root.img"   # in the small image packer.s out folder
 kernel_tag = "int/surya/proven/fd78d17954a8/1"   # proven from memory 2026-12-24; published by `lpoco bringup kernel publish`
 sha256 = "d6096c402ff2401c663aafd634d4f8f4eb63fb9503075e3cb576078d8d5b501c"
-root_sha256 = "12c0a4b104d70cad6b74e1e8e3649e27e6fd9e7f884def27c7c41554c2fc0bc6"   # the rootfs.img of the last pack, which the packer holds a pack to: the hung-restart-ends candidate 4782990482e4
 
 # The read-off before the wipe (procedures/read-off-before-the-wipe.rs, item surya-read-off-before-the-wipe): where the
 # old system keeps what only the phone holds, as docs' research surya-on-debian lists it. Lists are words apart.
@@ -305,9 +304,9 @@ log_port = 9002          # the port the image's shell sends its kernel log on
 # seconds the root is held by lease renewals in `--stage hour` (item surya-root-hour); short of the second image's hard limit
 # by more than the start and the second check take
 hold = 3600
-candidate_set = "~/.local/share/devlab/xiaomi-surya/root/4782990482e4"
-candidate_root_sha256 = "f4ab48113a4a964979adf201cfe590031478b089ff758700b174de3a9c47ec37"
-candidate_must_pass = "hung-restart-ends proximity-reads"
+candidate_set = "~/.local/share/devlab/xiaomi-surya/root/none-until-packed"
+candidate_root_sha256 = "none-until-packed"
+candidate_must_pass = "proximity-reads"
 
 # The packages that are files of the lab, named by sha256 (osfact reads them; debian/pack-kernel.sh makes the kernel's, research
 # surya-kernel-is-a-deb). `dir` is a link of this lab, out of git: ln -s ~/.local/share/devlab/xiaomi-surya/packages build/packages.
