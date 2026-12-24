@@ -501,3 +501,10 @@ note = "For the phone, by the lane coordinator's go only: core, way-back, lab/us
 # the checks of [health] `checks` that the part lab/health puts in this root: those that are true of it as it is composed.
 # The others wait for their parts and for a sound server (item surya-health-checks-for-debian). Words apart.
 root_checks = "base/boot-basics.sh base/clock-rests-on.sh base/buttons-rtc-sim.sh base/pon-reason.sh base/power-radios-basics.sh base/sleep-way-back.sh base/stays-as-built.sh base/touch-firmware.sh base/no-endless-error.sh"
+
+# procedures/way-back-to-the-kept-image.rs: [images.u-boot-huaxing] back into boot, [images.nura-stock] into userdata.
+[procedures.surya-way-back]
+files = "~/.local/share/devlab/xiaomi-surya/way-back"   # read-only, with their SHA256SUMS (research surya-way-back-copied)
+userdata_size = 112556126208   # bytes of userdata as read off 2026-12-23 (/proc/partitions); boot's is [boot] partition_size
+back_wait = 600   # the downloaded image's first start grows its file system: not measured
+second_copy = "the lab's Pixel 2, /data/local/tmp/surya-way-back/surya-way-back.tar.zst, sha256 f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d: last seen equal 2026-12-23, read on that phone before and after one Android restart (google-walleye-lab run 50), reported by walleye's coordinator; walleye's keeper checks it"

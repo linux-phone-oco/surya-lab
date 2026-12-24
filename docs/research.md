@@ -2878,3 +2878,51 @@ Question
 
 Found
 : The one change is lab-tools #911: a plan names the declaration and the sha256 of what image-install reads of it ([device], [boot] back_wait, [install]); run, its dry run and check --plan refuse another. The start makes its plan itself (procedures/steps root_start_rig), so no kept set is refused; a kept plan from 0.1.0 names none and runs with a warning; 0.1.0 cannot read a 0.2.0 plan. Plans and run listings equal 0.1.0's but for [install.declaration] and the line 'declaration: FILE reads as when the plan was made'. The dry runs of pack-root and of the start's three stages pass. A start of 89b0eba624e0 in a virtual machine with 0.2.0 booted, pushed, entered and kept the lease; it ended (n) for lpoco-health.service failing with no phone hardware, as the 0.1.0 rehearsal did. No start on the phone with 0.2.0 yet.
+
+
+<a id="surya-radio-storage-vm"></a>
+### surya-radio-storage-vm
+
+Date
+: 2026-12-24
+
+Brief
+: In a VM with the part's locks every write to surya's partition names is refused and a dirty persist keeps its bytes; the same mounts write a device left writable
+
+Question
+: Can anything in surya's root mount or open persist, modemst1, modemst2, fsg or fsc for writing?
+
+Found
+: BY READING, 2026-12-24. rmtfs v1.3 (storage.c): the only block paths are /dev/disk/by-partlabel/{modemst1,modemst2,fsc,fsg,study,tunning,oem_*}; with -r opened O_RDONLY, read whole into memory; O_RDWR only without -r. tqftpserv v1.3 (tqftpserv.c, translate.c; Debian's one patch moves the populate script): opens no block device and mounts nothing, only /lib/firmware and /var/lib/tqftpserv. The one mounter is tqftpserv-populate-readwrite (mount -o ro,noatime of persist): masked. In the proven root with the part's files: no fstab line, no mount unit of a disk, gpt-auto masked, fstab-generator has nothing to read (no line, no root= on the command line), no udev rule mounts (rmtfs.rules only starts rmtfs.service), no droid-juicer; only the masked unit and its script name a radio partition. The packer now refuses any other file that names one by path, label or PARTNAME.
+ORDER. rmtfs.service and tqftpserv.service Require and follow surya-storage-read-only, a udev-triggered start of rmtfs included; it waits up to 60 s for the four partitions, settles udev, sets every disk and partition read-only and reads each back, else neither server starts. UFS is built in, so the devices exist before udev: they are writable until the root's coldplug; nothing in the ramdisk or before udev opens them. A partition that comes later is set read-only by the udev rules before systemd is told of it; the lock is not run again.
+IN THE VM (run.sh; proven/1 kernel, the proven root as initramfs, the part's files as osfact composes them, rmtfs, tqftpserv, libqrtr1; USB disks): 9 of 9 block devices read-only; populate masked; a write into the disk and into each of the five partitions is refused (Operation not permitted), a read-write mount is refused or comes up read-only; persist with an unreplayed journal refuses Debian's own mount line, 0 sectors written, bytes equal before and after. Opening for writing itself is not refused: udev then reads the disk's partition table again, the partitions vanish for a moment (a dd in that moment made a file in /dev, not a write) and come back read-only. Control disk with the same images set writable: the same mounts wrote it. Not shown: rmtfs running (no qcom_rmtfs_mem in the machine), UFS, the packed candidate.
+AGAINST lab-tools' firmware-mount-ro-noload (867418c9, parts/qcom/modem-userland.toml): its udev rule sets persist alone read-only. Ours is stronger while the root is in memory (every device, a unit that fails closed). Taken from it: a rule by PARTNAME in the part that brings the readers, here for persist, modemst1, modemst2, fsg and fsc, which stays when no-storage leaves with a root on userdata (the lock script, which sets every device, changes with that move).
+LIMITS. The read-only flag is a lock and no barrier against root or SCSI passthrough; the written counters are read at every run.
+
+About
+: surya-part-wifi
+
+Material
+: research/surya-part-wifi/2026-12-24-radio-storage-vm/
+
+
+<a id="surya-way-back-rehearsed-read"></a>
+### surya-way-back-rehearsed-read
+
+Date
+: 2026-12-24
+
+Brief
+: The way back is one program, its dry runs list its one or two writes, and the kept image starts in a virtual machine as far as systemd's first-boot prompt
+
+Question
+: As far as it goes without a write to the phone: does the way back hold?
+
+Found
+: procedures/way-back-to-the-kept-image.rs: --stage files checked both files on the lab machine against device.toml and SHA256SUMS (2026-12-24); the dry runs list one write (boot) or two (userdata, then boot) by serial; against a stand-in fastboot both forms end with the partitions equal to the files, a cable cut at every piece leaves boot untouched while userdata is half written and a second run ends it, and a wrong product, serial, unlock, size, sum, list, battery or lease is refused before the first write. The kept image, its loader entry given a serial console, booted on qemu virt with its own kernel: systemd-boot, initramfs, its root found by UUID, systemd up (Welcome to postmarketOS v26.06), then a first-boot prompt on the console; its resize of the root asked for e2fsck first. Not shown: the bootloader, U-Boot, the phone's own device tree and drivers, the USB network. Not yet read on the phone: the stage read (partition sizes by getvar, max-download-size). The archive on the Pixel 2 was not read here.
+
+About
+: surya-way-back-rehearsed
+
+Material
+: research/surya-way-back/2026-12-24/

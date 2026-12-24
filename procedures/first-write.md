@@ -131,8 +131,8 @@ is still all zero and `vbmeta`'s flags still 3.
    the one step that may need a finger.
 4. In fastboot, the lab machine asks `product` (`surya`) and `serialno` (`fcbd04b4`), and checks the way back's file
    against its sha256 (`279902a1...`, the Huaxing panel's).
-5. It writes that file to `boot`, and nothing to any other partition (the command: way-back-to-the-kept-image.md; the
-   program is item `surya-way-back-rehearsed`).
+5. It writes that file to `boot`, and nothing to any other partition: `procedures/way-back-to-the-kept-image.rs --stage
+   put-back-boot`.
 6. It restarts the phone, and the old system is seen answering over USB (ssh at 172.16.42.1). It is the system that
    stood there before the write: its `userdata` was never touched.
 

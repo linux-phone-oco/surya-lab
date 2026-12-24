@@ -4847,10 +4847,10 @@ Rank
 ### The way back to the kept image, rehearsed as far as it goes without writing
 
 Status
-: open
+: in-progress
 
 Note
-: procedures/way-back-to-the-kept-image.md has never been run in its present form. As far as it goes without a write: the files' sums on the lab machine; the copy fetched from the Pixel 2 and unpacked, its sums equal; in fastboot, by reading: product, unlocked, the size of boot and userdata against the files, max-download-size against how the image is split; the page made one program (nobody types a flash command by hand) whose dry run lists exactly two writes, boot and userdata, by surya's serial; the same two writes and a read-back done whole on a virtual machine's disks, and the old image seen starting from them as far as the machine allows. Proof: that dry run and those reads.
+: Program procedures/way-back-to-the-kept-image.rs landed with tests and dry runs; the image started in a VM (research surya-way-back-rehearsed-read). NEXT: a keeper runs --stage read while surya is in fastboot, on the coordinator's go (getvar only), and walleye's keeper checks the archive's sum on the Pixel 2; then done. The writing stages run only if the day needs them, on the coordinator's go; before that, the lab's word that fastboot writes are refused ([fastboot] writes) needs the decision AGENTS.md names.
 
 About
 : surya-bare-root-default
