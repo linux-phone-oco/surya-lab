@@ -123,36 +123,50 @@ content = '''
 # shell-logic: phone-side
 # Before iio-sensor-proxy starts: wait until the DSP names every sensor this part declares. libssc asks once for each
 # data type, right after the DSP names its registry, and a sensor named later is never served (item surya-part-sensors).
-# Each is asked by ssccli, whose exit 0 means it was found and enabled. At the bound the missing ones are said by name
-# and the proxy starts all the same, so that one lost sensor does not cost the others.
-ROUNDS=20
+# Each is asked by ssccli, whose exit 0 means it was found and enabled. The DSP names them within about a second of the
+# registry; at BOUND, many times that, the missing ones are said by name and the proxy starts all the same, so that one
+# lost sensor does not cost the others. With every sensor named this takes a few seconds; where one is never named it
+# takes BOUND and one more round (at most about 35 s), which delays the proxy's start and the boot's end
+# (is-system-running), not the health check: its timer is at 120 s.
+BOUND=${SURYA_NAMED_S:-15}
+now() { cut -d. -f1 /proc/uptime; }
+end=$(($(now) + BOUND))
 missing="accelerometer light proximity"
+first=
 round=0
-while [ $round -lt $ROUNDS ]; do
+while :; do
 	round=$((round + 1))
 	left=
 	for s in $missing; do
-		ssccli --sensor "$s" --timeout 1 >/dev/null 2>&1 || left="$left $s"
+		# libssc waits for the registry up to 30 s inside one call: bounded besides
+		said=$(timeout 20 ssccli --sensor "$s" --timeout 1 2>&1)
+		[ $? = 0 ] || left="$left $s"
+		if [ -z "$first" ]; then
+			first=asked
+			# how the registry answered the first question of all, in libssc's own words (the unit's debug lines)
+			printf '%s\n' "$said" | grep -m1 -E "'registry' sensor (un)?available"
+		fi
 	done
 	missing=${left# }
 	if [ -z "$missing" ]; then
 		echo "surya-sensors-named: the DSP names all, at round $round"
 		exit 0
 	fi
+	[ "$(now)" -lt "$end" ] || break
 	sleep 1
 done
-echo "surya-sensors-named: not named after $ROUNDS rounds: $missing"
+echo "surya-sensors-named: not named after $BOUND s, $round rounds: $missing"
 exit 0
 '''
 
 [[file]]
 path = "etc/systemd/system/iio-sensor-proxy.service.d/surya-named.conf"
 content = '''
-# See /usr/libexec/surya-sensors-named. A round asks the DSP three times; libssc itself waits for the registry up to 30 s.
+# See /usr/libexec/surya-sensors-named, which ends by itself; the start's bound lies well above it.
 [Unit]
 After=hexagonrpcd-adsp-sensorspd.service
 
 [Service]
 ExecStartPre=/usr/libexec/surya-sensors-named
-TimeoutStartSec=180
+TimeoutStartSec=120
 '''
