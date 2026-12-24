@@ -74,14 +74,19 @@ It must behave as what it is: it never ends in fastboot. The word is given only 
   One way it would still end in fastboot: a shutdown that takes longer than the lease has left. So the default root
   writes, as its shutdown starts, a lease longer than its longest stop timeout. A second: after the petter has died the
   watchdog it held runs on, and Debian's systemd (257.13, read upstream) opens it for the reboot and asks for its
-  default of 10 minutes, which this watchdog cannot hold, and then disarms it: a reboot that hangs after that hangs for
-  good. So the default root sets `RebootWatchdogSec=30s`.
+  default of 10 minutes; this watchdog holds 32 s at most (`qcom-wdt.c` at fd78d17954a8: 0xFFFFF ticks, over the 32000 Hz sleep clock our
+  device tree declares; the phone's own sysfs does not say it), so systemd is refused and disarms it:
+  a reboot that hangs after that hangs for good. So the default root sets `RebootWatchdogSec=30s` (part
+  `parts/hung-restart-ends.toml`; the refusal and the 30 s held are shown in a virtual machine with the same driver,
+  research `surya-hung-restart-vm`, nothing yet on the phone).
 - **`poweroff`.** Systemd never takes the watchdog at a power-off (the same source): from the petter's death, at the
   final kill after the services have stopped, the phone has under 30 s to be off, or the watchdog resets it and the
-  power-off becomes a restart. How long surya needs for that stretch is not measured. With the cable in, the
-  bootloader starts `boot` again, telling the kernel it is charging (`androidboot.mode=charger`, read in Qualcomm's
-  source): D does not read that today and would enter Debian, so a power-off with the cable in would be a restart.
-  Whether D has to honour it is open and comes before the write.
+  power-off becomes a restart. How long surya needs for that stretch is not measured; the nearest there is: in the
+  runs from memory of 2026-12-24 that ended by `reboot`, the gadget left the bus 0.2-0.3 s after the last line of
+  systemd-shutdown the lab machine read, give or take 1 s - a reboot of a root in RAM, not a power-off and not a
+  root on storage. With the cable in, the bootloader starts `boot` again, telling the kernel it is charging
+  (`androidboot.mode=charger`, read in Qualcomm's source): D does not read that today and would enter Debian, so a
+  power-off with the cable in would be a restart. Whether D has to honour it is open and comes before the write.
 - **Our root on storage is never written by a start:** its node is set read-only before it is mounted `ro,noload`
   (without that, a read-only mount may still clean up orphan inodes), under a tmpfs overlay.
 - **A reboot word left behind.** After each start by the word the next `fastboot reboot` reached the old system; that

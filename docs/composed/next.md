@@ -16,6 +16,7 @@
 | `surya-debian-root-check-is-shell-logic` | open |  | debian/in-the-root.sh is a kept check that parses apt and systemctl text in shell and types the parts, packages and snapshot again |
 | `surya-part-sensors` | open | surya-bare-root-default | Sensors in the Debian root |
 | `surya-part-sound` | open | surya-bare-root-default | Sound in the Debian root, heard by surya's own microphones |
+| `surya-reboot-hang-ends` | open | surya-bare-root-default | A restart of surya's Debian that hangs ends by itself |
 | `surya-part-bluetooth` | open | surya-bare-root-default | Bluetooth in the Debian root, after Wi-Fi |
 | `surya-write-read-back` | open | surya-bare-root-default | Debian's root and boot image written to named partitions and read back |
 | `surya-bare-root-to-baseline` | open |  | Parts added to the bare root one at a time until it passes what run 20261119-174310 passed |
@@ -29,6 +30,7 @@
 | `surya-root-run-edges` | open |  | The root's start program: the smaller faults its review found |
 | `gps-measurable` | open |  | GPS: a component and a failing test, so location can be measured |
 | `surya-gps-first-fix` | open |  | GPS: the receiver runs, the satellites it sees counted, a fix if the place allows |
+| `surya-watchdog-sysfs` | open |  | surya's next kernel config turns CONFIG_WATCHDOG_SYSFS on, so the phone says which watchdog it has and its limits |
 | `sensors-proximity-cover-witnessed` | open | sensors | Witnessed: cover the proximity sensor at the ear, see the reading go near |
 | `verify-headphone-mic-earpiece` | open | audio-mic | Sound from the headphone jack heard |
 | `bt-pairing` | open |  | Bluetooth pairs and carries audio: from partial to works |
