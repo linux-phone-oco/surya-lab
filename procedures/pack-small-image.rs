@@ -4,7 +4,7 @@
 //! `--dry-run` walks every step and does nothing. The values: device.toml [boot], [boot.gadget],
 //! [static_builds.busybox], [procedures.surya-pack-small-image]; the steps: procedures/steps (small_image.rs).
 //! The image and its sums go to [procedures.surya-pack-small-image] out, never into a repository.
-//! The petter and restart2 are lab-tools' releases, read through the link build/tools (out of git).
+//! The petter and restart2 are lab-tools' releases, read from `tools_dir`, a folder on the lab machine.
 //!
 //! ```cargo
 //! [dependencies]
