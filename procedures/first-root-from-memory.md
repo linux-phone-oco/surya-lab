@@ -128,15 +128,15 @@ A change to the proven root is one new part, with no run in `[[composition.part]
 a folder of its own; the proven root's folder stays. Then device.toml names it beside the proven one, and the proven
 root's `set` and `root_sha256` stay as they are:
 
-    [procedures.surya-start-root-from-memory.candidate]
-    set = "~/.local/share/devlab/xiaomi-surya/root/FOLDER"   # the folder the pack printed
-    root_sha256 = "SHA256"                                   # of its root.tar.gz
-    must_pass = "console-readable"                           # the added part's `health`
+    [procedures.surya-start-root-from-memory]
+    candidate_set = "~/.local/share/devlab/xiaomi-surya/root/FOLDER"   # the folder the pack printed
+    candidate_root_sha256 = "SHA256"                                   # of its root.tar.gz
+    candidate_must_pass = "console-readable"                           # the added part's `health`
 
-While the table is there, a start starts the candidate. `procedures/compare-starts.rs` wants its three starts to agree
+While the keys are there, a start starts the candidate. `procedures/compare-starts.rs` wants its three starts to agree
 among themselves, and holds each of their reports against the proven root's first one: no test worse, the `must_pass`
 checks pass. A new kernel warning is a fail of `boot-warnings`. A candidate that passes takes the place of the proven
-root's `set` and `root_sha256` (and `[images.surya-root]` `root_sha256`), its part gets its run, and the table goes.
+root's `set` and `root_sha256` (and `[images.surya-root]` `root_sha256`), its part gets its run, and the keys go.
 The boot image is the same: its kernel and ramdisk are laid out from `[procedures.surya-pack-small-image]`, not from the
 root's packages. A rule for every phone belongs in lab-tools' judge (docs item one-flow-to-the-default, piece 4), which is
 not there yet.

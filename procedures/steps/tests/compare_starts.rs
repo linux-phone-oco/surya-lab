@@ -12,7 +12,9 @@ fn three_kept_starts_the_third_ending_on_n_are_refused_for_that_alone() {
     let device: toml::Value = toml::from_str(include_str!("../../../device.toml")).unwrap();
     let start = &device["procedures"]["surya-start-root-from-memory"];
     // the root a start starts: the candidate's while one is declared beside the proven one
-    let root = start.get("candidate").unwrap_or(start)["root_sha256"]
+    let root = start
+        .get("candidate_root_sha256")
+        .unwrap_or(&start["root_sha256"])
         .as_str()
         .unwrap();
     let hold = start["hold"].as_integer().unwrap();

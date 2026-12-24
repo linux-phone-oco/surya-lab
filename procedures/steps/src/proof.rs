@@ -162,7 +162,8 @@ pub fn judge(runs: &[Run], root_sha256: &str, hold: u64) -> Result<Vec<String>, 
 }
 
 /// The root a run starts, as `[procedures.surya-start-root-from-memory]` declares it: the proven one, or, while a
-/// change is tried, the `candidate` table beside it. The proven root's keys stay until the change has passed.
+/// change is tried, the `candidate_*` keys beside it. The proven root's keys stay until the change has passed. Keys and
+/// not a table of their own: the runner's manifest takes no table inside a procedure's.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Declared {
     pub set: String,
@@ -179,33 +180,42 @@ pub struct Before {
 }
 
 pub fn declared(table: &toml::Value) -> Result<Declared, String> {
-    let said = |table: &toml::Value, key: &str| {
+    let said = |key: &str| {
         table
             .get(key)
             .and_then(toml::Value::as_str)
             .map(String::from)
             .ok_or_else(|| format!("[procedures.surya-start-root-from-memory] says no {key}"))
     };
-    let proven = said(table, "root_sha256")?;
-    let Some(candidate) = table.get("candidate") else {
+    let proven = said("root_sha256")?;
+    let tried = CANDIDATE.iter().any(|key| table.get(key).is_some());
+    if !tried {
         return Ok(Declared {
-            set: said(table, "set")?,
+            set: said("set")?,
             root_sha256: proven,
             before: None,
         });
-    };
+    }
+    let [set, root_sha256, must_pass] = CANDIDATE;
     Ok(Declared {
-        set: said(candidate, "set")?,
-        root_sha256: said(candidate, "root_sha256")?,
+        set: said(set)?,
+        root_sha256: said(root_sha256)?,
         before: Some(Before {
             root_sha256: proven,
-            must_pass: said(candidate, "must_pass")?
+            must_pass: said(must_pass)?
                 .split_whitespace()
                 .map(String::from)
                 .collect(),
         }),
     })
 }
+
+/// The keys that name a candidate: its pack's folder, its root.tar.gz and the added part's checks.
+const CANDIDATE: [&str; 3] = [
+    "candidate_set",
+    "candidate_root_sha256",
+    "candidate_must_pass",
+];
 
 /// What stands against a report of the next root, held against one of the proven root's, a line each: no test is worse
 /// (a pass stays a pass, nothing else becomes a fail, none is gone) and each of the added part's checks passes. A new
@@ -533,7 +543,7 @@ mod tests {
         );
         assert!(only.before.is_none());
         let both = format!(
-            "{proven}[candidate]\nset = \"~/root/bbb\"\nroot_sha256 = \"m\"\nmust_pass = \"console-readable\"\n"
+            "{proven}candidate_set = \"~/root/bbb\"\ncandidate_root_sha256 = \"m\"\ncandidate_must_pass = \"console-readable\"\n"
         );
         let next = declared(&table(&both)).unwrap();
         assert_eq!(
@@ -544,8 +554,25 @@ mod tests {
         assert_eq!(before.root_sha256, "n");
         assert_eq!(before.must_pass, ["console-readable"]);
         // a candidate half said is refused, never taken for the proven root
-        let half = format!("{proven}[candidate]\nset = \"~/root/bbb\"\n");
+        let half = format!("{proven}candidate_set = \"~/root/bbb\"\n");
         assert!(declared(&table(&half)).is_err());
+    }
+
+    /// The runner reads device.toml through lpoco-manifest before any step: a candidate it cannot read stops every
+    /// start (seen in a virtual machine when the candidate was a table of its own).
+    #[test]
+    fn the_runner_reads_a_device_toml_that_names_a_candidate() {
+        let device = include_str!("../../../device.toml");
+        let header = "[procedures.surya-start-root-from-memory]\n";
+        let with = if device.contains("\ncandidate_set = ") {
+            device.to_string()
+        } else {
+            device.replace(
+                header,
+                &format!("{header}candidate_set = \"a\"\ncandidate_root_sha256 = \"b\"\ncandidate_must_pass = \"c\"\n"),
+            )
+        };
+        lpoco_manifest::Manifest::parse(&with).expect("the manifest");
     }
 
     #[test]

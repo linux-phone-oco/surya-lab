@@ -123,7 +123,7 @@ sha256 = "452d55e3008b571c332589c7537a14a9ed31b4c9a156181f7b1d33e5d4b45545"
 path = "boot-surya-root.img"   # in the small image packer.s out folder
 kernel_tag = "int/surya/proven/fd78d17954a8/1"   # proven from memory 2026-12-24; published by `lpoco bringup kernel publish`
 sha256 = "d6096c402ff2401c663aafd634d4f8f4eb63fb9503075e3cb576078d8d5b501c"
-root_sha256 = "ac93001216c0895ec9d8dcd709416df7533fbe15dff0aadf3b4b938de65b6a4a"   # its root image, rootfs.img, as the packer makes it twice
+root_sha256 = "59969a242d27841f5bd88a14671c05b434b9f5a1c6bc9dd2023468a728bf2a76"   # its root image, rootfs.img, as the packer makes it twice
 
 # The read-off before the wipe (procedures/read-off-before-the-wipe.rs, item surya-read-off-before-the-wipe): where the
 # old system keeps what only the phone holds, as docs' research surya-on-debian lists it. Lists are words apart.
@@ -301,6 +301,9 @@ log_port = 9002          # the port the image's shell sends its kernel log on
 # seconds the root is held by lease renewals in `--stage hour` (item surya-root-hour); short of the second image's hard limit
 # by more than the start and the second check take
 hold = 3600
+candidate_set = "~/.local/share/devlab/xiaomi-surya/root/89b0eba624e0"
+candidate_root_sha256 = "9a96f2697df4133575797774bb90f32f2dbb0a506482df500c2a946cd5ef10a7"
+candidate_must_pass = "console-readable"
 
 # The packages that are files of the lab, named by sha256 (osfact reads them; debian/pack-kernel.sh makes the kernel's, research
 # surya-kernel-is-a-deb). `dir` is a link of this lab, out of git: ln -s ~/.local/share/devlab/xiaomi-surya/packages build/packages.
@@ -398,12 +401,13 @@ run = "20261223-210618"
 name = "health/awake"
 run = "20261223-210618"
 
-# The root stays as it was built (parts/stays-as-built.toml). No run yet: proven/1's first starts found the timers.
+# The root stays as it was built (parts/stays-as-built.toml): proven/1's first starts found the timers.
 [[composition.part]]
 name = "stays-as-built"
+run = "20261224-021928"
 
 # The first change on proven/1 (item surya-part-console): lab-tools' shared part, as it is at the osfact tag. No run
-# yet. One unproven part at a time: stays-as-built above has its run from proven/1's proof before this is packed.
+# yet: it is the one unproven part of the base.
 [[composition.part]]
 name = "console/readable"
 
