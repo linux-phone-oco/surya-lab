@@ -246,17 +246,9 @@ impl SmallImage {
         Ok([work.join("a"), work.join("b")])
     }
 
-    /// The released tools' folder: a link in the lab's folder, kept out of git.
+    /// The released tools' folder, as device.toml names it.
     fn tools(&self) -> Result<PathBuf, String> {
-        let dir = base().join(declared_path(&self.0.tools_dir)?);
-        dir.is_dir().then_some(dir.clone()).ok_or_else(|| {
-            format!(
-                "{} is not there: link it to the folder the releases are kept in (ln -s \
-                 ~/.local/share/devlab/xiaomi-surya/tools {})",
-                dir.display(),
-                dir.display()
-            )
-        })
+        the_tools_folder(&self.0.tools_dir)
     }
 
     pub fn the_inputs_are_the_declared_ones(&self) -> impl FnOnce() -> Result<(), String> {
@@ -533,6 +525,17 @@ impl SmallImage {
     }
 }
 
+/// The folder `tools_dir` declares (`~/` the lab user's home), or why nothing can be packed.
+fn the_tools_folder(declared: &str) -> Result<PathBuf, String> {
+    let dir = base().join(declared_path(declared)?);
+    dir.is_dir().then_some(dir.clone()).ok_or_else(|| {
+        format!(
+            "{} is not there ([procedures.surya-pack-small-image] tools_dir): the lab-tools releases are kept in it",
+            dir.display()
+        )
+    })
+}
+
 /// Another `lpoco bringup` writes another init and another image: `said` is what it answers to `--version`.
 fn the_declared_bringup(said: &str, declared: &str) -> Result<(), String> {
     let want = format!("lpoco-bringup {declared}");
@@ -639,6 +642,19 @@ mod tests {
         // qcom-phone-utils' kernel hook writes the boot partition where the command line names the model
         let cmdline = manifest()["boot"]["cmdline"].as_str().unwrap().to_string();
         assert!(!cmdline.contains("mobile.model="), "{cmdline}");
+    }
+
+    #[test]
+    fn the_tools_are_found_without_a_link_and_a_missing_folder_is_refused() {
+        let declared = manifest()["procedures"]["surya-pack-small-image"]["tools_dir"]
+            .as_str()
+            .unwrap()
+            .to_string();
+        // the folder itself, not a path through the checkout: a fresh worktree has no links
+        assert!(declared.starts_with("~/"), "{declared}");
+        let why = the_tools_folder("~/no-such-surya-tools").unwrap_err();
+        assert!(why.contains("no-such-surya-tools is not there"), "{why}");
+        assert!(why.contains("tools_dir"), "{why}");
     }
 
     #[test]

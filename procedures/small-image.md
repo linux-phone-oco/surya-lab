@@ -2,8 +2,8 @@
 
 The image of [first-start-from-memory.md](first-start-from-memory.md), said whole. It starts Linux, answers over USB, keeps itself alive only
 while the lab machine asks for it, and restarts. It mounts nothing and writes nothing. It is packed by `rust-script --force
-procedures/pack-small-image.rs` (the released tools read through a link kept out of git: `ln -s ~/.local/share/devlab/xiaomi-surya/tools
-build/tools`) as `boot-surya-small.img`, whose sha256 is device.toml's `image_sha256`. Written 2026-12-23; nothing here has started on
+procedures/pack-small-image.rs` (the released tools from device.toml's `tools_dir`,
+a folder on the lab machine) as `boot-surya-small.img`, whose sha256 is device.toml's `image_sha256`. Written 2026-12-23; nothing here has started on
 the phone.
 
 ## The boot image

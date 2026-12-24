@@ -60,7 +60,6 @@ impl Facts {
             restart: proc("restart").text(),
             restart2: tool_path(
                 &dev("procedures.surya-pack-small-image.tools_dir").text(),
-                &dev("device.codename").text(),
                 &dev("procedures.surya-pack-small-image.restart2").text(),
             ),
             restart2_sha256: dev("procedures.surya-pack-small-image.restart2_sha256").text(),
@@ -77,19 +76,10 @@ impl Facts {
     }
 }
 
-/// The released tool in the folder device.toml declares (a link out of git in a lab's clone), else in the folder
-/// that link points to, so that a clone without the link finds it too (visit.rs does the same for the images).
-fn tool_path(tools_dir: &str, codename: &str, name: &str) -> PathBuf {
-    let linked = base().join(tools_dir).join(name);
-    if linked.is_file() {
-        return linked;
-    }
-    home()
-        .unwrap_or_default()
-        .join(".local/share/devlab")
-        .join(codename)
-        .join("tools")
-        .join(name)
+/// The released tool in the folder device.toml declares (`~/` the lab user's home).
+fn tool_path(tools_dir: &str, name: &str) -> PathBuf {
+    let dir = declared_path(tools_dir).unwrap_or_else(|why| panic!("tools_dir: {why}"));
+    base().join(dir).join(name)
 }
 
 /// The started image's address: the net the image was packed for.

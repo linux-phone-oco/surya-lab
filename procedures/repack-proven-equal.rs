@@ -5,7 +5,7 @@
 //!   procedures/repack-proven-equal.rs
 //! A gate calls it with no argument: `--dry-run` walks every step and does nothing, and it and `--from` can end 0 with
 //! nothing compared. It may be called from any folder: it judges the tree it lies in. The host's `lpoco` must be the
-//! pinned version. The link build/tools is read through, as by procedures/pack-small-image.rs; the values and steps are that packer's own
+//! pinned version. No link is needed: the folders are the ones device.toml names. The values and steps are the packer's own
 //! (procedures/steps: small_image.rs, repack.rs). Each `lpoco` call ends within ten minutes.
 //!
 //! ```cargo

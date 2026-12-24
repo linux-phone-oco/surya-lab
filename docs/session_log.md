@@ -3310,3 +3310,18 @@ Done
 
 About
 : surya-bare-root-default
+
+---
+
+
+<a id="2026-12-24-gate-in-any-checkout"></a>
+### surya: the repack gate runs in any checkout
+
+Entry date
+: 2026-12-24
+
+Done
+: tools_dir names the released tools' folder on the lab machine whole, so no build/tools link is needed. In a fresh detached worktree with the bump of lpoco bringup to 0.65.8, the gate packed all three images byte for byte the declared ones; with a folder that is not there it stopped and named it.
+
+Rejected
+: A fallback beside the link: two places to look, one of them said nowhere.

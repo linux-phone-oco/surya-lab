@@ -20,7 +20,7 @@ packed twice from the kept kernel; one kept with its declared sum is left alone:
 
 `repack-proven-equal.rs`: on the lab machine, no phone: the gate on a new `lpoco bringup`. The small images are packed
 again with the version device.toml pins, by the same steps, into a scratch folder that is removed after; exit 0 only when
-each is byte for byte the one its start declares. The host's `lpoco` must be that version, and `build/tools` linked. The
+each is byte for byte the one its start declares. The host's `lpoco` must be that version; the released tools and the kernel's files are read from the folders device.toml names, so any checkout will do. The
 declared folders are not written. It asks nothing of the network where the static busybox is in the store:
 `procedures/repack-proven-equal.rs`.
 

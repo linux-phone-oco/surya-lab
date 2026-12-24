@@ -50,8 +50,8 @@ still runs the old system; nothing of ours has started on it.** Nothing more is 
 ## Kept outside git, on the lab machine
 
 `~/.local/share/devlab/xiaomi-surya/`: `way-back/` (the kept images), `kernel/`, `packages/`, `root/`, `small-image/`,
-`tools/` (lab-tools' released programs), `read-off/` (private). A clone or worktree reaches three of them by links it makes
-itself, `build/images`, `build/tools` and `build/packages` (`ln -s`, the lines in `device.toml`). Secrets: `~/.config/devlab/xiaomi-surya/`, mode 600, never in this repository. `~/Projects/surya-audio` is the
+`tools/` (lab-tools' released programs), `read-off/` (private). A clone or worktree reaches two of them by links it makes
+itself, `build/images` and `build/packages` (`ln -s`, the lines in `device.toml`); `tools/` is named whole. Secrets: `~/.config/devlab/xiaomi-surya/`, mode 600, never in this repository. `~/Projects/surya-audio` is the
 old build area with the first copies of the way back (item `surya-audio-cleanup`).
 
 ## Recording and landing
