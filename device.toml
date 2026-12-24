@@ -304,8 +304,8 @@ log_port = 9002          # the port the image's shell sends its kernel log on
 # seconds the root is held by lease renewals in `--stage hour` (item surya-root-hour); short of the second image's hard limit
 # by more than the start and the second check take
 hold = 3600
-candidate_set = "~/.local/share/devlab/xiaomi-surya/root/2e2fe3f92b2d"
-candidate_root_sha256 = "fa7ced2bf26342002e015ed2d446e282f95f8d8278e7d420bd05c8fe12b5b571"
+candidate_set = "~/.local/share/devlab/xiaomi-surya/root/b219c2ef48f2"
+candidate_root_sha256 = "c73866064ebc677e710ded0adfce3ea37a3a3f7069fb1f527b8b6ddb6fa92bc0"
 candidate_must_pass = "motion-and-light adsp-running adsp-mapper-first"
 
 # The packages that are files of the lab, named by sha256 (osfact reads them; debian/pack-kernel.sh makes the kernel's, research
