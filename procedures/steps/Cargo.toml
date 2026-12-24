@@ -22,3 +22,7 @@ serde_json = "1"
 toml = "0.8"
 # the finder's line, read by the type that says it
 lpoco-root-finder = { git = "https://github.com/linux-phone-oco/lab-tools", tag = "lpoco-root-finder-v0.1.0" }
+
+[dev-dependencies]
+# the petter's own rule of the lease, which the part up's test judges its writes by (the release the part's proof takes)
+lpoco-lease-petter = { git = "https://github.com/linux-phone-oco/lab-tools", tag = "lpoco-lease-petter-v0.4.0" }

@@ -45,7 +45,9 @@
 | `surya-audio-cleanup` | open | surya-bare-root-default | The build area ~/Projects/surya-audio read and cleaned: what the way back needs stays until the wipe |
 | `surya-sleep-on-debian` | open | deep-sleep | Deep sleep on surya's Debian: what keeps CX, AOSS and DDR up in s2idle, and the standby current beside Android's |
 | `surya-composed-base-candidate` | open |  | lab-tools: composed-base takes a candidate's kernel from [layer.kernel] as declared, so a candidate carries no proven name |
+| `surya-leaves-the-lab` | open | surya-bare-root-default | surya leaves the lab: what changes in the root and its fall back |
 | `surya-nice-refusal-untested` | open | surya-bare-root-first-boot | The root start's refusal at a nice value above 0 has no test of its own |
+| `surya-part-up` | open | surya-bare-root-default | The root says it is up: the petter's lease is written only while surya is well |
 | `surya-power-key` | open | surya-bare-root-default | What surya's power key does on the written Debian: short press nothing, long press off |
 | `surya-smmu-splash-faults` | open | surya-bare-root-default | The display's IOMMU reports ten context faults at each start of surya's root |
 
