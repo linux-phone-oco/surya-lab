@@ -6,13 +6,18 @@ SELECT
   || '# The work ahead'
   || chr(10)
   || chr(10)
-  || '| item | status | about | what |'
+  || 'The open work in order: what is in progress first, then what is open by rank, the lowest rank first (an item with no rank comes last); the rank column shows it.'
   || chr(10)
-  || '|---|---|---|---|'
+  || chr(10)
+  || '| rank | item | status | about | what |'
+  || chr(10)
+  || '|---|---|---|---|---|'
   || chr(10)
   || coalesce(
     string_agg(
-      '| `'
+      '| '
+      || coalesce(CAST(rank AS VARCHAR), '-')
+      || ' | `'
       || id
       || '` | '
       || status

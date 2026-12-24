@@ -2,52 +2,54 @@
 
 # The work ahead
 
-| item | status | about | what |
-|---|---|---|---|
-| `debian-on-surya` | in-progress |  | surya runs Debian as its only system: where that stands |
-| `surya-root-clock` | in-progress | surya-bare-root-first-boot | surya's Debian root knows the time, so its health reports carry the right date |
-| `surya-reboot-hang-ends` | in-progress | surya-bare-root-default | A restart of surya's Debian that hangs ends by itself |
-| `surya-part-wifi` | in-progress | surya-bare-root-default | Wi-Fi and Bluetooth in the Debian root, with nothing written to storage |
-| `surya-part-modem` | in-progress | surya-bare-root-default | The modem seen in the Debian root, without a SIM |
-| `surya-starts-from-boot` | in-progress | surya-bare-root-default | Debian starts by itself from boot, and falls back to the bootloader when it does not come up |
-| `surya-way-back-rehearsed` | in-progress | surya-bare-root-default | The way back to the kept image, rehearsed as far as it goes without writing |
-| `surya-osfact-parts` | open |  | Surya declared in osfact's new shape: its parts for Debian, its boot image, its first composition |
-| `surya-cameras-from-public-work` | open |  | The public camera work on surya read file by file: authors, licences, what to carry first |
-| `surya-health-checks-for-debian` | open | surya-osfact-parts | surya's own health checks are Debian's: each carried, rewritten, handed to the shared suite or dropped |
-| `surya-debian-root-check-is-shell-logic` | open |  | debian/in-the-root.sh is a kept check that parses apt and systemctl text in shell and types the parts, packages and snapshot again |
-| `surya-part-sensors` | open | surya-bare-root-default | Sensors in the Debian root |
-| `surya-part-sound` | open | surya-bare-root-default | Sound in the Debian root, heard by surya's own microphones |
-| `surya-part-bluetooth` | open | surya-bare-root-default | Bluetooth in the Debian root, after Wi-Fi |
-| `surya-write-read-back` | open | surya-bare-root-default | Debian's root and boot image written to named partitions and read back |
-| `surya-bare-root-to-baseline` | open |  | Parts added to the bare root one at a time until it passes what run 20261119-174310 passed |
-| `surya-kept-words-when` | open | surya-small-image-started | Which ends of a kernel keep its last words on surya, and which lose them |
-| `surya-bare-root-default` | open |  | The wipe: Debian written to surya as its only system, the old one gone |
-| `surya-sim-back-measured` | open |  | SIM back in: calls, SMS and data measured on the bare root |
-| `surya-osfact-landing-4` | open | surya-osfact-parts | Surya takes the release that moves osfact's commands: the installer is a tool of its own |
-| `surya-start-runs-place` | open | surya-small-image-started | A start from memory is recorded in a place of its own, not as a health suite's run |
-| `surya-generated-pages` | open |  | The rendered pages are marked as generated, so a rebase settles them by itself |
-| `surya-pack-leftover` | open |  | A killed pack leaves root/.packing that the next pack cannot delete |
-| `surya-root-run-edges` | open |  | The root's start program: the smaller faults its review found |
-| `gps-measurable` | open |  | GPS: a component and a failing test, so location can be measured |
-| `surya-gps-first-fix` | open |  | GPS: the receiver runs, the satellites it sees counted, a fix if the place allows |
-| `surya-watchdog-sysfs` | open |  | surya's next kernel config turns CONFIG_WATCHDOG_SYSFS on, so the phone says which watchdog it has and its limits |
-| `sensors-proximity-cover-witnessed` | open | sensors | Witnessed: cover the proximity sensor at the ear, see the reading go near |
-| `verify-headphone-mic-earpiece` | open | audio-mic | Sound from the headphone jack heard |
-| `bt-pairing` | open |  | Bluetooth pairs and carries audio: from partial to works |
-| `surya-shutdown-hang-pr66` | open |  | The frozen restart on Debian: twenty restarts with a bound, with and without sm7150-mainline PR 66 |
-| `surya-adsp-audio-boot-race` | open | audio-speaker | A boot can come up with the ADSP lacking its audio services (no sound card): find why, make it self-heal |
-| `adsp-handover-loop` | open |  | The audio processor signalling handover every second |
-| `surya-kernel-supported-line` | open |  | Surya's kernel on a supported line |
-| `volte-and-emergency` | open |  | VoLTE and emergency calls, to finish calls and messages |
-| `surya-kernel-pmic-wdt` | open | deep-sleep | surya's kernel with the PMIC watchdog series (linux-phone-oco/linux topic/pmic-wdt-wake-in-suspend) and &pm6150_wdt enabled, wakeup-source |
-| `surya-pmic-wdt-proof` | open | deep-sleep | Prove the PMIC watchdog way back on surya: it bites unpetted, and its bark wakes a suspend with nothing else to wake it |
-| `surya-sleep-is-safe-on-debian` | open | deep-sleep | Sleep is safe on surya's Debian: twenty suspend cycles, no ADSP crash, no stalled processor, Bluetooth back |
-| `sleep-wakes-for-calls` | open | deep-sleep | Waking from deep sleep for calls and messages |
-| `off-state-charging` | open |  | The phone stays off when it is told to, and charges while off |
-| `surya-audio-cleanup` | open | surya-bare-root-default | The build area ~/Projects/surya-audio read and cleaned: what the way back needs stays until the wipe |
-| `surya-sleep-on-debian` | open | deep-sleep | Deep sleep on surya's Debian: what keeps CX, AOSS and DDR up in s2idle, and the standby current beside Android's |
-| `surya-composed-base-candidate` | open |  | lab-tools: composed-base takes a candidate's kernel from [layer.kernel] as declared, so a candidate carries no proven name |
-| `surya-nice-refusal-untested` | open | surya-bare-root-first-boot | The root start's refusal at a nice value above 0 has no test of its own |
-| `surya-power-key` | open | surya-bare-root-default | What surya's power key does on the written Debian: short press nothing, long press off |
-| `surya-smmu-splash-faults` | open | surya-bare-root-default | The display's IOMMU reports ten context faults at each start of surya's root |
+The open work in order: what is in progress first, then what is open by rank, the lowest rank first (an item with no rank comes last); the rank column shows it.
+
+| rank | item | status | about | what |
+|---|---|---|---|---|
+| 1 | `debian-on-surya` | in-progress |  | surya runs Debian as its only system: where that stands |
+| 11 | `surya-root-clock` | in-progress | surya-bare-root-first-boot | surya's Debian root knows the time, so its health reports carry the right date |
+| 17 | `surya-reboot-hang-ends` | in-progress | surya-bare-root-default | A restart of surya's Debian that hangs ends by itself |
+| 18 | `surya-part-wifi` | in-progress | surya-bare-root-default | Wi-Fi and Bluetooth in the Debian root, with nothing written to storage |
+| 19 | `surya-part-modem` | in-progress | surya-bare-root-default | The modem seen in the Debian root, without a SIM |
+| 20 | `surya-starts-from-boot` | in-progress | surya-bare-root-default | Debian starts by itself from boot, and falls back to the bootloader when it does not come up |
+| 20 | `surya-way-back-rehearsed` | in-progress | surya-bare-root-default | The way back to the kept image, rehearsed as far as it goes without writing |
+| 7 | `surya-osfact-parts` | open |  | Surya declared in osfact's new shape: its parts for Debian, its boot image, its first composition |
+| 9 | `surya-cameras-from-public-work` | open |  | The public camera work on surya read file by file: authors, licences, what to carry first |
+| 12 | `surya-health-checks-for-debian` | open | surya-osfact-parts | surya's own health checks are Debian's: each carried, rewritten, handed to the shared suite or dropped |
+| 13 | `surya-debian-root-check-is-shell-logic` | open |  | debian/in-the-root.sh is a kept check that parses apt and systemctl text in shell and types the parts, packages and snapshot again |
+| 16 | `surya-part-sensors` | open | surya-bare-root-default | Sensors in the Debian root |
+| 17 | `surya-part-sound` | open | surya-bare-root-default | Sound in the Debian root, heard by surya's own microphones |
+| 19 | `surya-part-bluetooth` | open | surya-bare-root-default | Bluetooth in the Debian root, after Wi-Fi |
+| 20 | `surya-write-read-back` | open | surya-bare-root-default | Debian's root and boot image written to named partitions and read back |
+| 21 | `surya-bare-root-to-baseline` | open |  | Parts added to the bare root one at a time until it passes what run 20261119-174310 passed |
+| 21 | `surya-kept-words-when` | open | surya-small-image-started | Which ends of a kernel keep its last words on surya, and which lose them |
+| 22 | `surya-bare-root-default` | open |  | The wipe: Debian written to surya as its only system, the old one gone |
+| 23 | `surya-sim-back-measured` | open |  | SIM back in: calls, SMS and data measured on the bare root |
+| 24 | `surya-osfact-landing-4` | open | surya-osfact-parts | Surya takes the release that moves osfact's commands: the installer is a tool of its own |
+| 24 | `surya-start-runs-place` | open | surya-small-image-started | A start from memory is recorded in a place of its own, not as a health suite's run |
+| 25 | `surya-generated-pages` | open |  | The rendered pages are marked as generated, so a rebase settles them by itself |
+| 26 | `surya-pack-leftover` | open |  | A killed pack leaves root/.packing that the next pack cannot delete |
+| 27 | `surya-root-run-edges` | open |  | The root's start program: the smaller faults its review found |
+| 29 | `gps-measurable` | open |  | GPS: a component and a failing test, so location can be measured |
+| 30 | `surya-gps-first-fix` | open |  | GPS: the receiver runs, the satellites it sees counted, a fix if the place allows |
+| 30 | `surya-watchdog-sysfs` | open |  | surya's next kernel config turns CONFIG_WATCHDOG_SYSFS on, so the phone says which watchdog it has and its limits |
+| 31 | `sensors-proximity-cover-witnessed` | open | sensors | Witnessed: cover the proximity sensor at the ear, see the reading go near |
+| 32 | `verify-headphone-mic-earpiece` | open | audio-mic | Sound from the headphone jack heard |
+| 40 | `bt-pairing` | open |  | Bluetooth pairs and carries audio: from partial to works |
+| 40 | `surya-shutdown-hang-pr66` | open |  | The frozen restart on Debian: twenty restarts with a bound, with and without sm7150-mainline PR 66 |
+| 41 | `surya-adsp-audio-boot-race` | open | audio-speaker | A boot can come up with the ADSP lacking its audio services (no sound card): find why, make it self-heal |
+| 42 | `adsp-handover-loop` | open |  | The audio processor signalling handover every second |
+| 50 | `surya-kernel-supported-line` | open |  | Surya's kernel on a supported line |
+| 50 | `volte-and-emergency` | open |  | VoLTE and emergency calls, to finish calls and messages |
+| 51 | `surya-kernel-pmic-wdt` | open | deep-sleep | surya's kernel with the PMIC watchdog series (linux-phone-oco/linux topic/pmic-wdt-wake-in-suspend) and &pm6150_wdt enabled, wakeup-source |
+| 52 | `surya-pmic-wdt-proof` | open | deep-sleep | Prove the PMIC watchdog way back on surya: it bites unpetted, and its bark wakes a suspend with nothing else to wake it |
+| 60 | `surya-sleep-is-safe-on-debian` | open | deep-sleep | Sleep is safe on surya's Debian: twenty suspend cycles, no ADSP crash, no stalled processor, Bluetooth back |
+| 61 | `sleep-wakes-for-calls` | open | deep-sleep | Waking from deep sleep for calls and messages |
+| 62 | `off-state-charging` | open |  | The phone stays off when it is told to, and charges while off |
+| 70 | `surya-audio-cleanup` | open | surya-bare-root-default | The build area ~/Projects/surya-audio read and cleaned: what the way back needs stays until the wipe |
+| 80 | `surya-sleep-on-debian` | open | deep-sleep | Deep sleep on surya's Debian: what keeps CX, AOSS and DDR up in s2idle, and the standby current beside Android's |
+| - | `surya-composed-base-candidate` | open |  | lab-tools: composed-base takes a candidate's kernel from [layer.kernel] as declared, so a candidate carries no proven name |
+| - | `surya-nice-refusal-untested` | open | surya-bare-root-first-boot | The root start's refusal at a nice value above 0 has no test of its own |
+| - | `surya-power-key` | open | surya-bare-root-default | What surya's power key does on the written Debian: short press nothing, long press off |
+| - | `surya-smmu-splash-faults` | open | surya-bare-root-default | The display's IOMMU reports ten context faults at each start of surya's root |
 

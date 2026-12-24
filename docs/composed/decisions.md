@@ -2,6 +2,8 @@
 
 # Decisions
 
+Every decision still in force - one that a later decision supersedes is left out - the newest first.
+
 | date | decision | about |
 |---|---|---|
 | 2026-12-24 | `2026-12-24-surya-fastboot-writes-by-the-way-back` surya: fastboot writes nothing but boot and userdata, only by the way back's two writing stages, only once our own write has begun, on the lane coordinator's go |  |
