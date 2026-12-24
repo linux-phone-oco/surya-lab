@@ -286,11 +286,129 @@ check power-key input "$([ "$short" = 's "ignore"' ] && [ "$long" = 's "poweroff
 '''
 
 [[file]]
+path = "usr/lib/lpoco-health/device/base/microphone.sh"
+content = '''
+# surya's main microphone: an analog mic on the WCD9375 codec (ADC1), reached over the TX SoundWire bus,
+# the LPASS TX macro (DEC0) and the DSP's TX_CODEC_DMA_TX_3 into the MultiMedia2 PCM. Two seconds are
+# recorded; anything but digital silence in its last half second proves samples come back from the
+# microphone (a real ADC is never exactly 0).
+# This is the bottom mic (AMIC1); the top mic (AMIC3 on ADC2) is heard by mic-top-hears-speaker. surya has
+# no digital mics: the TX DMIC routes in Xiaomi's tree are its QRD reference board's (research-microphones).
+# The route is set for the recording only and the mixer is put back as it was.
+. /usr/lib/lpoco-health/lib.sh
+amixer -c 0 cget name='TX DEC0 MUX' >/dev/null 2>&1 ||
+	{ say mic-records audio-mic fail "no microphone route: the codec's TX controls (TX DEC0 MUX) are missing"; exit 0; }
+pcm=$(grep -m1 ': MultiMedia2 ' /proc/asound/pcm | cut -d: -f1)
+[ -n "$pcm" ] || { say mic-records audio-mic fail "no MultiMedia2 PCM to record from"; exit 0; }
+saved=$(mktemp) rec=$(mktemp)
+alsactl -f "$saved" store 0 2>/dev/null
+route() {
+	amixer -c 0 cset name='TX DEC0 MUX' "$1" &&
+		amixer -c 0 cset name='TX SMIC MUX0' "$2" &&
+		amixer -c 0 cset name='TX_AIF1_CAP Mixer DEC0' "$3" &&
+		amixer -c 0 cset name='ADC1_MIXER Switch' "$3" &&
+		amixer -c 0 cset name='ADC1 Switch' "$3" &&
+		amixer -c 0 cset name='MultiMedia2 Mixer TX_CODEC_DMA_TX_3' "$3"
+} >/dev/null 2>&1
+if ! route SWR_MIC ADC0 1; then
+	detail="the microphone route could not be set"
+elif ! err=$(arecord -q -D "hw:0,${pcm#00-}" -f S16_LE -r 48000 -c 1 -d 2 -t raw "$rec" 2>&1); then
+	detail="recording failed: $(printf '%s' "$err" | tail -n1)"
+fi
+alsactl -f "$saved" restore 0 >/dev/null 2>&1
+if [ -n "${detail:-}" ]; then
+	say mic-records audio-mic fail "$detail; kernel: $(klog | grep -iE 'soundwire|swrm|wcd' | tail -n1 | cut -c1-160)"
+else
+	# peak to peak of the last half second: the decimation filter rings for a few hundred ms after start
+	# even when no sample comes from the ADC (2026-11-17: -1774 settling to exact 0), so the start proves nothing
+	stats=$(od -An -v -td2 -w2 -j 144000 "$rec" | awk 'NR==1{lo=$1;hi=$1} {if($1<lo)lo=$1; if($1>hi)hi=$1; n++} END{printf "%d %d %d", n, lo, hi}')
+	set -- $stats
+	check mic-records audio-mic "$([ "${1:-0}" -gt 0 ] && [ $(($3 - $2)) -gt 4 ] && echo true)" \
+		"${1:-0} samples of the last 0.5 s from $pcm, from $2 to $3 (digital silence: 0 to 0)"
+fi
+rm -f "$saved" "$rec"
+'''
+
+[[file]]
+path = "usr/lib/lpoco-health/device/base/speakers-heard.sh"
+content = '''
+# shell-logic: phone-side
+# surya hears its own speakers, by ALSA alone, without a sound server: a quiet tone through each amplifier in turn
+# (1000 Hz on the top one, which takes the left channel, 1500 Hz on the bottom one), recorded by the bottom microphone
+# and looked for by lpoco-health's tone finder; then the earpiece (the top amplifier alone, both channels mixed, -18 dB);
+# then the same tone with both amplifiers at their lowest (-110 dB), where it must be gone: it went through the air, not
+# through the DSP. The level is device.toml [hear] as a sound server would apply it: TEST_TONE_DBFS at TEST_VOLUME on a
+# cubic volume curve, never above -30 dBFS. The routes are those of the UCM profile (parts/sound.toml); the mixer is put back.
+. "${LPOCO_HEALTH_LIB:-/usr/lib/lpoco-health/lib.sh}"
+tests="speaker-left-heard speaker-right-heard earpiece-heard speakers-silent-amps-off"
+component() { case $1 in earpiece-*) echo audio-earpiece ;; *) echo audio-speaker ;; esac; }
+all_fail() { for t in $tests; do say "$t" "$(component "$t")" fail "$1"; done; }
+card=POCO
+grep -q "$card" "${LPOCO_HEALTH_ROOT:-}/proc/asound/cards" 2>/dev/null || { all_fail "no sound card"; exit 0; }
+level=$(awk -v l="${TEST_TONE_DBFS:--40}" -v v="${TEST_VOLUME:-20%}" 'BEGIN { sub("%", "", v); if (v + 0 <= 0 || l > 0) exit 1; x = l + 60 * log(v / 100) / log(10); if (x > -30) exit 1; printf "%.1f", x }') ||
+	{ all_fail "no usable level in ${TEST_TONE_DBFS:-unset} at ${TEST_VOLUME:-unset}"; exit 0; }
+dir=$(mktemp -d) || { all_fail "no folder for the tones"; exit 0; }
+alsactl -f "$dir/mixer" store 0 2>/dev/null || { rm -rf "$dir"; all_fail "the mixer could not be saved"; exit 0; }
+trap 'alsactl -f "$dir/mixer" restore 0 >/dev/null 2>&1; rm -rf "$dir"' EXIT
+set_to() { amixer -c 0 cset name="$1" "$2" >/dev/null 2>&1; }
+route() {
+	set_to 'TERT_MI2S_RX Audio Mixer MultiMedia1' 1 && set_to 'MultiMedia2 Mixer TX_CODEC_DMA_TX_3' 1 &&
+		set_to 'TX DEC0 MUX' SWR_MIC && set_to 'TX SMIC MUX0' ADC0 && set_to 'TX_AIF1_CAP Mixer DEC0' 1 &&
+		set_to 'ADC1_MIXER Switch' 1 && set_to 'ADC1 Switch' 1 && set_to 'ADC1 Volume' 18 && set_to 'TX_DEC0 Volume' 104
+}
+route || { all_fail "the routes could not be set"; exit 0; }
+# amps LEFT-SELECT LEFT-VOLUME RIGHT-VOLUME (0..110: -110..0 dB)
+amps() {
+	set_to 'Left ASI1 Sel' "$1" && set_to 'Right ASI1 Sel' Right &&
+		set_to 'Left Digital Volume Control' "$2" && set_to 'Right Digital Volume Control' "$3"
+}
+# hear FREQ: record 2 s, play 1 s of FREQ in the middle of it; the finder's line, and its exit (0 found, 1 not)
+hear() {
+	lpoco-health tone make --raw --channels 2 --freq "$1" --secs 1 --level "$level" "$dir/tone" || return 2
+	rm -f "$dir/rec"
+	arecord -q -D hw:0,1 -f S16_LE -r 48000 -c 1 -d 2 -t raw "$dir/rec" 2>/dev/null &
+	rec=$!
+	sleep 0.5
+	aplay -q -D hw:0,0 -f S16_LE -r 48000 -c 2 -t raw "$dir/tone" >/dev/null 2>&1 || { wait "$rec"; return 2; }
+	wait "$rec" || return 2
+	lpoco-health tone find --freq "$1" --min-snr 20 --rate 48000 --from 0.8 --to 1.3 "$dir/rec"
+}
+# one TEST FREQ WANT(0 heard, 1 gone) LEFT-SELECT LEFT-VOLUME RIGHT-VOLUME
+one() {
+	amps "$4" "$5" "$6" || { say "$1" "$(component "$1")" fail "the amplifiers could not be set"; return; }
+	said=$(hear "$2")
+	rc=$?
+	check "$1" "$(component "$1")" "$([ "$rc" = "$3" ] && echo true)" \
+		"$2 Hz at $level dBFS, amplifiers $4 $5/$6: heard at $(json_field level_dbfs "$said") dBFS against $(json_field noise_dbfs "$said") dBFS of noise (finder's exit $rc, wanted $3)"
+}
+one speaker-left-heard 1000 0 Left 110 0
+one speaker-right-heard 1500 0 Left 0 110
+one earpiece-heard 1000 0 LeftRightDiv2 92 0
+one speakers-silent-amps-off 1000 1 Left 0 0
+'''
+
+[[file]]
+path = "usr/lib/lpoco-health/device/base/ucm-loads.sh"
+content = '''
+# shell-logic: phone-side
+# The card's use-case profile (parts/sound.toml) is read by ALSA itself: its HiFi verb and speaker device are switched
+# on. A profile that names a control the kernel has not, or does not parse, fails here. The mixer is put back.
+. "${LPOCO_HEALTH_LIB:-/usr/lib/lpoco-health/lib.sh}"
+saved=$(mktemp) || { say ucm-loads audio-speaker fail "no file for the mixer"; exit 0; }
+alsactl -f "$saved" store 0 2>/dev/null || { rm -f "$saved"; say ucm-loads audio-speaker fail "the mixer could not be saved"; exit 0; }
+said=$(alsaucm -c 0 set _verb HiFi set _enadev Speaker 2>&1)
+rc=$?
+alsactl -f "$saved" restore 0 >/dev/null 2>&1
+rm -f "$saved"
+check ucm-loads audio-speaker "$([ "$rc" = 0 ] && echo true)" "alsaucm on card 0, HiFi and Speaker: ${said:-ok} (exit $rc)"
+'''
+
+[[file]]
 path = "etc/lpoco-health/health.env"
 content = """
 # written by devlab from the device's manifest ([health]) - do not edit here
 DEVICE='xiaomi-surya'
-SOUND_CARDS=''
+SOUND_CARDS='POCO X3'
 REMOTEPROCS='adsp:sensors'
 KNOWN_WARNINGS='drivers/soc/qcom/rpmh-rsc.c:451 drivers/clk/clk.c:1188 drivers/clk/clk.c:1048'
 KNOWN_FAILED_UNITS=''
@@ -307,5 +425,5 @@ AWAKE_GATES=''
 COMPOSED_KERNEL_MARK='-proven-'
 TEST_TONE_DBFS='-6'
 TEST_VOLUME='20%'
-PIECE_FILES='/usr/lib/lpoco-health/device/base/adsp-mapper-first.sh /usr/lib/lpoco-health/device/base/boot-basics.sh /usr/lib/lpoco-health/device/base/buttons-rtc-sim.sh /usr/lib/lpoco-health/device/base/clock-rests-on.sh /usr/lib/lpoco-health/device/base/hung-restart-ends.sh /usr/lib/lpoco-health/device/base/no-endless-error.sh /usr/lib/lpoco-health/device/base/pon-reason.sh /usr/lib/lpoco-health/device/base/power-key.sh /usr/lib/lpoco-health/device/base/power-radios-basics.sh /usr/lib/lpoco-health/device/base/sleep-way-back.sh /usr/lib/lpoco-health/device/base/stays-as-built.sh /usr/lib/lpoco-health/device/base/touch-firmware.sh'
+PIECE_FILES='/usr/lib/lpoco-health/device/base/adsp-mapper-first.sh /usr/lib/lpoco-health/device/base/boot-basics.sh /usr/lib/lpoco-health/device/base/buttons-rtc-sim.sh /usr/lib/lpoco-health/device/base/clock-rests-on.sh /usr/lib/lpoco-health/device/base/hung-restart-ends.sh /usr/lib/lpoco-health/device/base/microphone.sh /usr/lib/lpoco-health/device/base/no-endless-error.sh /usr/lib/lpoco-health/device/base/pon-reason.sh /usr/lib/lpoco-health/device/base/power-key.sh /usr/lib/lpoco-health/device/base/power-radios-basics.sh /usr/lib/lpoco-health/device/base/sleep-way-back.sh /usr/lib/lpoco-health/device/base/speakers-heard.sh /usr/lib/lpoco-health/device/base/stays-as-built.sh /usr/lib/lpoco-health/device/base/touch-firmware.sh /usr/lib/lpoco-health/device/base/ucm-loads.sh'
 """

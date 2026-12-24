@@ -38,4 +38,18 @@ state = "trying"
 # back as one change of its own, in the lane's order.
 [lists.proven]
 base = "fd78d17954a8"
-entries = []
+
+[[lists.proven.entries]]
+branch = "topic/surya-wcd9375-sound"
+for = "the WCD9375 codec wired up on surya (microphones, headphone), the LPASS SoundWire controllers and clocks: device tree"
+state = "trying"
+
+[[lists.proven.entries]]
+branch = "topic/sm7150-lpass-lpi-swr-data"
+for = "the SoundWire data pins of the SM7150 LPASS pin controller: the microphones"
+state = "trying"
+
+[[lists.proven.entries]]
+branch = "topic/tas2562-i2s-slot-and-volume"
+for = "the speaker amplifiers: the RX slot length in I2S mode (the right speaker) and the digital volume"
+state = "trying"
