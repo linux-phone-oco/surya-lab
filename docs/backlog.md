@@ -3694,7 +3694,7 @@ Waits kind
 : none
 
 Blocked by
-: surya-bare-root-to-baseline,surya-read-off-before-the-wipe,surya-stock-image-second-copy,surya-health-scheduled,surya-root-clock,surya-pieces-on-debian,surya-root-hour,surya-storage-check-wider,surya-old-as-reference,surya-write-read-back,surya-starts-from-boot,surya-way-back-rehearsed,surya-kernel-proven,surya-recovery-second,surya-old-userdata-kept
+: surya-bare-root-to-baseline,surya-read-off-before-the-wipe,surya-stock-image-second-copy,surya-health-scheduled,surya-root-clock,surya-pieces-on-debian,surya-root-hour,surya-storage-check-wider,surya-old-as-reference,surya-write-read-back,surya-starts-from-boot,surya-way-back-rehearsed,surya-kernel-proven,surya-recovery-second,surya-old-userdata-kept,surya-reboot-hang-ends
 
 Opened
 : 2026-12-22
@@ -5049,3 +5049,33 @@ Opened
 
 Needs
 : build
+
+
+<a id="surya-reboot-hang-ends"></a>
+### A restart of surya's Debian that hangs ends by itself
+
+Status
+: open
+
+Note
+: Part `hung-restart-ends` (parts/hung-restart-ends.toml) sets RebootWatchdogSec=30s; health's hung-restart-ends (tests/health/base) asks systemd for it. Ready, NOT composed, nothing run on the phone. Why: Debian's systemd 257.13 opens the watchdog for a reboot with 10 min unless told; surya's holds 32 s at most (qcom-wdt.c at fd78d17954a8: 0xFFFFF ticks of the 32000 Hz sleep clock), so it is refused and disarmed (src/core/main.c, src/shared/watchdog.c). Small; may go between sensors and sound; the coordinator says when.
+
+NEXT, before the go: (1) the coordinator composes it, as the one change beside the proven root (as touch was, candidate_must_pass hung-restart-ends): [[composition.part]] hung-restart-ends; base/hung-restart-ends.sh in root_checks; that file and its name in PIECE_FILES in parts/lab/health.toml (the count in the test health_is_the_roots_checks_and_the_env_of_device_toml then grows by one). (2) A builder: start-root-from-memory has no way to put a file into the root before its restart. It needs a stage that writes the hook over the root's ssh, then `reboot`, and keeps when the gadget leaves the bus.
+
+GO TEXT: surya's root from memory carrying part hung-restart-ends, on the newest proven set, set and sums from the real pack; `lpoco lab keeper take surya-keeper`. The root comes up and health's hung-restart-ends passes. Then the run (never the part) puts into the pushed root, once it runs, /usr/lib/systemd/system-shutdown/surya-hang, mode 755, two lines: `#!/bin/sh` and `sleep 60`. systemd-shutdown 257.13 runs these after its final kill and does not ping the watchdog meanwhile (src/shutdown/shutdown.c: SIGTERM and SIGKILL at 450-454, watchdog_ping only in the unmount loop at 464, watchdog_close(disarm=false) at 570, then execute_directories at 578, which gives the hooks 90 s). Then `reboot`. Read in usb.txt against kernel-stream.txt: how long after systemd-shutdown's last line on the log the gadget leaves the bus. Nothing is written to the phone.
+
+LETTERS: (a) it leaves about 30 s after: the watchdog reset the hung restart; the phone comes back on its old system. (b) it leaves about 60 s after, as the hook ends: no watchdog was held over the restart, it was not taken over or was disarmed: the part did not hold; the phone is on its old system; read the drop-in and the health line. (c) the old system is not back 120 s after `reboot`: touch nothing, send nothing, tell the coordinator; where the phone is, is not known (usb.txt says whether our image is still on the bus). (d) it leaves within a few seconds: the hook did not run, nothing is shown; the phone is on its old system.
+
+WHAT (a) DOES NOT SHOW: that systemd taking the watchdog over is why. The petter sets no time, so the watchdog runs with the driver's 30 s, and left running after the petter's death it would bite at about the same moment (surya's kernel has no watchdog sysfs, and the log's reader dies at the final kill, so systemd-shutdown's own watchdog lines are not read). The control: the same hook on a root without the part; read upstream it ends only as the hook ends (b). If it too is reset at 30 s, systemd never held the watchdog there, and what the part is for is to be read again.
+
+About
+: surya-bare-root-default
+
+Opened
+: 2026-12-24
+
+Needs
+: build
+
+Rank
+: 17
