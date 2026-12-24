@@ -2846,3 +2846,19 @@ About
 
 Material
 : research/surya-part-console/2026-12-24-proven/
+
+
+<a id="surya-health-reports-on-the-lab-machine"></a>
+### surya-health-reports-on-the-lab-machine
+
+Date
+: 2026-12-24
+
+Brief
+: surya's health reports lie on the lab machine, ~/.local/state/devlab/xiaomi-surya/reports, not in git; each run is one test_runs row
+
+Question
+: Where is the report a test_runs row was counted from?
+
+Found
+: In ~/.local/state/devlab/xiaomi-surya/reports on the lab machine, RUN.jsonl under the run's name (RUN-BOOT.jsonl for another start of that name), where lpoco lab gather keeps them from release 0.65.8. The 261 reports git held under tests/results until this change are there: 260 copied from git, equal by sha256; run 20261224-083326 as that gather brought it from the phone, the same lines and outcomes, with the phone's own values where git held stand-ins in three checks' details. The sha256 of git's sorted 'sum  name' list: dc9dde730335959b3161eec79c52efa429c50585d5598494cef72c5d88a9ae9e; git history holds them up to commit a7f1121, under tests/results/, so a path written there names the same file. Runs 20261223-145219 and 20261223-145653 have rows and never had a file under tests/results. Layout step S1 of docs' design one-flow-and-lab-layout.md section 8.

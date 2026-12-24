@@ -3,3 +3,4 @@
 build/images
 build/tools
 build/packages
+tests/results/

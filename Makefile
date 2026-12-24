@@ -41,7 +41,8 @@ mask: $(TIDY)/bin/text-tidy
 	echo "make mask: only files that differ from origin/main are changed - read the diff (git diff) before you commit"
 verify: tidy
 
-# `gather --land` files a report as the phone wrote it. In the watch's own clone a pre-commit hook puts the stand-ins
+# `gather --land` files a report's rows as the phone wrote them (the report itself stays on the lab machine).
+# In the watch's own clone a pre-commit hook puts the stand-ins
 # in before anything is committed or pushed, and a commit that cannot be masked is not made. Until lab-tools' gather
 # masks for itself; installed once on the lab machine, again if that clone is made anew.
 GATHER_CLONE ?= $(HOME)/.local/state/devlab/xiaomi-surya/places/surya-lab

@@ -19,7 +19,7 @@ project map: linux-phone-oco/docs MAP.md
 | `parts/` | osfact's parts of the Debian root (schema: the `#:schema` line of each); `device.toml` `[[composition]]` says which the root takes |
 | `rootfs/` | our files of the parts not yet osfact parts (a part in `parts/` holds its own files' text), at the path they have on the phone |
 | `debian/` | the packages Debian lacks (firmware, sensor daemon), the kernel's package, and the check in an arm64 root |
-| `tests/` | checks by where they run: CI, the lab machine, the phone; and the phone's reports |
+| `tests/` | checks by where they run: CI, the lab machine, the phone |
 | `research/` | the material behind research rows, `research/ABOUT/DATE/` |
 | `data/`, `queries/`, `records/`, `tables.toml`, `idealkb.toml`, `devicebase.toml` | the base: its rows, named queries and records, schema and pins |
 | `docs/` | pages rendered from data/, for people |
@@ -80,9 +80,11 @@ with the `test-run` record.
 
 The phone checks its own health 120 s after every boot (lpoco lab's suite: the generic checks of
 linux-phone-oco/lab-tools, surya's own in `tests/health/`, and the manifest's `[health]`); `lpoco lab
-watch` brings every report into `tests/results/DATE-TIME.jsonl` - one line per check, with its
+watch` brings every report onto the lab machine, `~/.local/state/devlab/xiaomi-surya/reports/DATE-TIME.jsonl`, never into
+git - one line per check, with its
 linux-phone-oco/docs component, pass / fail / skip, a detail, and the run (device, time, kernel,
-shell) - and files it into this base's `test_results`, the evidence that `parts` and `steps` cite.
+shell) - and files it into this base: a `test_runs` row for the run and a `test_results` row for each check, the
+evidence that `parts` and `steps` cite.
 `lpoco lab suite run` runs it now. A pass proves a part is there and set up; whether a person hears or
 sees it is a witnessed test (a question with buttons on the desktop and the board). The checks were written on the
 old system; making them Debian's is item `surya-health-checks-for-debian`. The new Debian root carries lpoco-health with
