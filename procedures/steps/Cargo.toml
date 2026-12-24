@@ -20,3 +20,6 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 # device.toml read where the runner's values do not reach (the [[boot.start]] list) and in the tests
 toml = "0.8"
+# the finder's line, read by the type that says it. root-finder/ is a copy of lab-tools' crate of the same name until
+# that is released; then this names its tag and the folder goes
+lpoco-root-finder = { path = "../../root-finder" }

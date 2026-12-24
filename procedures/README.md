@@ -13,13 +13,18 @@ Every program here is one whole run; their steps are in the one crate `steps/`, 
 `start-root-from-memory.rs`: by a keeper, under the phone's lease: the root started from memory, read, its health check run,
 restarted by command; nothing is written: `rust-script --force procedures/start-root-from-memory.rs`.
 
-`pack-small-image.rs`: on the lab machine, no phone: the two small images (the second enters a pushed root), each
+`pack-small-image.rs`: on the lab machine, no phone: the three small images (the second enters a pushed root, the third
+shows the way to fastboot), each
 packed twice from the kept kernel; one kept with its declared sum is left alone:
 `rust-script --force procedures/pack-small-image.rs`.
 
 `start-from-memory.rs`: by a keeper, under the phone's lease, with the phone at its fastboot screen or on its old system (from there
 it is sent to fastboot by `restart2`): our small image started from memory once, held past its window by a lease, the lease let go,
 the old system seen back; nothing is written and no person is asked; each ending has a letter: `rust-script --force procedures/start-from-memory.rs`.
+
+`way-to-fastboot.md`, `show-the-way-to-fastboot.rs`: by a keeper, under the phone's lease: our image started from memory
+with the old system in place finds no root of ours and reaches fastboot by the word, three times in a row; nothing is
+written: `rust-script --force procedures/show-the-way-to-fastboot.rs`.
 
 `pack-root.rs`: on the lab machine, no phone: the Debian root and its images packed by the pinned osfact (built twice,
 equal): `rootfs.img`, `boot.img` (the second small image) and `root.tar.gz`, the root as it is pushed

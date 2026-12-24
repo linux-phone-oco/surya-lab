@@ -1,0 +1,20 @@
+surya-small: up, kernel 7.1.0-sm7150-proven-1
+[   13.214884] surya-small: up, kernel 7.1.0-sm7150-proven-1
+surya-small: starting /bin/lpoco-lease-petter
+[   14.103572] surya-small: starting /bin/lpoco-lease-petter
+surya-small: starting /bin/lpoco-root-finder
+[   16.360014] surya-small: starting /bin/lpoco-root-finder
+[   17.901417] lpoco-lease-petter: found the watchdog /dev/watchdog0: watchdog0, driver qcom_wdt, device stand-in, identity not known - opening it
+[   17.930463] lpoco-lease-petter: holding the watchdog /dev/watchdog0
+[   17.931614] lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt stand-in
+[   18.095893] sd 0:0:0:0: [sda] 16384 4096-byte logical blocks: (67.1 MB/64.0 MiB)
+[   18.120319] sd 0:0:0:0: [sda] Write Protect is off
+[   18.123668] sd 0:0:0:0: [sda] Mode Sense: 63 00 10 08
+[   18.136927] sd 0:0:0:0: [sda] Write cache: enabled, read cache: enabled, supports DPO and FUA
+[   18.432683]  sda: sda1 sda2
+[   18.446437] sd 0:0:0:0: [sda] Attached SCSI disk
+[   19.255906] lpoco-root-finder: {"partition":"userdata","verdict":"no-root","reason":"no-ext-filesystem","sectors":{"written":0,"discarded":0}}
+[   22.973372] lpoco-root-finder: the word came over the cable
+[   22.974366] lpoco-root-finder: restarting by the word bootloader
+[   23.480589] sd 0:0:0:0: [sda] Synchronizing SCSI cache
+[   23.632076] reboot: Restarting system with command 'bootloader'

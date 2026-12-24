@@ -7,6 +7,8 @@ use crate::keep::sha256_hex;
 /// The released tools in the ramdisk's /bin, by the names they are run by.
 pub const PETTER: &str = "lpoco-lease-petter";
 pub const RESTART2: &str = "restart2";
+/// lab-tools' root finder, in the ramdisk of the image that shows the way to fastboot (procedures/way-to-fastboot.md).
+pub const FINDER: &str = "lpoco-root-finder";
 
 /// The mark of an image that cannot restart itself, so it is never started on the phone: the petter lies in it, and
 /// its init has no line that starts it (`[[boot.start]]`, lpoco 0.63).
@@ -173,17 +175,72 @@ pub fn device_for_the_root(device: &toml::Value, mount: &str) -> Result<toml::Va
     Ok(changed)
 }
 
+/// The finder's line in the image that shows the way to fastboot: `[procedures.surya-way-to-fastboot]`.
+pub fn finder_line(device: &toml::Value) -> Result<Vec<String>, String> {
+    let values = &device["procedures"]["surya-way-to-fastboot"];
+    let value = |key: &str| {
+        values
+            .get(key)
+            .and_then(|v| {
+                v.as_str()
+                    .map(str::to_string)
+                    .or_else(|| v.as_integer().map(|n| n.to_string()))
+            })
+            .ok_or_else(|| format!("device.toml says no {key} for the finder's line"))
+    };
+    let mut line = vec![format!("/bin/{FINDER}")];
+    for (option, key) in [
+        ("--partition", "partition"),
+        ("--label", "label"),
+        ("--port", "port"),
+        ("--listen-for", "listen_for"),
+    ] {
+        line.push(option.into());
+        line.push(value(key)?);
+    }
+    line.extend([
+        "--restart".into(),
+        format!("/bin/{RESTART2}"),
+        "--word".into(),
+        value("word")?,
+    ]);
+    Ok(line)
+}
+
+/// device.toml as that image's init is made from it: every `[[boot.start]]` entry as declared, and one more that
+/// runs the finder, started when the modules are in.
+pub fn device_for_the_way_to_fastboot(device: &toml::Value) -> Result<toml::Value, String> {
+    let line = finder_line(device)?;
+    let mut changed = device.clone();
+    let entries = changed
+        .get_mut("boot")
+        .and_then(|b| b.get_mut("start"))
+        .and_then(|s| s.as_array_mut())
+        .ok_or("device.toml has no [[boot.start]]")?;
+    let mut entry = toml::map::Map::new();
+    entry.insert(
+        "run".into(),
+        toml::Value::Array(line.into_iter().map(toml::Value::String).collect()),
+    );
+    // it restarts the phone itself; where it does not, the petter's window still ends the boot
+    entry.insert("on_exit".into(), "nothing".into());
+    entries.push(entry.into());
+    Ok(changed)
+}
+
 /// The packed ramdisk holds what its name says: the released tools by their sha256, and the init that starts the
 /// petter by exactly that line and restarts when it ends, or an init that says nothing of it. Its init hands over to a
-/// root when `hands_over`, and speaks of no hand-over otherwise.
+/// root when `hands_over`, and speaks of no hand-over otherwise. It starts the finder by `finder`'s line, or says
+/// nothing of one.
 pub fn holds_what_its_name_says(
     archive: &[u8],
     line: &[String],
     starts_the_petter: bool,
     hands_over: bool,
-    tools: [(&str, &str); 2],
+    tools: &[(&str, &str)],
+    finder: Option<&[String]>,
 ) -> Result<(), String> {
-    for (name, sha256) in tools {
+    for &(name, sha256) in tools {
         let held = file(archive, &format!("bin/{name}"))?
             .ok_or_else(|| format!("the ramdisk holds no /bin/{name}"))?;
         if sha256_hex(held) != sha256 {
@@ -194,6 +251,17 @@ pub fn holds_what_its_name_says(
     }
     let init = file(archive, "init")?.ok_or("the ramdisk holds no /init")?;
     let init = String::from_utf8_lossy(init);
+    match finder {
+        Some(finder) if !init.contains(&format!("{} &", finder.join(" "))) => {
+            return Err(format!(
+                "the packed /init does not start the finder by {finder:?}"
+            ))
+        }
+        None if init.contains(FINDER) => {
+            return Err("the packed /init speaks of the finder, though it is to hold none".into())
+        }
+        _ => {}
+    }
     if init.contains(HANDOVER) != hands_over {
         return Err(match hands_over {
             true => "the packed /init has no hand-over, though its root is to be entered".into(),
@@ -287,8 +355,9 @@ const FOLDERS: [&str; 16] = [
 ];
 
 /// The archive's spec in gen_init_cpio's words, for `lpoco bringup initramfs build`. The files it names lie beside
-/// it: `busybox`, `init`, `udhcpd.conf`, `image-name`, `modules.list`, `lpoco-lease-petter` and the modules.
-pub fn spec(modules: &[Module]) -> String {
+/// it: `busybox`, `init`, `udhcpd.conf`, `image-name`, `modules.list`, `lpoco-lease-petter`, `restart2`, the modules
+/// and, where `finder`, `root-finder`.
+pub fn spec(modules: &[Module], finder: bool) -> String {
     let mut lines: Vec<String> = FOLDERS
         .iter()
         .map(|d| format!("dir /{d} 755 0 0"))
@@ -309,6 +378,9 @@ pub fn spec(modules: &[Module]) -> String {
         ]
         .map(String::from),
     );
+    if finder {
+        lines.push(format!("file /bin/{FINDER} {FINDER} 755 0 0"));
+    }
     lines.extend(modules.iter().map(|m| {
         let file = m.file();
         format!("file /lib/modules/{file} {file} 644 0 0")
@@ -342,7 +414,7 @@ mod tests {
 
     #[test]
     fn the_spec_holds_each_module_and_nothing_of_the_storage() {
-        let spec = spec(&Module::list(WORDS).unwrap());
+        let spec = spec(&Module::list(WORDS).unwrap(), false);
         assert!(spec.contains("file /lib/modules/qcom-wdt.ko.zst qcom-wdt.ko.zst 644 0 0\n"));
         assert!(spec.contains("dir /lib/modules 755 0 0\n"));
         // the kernel drops an entry whose folder comes after it
@@ -501,7 +573,7 @@ on_exit = "restart"
         let (petter, restart2) = (sha256_hex(b"petter"), sha256_hex(b"restart2"));
         let tools = [(PETTER, petter.as_str()), (RESTART2, restart2.as_str())];
         let held = |init: &str, petter: &str, starts| {
-            holds_what_its_name_says(&archive(init, petter), &line, starts, false, tools)
+            holds_what_its_name_says(&archive(init, petter), &line, starts, false, &tools, None)
         };
         // an init that hands over, as lpoco-bringup 0.65.0 made surya's second one (captured)
         let handing = |hands_over| {
@@ -510,16 +582,22 @@ on_exit = "restart"
                 &root_line(&line, "/mm"),
                 true,
                 hands_over,
-                tools,
+                &tools,
+                None,
             )
         };
         handing(true).unwrap();
         assert!(handing(false).unwrap_err().contains("enters no root"));
-        assert!(
-            holds_what_its_name_says(&archive(INIT, "petter"), &line, true, true, tools)
-                .unwrap_err()
-                .contains("no hand-over")
-        );
+        assert!(holds_what_its_name_says(
+            &archive(INIT, "petter"),
+            &line,
+            true,
+            true,
+            &tools,
+            None
+        )
+        .unwrap_err()
+        .contains("no hand-over"));
         held(INIT, "petter", true).unwrap();
         held(UNSTARTED_INIT, "petter", false).unwrap();
         assert!(held(UNSTARTED_INIT, "petter", true).is_err());
@@ -535,8 +613,54 @@ on_exit = "restart"
 
     #[test]
     fn the_petter_is_in_the_archive_as_a_program() {
-        let spec = spec(&Module::list(WORDS).unwrap());
-        assert!(spec.contains("file /bin/lpoco-lease-petter lpoco-lease-petter 755 0 0\n"));
-        assert!(spec.contains("file /bin/restart2 restart2 755 0 0\n"));
+        let modules = Module::list(WORDS).unwrap();
+        let without = spec(&modules, false);
+        assert!(without.contains("file /bin/lpoco-lease-petter lpoco-lease-petter 755 0 0\n"));
+        assert!(without.contains("file /bin/restart2 restart2 755 0 0\n"));
+        assert!(!without.contains(FINDER));
+        assert!(spec(&modules, true)
+            .contains("file /bin/lpoco-root-finder lpoco-root-finder 755 0 0\n"));
+    }
+
+    /// The image that shows the way to fastboot: its init as `lpoco bringup initramfs init` 0.65.6 wrote it from
+    /// [`device_for_the_way_to_fastboot`] of this base's device.toml, captured (research surya-way-to-fastboot-image).
+    const FINDING_INIT: &str = include_str!(
+        "../../../research/surya-starts-from-boot/2026-12-24-way-to-fastboot/init-as-generated.txt"
+    );
+
+    #[test]
+    fn the_image_that_shows_the_way_starts_the_petter_and_the_finder() {
+        let file = crate::reach::manifest();
+        let changed = device_for_the_way_to_fastboot(&file).unwrap();
+        let start = |d: &toml::Value| d["boot"]["start"].as_array().unwrap().clone();
+        let (before, after) = (start(&file), start(&changed));
+        assert_eq!(after.len(), before.len() + 1);
+        assert_eq!(after[..before.len()], before[..]);
+
+        let line = petter_line(&file).unwrap();
+        let finder = finder_line(&file).unwrap();
+        let held = |init: &str, finder: Option<&[String]>| {
+            holds_what_its_name_says(&archive(init, "petter"), &line, true, false, &[], finder)
+        };
+        held(FINDING_INIT, Some(&finder)).unwrap();
+        assert!(held(FINDING_INIT, None)
+            .unwrap_err()
+            .contains("to hold none"));
+        assert!(held(INIT, Some(&finder))
+            .unwrap_err()
+            .contains("does not start the finder"));
+    }
+
+    /// The finder's line is one the finder itself takes, and every way of it ends in the word for the bootloader.
+    #[test]
+    fn the_finders_line_ends_in_the_bootloader() {
+        let line = finder_line(&crate::reach::manifest()).unwrap();
+        let after = |option: &str| {
+            let at = line.iter().position(|w| w == option).unwrap();
+            line[at + 1].clone()
+        };
+        assert_eq!(after("--partition"), "userdata");
+        assert_eq!(after("--restart"), "/bin/restart2");
+        assert_eq!(after("--word"), "bootloader");
     }
 }
