@@ -5,6 +5,8 @@
 # ([procedures.surya-pack-root] from_suite). Nothing is joined: the root has no NetworkManager and no supplicant, and
 # networkd configures the cable alone.
 # Bluetooth is a step of its own: the chip takes qca/crbtfw01.tlv and crnv01.bin, which Debian does not ship.
+# What orders the lock: rmtfs.service and tqftpserv.service require surya-storage-read-only, so it has ended well before
+# either runs, a udev-triggered start of rmtfs included; a partition that comes later is set read-only by udev.
 # Kept off: tqftpserv-populate-readwrite mounts persist (read-only without noload: a dirty journal would be replayed, a
 # write); rmtfs-dir serves copies from a folder in place of the partitions.
 for = "Wi-Fi, and the modem's processor that Wi-Fi's firmware runs on, with nothing written to the phone's storage"
@@ -94,4 +96,15 @@ for b in "$sys"/class/block/*; do
 done
 [ "$count" -gt 0 ] || fail "no block device seen"
 echo "surya-storage-read-only: $count block devices read-only"
+'''
+
+[[file]]
+path = "etc/udev/rules.d/61-surya-radio-partitions-read-only.rules"
+content = '''
+# The radio's partitions are read-only from the moment udev sees them, before systemd or a service is told of them
+# (udevd runs a rule's RUN before it announces the device). Every block device is too, by the part no-storage, while the
+# root lives in memory. This rule covers the radio's partitions alone and stays with their readers for a root on userdata;
+# the lock script sets every device read-only and must be changed with that move. Its shape
+# is lab-tools' parts/qcom/modem-userland.toml's for persist.
+ACTION!="remove", SUBSYSTEM=="block", ENV{PARTNAME}=="persist|modemst1|modemst2|fsg|fsc", RUN+="/usr/sbin/blockdev --setro $devnode"
 '''
