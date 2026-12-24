@@ -4913,10 +4913,10 @@ Rank
 ### The console's font readable on surya's screen, by the shared part
 
 Status
-: open
+: done
 
 Note
-: PACKED AND DECLARED (2026-12-24): candidate set 89b0eba624e0 beside proven/1, rehearsed in a virtual machine (research surya-set-89b0eb-rehearsed). LEFT: three starts on the phone (plain, hour, plain), then compare-starts. Expected there: console-readable pass, and one udevd error for console-setup-linux s rule (lab-tools item).
+: DONE 2026-12-24 (research surya-console-proven): three starts from memory agree, one for an hour, console-readable passes, no sector written; 89b0eba624e0 is the proven root. Left elsewhere: two udevd errors a start from Debian's console-setup rule (lab-tools item console-readable-masks-debians-console-setup-rule).
 
 Blocked by
 : surya-root-hour
