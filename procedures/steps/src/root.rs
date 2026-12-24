@@ -125,6 +125,30 @@ fn carries_the_health_check(composed: &Composed) -> Result<(), String> {
         })
 }
 
+/// The reference distribution, and after it the packages taken from another suite of Debian, `[procedures.surya-pack-root]
+/// from_suite` and `from_suite_packages` (words): only those names, at the reference's date (osfact's `[[from_suite]]`,
+/// decision 2026-12-23-surya-takes-rmtfs-from-testing). Without the two keys the reference as it is.
+fn with_from_suite(reference: &str, device: &toml::Value) -> Result<String, String> {
+    let word = |key: &str| {
+        device
+            .get("procedures")
+            .and_then(|t| t.get("surya-pack-root"))
+            .and_then(|t| t.get(key))
+            .and_then(toml::Value::as_str)
+    };
+    let (suite, packages) = match (word("from_suite"), word("from_suite_packages")) {
+        (None, None) => return Ok(reference.into()),
+        (Some(suite), Some(packages)) => (suite, packages),
+        _ => return Err("from_suite and from_suite_packages go together".into()),
+    };
+    let only: Vec<toml::Value> = packages.split_whitespace().map(Into::into).collect();
+    Ok(format!(
+        "{reference}\n[[from_suite]]\nsuite = {}\ncomponents = [\"main\"]\nonly = {}\n",
+        toml::Value::from(suite),
+        toml::Value::from(only)
+    ))
+}
+
 /// The checks of `[health] checks` that are in the root (`[procedures.surya-pack-root] root_checks`, `LAYER/NAME.sh`).
 fn root_checks(device: &str) -> Result<Vec<String>, String> {
     let file: toml::Value = toml::from_str(device).map_err(|e| e.to_string())?;
@@ -249,8 +273,13 @@ impl Root {
         Ok(self.tools()?.join("osfact"))
     }
 
-    fn distribution(&self) -> Result<PathBuf, String> {
+    fn reference_distribution(&self) -> Result<PathBuf, String> {
         Ok(self.tools()?.join("debian.toml"))
+    }
+
+    /// The distribution osfact is given: the pinned reference, with device.toml's packages of another suite.
+    fn distribution(&self) -> Result<PathBuf, String> {
+        Ok(self.tools()?.join("surya-debian.toml"))
     }
 
     /// The commons folder: `parts/` with the parts of lab-tools the composition takes, fetched at the osfact tag.
@@ -294,8 +323,14 @@ impl Root {
                     f.osfact
                 ),
                 &f.distribution_sha256,
-                &v.distribution()?,
+                &v.reference_distribution()?,
             )?;
+            let reference = v.reference_distribution()?;
+            let reference = std::fs::read_to_string(&reference).map_err(|e| at(&reference, e))?;
+            let ours = v.distribution()?;
+            std::fs::write(&ours, with_from_suite(&reference, &manifest())?)
+                .map_err(|e| at(&ours, e))?;
+
             let commons = v.commons()?;
             for (part, sha256) in [("awake", &f.awake_sha256), ("suite", &f.suite_sha256)] {
                 let part = format!("parts/health/{part}.toml");
@@ -633,6 +668,19 @@ mod tests {
             .find(|f| f.path == SYSCTL)
             .expect("way-back's file in the answer")
             .content
+    }
+
+    #[test]
+    fn packages_of_testing_are_named_one_by_one_after_the_reference() {
+        let of =
+            |device: &str| with_from_suite("[distro]\n", &toml::from_str(device).expect("toml"));
+        assert_eq!(of("").unwrap(), "[distro]\n");
+        let with = of("[procedures.surya-pack-root]\nfrom_suite = \"forky\"\nfrom_suite_packages = \"rmtfs tqftpserv\"\n").unwrap();
+        let read: toml::Value = toml::from_str(&with).unwrap();
+        let suite = &read["from_suite"][0];
+        assert_eq!(suite["suite"].as_str(), Some("forky"));
+        assert_eq!(suite["only"].as_array().unwrap().len(), 2, "{with}");
+        assert!(of("[procedures.surya-pack-root]\nfrom_suite = \"forky\"\n").is_err());
     }
 
     #[test]

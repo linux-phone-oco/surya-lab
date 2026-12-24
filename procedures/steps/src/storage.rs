@@ -18,9 +18,8 @@ const UNIT_DIRS: [&str; 4] = [
 /// Mounts the partitions of the disk it finds, by their GPT type, with no line anywhere asking for it.
 const GPT_GENERATOR: &str = "etc/systemd/system-generators/systemd-gpt-auto-generator";
 
-/// Packages that bring tools or services which open, assemble or swap on disks of their own.
-/// `rmtfs` and `tqftpserv` read the modem's partitions and mount `persist` from a service no unit check sees; the
-/// modem part brings them, and takes them off this list when it does.
+/// Packages that bring tools or services which open, assemble or swap on disks of their own, and the tools that send
+/// SCSI commands past the read-only flag. The modem's two servers are not of them: [`modem_locks`] holds those.
 const DISK_PACKAGES: [&str; 19] = [
     "udisks",
     "udisks2",
@@ -39,8 +38,8 @@ const DISK_PACKAGES: [&str; 19] = [
     "dphys-swapfile",
     "systemd-repart",
     "qbootctl",
-    "rmtfs",
-    "tqftpserv",
+    "sg3-utils",
+    "ufs-utils",
 ];
 
 /// Sets every block device read-only as it appears (part no-storage). Its place in the root, and the line that does it.
@@ -248,6 +247,58 @@ fn writes_boot_word(tree: &Path) -> Result<Vec<String>, String> {
     Ok(found)
 }
 
+/// The modem's file server and its TFTP server (part wifi), the one way of the root to the phone's partitions.
+const MODEM_SERVERS: [&str; 2] = ["rmtfs", "tqftpserv"];
+
+/// What holds the line where they are installed, each file as parts/wifi.toml places it: rmtfs with -r in a unit of
+/// /etc, which no package upgrade changes, and every block device read-only before either server starts.
+const MODEM_PART: &str = include_str!("../../../parts/wifi.toml");
+const MODEM_LOCKS: [&str; 4] = [
+    "etc/systemd/system/rmtfs.service",
+    "etc/systemd/system/tqftpserv.service.d/surya.conf",
+    "etc/systemd/system/surya-storage-read-only.service",
+    "usr/libexec/surya-storage-read-only",
+];
+
+/// Units that would mount persist, or serve copies in place of the partitions.
+const MODEM_MASKED: [&str; 2] = [
+    "etc/systemd/system/tqftpserv-populate-readwrite.service",
+    "etc/systemd/system/rmtfs-dir.service",
+];
+
+fn modem_locks(tree: &Path, list: &str) -> Result<Vec<String>, String> {
+    let installed = list
+        .lines()
+        .filter_map(|line| line.strip_prefix("package "))
+        .filter_map(|rest| rest.split_whitespace().next())
+        .any(|name| MODEM_SERVERS.contains(&name));
+    if !installed {
+        return Ok(Vec::new());
+    }
+    let mut found = Vec::new();
+    for path in MODEM_LOCKS {
+        let file = tree.join(path);
+        if !(file.is_file() && read_text(&file)? == crate::placed(MODEM_PART, path)) {
+            found.push(format!("{path} is not as parts/wifi.toml places it"));
+        }
+    }
+
+    // a drop-in would change what our unit runs
+    for dir in UNIT_DIRS {
+        for path in under(tree, &format!("{dir}/rmtfs.service.d"))? {
+            let shown = path.strip_prefix(tree).unwrap_or(&path).display();
+            found.push(format!("{shown}: a drop-in of rmtfs.service"));
+        }
+    }
+    for path in MODEM_MASKED {
+        let unit = tree.join(path);
+        if !(unit.symlink_metadata().is_ok() && masked(&unit)?) {
+            found.push(format!("{path} is not masked"));
+        }
+    }
+    Ok(found)
+}
+
 /// Every way the root at `tree` would touch the storage, one line each.
 fn findings(tree: &Path, list: &str) -> Result<Vec<String>, String> {
     let mut found = fstab_lines(&read_text(&tree.join("etc/fstab"))?);
@@ -255,6 +306,7 @@ fn findings(tree: &Path, list: &str) -> Result<Vec<String>, String> {
     found.extend(generator(tree)?);
     found.extend(read_only(tree)?);
     found.extend(packages(list)?);
+    found.extend(modem_locks(tree, list)?);
     found.extend(blacklisted(tree)?);
     found.extend(writes_boot_word(tree)?);
     Ok(found)
@@ -414,5 +466,81 @@ mod tests {
         assert!(parts
             .iter()
             .any(|p| p["name"].as_str() == Some("no-storage")));
+    }
+
+    /// A clean root with the modem's two servers, each lock in place; the list of its packages.
+    fn with_modem(name: &str) -> (PathBuf, String) {
+        let tree = clean(name);
+        for path in MODEM_LOCKS {
+            put(&tree, path, &crate::placed(MODEM_PART, path));
+        }
+
+        for path in MODEM_MASKED {
+            std::os::unix::fs::symlink("/dev/null", tree.join(path)).unwrap();
+        }
+        (
+            tree,
+            format!("{PACKAGES}package rmtfs 1.3-1\npackage tqftpserv 1.3-1\n"),
+        )
+    }
+
+    #[test]
+    fn the_modems_servers_are_let_in_only_with_every_lock() {
+        let (tree, list) = with_modem("modem");
+        assert_eq!(findings(&tree, &list), Ok(vec![]));
+        // Debian's own unit would do, but no upgrade may be what decides it
+        put(
+            &tree,
+            "etc/systemd/system/rmtfs.service",
+            "[Service]\nExecStart=/usr/bin/rmtfs -P -s\n",
+        );
+        put(
+            &tree,
+            "usr/lib/systemd/system/rmtfs.service.d/x.conf",
+            "[Service]\nExecStart=\n",
+        );
+        std::fs::remove_file(tree.join("usr/libexec/surya-storage-read-only")).unwrap();
+        std::fs::remove_file(tree.join(MODEM_MASKED[0])).unwrap();
+        // a unit that is there and no link to /dev/null masks nothing
+        std::fs::remove_file(tree.join(MODEM_MASKED[1])).unwrap();
+        put(&tree, MODEM_MASKED[1], "[Service]\n");
+        let found = findings(&tree, &list).unwrap();
+        for word in [
+            "etc/systemd/system/rmtfs.service is not as parts/wifi.toml places it",
+            "x.conf: a drop-in of rmtfs.service",
+            "usr/libexec/surya-storage-read-only is not",
+            "tqftpserv-populate-readwrite.service is not masked",
+            "rmtfs-dir.service is not masked",
+        ] {
+            assert!(found.iter().any(|f| f.contains(word)), "{word}: {found:?}");
+        }
+        std::fs::remove_dir_all(tree).unwrap();
+    }
+
+    #[test]
+    fn our_rmtfs_unit_writes_nothing_and_waits_for_the_read_only_devices() {
+        let unit = crate::placed(MODEM_PART, MODEM_LOCKS[0]);
+        let line = |key: &str| {
+            unit.lines()
+                .find_map(|l| l.strip_prefix(key))
+                .unwrap_or_else(|| panic!("no {key}"))
+        };
+        assert!(line("ExecStart=").split_whitespace().any(|w| w == "-r"));
+        assert_eq!(line("Requires="), "surya-storage-read-only.service");
+        assert!(line("After=")
+            .split_whitespace()
+            .any(|w| w == "surya-storage-read-only.service"));
+        // a lock skipped by a condition still satisfies Requires= (systemd.unit(5)): it has none
+        assert!(!crate::placed(MODEM_PART, MODEM_LOCKS[2])
+            .lines()
+            .any(|l| l.starts_with("Condition") || l.starts_with("Assert")));
+    }
+
+    #[test]
+    fn a_tool_that_sends_past_the_read_only_flag_is_said() {
+        let tree = clean("scsi");
+        let found = findings(&tree, &format!("{PACKAGES}package sg3-utils 1.48\n")).unwrap();
+        assert_eq!(found, ["the package sg3-utils is installed"]);
+        std::fs::remove_dir_all(tree).unwrap();
     }
 }
