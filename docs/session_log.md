@@ -3268,3 +3268,15 @@ Considered
 
 Rejected
 : New shell logic: what check.sh asserted of those parts is asked of the packed root by procedures/pack-root.rs already (one hook, doing nothing) and by osfact verify (its files are the composition's).
+
+---
+
+
+<a id="2026-12-24-list-shared-folder"></a>
+### a shared folder is listed before it is emptied
+
+Entry date
+: 2026-12-24
+
+Done
+: A builder emptied the scratchpad that all agents of a session share; the logs of two running jobs were followed out, the phone run's record lost nothing. Rule: a shared folder is listed before it is emptied, and only one's own names are removed.
