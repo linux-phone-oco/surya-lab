@@ -1,0 +1,7 @@
+2,636,226114538,-;watchdog: watchdog0: watchdog did not stop!
+30,637,226238360,-;systemd-shutdown[1]: Sending SIGKILL to remaining processes...
+30,638,226423569,-;systemd-shutdown[1]: Using hardware watchdog 'qcom_wdt', version 0, device /dev/watchdog0
+27,639,226425492,-;systemd-shutdown[1]: Failed to set watchdog hardware timeout to 10min: Invalid argument
+12,652,226634562,-;surya-hang: the hook begins and sleeps 60 s
+12,653,286699297,-;surya-hang: the sleep is over: the restart goes on
+30,655,288839779,-;systemd-shutdown[1]: Rebooting.

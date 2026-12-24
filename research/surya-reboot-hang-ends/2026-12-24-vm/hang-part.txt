@@ -1,0 +1,9 @@
+the hung restart: the hook's sleep ran out, so no watchdog ended it: the part did not hold
+12,253,4353547,-;lpoco-lease-petter: found the watchdog /dev/watchdog0: watchdog0, driver qcom_wdt, device fe000000.watchdog, identity not known - opening it
+12,254,4358763,-;lpoco-lease-petter: holding the watchdog /dev/watchdog0
+2,635,221653521,-;watchdog: watchdog0: watchdog did not stop!
+30,638,221978772,-;systemd-shutdown[1]: Using hardware watchdog 'qcom_wdt', version 0, device /dev/watchdog0
+30,639,221996043,-;systemd-shutdown[1]: Watchdog running with a hardware timeout of 30s.
+2,652,222155957,-;watchdog: watchdog0: watchdog did not stop!
+12,653,222219935,-;surya-hang: the hook begins and sleeps 60 s
+12,654,282283383,-;surya-hang: the sleep is over: the restart goes on

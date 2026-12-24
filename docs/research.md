@@ -2878,3 +2878,25 @@ Question
 
 Found
 : The one change is lab-tools #911: a plan names the declaration and the sha256 of what image-install reads of it ([device], [boot] back_wait, [install]); run, its dry run and check --plan refuse another. The start makes its plan itself (procedures/steps root_start_rig), so no kept set is refused; a kept plan from 0.1.0 names none and runs with a warning; 0.1.0 cannot read a 0.2.0 plan. Plans and run listings equal 0.1.0's but for [install.declaration] and the line 'declaration: FILE reads as when the plan was made'. The dry runs of pack-root and of the start's three stages pass. A start of 89b0eba624e0 in a virtual machine with 0.2.0 booted, pushed, entered and kept the lease; it ended (n) for lpoco-health.service failing with no phone hardware, as the 0.1.0 rehearsal did. No start on the phone with 0.2.0 yet.
+
+
+<a id="surya-hung-restart-vm"></a>
+### surya-hung-restart-vm
+
+Date
+: 2026-12-24
+
+Brief
+: In a VM with surya's qcom_wdt: without the part systemd is refused 10 min and disarms the watchdog; with it, it holds 30 s. The VM cannot bite
+
+Question
+: Before the phone: does systemd 257.13 on surya's root disarm the watchdog at a restart, and does the drop-in keep it held?
+
+Found
+: Both stages of start-root-from-memory ran whole on QEMU with surya's qcom_wdt on a device-tree node (at most 32 s). Without the part: 'Failed to set watchdog hardware timeout to 10min: Invalid argument', EN register 0, the hook's 60 s ran out. With it: 'Watchdog running with a hardware timeout of 30s.', EN stays 1 at 30 s. No bite in the VM. The kept kernel-stream.txt of surya's runs carry no systemd line about the watchdog: the log's sender is killed before it is opened.
+
+About
+: surya-reboot-hang-ends
+
+Material
+: research/surya-reboot-hang-ends/2026-12-24-vm/

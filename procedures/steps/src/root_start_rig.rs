@@ -10,9 +10,10 @@ use crate::from_memory::{
 };
 use crate::from_memory_rig::{image_of, lab_machine_is_ready, Bench};
 use crate::keep::sha256_hex;
-use crate::proof::{declared, Declared};
+use crate::proof::{declared, proven, Declared};
 use crate::reach::{base, declared_path, manifest, run, Said};
 use crate::root_ending::Letter;
+use crate::root_hang;
 use crate::root_hour;
 use crate::root_start::{self, Held, Installed, RootFacts, RootRig, RootTale, QUESTION_S};
 use crate::to_fastboot::bring_to_fastboot;
@@ -44,28 +45,25 @@ struct Files {
     set: PathBuf,
     image_install: PathBuf,
     image_install_sha256: String,
-    log_port: u16,
     address: String,
     user: String,
     key: String,
 }
 
 impl Files {
-    fn from_device() -> Files {
+    fn from_device(root: &Declared) -> Files {
         let path = |text: &str| declared_path(text).unwrap_or_else(|_| PathBuf::from(text));
         let image = path(&proc("image").text());
         let name = dev("procedures.surya-pack-small-image.root_name").text();
         let version = dev("procedures.surya-pack-root.image_install").text();
         Files {
             ramdisk: image.with_file_name(format!("ramdisk-{name}.gz")),
-            set: path(&declared_root().set),
+            set: path(&root.set),
             image_install: path(&dev("procedures.surya-pack-root.out").text())
                 .join(".tools")
                 .join(format!("image-install-{version}"))
                 .join("image-install"),
             image_install_sha256: dev("procedures.surya-pack-root.image_install_sha256").text(),
-            log_port: u16::try_from(proc("log_port").int())
-                .unwrap_or_else(|_| panic!("log_port is no port")),
             address: dev("install.root_connection.address").text(),
             user: dev("install.root_connection.user").text(),
             key: dev("install.root_connection.key").text(),
@@ -81,6 +79,16 @@ pub(crate) fn declared_root() -> Declared {
 
 /// Read from the start's own table by name, never by the running procedure's (`proc`): compare-starts reads it too.
 pub(crate) fn root_facts() -> RootFacts {
+    facts_of(declared_root())
+}
+
+/// The same for the proven root, whatever candidate is declared beside it.
+fn proven_root() -> Declared {
+    proven(&manifest()["procedures"]["surya-start-root-from-memory"])
+        .unwrap_or_else(|why| panic!("{why}"))
+}
+
+fn facts_of(root: Declared) -> RootFacts {
     let file = manifest();
     let lease = &file["install"]["lease"]["surya-root"];
     let start = &file["procedures"]["surya-start-root-from-memory"];
@@ -93,18 +101,19 @@ pub(crate) fn root_facts() -> RootFacts {
     let sha256 = text("image_sha256");
     RootFacts {
         image_sha256: (sha256 != "none").then_some(sha256),
-        root_sha256: declared_root().root_sha256,
+        root_sha256: root.root_sha256,
+        log_port: start["log_port"]
+            .as_integer()
+            .and_then(|p| u16::try_from(p).ok())
+            .unwrap_or_else(|| {
+                panic!("[procedures.surya-start-root-from-memory] says no log_port")
+            }),
         lease_path: lease["path"].as_str().unwrap_or_default().to_string(),
         reach: lease["reach"]
             .as_integer()
             .and_then(|r| u64::try_from(r).ok())
             .unwrap_or_default(),
-        set: declared_root()
-            .set
-            .rsplit('/')
-            .next()
-            .unwrap_or_default()
-            .to_string(),
+        set: root.set.rsplit('/').next().unwrap_or_default().to_string(),
         hold: start["hold"]
             .as_integer()
             .and_then(|h| u64::try_from(h).ok())
@@ -121,10 +130,18 @@ struct Follower {
 
 impl Follower {
     fn start(facts: Facts, port: u16) -> Follower {
+        Follower::reading(move |log, stop| follow(&facts, port, log, stop))
+    }
+
+    fn of_the_hook(address: String) -> Follower {
+        Follower::reading(move |log, stop| follow_the_hook(&address, log, stop))
+    }
+
+    fn reading(read: impl FnOnce(&Mutex<Vec<u8>>, &AtomicBool) + Send + 'static) -> Follower {
         let log = Arc::new(Mutex::new(Vec::new()));
         let stop = Arc::new(AtomicBool::new(false));
         let (into, stopped) = (log.clone(), stop.clone());
-        let thread = std::thread::spawn(move || follow(&facts, port, &into, &stopped));
+        let thread = std::thread::spawn(move || read(&into, &stopped));
         Follower {
             log,
             stop,
@@ -146,6 +163,21 @@ impl Follower {
     }
 }
 
+/// The hook's sender listens once the root's shutdown has killed the image's: tried until it answers, then read to its
+/// end. Its log starts at the kernel log's beginning.
+fn follow_the_hook(address: &str, log: &Mutex<Vec<u8>>, stop: &AtomicBool) {
+    let Ok(address) = address.parse() else {
+        return;
+    };
+    while !stop.load(Ordering::Relaxed) {
+        if let Ok(stream) = TcpStream::connect_timeout(&address, Duration::from_secs(1)) {
+            read_the_log(stream, log, stop);
+            return;
+        }
+        std::thread::sleep(Duration::from_millis(200));
+    }
+}
+
 fn follow(facts: &Facts, port: u16, log: &Mutex<Vec<u8>>, stop: &AtomicBool) {
     let stopped = || stop.load(Ordering::Relaxed);
     let image = image_of(facts);
@@ -160,15 +192,19 @@ fn follow(facts: &Facts, port: u16, log: &Mutex<Vec<u8>>, stop: &AtomicBool) {
     let Ok(address) = format!("{address}:{port}").parse() else {
         return;
     };
-    let Some(mut stream) = (0..30).take_while(|_| !stopped()).find_map(|_| {
+    let Some(stream) = (0..30).take_while(|_| !stopped()).find_map(|_| {
         std::thread::sleep(Duration::from_millis(500));
         TcpStream::connect_timeout(&address, Duration::from_secs(1)).ok()
     }) else {
         return;
     };
+    read_the_log(stream, log, stop);
+}
+
+fn read_the_log(mut stream: TcpStream, log: &Mutex<Vec<u8>>, stop: &AtomicBool) {
     let _ = stream.set_read_timeout(Some(Duration::from_secs(1)));
     let mut buffer = [0u8; 4096];
-    while !stopped() {
+    while !stop.load(Ordering::Relaxed) {
         match stream.read(&mut buffer) {
             Ok(0) => return,
             Ok(n) => log
@@ -199,6 +235,8 @@ struct Real {
     /// the variable the plan takes the serial from, once the plan is made
     serial_env: OnceCell<String>,
     follower: RefCell<Option<Follower>>,
+    /// of the sender the root's shutdown hook starts (`--stage hang`)
+    hook_follower: RefCell<Option<Follower>>,
     /// the lab machine's time of day, in seconds, when the run began
     began: u64,
 }
@@ -396,7 +434,7 @@ impl RootRig for Real {
     }
 
     fn install(&self) -> Installed {
-        let port = self.files.log_port;
+        let port = self.facts.log_port;
         *self.follower.borrow_mut() = Some(Follower::start(self.bench.facts.clone(), port));
         let done = self.image_install().and_then(|install| {
             let mut command = Command::new("timeout");
@@ -527,9 +565,31 @@ impl RootRig for Real {
         leave_home(self.bench.as_ref(), &self.bench.facts, tale)
     }
 
+    fn hook_log(&self) -> String {
+        let mut follower = self.hook_follower.borrow_mut();
+        let address = format!("{}:{}", self.files.address, self.facts.log_port);
+        follower
+            .get_or_insert_with(|| Follower::of_the_hook(address))
+            .so_far()
+    }
+
+    fn answers(&self) -> bool {
+        // sshd is gone by then: a refused connection is the kernel's own answer
+        let Ok(address) = format!("{}:22", self.files.address).parse() else {
+            return false;
+        };
+        TcpStream::connect_timeout(&address, Duration::from_secs(1)).map_or_else(
+            |e| e.kind() == std::io::ErrorKind::ConnectionRefused,
+            |_| true,
+        )
+    }
+
     fn keep_the_logs(&self) {
         if let Some(follower) = self.follower.borrow_mut().as_mut() {
             self.put("kernel-stream.txt", &follower.end());
+        }
+        if let Some(follower) = self.hook_follower.borrow_mut().as_mut() {
+            self.put("hang-stream.txt", &follower.end());
         }
         if let Ok(log) = std::fs::read_to_string(self.files.set.join("install.log")) {
             self.put("install.log", &log);
@@ -569,6 +629,15 @@ pub struct RootStart {
 impl RootStart {
     /// Read at the top of main, where a dry run finds a missing key.
     pub fn from_device() -> RootStart {
+        RootStart::of(declared_root())
+    }
+
+    /// The run of the proven root, whatever candidate is declared beside it (`--stage hang-control`).
+    pub fn of_the_proven_root() -> RootStart {
+        RootStart::of(proven_root())
+    }
+
+    fn of(root: Declared) -> RootStart {
         let mut bench = Bench::from_device("start-root-from-memory");
         // the run waits for the old system as long as the second image may live, not the small one's
         bench.facts.lease.hard_limit = manifest()["install"]["lease"]["surya-root"]["hard_limit"]
@@ -578,10 +647,11 @@ impl RootStart {
         RootStart {
             real: Rc::new(Real {
                 bench: Rc::new(bench),
-                facts: root_facts(),
-                files: Files::from_device(),
+                files: Files::from_device(&root),
+                facts: facts_of(root),
                 serial_env: OnceCell::new(),
                 follower: RefCell::new(None),
+                hook_follower: RefCell::new(None),
                 began: SystemTime::now()
                     .duration_since(UNIX_EPOCH)
                     .map_or(0, |d| d.as_secs()),
@@ -642,6 +712,25 @@ impl RootStart {
         &self,
     ) -> impl FnOnce() -> Result<(), String> {
         self.step(root_start::restarted)
+    }
+
+    /// `with_part`: the stage is about the root that has the part.
+    pub fn the_root_is_the_one_the_hang_stage_asks(
+        &self,
+        with_part: bool,
+    ) -> impl FnOnce() -> Result<(), String> {
+        self.step(move |_, _, tale| root_hang::root_fits(tale, with_part))
+    }
+
+    pub fn the_hook_is_put_into_the_root(&self) -> impl FnOnce() -> Result<(), String> {
+        self.step(root_hang::hook_put)
+    }
+
+    pub fn the_restart_hangs_and_the_old_system_is_back(
+        &self,
+        with_part: bool,
+    ) -> impl FnOnce() -> Result<(), String> {
+        self.step(move |rig, facts, tale| root_hang::restarted(rig, facts, tale, with_part))
     }
 
     pub fn the_root_is_held_for_the_hour(&self) -> impl FnOnce() -> Result<(), String> {

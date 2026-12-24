@@ -77,7 +77,8 @@ It must behave as what it is: it never ends in fastboot. The word is given only 
   default of 10 minutes; this watchdog holds 32 s at most (`qcom-wdt.c` at fd78d17954a8: 0xFFFFF ticks, over the 32000 Hz sleep clock our
   device tree declares; the phone's own sysfs does not say it), so systemd is refused and disarms it:
   a reboot that hangs after that hangs for good. So the default root sets `RebootWatchdogSec=30s` (part
-  `parts/hung-restart-ends.toml`, not yet shown on the phone).
+  `parts/hung-restart-ends.toml`; the refusal and the 30 s held are shown in a virtual machine with the same driver,
+  research `surya-hung-restart-vm`, nothing yet on the phone).
 - **`poweroff`.** Systemd never takes the watchdog at a power-off (the same source): from the petter's death, at the
   final kill after the services have stopped, the phone has under 30 s to be off, or the watchdog resets it and the
   power-off becomes a restart. How long surya needs for that stretch is not measured; the nearest there is: in the

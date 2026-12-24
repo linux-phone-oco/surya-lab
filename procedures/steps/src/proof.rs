@@ -180,34 +180,39 @@ pub struct Before {
 }
 
 pub fn declared(table: &toml::Value) -> Result<Declared, String> {
-    let said = |key: &str| {
-        table
-            .get(key)
-            .and_then(toml::Value::as_str)
-            .map(String::from)
-            .ok_or_else(|| format!("[procedures.surya-start-root-from-memory] says no {key}"))
-    };
-    let proven = said("root_sha256")?;
-    let tried = CANDIDATE.iter().any(|key| table.get(key).is_some());
-    if !tried {
-        return Ok(Declared {
-            set: said("set")?,
-            root_sha256: proven,
-            before: None,
-        });
+    let proven = proven(table)?;
+    if !CANDIDATE.iter().any(|key| table.get(key).is_some()) {
+        return Ok(proven);
     }
     let [set, root_sha256, must_pass] = CANDIDATE;
     Ok(Declared {
-        set: said(set)?,
-        root_sha256: said(root_sha256)?,
+        set: said(table, set)?,
+        root_sha256: said(table, root_sha256)?,
         before: Some(Before {
-            root_sha256: proven,
-            must_pass: said(must_pass)?
+            root_sha256: proven.root_sha256,
+            must_pass: said(table, must_pass)?
                 .split_whitespace()
                 .map(String::from)
                 .collect(),
         }),
     })
+}
+
+/// The proven root, whatever candidate is declared beside it.
+pub fn proven(table: &toml::Value) -> Result<Declared, String> {
+    Ok(Declared {
+        set: said(table, "set")?,
+        root_sha256: said(table, "root_sha256")?,
+        before: None,
+    })
+}
+
+fn said(table: &toml::Value, key: &str) -> Result<String, String> {
+    table
+        .get(key)
+        .and_then(toml::Value::as_str)
+        .map(String::from)
+        .ok_or_else(|| format!("[procedures.surya-start-root-from-memory] says no {key}"))
 }
 
 /// The keys that name a candidate: its pack's folder, its root.tar.gz and the added part's checks.

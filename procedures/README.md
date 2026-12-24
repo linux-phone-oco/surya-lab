@@ -46,4 +46,4 @@ the phone awake; it is given to a phone by the lane coordinator's go only.
 reads: `rust-script --force procedures/read-off-before-the-wipe.rs`.
 Entry files are run with `--force`: rust-script does not see a change in `steps/` and would run an older build.
 
-`--stage hour` holds the root for an hour and `--stage lapse` lets its lease lapse; `rust-script --force procedures/compare-starts.rs` holds the last three starts of the declared root against each other.
+`--stage hour` holds the root for an hour and `--stage lapse` lets its lease lapse; `rust-script --force procedures/compare-starts.rs` holds the last three starts of the declared root against each other. `--stage hang` and `--stage hang-control` make the root's restart hang, to see what ends it, with the part `hung-restart-ends` and without it (the proven root).
