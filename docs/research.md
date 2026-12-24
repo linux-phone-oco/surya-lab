@@ -2804,3 +2804,22 @@ About
 
 Material
 : research/surya-bare-root-first-boot/2026-12-24-set-89b0eba624e0/
+
+
+<a id="surya-kernel-a11bd79b"></a>
+### surya-kernel-a11bd79b
+
+Date
+: 2026-12-24
+
+Brief
+: The sound candidate's kernel (tree a11bd79b: proven/1 and three sound topics) is built, packaged, imaged and starts in a virtual machine; not landed until sound has passed
+
+Question
+: Is the sound candidate's kernel proven/1 and the three sound topics alone, and does it start?
+
+Found
+: Built 2026-12-24 on the lab machine from int/surya/proven/fd78d17954a8/2 (assembled by rhizoid 0.5.4: commit e9c8e188dea68873abd7f0f2c70847542c1cb19d, tree a11bd79ba42e6ca370fe912c2661cd7915667d2c; topics wcd9375 f80af642, lpass-lpi swr-data f229a360, tas2562 4f34c5fa) with clang 23.1.7. Against proven/1: the three topics' files alone (6: sm7150.dtsi, -xiaomi-common, -xiaomi-surya, configs/sm7150.config, pinctrl-sm7150-lpass-lpi.c, tas2562.c); config CONFIG_LOCALVERSION alone (-sm7150-proven-2, only because composed-base asks a proven name); the same 832 module names; device trees differ. Kept: kernel/candidate-a11bd79b/ (Image.gz f4f381ff, huaxing dtb b5e1e4df, modules.tgz 90321909, config c7202792); package linux-xiaomi-surya 7.1.0+a11bd79b (689d5524, two equal builds); images in small-image-candidate-a11bd79b/: boot-surya-root.img 108177db, boot-surya-word.img de5abf72, boot-surya-small.img 1bff0dfc (as declared). In a virtual machine: the second image's ramdisk on this kernel says 7.1.0-sm7150-proven-2, its 6 modules load, the petter GUARDED, the shell answers, no unknown symbol, oops or warning; 37 sound modules load with none failing. Not shown: anything of the phone's hardware. The declaration stands on branch builder/surya-kernel-a11bd79b, not landed: it names the candidate where main names the proven kernel. The tag is local and is never pushed before sound has passed; if sound fails, the tag, the package and the images go or are renamed by the tree before anything is called proven-2.
+
+About
+: surya-bare-root-default
