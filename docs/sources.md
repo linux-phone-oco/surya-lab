@@ -179,3 +179,19 @@ Url
 
 Takes
 : POFF_REASON1 PMIC_WD is BIT(2); qcom-pon never reads PON_REASON1
+
+
+<a id="src-poulain-pd-mapper"></a>
+### [PATCH] remoteproc: qcom_common: load pd_mapper before booting the DSP
+
+Url
+: https://ratatoskr.run/linux-arm-msm/2026/09/17492534
+
+Author
+: Loic Poulain
+
+Year
+: 2026
+
+Takes
+: the pd-mapper auxiliary device comes from the remoteproc framework while qcom_pd_mapper may load later, so the DSP can boot before the mapper serves; adds MODULE_SOFTDEP("pre: qcom_pd_mapper") to qcom_common (Fixes 5b9f51b200dc); no reply seen 2026-12-24, merge not known
