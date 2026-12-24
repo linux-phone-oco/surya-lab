@@ -5,7 +5,9 @@
 # /var/lib, decision 2026-11-17-sensors-registry-kept-current). The sensor's 180 degree turn is in the firmware since
 # 971dfbf: NO udev rule adds it. iio-sensor-proxy and libssc2 come from testing ([procedures.surya-pack-root] from_suite).
 for = "motion, light and proximity, served by the audio DSP's sensor core"
-packages = ["hexagonrpcd-sns", "firmware-xiaomi-surya-adsp", "iio-sensor-proxy", "libssc2"]
+# polkitd: iio-sensor-proxy asks polkit before it lets anyone claim a sensor (src/iio-sensor-proxy.c,
+# check_claim_permission, 3.9); without its daemon every claim is denied, root's too.
+packages = ["hexagonrpcd-sns", "firmware-xiaomi-surya-adsp", "iio-sensor-proxy", "libssc2", "polkitd"]
 services = ["hexagonrpcd-adsp-sensorspd", "surya-order-log"]
 health = ["motion-and-light", "adsp-running", "no-processor-crashes", "adsp-mapper-first"]
 
