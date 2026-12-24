@@ -289,6 +289,14 @@ dir = "build/packages"
 file = "linux-xiaomi-surya_7.1.0+fd78d17954a8.2_arm64.deb"
 sha256 = "a92d1b09c9b3effd7ee7d4685a92532102cc460186032e492e0b2cf36f965b02"
 
+# The radio firmware of the part wifi: the modem's, wlanmdsp.mbn, the data path's and the Wi-Fi board file with surya in
+# it, and no file of the other processors, which would start by themselves. debian/ builds it (branch of the part
+# touch). No licence lets anyone pass it on: a root that holds it never leaves the lab machine.
+[package_files.debian.firmware-xiaomi-surya-radio]
+file = "firmware-xiaomi-surya-radio_2026.05.17+git971dfbf-2_all.deb"
+sha256 = "6565f5055d3d1569ce6e8374d5e6f0462454953b3eb7fff663a89f7d8307cc8d"
+may_be_passed_on = false
+
 # lpoco-health 0.65.6, the arm64 .deb of lab-tools release lpoco-health-v0.65.6 (health/README.md, "The arm64 .debs on a
 # release"), fetched into build/packages beside the others; its sum is the release's own .deb.sha256. Ours, 0BSD.
 # lpoco-console-scale of the same release is not taken: the health check only reads with modetest what it would set, and

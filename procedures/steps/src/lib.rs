@@ -24,8 +24,7 @@ pub mod storage;
 pub mod to_fastboot;
 pub mod visit;
 
-/// The text a part places at `path`, read from the part itself for a test's tree: there is no copy of it elsewhere.
-#[cfg(test)]
+/// The text a part places at `path`, read from the part itself: there is no copy of it elsewhere.
 pub(crate) fn placed(part: &str, path: &str) -> String {
     let part: toml::Value = toml::from_str(part).expect("a part");
     part["file"]
