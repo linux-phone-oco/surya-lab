@@ -8,6 +8,8 @@
 set -eu
 dry=0; [ "${1:-}" = --dry-run ] && dry=1
 top=$(git rev-parse --show-toplevel)
+# a docs/ that is served as a site (docs/_config.yml) has addresses people link to, from other repositories too: left as it is
+if [ -f docs/_config.yml ]; then echo "docs/ is served as a site (docs/_config.yml): nothing removed; its pages become composed pages at the same addresses"; exit 0; fi
 for f in docs/*.md; do
 	[ -f "$f" ] || continue
 	head -5 "$f" | grep -q 'Generated from data/ by tad' || continue
