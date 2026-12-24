@@ -61,6 +61,20 @@ fn the_pd_mapper_is_loaded_before_the_signal_processors() {
     );
 }
 
+/// A firmware request is looked up in the root the kernel then stands in (init's): in the ramdisk until it hands over,
+/// which holds no firmware, and the ADSP asks once. So the ramdisk loads no processor's driver: the root's udev does.
+#[test]
+fn the_ramdisk_loads_no_signal_processors_driver() {
+    let device: toml::Value = toml::from_str(include_str!("../../../device.toml")).unwrap();
+    let load = device["procedures"]["surya-pack-small-image"]["load"]
+        .as_str()
+        .expect("the ramdisk's modules");
+    assert!(load.contains("qcom-wdt"), "{load}");
+    for word in ["remoteproc", "q6v5"] {
+        assert!(!load.contains(word), "{word}: {load}");
+    }
+}
+
 #[test]
 fn nothing_of_the_phones_storage_is_named_and_nothing_turns_the_accelerometer() {
     for line in lines() {

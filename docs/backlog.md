@@ -4601,6 +4601,8 @@ PACKED AND REHEARSED (2026-12-24 09:00, ahead of the font's verdict; thrown away
 
 EXPECTED TO DIFFER in compare-starts, against the proven root's report (proven/1 with the font; its hour's report 20261224-072656: 42 pass, 3 known gaps, 15 not measured, 0 fail): touchscreen touch-device skip becomes pass; touchscreen touch-firmware-loaded is new and passes; kernel no-error-without-end is new and passes. So 45 pass, 3 gaps, 14 not measured, 0 fail. composed-base passes as before, its detail now naming "brought up now: touch". In the kernel log (no health line of its own) the touch driver's "request fw fail" lines, about 900 in an hour, stop after the few tries before the root is entered. Every other outcome as before; anything else worse is a finding.
 
+CORRECTION to the expected counts (the first plain start of a98105694984, run 2026-12-24-13, (a)): 47 pass, 3 known gaps, 14 not measured, 0 fail. The two more than the 45 said above are the piece-file lines of the two new checks (piece-file:.../touch-firmware.sh and .../no-endless-error.sh), which the expectation forgot: every new root check adds one.
+
 Waits
 : lab-tools' shared parts no-storage, words-to-the-kernel-log and usb-access's shape (one-flow design, piece 9)
 
@@ -4641,6 +4643,8 @@ ALSO MEASURED, the mechanism at every start and not the outcome: health adsp-map
 
 READY (2026-12-24): branch builder/surya-part-sensors stands on touch's candidate (builder/surya-part-touch), its candidate keys filled but for the set and sum (candidate_must_pass motion-and-light adsp-running adsp-mapper-first). Before its pack: touch's run name on [[composition.part]] touch (two parts without a run fail composed-base), taken from touch's hour once it has written its report, and the proven keys from touch's record. Then `rust-script --force procedures/pack-root.rs` in the branch's worktree, with [images.surya-root] root_sha256 taken out for that pack.
 EXPECTED TO DIFFER against the root with touch: sensors motion-and-light and proximity-reads skip become pass; kernel adsp-running is new and passes; sensors adsp-mapper-first is new and passes. Everything else as touch's report; no-processor-crashes must stay pass.
+
+NO WINDOW after the hand-over (read 2026-12-24 in run 2026-12-24-13's kernel log): "switch_root ...: handing over" at 15.99 s is said BEFORE the switch; lab-tools' pid1.sh (bringup 0.65.6) then sleeps 3 s and ends the image's services, so the touch tries at 8.9, 13.1 and 17.3 s all looked in the ramdisk, which has no firmware; systemd speaks at 19.3 s and the next try (21.4 s) found the file. The kernel looks firmware up in init's root (fs/kernel_read_file.c kernel_read_file_from_path_initns reads init_task.fs, which PID 1 shares: init/main.c, user_mode_thread(kernel_init, ..., CLONE_FS)), so it changes at switch_root's chroot and at no other moment; the whole root is one tmpfs, filled before the hand-over; the loader keeps no failed lookup. The ADSP asks once, and its driver (qcom_q6v5_pas) is loaded only by the root's udev, after the switch: the image's ramdisk loads no processor's driver (held by a test, tests/sensors.rs). Expected counts for sensors: every new root check also adds its piece-file line.
 
 Blocked by
 : surya-part-touch
