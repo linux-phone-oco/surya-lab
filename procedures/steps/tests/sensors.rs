@@ -75,3 +75,111 @@ fn nothing_of_the_phones_storage_is_named_and_nothing_turns_the_accelerometer() 
         }
     }
 }
+
+/// Captured: the old system's ADSP lines; a module's load line and a probe line of a virtual machine running surya's
+/// kernel with the two switches on. NOT CAPTURED: the phone's own mapper lines, so its names and times are put into the
+/// captured lines here; the first start with this part shows them.
+const ADSP: &str = include_str!("fixtures/adsp-boot.cap");
+const SWITCHES: &str = include_str!("fixtures/initcall-debug-vm.cap");
+
+/// The captured line that holds `words`, at `time` and with `from` said as `to`.
+fn captured(words: &str, time: &str, from: &str, to: &str) -> String {
+    let line = SWITCHES.lines().find(|l| l.contains(words)).expect(words);
+    let rest = &line[line.find(']').expect("a time")..];
+    format!("[{time:>12}{}\n", rest.replace(from, to))
+}
+
+/// A start's kernel log with the mapper loaded at `loaded` and probed at `served`, beside the ADSP's own lines.
+fn start_log(loaded: &str, served: &str) -> String {
+    ADSP.to_string()
+        + &captured("allocation order", loaded, "", "")
+        + &captured(
+            "allocation order",
+            "10.950000",
+            "qcom_pd_mapper",
+            "qcom_q6v5_pas",
+        )
+        + &captured(
+            "probe of",
+            served,
+            "0000:00:02.0",
+            "qcom_common.pd-mapper.0",
+        )
+}
+
+fn says(log: &str) -> String {
+    let dir = std::env::temp_dir().join(format!(
+        "surya-mapper-{}-{:?}",
+        std::process::id(),
+        std::thread::current().id()
+    ));
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("klog"), log).unwrap();
+    std::fs::write(
+        dir.join("journalctl"),
+        format!("#!/bin/sh\ncat '{}'\n", dir.join("klog").display()),
+    )
+    .unwrap();
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::set_permissions(
+        dir.join("journalctl"),
+        std::fs::Permissions::from_mode(0o755),
+    )
+    .unwrap();
+    let base = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let out = std::process::Command::new("sh")
+        .arg(base.join("../../tests/health/base/adsp-mapper-first.sh"))
+        .env(
+            "LPOCO_HEALTH_LIB",
+            base.join("tests/fixtures/lpoco-health-0.65.6-lib.sh.cap"),
+        )
+        .env(
+            "PATH",
+            format!("{}:{}", dir.display(), std::env::var("PATH").unwrap()),
+        )
+        .output()
+        .unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+    String::from_utf8_lossy(&out.stdout).trim().to_string()
+}
+
+#[test]
+fn the_mapper_is_first_only_when_it_was_loaded_before_the_boot_and_serves_before_the_adsp_is_up() {
+    // the ADSP is told to boot at 11.118 s and is up at 11.320 s
+    let line = says(&start_log("10.900000", "11.200000"));
+    assert!(
+        line.starts_with("pass adsp-mapper-first sensors")
+            && line.contains("loaded at 10.900000 s, the processors' driver at 10.950000 s, ADSP told to boot at 11.117981 s"),
+        "{line}"
+    );
+    // without the order the processors' driver is loaded first, and another processor's start may load the mapper in
+    // time for the ADSP only by luck
+    let late = ADSP.to_string()
+        + &captured(
+            "allocation order",
+            "10.000000",
+            "qcom_pd_mapper",
+            "qcom_q6v5_pas",
+        )
+        + &captured("allocation order", "10.900000", "", "")
+        + &captured(
+            "probe of",
+            "11.200000",
+            "0000:00:02.0",
+            "qcom_common.pd-mapper.0",
+        );
+    let line = says(&late);
+    assert!(line.starts_with("fail "), "{line}");
+    // loaded while the ADSP already boots, though registered before it is up: an order the card may survive
+    let line = says(&start_log("11.200000", "11.250000"));
+    assert!(line.starts_with("fail "), "{line}");
+    // loaded in time, registered only after the ADSP is up
+    let line = says(&start_log("10.900000", "11.400000"));
+    assert!(line.starts_with("fail "), "{line}");
+    // the switches were not on: the two moments are not said, and that is no pass
+    let line = says(ADSP);
+    assert!(
+        line.starts_with("fail ") && line.contains("loaded at never said"),
+        "{line}"
+    );
+}

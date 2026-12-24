@@ -2662,28 +2662,6 @@ About
 : surya-part-wifi
 
 
-<a id="surya-adsp-pd-mapper-order"></a>
-### surya-adsp-pd-mapper-order
-
-Date
-: 2026-12-24
-
-Brief
-: The ADSP's audio services are missing when it boots before the PD mapper serves: the kernel orders nothing; the AP must load the mapper first (upstream patch, or our softdep)
-
-Question
-: Why can a start come up with the ADSP lacking its audio services, and which side should wait for the other?
-
-Found
-: In surya's base kernel (fd78d17954a8, read 2026-12-24): rproc_start prepares the subdevices before ops->start, and qcom_common's pdm_notify_prepare only adds the auxiliary device qcom_common.pd-mapper (drivers/remoteproc/qcom_common.c); the service locator's server is that device's driver, qcom_pd_mapper, a module (CONFIG_QCOM_PD_MAPPER=m). Neither qcom_common nor qcom_q6v5_pas asks for it (no MODULE_SOFTDEP, no request_module; the built package's modules.softdep names it nowhere). So where udev loads qcom_q6v5_pas first, the mapper is loaded by the new device's own uevent, beside a DSP already booting. Upstream names the same race and puts the order into the kernel (the source; it saw modem watchdog crashes on Agatti, not audio). The DSP side does not wait: inferred from the old system, 8 of 42 starts without a card and 0 of 21 with the order held, and from the patch; its firmware is closed. The AP's users of the services do wait (protection domain restart notifications). So the AP must have the mapper serving before the ADSP starts. An order, not a retry: with the mapper loaded, device_add probes it before ops->start. Held by etc/modprobe.d/surya-pd-mapper.conf (parts/sensors.toml), which does what the patch does inside the module; CONFIG_QCOM_PD_MAPPER=y would hold it without a file. Not known: whether the race is gone on Debian (counted by health sound-card per start), and whether the patch is merged.
-
-Sources
-: src-poulain-pd-mapper
-
-About
-: audio-speaker
-
-
 <a id="surya-default-boot-proofs"></a>
 ### surya-default-boot-proofs
 
@@ -2780,3 +2758,27 @@ NEVER: a 180 degree sensor rule beside firmware 971dfbf; mobile.model= on the co
 
 About
 : surya-debian-packages-and-files
+
+
+<a id="surya-adsp-pd-mapper-order"></a>
+### surya-adsp-pd-mapper-order
+
+Date
+: 2026-12-24
+
+Brief
+: The ADSP's audio services are missing when it boots before the PD mapper serves: the kernel orders nothing; the AP must load the mapper first (upstream patch, or our softdep)
+
+Question
+: Why can a start come up with the ADSP lacking its audio services, and which side should wait for the other?
+
+Found
+: In surya's base kernel (fd78d17954a8, read 2026-12-24): rproc_start prepares the subdevices before ops->start, and qcom_common's pdm_notify_prepare only adds the auxiliary device qcom_common.pd-mapper (drivers/remoteproc/qcom_common.c); the service locator's server is that device's driver, qcom_pd_mapper, a module (CONFIG_QCOM_PD_MAPPER=m). Neither qcom_common nor qcom_q6v5_pas asks for it (no MODULE_SOFTDEP, no request_module; the built package's modules.softdep names it nowhere). So where udev loads qcom_q6v5_pas first, the mapper is loaded by the new device's own uevent, beside a DSP already booting. Upstream names the same race and puts the order into the kernel (the source; it saw modem watchdog crashes on Agatti, not audio). The DSP side does not wait: inferred from the old system, 8 of 42 starts without a card and 0 of 21 with the order held, and from the patch; its firmware is closed. The AP's users of the services do wait (protection domain restart notifications). So the AP must have the mapper serving before the ADSP starts. An order, not a retry: with the mapper loaded, device_add probes it before ops->start. Held by etc/modprobe.d/surya-pd-mapper.conf (parts/sensors.toml), which does what the patch does inside the module; CONFIG_QCOM_PD_MAPPER=y would hold it without a file. Not known: whether the race is gone on Debian (counted by health sound-card per start), and whether the patch is merged.
+When the kernel holds this order itself (MODULE_SOFTDEP in qcom_common, the source) our softdep goes. Not sent from us: an answer there with our counts would be a post in the author's name.
+One start proves the mechanism, not the count: health adsp-mapper-first reads it from the kernel log (the module loader's debug line and initcall_debug's probe line, switched on by part sensors). The old system's kept logs hold neither moment of the mapper.
+
+Sources
+: src-poulain-pd-mapper
+
+About
+: audio-speaker

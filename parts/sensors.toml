@@ -6,15 +6,47 @@
 # 971dfbf: NO udev rule adds it. iio-sensor-proxy and libssc2 come from testing ([procedures.surya-pack-root] from_suite).
 for = "motion, light and proximity, served by the audio DSP's sensor core"
 packages = ["hexagonrpcd-sns", "firmware-xiaomi-surya-adsp", "iio-sensor-proxy", "libssc2"]
-services = ["hexagonrpcd-adsp-sensorspd"]
-health = ["motion-and-light", "adsp-running", "no-processor-crashes"]
+services = ["hexagonrpcd-adsp-sensorspd", "surya-order-log"]
+health = ["motion-and-light", "adsp-running", "no-processor-crashes", "adsp-mapper-first"]
 
 [[file]]
 path = "etc/modprobe.d/surya-pd-mapper.conf"
 content = '''
 # The ADSP sometimes boots before the in-kernel PD mapper is loaded (8 of 42 health runs had no sound card; 0 of 21 with this),
 # and its audio PD then never comes up (no sound card). Load the PD mapper before the remoteproc driver.
+# WORKAROUND(surya-adsp-audio-boot-race): the order the kernel should hold itself; goes when MODULE_SOFTDEP("pre:
+# qcom_pd_mapper") in qcom_common is in the kernel (research surya-adsp-pd-mapper-order).
 softdep qcom_q6v5_pas pre: qcom_pd_mapper
+'''
+
+
+[[file]]
+path = "etc/systemd/system/surya-order-log.service"
+content = '''
+# The kernel says neither when a module was loaded nor when a driver probed: switched on here, before udev loads the
+# signal processors' driver, so that health's adsp-mapper-first can read the order of the PD mapper and the ADSP.
+[Unit]
+Description=Let the kernel log say when the PD mapper is loaded and serves (surya)
+DefaultDependencies=no
+Before=systemd-udevd.service systemd-udev-trigger.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/surya-order-log
+
+[Install]
+WantedBy=sysinit.target
+'''
+
+[[file]]
+path = "usr/libexec/surya-order-log"
+mode = 0o755
+content = '''
+#!/bin/sh
+# One line per module loaded (the module loader's, by dynamic debug) and one per driver probed (initcall_debug's).
+echo 'file kernel/module/main.c format "Core section allocation order" +p' >/proc/dynamic_debug/control &&
+	echo Y >/sys/module/kernel/parameters/initcall_debug
 '''
 
 [[file]]
