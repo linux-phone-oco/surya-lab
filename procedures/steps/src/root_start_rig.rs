@@ -444,9 +444,13 @@ impl RootRig for Real {
     }
 
     fn ask(&self, script: &str) -> Result<Said, String> {
+        self.ask_within(script, QUESTION_S)
+    }
+
+    fn ask_within(&self, script: &str, seconds: u64) -> Result<Said, String> {
         let mut command = Command::new("timeout");
         command
-            .arg(QUESTION_S.to_string())
+            .arg(seconds.to_string())
             .args(["ssh", "-F", "/dev/null", "-i", &self.files.key])
             .args([
                 "-o",

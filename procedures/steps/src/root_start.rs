@@ -78,6 +78,10 @@ pub trait RootRig {
     fn in_fastboot(&self) -> bool;
     /// A root script in the root, over ssh, ended within [`QUESTION_S`].
     fn ask(&self, script: &str) -> Result<Said, String>;
+    /// The same for a question that takes longer, ended within `seconds` (which must lie within the lease's reach).
+    fn ask_within(&self, script: &str, _seconds: u64) -> Result<Said, String> {
+        self.ask(script)
+    }
     /// `text` at the end of the run's file `name`, which grows while the run goes on.
     fn add(&self, name: &str, text: &str);
     /// The phone's lease renewed by its keeper's name (`lpoco lab keeper renew`): refused means it is no longer ours.

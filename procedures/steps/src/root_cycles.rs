@@ -11,6 +11,11 @@ use crate::root_start::{leased, RootFacts, RootRig, RootTale};
 /// Cycles a run makes: at the one miss in three seen over starts, twenty without one by luck is 1 in 3000.
 pub const CYCLES: usize = 20;
 
+/// Seconds one cycle's question may take: the DSP's device at most 30 s, the wait before the proxy at most about 35 s
+/// (part sensors' surya-sensors-named, where the root has it), the proxy's answer at most 15 s. Below the lease's reach,
+/// 115 s, so that the one renewal at the question's start holds through it.
+const CYCLE_S: u64 = 105;
+
 /// The sensors the part `sensors` declares, by iio-sensor-proxy's own names.
 const DECLARED: [&str; 3] = ["Accelerometer", "AmbientLight", "Proximity"];
 
@@ -35,7 +40,7 @@ systemctl start hexagonrpcd-adsp-sensorspd iio-sensor-proxy
 t=0; until { [ -n "$(has AmbientLight)" ] && [ -n "$(has Proximity)" ]; } || [ $t -ge 15 ]; do sleep 1; t=$((t + 1)); done
 echo "@adsp=$(cat $a/state)"
 echo "@have=$(has Accelerometer) $(has AmbientLight) $(has Proximity)"
-journalctl --after-cursor="$c" -u iio-sensor-proxy -o cat --no-pager | grep -E "registry|Discovering|available" | sed 's/^/@log /'
+journalctl --after-cursor="$c" -u iio-sensor-proxy -o cat --no-pager | grep -E "registry|Discovering|available|surya-sensors-named" | sed 's/^/@log /'
 echo @whole
 "#;
 
@@ -132,7 +137,7 @@ fn summed(cycles: &[Cycle]) -> String {
 pub fn cycled(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Result<(), String> {
     let mut cycles = Vec::new();
     for number in 1..=CYCLES {
-        let out = match rig.ask(&leased(facts, SCRIPT)) {
+        let out = match rig.ask_within(&leased(facts, SCRIPT), CYCLE_S) {
             Ok(said) => said.out,
             Err(why) => {
                 return Err(tale.end_on(
