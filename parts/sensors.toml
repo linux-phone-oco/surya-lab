@@ -9,7 +9,7 @@ for = "motion, light and proximity, served by the audio DSP's sensor core"
 # check_claim_permission, 3.9); without its daemon every claim is denied, root's too.
 packages = ["hexagonrpcd-sns", "firmware-xiaomi-surya-adsp", "iio-sensor-proxy", "libssc2", "polkitd"]
 services = ["hexagonrpcd-adsp-sensorspd", "surya-order-log"]
-health = ["motion-and-light", "adsp-running", "no-processor-crashes", "adsp-mapper-first"]
+health = ["motion-and-light", "adsp-running", "no-processor-crashes", "adsp-mapper-first", "light-reads"]
 
 [[file]]
 path = "etc/modprobe.d/surya-pd-mapper.conf"
@@ -103,4 +103,14 @@ content = '''
 # the hook itself is refused while suspend.target's job is still queued. Start it a moment later, apart.
 [ "$1" = post ] && systemd-run --quiet --on-active=3 --unit=surya-sensors-resume systemctl start hexagonrpcd-adsp-sensorspd.service
 exit 0
+'''
+
+[[file]]
+path = "etc/systemd/system/iio-sensor-proxy.service.d/surya-debug.conf"
+content = '''
+# While the missing light and proximity sensors are explained (item surya-part-sensors): libssc's debug lines, which say
+# whether the DSP's registry answered at once and which sensor was asked for and not there. They name data types and
+# sensors, no identity of the phone.
+[Service]
+Environment=G_MESSAGES_DEBUG=all
 '''

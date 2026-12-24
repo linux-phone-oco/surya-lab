@@ -5,7 +5,9 @@
 //! `--force` builds it anew: rust-script 0.36 does not see a change in steps/ and would run an older build.
 //! `--stage hour` holds the root for [procedures.surya-start-root-from-memory] `hold` seconds after its check, runs
 //! the check again at the end and tries a password login before the restart; `--stage lapse` lets the lease lapse
-//! inside Debian instead of restarting it. `procedures/compare-starts.rs` judges three starts.
+//! inside Debian instead of restarting it. `--stage cycles` starts the sensor part again and again in the running root,
+//! the audio DSP restarted each time, and keeps what the proxy served and libssc said (cycles.txt; root_cycles.rs).
+//! `procedures/compare-starts.rs` judges three starts.
 //! `--dry-run` walks every step and touches nothing. What is read goes to
 //! ~/.local/share/devlab/xiaomi-surya/start-root-from-memory/DATE/ (mode 700, files 600), never into a repository.
 //! The values: device.toml [install], [procedures.surya-start-root-from-memory] and
@@ -73,7 +75,15 @@ fn main() {
             "stop renewing the lease inside Debian and see the old system back by itself",
             run.the_lease_lapses_and_the_old_system_is_back(),
         )],
-        Some(other) => unknown_stage(other, &["hour", "lapse"]),
+        Some("cycles") => vec![
+            Step::new(
+                Kind::Do,
+                "start the sensor part again and again, the audio DSP restarted, and keep what the proxy served",
+                run.the_sensors_are_started_again_and_again(),
+            ),
+            restart(&run),
+        ],
+        Some(other) => unknown_stage(other, &["hour", "lapse", "cycles"]),
     };
     run_group(
         group(

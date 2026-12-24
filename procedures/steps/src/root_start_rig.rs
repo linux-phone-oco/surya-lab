@@ -12,6 +12,7 @@ use crate::from_memory_rig::{image_of, lab_machine_is_ready, Bench};
 use crate::keep::sha256_hex;
 use crate::proof::{declared, Declared};
 use crate::reach::{base, declared_path, manifest, run, Said};
+use crate::root_cycles;
 use crate::root_ending::Letter;
 use crate::root_hour;
 use crate::root_start::{self, Held, Installed, RootFacts, RootRig, RootTale, QUESTION_S};
@@ -660,6 +661,10 @@ impl RootStart {
         &self,
     ) -> impl FnOnce() -> Result<(), String> {
         self.step(root_hour::lapsed)
+    }
+
+    pub fn the_sensors_are_started_again_and_again(&self) -> impl FnOnce() -> Result<(), String> {
+        self.step(root_cycles::cycled)
     }
 
     fn end(&self) -> Letter {

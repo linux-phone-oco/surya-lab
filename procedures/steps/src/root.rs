@@ -913,7 +913,7 @@ mod tests {
         assert!(env.contains("SOUND_CARDS=''\nREMOTEPROCS='adsp:sensors'\n"));
         assert!(env.contains("/usr/lib/lpoco-health/device/base/boot-basics.sh"));
         assert!(!env.contains("amplifiers.sh"));
-        assert_eq!(files.len(), 11, "ten checks and health.env");
+        assert_eq!(files.len(), 12, "eleven checks and health.env");
     }
 
     #[test]
