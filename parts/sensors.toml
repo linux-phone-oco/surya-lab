@@ -1,0 +1,72 @@
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/osfact-v0.61.0/osfact/schema/part.schema.json
+# The files' text is here alone; procedures/pack-root.rs holds the built root's to it. The ADSP first starts with this part,
+# so its start order (the PD mapper first) is here. Nothing is kept across starts and persist is never written: the
+# DSP's writable registry is made anew at each start in /run from the firmware package (the old system kept it in
+# /var/lib, decision 2026-11-17-sensors-registry-kept-current). The sensor's 180 degree turn is in the firmware since
+# 971dfbf: NO udev rule adds it. iio-sensor-proxy and libssc2 come from testing ([procedures.surya-pack-root] from_suite).
+for = "motion, light and proximity, served by the audio DSP's sensor core"
+packages = ["hexagonrpcd-sns", "firmware-xiaomi-surya-adsp", "iio-sensor-proxy", "libssc2"]
+services = ["hexagonrpcd-adsp-sensorspd"]
+health = ["motion-and-light", "adsp-running", "no-processor-crashes"]
+
+[[file]]
+path = "etc/modprobe.d/surya-pd-mapper.conf"
+content = '''
+# The ADSP sometimes boots before the in-kernel PD mapper is loaded (8 of 42 health runs had no sound card; 0 of 21 with this),
+# and its audio PD then never comes up (no sound card). Load the PD mapper before the remoteproc driver.
+softdep qcom_q6v5_pas pre: qcom_pd_mapper
+'''
+
+[[file]]
+path = "etc/tmpfiles.d/surya-sensors.conf"
+content = '''
+# The writable copy of the sensor files the DSP is served, made anew at each start from the firmware package (/run is
+# memory); the DSP then writes its registry's version in it. Nothing of it outlives a start.
+C /run/hexagonrpcd-sensors - - - - /usr/share/qcom/sm7150/Xiaomi/surya
+d /run/hexagonrpcd-sensors/sensors/persist - - - -
+d /run/hexagonrpcd-sensors/sensors/persist/registry - - - -
+C /run/hexagonrpcd-sensors/sensors/persist/registry/registry - - - - /usr/share/qcom/sm7150/Xiaomi/surya/sensors/registry
+Z /run/hexagonrpcd-sensors - fastrpc fastrpc -
+'''
+
+[[file]]
+path = "etc/udev/rules.d/90-surya-sensors.rules"
+content = '''
+# iio-sensor-proxy 3.9 reads only light and compass from a sensor hub; surya's accelerometer and proximity work too.
+SUBSYSTEM=="misc", KERNEL=="fastrpc-adsp", ENV{IIO_SENSOR_PROXY_TYPE}+="ssc-accel ssc-proximity"
+'''
+
+[[file]]
+path = "etc/systemd/system/hexagonrpcd-adsp-sensorspd.service"
+content = '''
+# The sensor core of surya's audio DSP reads its files from the phone through this daemon. It keeps postmarketOS's unit
+# name, which the lab's checks and sleep tools know. The root it serves is writable: without that the DSP crashes.
+[Unit]
+Description=Serve the ADSP's sensor files (surya)
+ConditionPathExists=/dev/fastrpc-adsp
+After=systemd-tmpfiles-setup.service
+Conflicts=suspend.target
+Before=suspend.target
+
+[Service]
+ExecStart=/usr/libexec/hexagonrpcd-sns -f /dev/fastrpc-adsp -d adsp -s -R /run/hexagonrpcd-sensors
+Restart=always
+RestartSec=3
+User=fastrpc
+Group=fastrpc
+
+[Install]
+WantedBy=multi-user.target
+'''
+
+[[file]]
+path = "usr/lib/systemd/system-sleep/surya-sensors-resume"
+mode = 0o755
+content = '''
+#!/bin/sh
+# systemd-sleep hook: the sensors daemon is stopped for a suspend (its unit Conflicts=suspend.target) but
+# nothing starts it again on return - Restart=always does not apply to a stop by conflict, and a start from
+# the hook itself is refused while suspend.target's job is still queued. Start it a moment later, apart.
+[ "$1" = post ] && systemd-run --quiet --on-active=3 --unit=surya-sensors-resume systemctl start hexagonrpcd-adsp-sensorspd.service
+exit 0
+'''

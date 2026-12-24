@@ -44,24 +44,16 @@ apt-cache policy $(dpkg-query -W -f '${Package} ') 2>/dev/null | awk '/^[^ ]/{p=
 test "$(cut -d: -f1 /tmp/from-forky | sort | tr "\n" " ")" = "iio-sensor-proxy libssc2 rmtfs tqftpserv "   # those four and nothing else
 test "$(dpkg-query -W -f "\${Version}" rmtfs)" = 1.3-1
 echo "== our files"
-for part in sound calls modem sensors; do
+for part in sound calls modem; do
 	for top in usr etc; do [ ! -d "/check/rootfs/$part/$top" ] || cp -r --no-preserve=ownership "/check/rootfs/$part/$top" /; done
 done
-chmod 755 /usr/libexec/surya-audio-heal /usr/libexec/surya-call-uplink /usr/lib/systemd/system-sleep/surya-sensors-resume
+chmod 755 /usr/libexec/surya-audio-heal /usr/libexec/surya-call-uplink
 chmod 600 /usr/lib/NetworkManager/system-connections/mobile.nmconnection
-systemctl --root=/ enable -q surya-audio-heal surya-call-uplink hexagonrpcd-adsp-sensorspd
-systemd-analyze verify --man=no surya-audio-heal.service surya-call-uplink.service hexagonrpcd-adsp-sensorspd.service q6voiced.service \
-	qcom-modem-setup.service rmtfs.service tqftpserv.service iio-sensor-proxy.service ModemManager.service NetworkManager.service
+systemctl --root=/ enable -q surya-audio-heal surya-call-uplink
+systemd-analyze verify --man=no surya-audio-heal.service surya-call-uplink.service q6voiced.service \
+	qcom-modem-setup.service rmtfs.service tqftpserv.service ModemManager.service NetworkManager.service
 grep -qx "ExecStart=/usr/libexec/q6voiced hw:0,6" /usr/lib/systemd/system/q6voiced.service.d/surya.conf; test -x /usr/libexec/q6voiced
-udevadm verify /usr/lib/udev/rules.d/90-surya-sensors.rules /usr/lib/udev/rules.d/60-hexagonrpcd-sns.rules
-systemd-tmpfiles --create surya-sensors.conf
-s=/var/lib/hexagonrpcd-sensors
-test "$(stat -c %U:%G $s/sensors/persist/registry/registry)" = fastrpc:fastrpc
-diff -r $s/sensors/registry $s/sensors/persist/registry/registry
-test -z "$(find $s ! -user fastrpc)"
-echo "written by the DSP" >$s/sensors/persist/registry/registry/kept; systemd-tmpfiles --create surya-sensors.conf
-test -e $s/sensors/persist/registry/registry/kept   # a second start leaves the DSP's writing alone
-modprobe --showconfig 2>/dev/null | grep '^softdep qcom_q6v5_pas pre: qcom_pd_mapper'
+udevadm verify /usr/lib/udev/rules.d/60-hexagonrpcd-sns.rules
 /usr/libexec/hexagonrpcd-sns -h 2>&1 | grep "invalid option"   # it runs: it reads its options and refuses this one
 test -e /usr/lib/firmware/updates/ath10k/WCN3990/hw1.0/board-2.bin
 grep -q "variant=xiaomi_surya" /usr/lib/firmware/updates/ath10k/WCN3990/hw1.0/board-2.bin
@@ -70,11 +62,10 @@ nmcli --offline connection modify connection.id mobile </usr/lib/NetworkManager/
 NetworkManager --print-config | grep "^unmanaged-devices=interface-name:usb0"
 test ! -e /usr/bin/qrtr-ns   # our kernel has the name service built in; this one would only sleep
 test ! -e /etc/systemd/system/multi-user.target.wants/rmtfs-dir.service   # it would serve copies in place of the partitions
-# the kernel package, when it is among them: its modules are found, and the PD mapper comes before the signal processors
+# the kernel package, when it is among them: its modules are found
 if dpkg-query -W linux-xiaomi-surya >/dev/null 2>&1; then
 	r=$(ls /usr/lib/modules)
 	for m in qcom_q6v5_pas ath10k_snoc qcom_wdt fastrpc usb_f_ecm snd_soc_wcd937x_sdw; do modinfo -k "$r" -F filename "$m"; done
-	modprobe -S "$r" --show-depends qcom_q6v5_pas | grep -B9 "qcom_q6v5_pas\.ko" | grep "qcom_pd_mapper\.ko"
 fi
 echo "== enabled"; systemctl --root=/ list-unit-files --state=enabled --no-legend --no-pager | awk '{print $1}' | tr '\n' ' '; echo
 echo "all checks passed"
