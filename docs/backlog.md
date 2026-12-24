@@ -4564,6 +4564,7 @@ Note
 
 (4) More than one start: docs decision 2026-12-23-the-default-is-the-newest-proven-composition proves a composition by its health over a stated time AND more than one start, held against the last one. So the root that is to be written passes three starts from memory in a row, each with its health check held against the first's, one of them for the hour.
 2026-12-24 (surya-hour-passwords): the hour was held once, (n) only for the password method sshd offers; (2), the lapse, was not run. Waits on surya-root-keys-only.
+2026-12-24 (surya-lease-lapsed): (2), the lapse, shown once on the old sum: the old system back by itself, about 126 s after the last lease write. Nothing done yet.
 
 Blocked by
 : surya-kernel-proven,surya-root-keys-only

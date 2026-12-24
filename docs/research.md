@@ -2568,6 +2568,28 @@ Material
 : research/surya-root-hour/2026-12-24/
 
 
+<a id="surya-lease-lapsed"></a>
+### surya-lease-lapsed
+
+Date
+: 2026-12-24
+
+Brief
+: A lapsed lease ends the Debian root by itself: petter falls back 117 s after the last write, the old system's kernel about 126 s after; nothing written
+
+Question
+: Does Debian end by itself when the lab machine goes silent, and after how long?
+
+Found
+: Yes, one run of 2026-12-24 (stage lapse, set f83094bc77fd, outcome a): last lease write at root uptime 148 s, the petter fell back at 264 s ('the lease lapsed at 263 s with no renewal'), Emergency Sync, the old system's kernel about 126 s after the last write. Health 38 pass 0 fail (20261224-011519), no sector written.
+
+About
+: surya-bare-root-default
+
+Material
+: research/surya-root-hour/2026-12-24-lapse/
+
+
 <a id="surya-how-it-stands"></a>
 ### surya-how-it-stands
 
@@ -2575,16 +2597,17 @@ Date
 : 2026-12-24
 
 Brief
-: surya's proven root held an hour from memory, 0 fail, but its sshd offers passwords (n); storage still the old system; the wipe waits on the author
+: surya's proven root: an hour held, lapse shown, but sshd offers passwords (n); storage still the old system; the wipe waits on the author
 
 Question
 : Where does surya's move to Debian stand, what is next, and what must never be done?
 
 Found
-: WHERE IT STANDS, 2026-12-24, 02:10 CET. The root on the proven kernel (base alone) started from memory three times with outcome (a) (surya-proven-first-start, surya-hour-passwords) and once held for an hour: health 38 pass, 0 fail, nothing written, but the run ended (n): sshd offers password logins. Earlier: surya-root-run-timer, surya-root-from-memory, surya-first-from-ram, surya-lease-lapse. The storage holds the old system, which surya runs now; what only it held is copied off (surya-old-userdata). Screen off (bl_power 4), lease free. The way back lies on two devices (surya-way-back-two-places).
+: WHERE IT STANDS, 2026-12-24, 02:25 CET. The root on the proven kernel (base alone) started from memory three times with outcome (a) (surya-proven-first-start, surya-hour-passwords) and once held for an hour: health 38 pass, 0 fail, nothing written, but the run ended (n): sshd offers password logins. Earlier: surya-root-run-timer, surya-root-from-memory, surya-first-from-ram, surya-lease-lapse. The storage holds the old system, which surya runs now; what only it held is copied off (surya-old-userdata). Screen off (bl_power 4), lease free. The way back lies on two devices (surya-way-back-two-places).
+LAPSE: a lapsed lease brings the old system back by itself, about 126 s after the last write (surya-lease-lapsed).
 NEXT: surya-root-keys-only (build), then surya-root-hour anew: three starts, the hour, compare-starts, the lapse. After that surya-osfact-parts, surya-pieces-on-debian, surya-root-clock, surya-health-checks-for-debian.
 WAITS ON THE AUTHOR: the wipe (surya-bare-root-default), with a tool that writes a finished image to a named place.
-NOT SHOWN: a lapsed lease bringing the Debian root back; whether the fuse stays armed in the bootloader; the watchdog's bite; sound and calls on Debian.
+NOT SHOWN: whether the fuse stays armed in the bootloader; the watchdog's bite; sound and calls on Debian.
 SEEN: the old system's USB gadget goes and comes back once about 11 s after it first appears.
 NEVER: a 180 degree sensor rule beside firmware 971dfbf; mobile.model= on the command line; surya-audio/image/ as a way back; the nopetter image on the phone; opening a watchdog whose driver is not qcom_wdt; the start program under nice or ionice.
 
