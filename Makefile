@@ -14,6 +14,7 @@ canon:            ## rewrite the data in canonical form
 land-regen: canon  ## what land runs after rebasing a branch onto a moved main (lab-machine bin/land, PR 79)
 	ikb compose
 verify: check     ## what CI runs: data is valid and canonical
+	cargo test -q --locked --manifest-path procedures/steps/Cargo.toml --test how_it_stands
 	ikb compose --check
 	@before="$$(find data -type f -print0 2>/dev/null | sort -z | xargs -0 sha256sum 2>/dev/null)"; \
 	$(TAD) canon; \
