@@ -251,13 +251,15 @@ fn writes_boot_word(tree: &Path) -> Result<Vec<String>, String> {
 const MODEM_SERVERS: [&str; 2] = ["rmtfs", "tqftpserv"];
 
 /// What holds the line where they are installed, each file as parts/wifi.toml places it: rmtfs with -r in a unit of
-/// /etc, which no package upgrade changes, and every block device read-only before either server starts.
+/// /etc, which no package upgrade changes, every block device read-only before either server starts, and the radio's
+/// partitions read-only as they appear.
 const MODEM_PART: &str = include_str!("../../../parts/wifi.toml");
-const MODEM_LOCKS: [&str; 4] = [
+const MODEM_LOCKS: [&str; 5] = [
     "etc/systemd/system/rmtfs.service",
     "etc/systemd/system/tqftpserv.service.d/surya.conf",
     "etc/systemd/system/surya-storage-read-only.service",
     "usr/libexec/surya-storage-read-only",
+    "etc/udev/rules.d/61-surya-radio-partitions-read-only.rules",
 ];
 
 /// Units that would mount persist, or serve copies in place of the partitions.
@@ -299,6 +301,67 @@ fn modem_locks(tree: &Path, list: &str) -> Result<Vec<String>, String> {
     Ok(found)
 }
 
+/// The radio's own partitions, which only the modem's servers may name.
+const RADIO_PARTITIONS: [&str; 5] = ["persist", "modemst1", "modemst2", "fsg", "fsc"];
+
+/// The files that name one of them by its path and are let be: Debian's tqftpserv's unit that mounts persist and its
+/// script, the unit masked ([`MODEM_MASKED`]).
+const NAMES_A_RADIO_PARTITION: [&str; 2] = [
+    "usr/lib/systemd/system/tqftpserv-populate-readwrite.service",
+    "usr/libexec/tqftpserv/populate-readwrite.sh",
+];
+
+/// Every file of the root that names a radio partition by its path or its tag: a unit, a udev rule, a generator, a
+/// script or a program that would find it to open or mount it.
+fn radio_partition_names(tree: &Path) -> Result<Vec<String>, String> {
+    let needles: Vec<String> = RADIO_PARTITIONS
+        .iter()
+        .flat_map(|p| [format!("by-partlabel/{p}"), format!("PARTLABEL={p}")])
+        // a unit's own name says the path with systemd's escape
+        .chain(
+            RADIO_PARTITIONS
+                .iter()
+                .map(|p| format!("by\\x2dpartlabel-{p}")),
+        )
+        .collect();
+    let mut all = Vec::new();
+    files(tree, &mut all)?;
+    all.sort();
+    let mut found = Vec::new();
+    for path in all {
+        if !path.symlink_metadata().map_err(|e| at(&path, e))?.is_file() {
+            continue;
+        }
+        let shown = path.strip_prefix(tree).unwrap_or(&path);
+        if NAMES_A_RADIO_PARTITION
+            .iter()
+            .any(|a| shown == Path::new(a))
+        {
+            continue;
+        }
+        let bytes = std::fs::read(&path).map_err(|e| at(&path, e))?;
+        if let Some(word) = needles
+            .iter()
+            .find(|n| bytes.windows(n.len()).any(|w| w == n.as_bytes()))
+        {
+            found.push(format!("{} names {word}", shown.display()));
+        }
+        // a udev rule says a partition's label by ENV{PARTNAME}; but for our own, which locks them
+        let rule = shown.extension().is_some_and(|e| e == "rules");
+        if rule && shown != Path::new(MODEM_LOCKS[4]) {
+            if let Some(p) = String::from_utf8_lossy(&bytes)
+                .lines()
+                .filter(|l| l.contains("PARTNAME") && !l.trim_start().starts_with('#'))
+                .find_map(|l| RADIO_PARTITIONS.iter().find(|p| l.contains(**p)))
+            {
+                found.push(format!("{} names PARTNAME {p}", shown.display()));
+            }
+        }
+    }
+
+    Ok(found)
+}
+
 /// Every way the root at `tree` would touch the storage, one line each.
 fn findings(tree: &Path, list: &str) -> Result<Vec<String>, String> {
     let mut found = fstab_lines(&read_text(&tree.join("etc/fstab"))?);
@@ -307,6 +370,7 @@ fn findings(tree: &Path, list: &str) -> Result<Vec<String>, String> {
     found.extend(read_only(tree)?);
     found.extend(packages(list)?);
     found.extend(modem_locks(tree, list)?);
+    found.extend(radio_partition_names(tree)?);
     found.extend(blacklisted(tree)?);
     found.extend(writes_boot_word(tree)?);
     Ok(found)
@@ -317,7 +381,7 @@ pub(crate) fn holds(tree: &Path, list: &Path) -> Result<(), String> {
     if !found.is_empty() {
         return Err(found.join("\n"));
     }
-    println!("the root touches no storage: no device line, no unit for a disk, the GPT generator masked, no disk tools, {PMIC_WATCHDOG} blacklisted, no {WRITES_BOOT}");
+    println!("the root touches no storage: no device line, no unit for a disk, no path to a radio partition but a masked unit's, the GPT generator masked, no disk tools, {PMIC_WATCHDOG} blacklisted, no {WRITES_BOOT}");
     Ok(())
 }
 
@@ -534,6 +598,37 @@ mod tests {
         assert!(!crate::placed(MODEM_PART, MODEM_LOCKS[2])
             .lines()
             .any(|l| l.starts_with("Condition") || l.starts_with("Assert")));
+    }
+
+    #[test]
+    fn a_file_that_names_a_radio_partition_is_said_but_for_the_masked_units() {
+        let (tree, list) = with_modem("names");
+        // Debian's tqftpserv 1.3-1's own line (its populate-readwrite.sh), at its own path: the unit is masked
+        put(
+            &tree,
+            "usr/libexec/tqftpserv/populate-readwrite.sh",
+            "PERSIST_DEV=\"/dev/disk/by-partlabel/persist\"\n",
+        );
+        assert_eq!(findings(&tree, &list), Ok(vec![]));
+        put(
+            &tree,
+            "usr/lib/udev/rules.d/90-x.rules",
+            "ACTION==\"add\", RUN+=\"/bin/mount -o ro /dev/disk/by-partlabel/modemst2 /mnt\"\n",
+        );
+        put(
+            &tree,
+            "usr/lib/systemd/system/y.service",
+            "[Unit]\nRequires=dev-disk-by\\x2dpartlabel-persist.device\n",
+        );
+        put(&tree, "usr/libexec/z", "mount PARTLABEL=fsg /mnt\n");
+        put(
+            &tree,
+            "etc/udev/rules.d/99-w.rules",
+            "ENV{PARTNAME}==\"fsc\", RUN+=\"/bin/mount $devnode /mnt\"\n",
+        );
+        let found = findings(&tree, &list).unwrap();
+        assert_eq!(found.len(), 4, "{found:?}");
+        std::fs::remove_dir_all(tree).unwrap();
     }
 
     #[test]

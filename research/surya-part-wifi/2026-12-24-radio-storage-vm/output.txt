@@ -1,0 +1,70 @@
+# Output of run.sh, 2026-12-24: the partitions' disk (surya.img) and the control, summed before and after, then the machine's PROOF lines
+--- before
+3744349d2074afbf99cb7dd46a3f8b398aa3891c4b461b2da0319352829c41a0  surya.img
+12ba43d7a75f14cacfdc98fb5e141fb8ca2cc0ee20a6ce3e6d15c82d39695982  control.img
+--- after
+3744349d2074afbf99cb7dd46a3f8b398aa3891c4b461b2da0319352829c41a0  surya.img
+99425cbaaf802b42d5e072ee5bccac80503a1cf72e1466875f354fa9d96b76f9  control.img
+PROOF lock active tqftpserv active rmtfs inactive
+PROOF populate masked inactive
+PROOF journal Starting surya-storage-read-only.service - Every block device read-only before the modem's servers start...
+PROOF journal surya-storage-read-only: 9 block devices read-only
+PROOF journal Finished surya-storage-read-only.service - Every block device read-only before the modem's servers start.
+PROOF after surya-storage-read-only.service
+PROOF after surya-storage-read-only.service
+PROOF mounted from /dev: 
+PROOF at-start sda disk ro=1 written=0 discarded=0
+PROOF at-start sda1 control-journal ro=1 written=0 discarded=0
+PROOF at-start sda2 control-orphan ro=1 written=0 discarded=0
+PROOF at-start sdb disk ro=1 written=0 discarded=0
+PROOF at-start sdb1 persist ro=1 written=0 discarded=0
+PROOF at-start sdb2 modemst1 ro=1 written=0 discarded=0
+PROOF at-start sdb3 modemst2 ro=1 written=0 discarded=0
+PROOF at-start sdb4 fsg ro=1 written=0 discarded=0
+PROOF at-start sdb5 fsc ro=1 written=0 discarded=0
+PROOF mount-persist mount: /mnt/persist: cannot mount /dev/sdb1 read-only.
+PROOF mount-persist        dmesg(1) may have more information after failed mount system call.
+PROOF populate-script mount: /mnt/persist: cannot mount /dev/sdb1 read-only.
+PROOF populate-script        dmesg(1) may have more information after failed mount system call.
+PROOF modemst1 is mounted
+PROOF after-reread sda disk ro=1 written=0 discarded=0
+PROOF after-reread sda1 control-journal ro=1 written=0 discarded=0
+PROOF after-reread sda2 control-orphan ro=1 written=0 discarded=0
+PROOF after-reread sdb disk ro=1 written=0 discarded=0
+PROOF after-reread sdb1 persist ro=1 written=0 discarded=0
+PROOF after-reread sdb2 modemst1 ro=1 written=0 discarded=0
+PROOF after-reread sdb3 modemst2 ro=1 written=0 discarded=0
+PROOF after-reread sdb4 fsg ro=1 written=0 discarded=0
+PROOF after-reread sdb5 fsc ro=1 written=0 discarded=0
+PROOF target /dev/sdb block /dev/sdb ro=1
+PROOF dd /dev/sdb refused: dd: error writing '/dev/sdb': Operation not permitted
+PROOF mount-rw /dev/sdb refused
+PROOF target /dev/disk/by-partlabel/persist block /dev/sdb1 ro=1
+PROOF dd /dev/disk/by-partlabel/persist refused: dd: error writing '/dev/disk/by-partlabel/persist': Operation not permitted
+PROOF mount-rw /dev/disk/by-partlabel/persist refused
+PROOF target /dev/disk/by-partlabel/modemst1 block /dev/sdb2 ro=1
+PROOF dd /dev/disk/by-partlabel/modemst1 refused: dd: error writing '/dev/disk/by-partlabel/modemst1': Operation not permitted
+PROOF mount-rw /dev/disk/by-partlabel/modemst1: ro
+PROOF target /dev/disk/by-partlabel/modemst2 block /dev/sdb3 ro=1
+PROOF dd /dev/disk/by-partlabel/modemst2 refused: dd: error writing '/dev/disk/by-partlabel/modemst2': Operation not permitted
+PROOF mount-rw /dev/disk/by-partlabel/modemst2 refused
+PROOF target /dev/disk/by-partlabel/fsg block /dev/sdb4 ro=1
+PROOF dd /dev/disk/by-partlabel/fsg refused: dd: error writing '/dev/disk/by-partlabel/fsg': Operation not permitted
+PROOF mount-rw /dev/disk/by-partlabel/fsg refused
+PROOF target /dev/disk/by-partlabel/fsc block /dev/sdb5 ro=1
+PROOF dd /dev/disk/by-partlabel/fsc refused: dd: error writing '/dev/disk/by-partlabel/fsc': Operation not permitted
+PROOF mount-rw /dev/disk/by-partlabel/fsc refused
+PROOF control-journal ro=0
+PROOF control-journal mounted writable-device
+PROOF control-orphan ro=0
+PROOF control-orphan mounted writable-device
+PROOF at-end sda disk ro=0 written=28 discarded=0
+PROOF at-end sda1 control-journal ro=0 written=8 discarded=0
+PROOF at-end sda2 control-orphan ro=0 written=20 discarded=0
+PROOF at-end sdb disk ro=1 written=0 discarded=0
+PROOF at-end sdb1 persist ro=1 written=0 discarded=0
+PROOF at-end sdb2 modemst1 ro=1 written=0 discarded=0
+PROOF at-end sdb3 modemst2 ro=1 written=0 discarded=0
+PROOF at-end sdb4 fsg ro=1 written=0 discarded=0
+PROOF at-end sdb5 fsc ro=1 written=0 discarded=0
+PROOF done
