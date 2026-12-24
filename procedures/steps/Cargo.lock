@@ -266,42 +266,17 @@ dependencies = [
 
 [[package]]
 name = "image-install"
-version = "0.1.0"
-source = "git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-manifest-v0.71.2#4d5078cf820dd836f69746d2db0ea7db6858aca1"
-dependencies = [
- "argenv-resolve",
- "image-set 0.1.0 (git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-manifest-v0.71.2)",
- "schemars",
- "serde",
- "serde_json",
- "shlex",
- "toml",
-]
-
-[[package]]
-name = "image-install"
 version = "0.2.0"
 source = "git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-manifest-v0.71.3#c6dd067e68604d81512bae1951511009b1c513fe"
 dependencies = [
  "argenv-resolve",
- "image-set 0.1.0 (git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-manifest-v0.71.3)",
+ "image-set",
  "schemars",
  "serde",
  "serde_json",
  "sha2",
  "shlex",
  "toml",
-]
-
-[[package]]
-name = "image-set"
-version = "0.1.0"
-source = "git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-manifest-v0.71.2#4d5078cf820dd836f69746d2db0ea7db6858aca1"
-dependencies = [
- "schemars",
- "serde",
- "serde_json",
- "sha2",
 ]
 
 [[package]]
@@ -351,11 +326,11 @@ checksum = "02b614978e47ce529faee66579f2b2fe19c94aa96d910a6a9a8043b2b02d8175"
 
 [[package]]
 name = "lpoco-attended"
-version = "0.47.51"
-source = "git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-attended-v0.47.51#ebbd51c935fcc73eb9578d1a7135ef4afed91303"
+version = "0.47.52"
+source = "git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-attended-v0.47.52#8ec4dc00a4bf3fc7394425ae8f0dcd95d50a73e1"
 dependencies = [
  "argenv-resolve",
- "lpoco-manifest 0.71.2",
+ "lpoco-manifest",
  "serde",
  "serde_json",
  "sha2",
@@ -365,26 +340,12 @@ dependencies = [
 
 [[package]]
 name = "lpoco-manifest"
-version = "0.71.2"
-source = "git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-manifest-v0.71.2#4d5078cf820dd836f69746d2db0ea7db6858aca1"
-dependencies = [
- "argenv-resolve",
- "image-install 0.1.0",
- "osfact 0.61.1 (git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-manifest-v0.71.2)",
- "schemars",
- "serde",
- "serde_json",
- "toml",
-]
-
-[[package]]
-name = "lpoco-manifest"
 version = "0.71.3"
 source = "git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-manifest-v0.71.3#c6dd067e68604d81512bae1951511009b1c513fe"
 dependencies = [
  "argenv-resolve",
- "image-install 0.2.0",
- "osfact 0.61.1 (git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-manifest-v0.71.3)",
+ "image-install",
+ "osfact 0.61.1",
  "schemars",
  "serde",
  "serde_json",
@@ -427,30 +388,12 @@ dependencies = [
 [[package]]
 name = "osfact"
 version = "0.61.1"
-source = "git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-manifest-v0.71.2#4d5078cf820dd836f69746d2db0ea7db6858aca1"
-dependencies = [
- "abootimg-oxide",
- "argenv-resolve",
- "flate2",
- "image-set 0.1.0 (git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-manifest-v0.71.2)",
- "rustix",
- "schemars",
- "serde",
- "serde_json",
- "sha1",
- "sha2",
- "toml",
-]
-
-[[package]]
-name = "osfact"
-version = "0.61.1"
 source = "git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-manifest-v0.71.3#c6dd067e68604d81512bae1951511009b1c513fe"
 dependencies = [
  "abootimg-oxide",
  "argenv-resolve",
  "flate2",
- "image-set 0.1.0 (git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-manifest-v0.71.3)",
+ "image-set",
  "rustix",
  "schemars",
  "serde",
@@ -667,7 +610,7 @@ version = "0.1.0"
 dependencies = [
  "base64",
  "lpoco-attended",
- "lpoco-manifest 0.71.3",
+ "lpoco-manifest",
  "osfact 0.48.0",
  "serde",
  "serde_json",
