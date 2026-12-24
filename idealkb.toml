@@ -1,8 +1,8 @@
-#:schema https://raw.githubusercontent.com/grenudi/ideal-knowledge-base/v0.45.4/schema/idealkb.schema.json
+#:schema https://raw.githubusercontent.com/grenudi/ideal-knowledge-base/v0.46.2/schema/idealkb.schema.json
 # This device base follows grenudi/ideal-knowledge-base at the release named here: the generic named statements
 # and AGENTS.md's part between idealkb:begin and idealkb:end. own names the files this base keeps as its
 # own: none. The device's own tables stand in tables.toml outside those lines, where a release does not reach.
-version = "0.45.4"
+version = "0.46.2"
 own = []
 # records a script runs (lpoco lab files a run with test-run): ikb leaves them out of its help
 machine = ["test-run"]
