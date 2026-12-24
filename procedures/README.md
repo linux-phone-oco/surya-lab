@@ -8,6 +8,8 @@ Every program here is one whole run; their steps are in the one crate `steps/`, 
 
 `road-to-the-wipe.md`: what must be shown before Debian is written to the phone, each point with its item, its proof and who does it.
 
+`first-write.md`: where the phone is left if it restarts at any moment of the first write, and the order that follows from it.
+
 `start-root-from-memory.rs`: by a keeper, under the phone's lease: the root started from memory, read, its health check run,
 restarted by command; nothing is written: `rust-script --force procedures/start-root-from-memory.rs`.
 

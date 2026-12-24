@@ -59,7 +59,7 @@ met: turn `2026-12-24-002000`). Any point not met stops the write.
 |---|---|---|
 | 1 | The composition is proven: 0 fail, three starts from memory, the hour, health at its end | points 15 and 6 above, then every later change's own |
 | 2 | The write shown whole on a virtual machine's disks laid out as surya's: by label, wrong names and sizes refused, read back | point 12 |
-| 3 | The start from storage and its fall-back shown there too: a good root, a failing one, a hanging one | point 13 |
+| 3 | The start from storage and its fall-back shown there too: a good root, a failing one, a hanging one; and for every moment of the write, where a restart lands | point 13, `first-write.md` |
 | 4 | The way back checked on the day: its files on two devices with equal sums, its dry run listing exactly its two writes | point 14, and that day's reading on the lab machine and the Pixel 2 |
 | 5 | The plan writes `boot` and `userdata` and nothing else: not the boot chain, the table, calibration, radio or recovery | the plan itself, read line by line |
 | 6 | surya's lane coordinator and the Top have each read the evidence, not the report | both say so in the record of the write |

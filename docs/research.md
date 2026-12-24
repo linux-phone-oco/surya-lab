@@ -2560,3 +2560,22 @@ About
 
 Material
 : research/surya-kernel-proven/2026-12-24-first-start/
+
+
+<a id="surya-uboot-finds-none"></a>
+### surya-uboot-finds-none
+
+Date
+: 2026-12-24
+
+Brief
+: surya's U-Boot stands at a menu with no USB when it finds no system, so userdata first would need a hand; boot is written first, with an image whose fall-back is fastboot
+
+Question
+: What does surya's U-Boot do when it finds no system, and what follows for the order of the first write?
+
+Found
+: It stands still: "press any key", then a boot menu that waits for ever, with no USB until a key chooses it. Read from the image that is on the phone (its gzip'd payload's built-in environment) and from its source, which agree: bootcmd=bootefi bootmgr; pause; run menucmd; menucmd=setenv bootcmd run menucmd; bootmenu -1; fastboot, mass storage and serial are menu entries. And Qualcomm's bootloader, when it cannot load `boot`, goes to fastboot (public LinuxLoader.c: LoadImageAndAuth failing is `goto fastboot`; BootLinux returning falls into the same place; surya's own build is closed, so inferred). What follows: `boot` is written before `userdata`; the table for every moment and both orders is procedures/first-write.md. Neither was seen on the phone.
+
+About
+: surya-write-read-back

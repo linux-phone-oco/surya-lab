@@ -4748,6 +4748,8 @@ Note
 
 A partition is named by its PARTLABEL only, looked up at the moment of the write: the sdX letters are not stable across starts (boot, dtbo and vbmeta on sde in the read-off, on sdf on 2026-12-23, read by the keeper). A name such as /dev/sdf45 is refused; the label must exist exactly once and have the size expected.
 
+THE ORDER, decided 2026-12-24 (procedures/first-write.md): `boot` first, then `userdata`; the first block of `boot` and the first MiB of `userdata` written LAST, after the rest is read back; `userdata` discarded whole before (the old system's own partition table inside it has a backup at its end), and blkid says one thing after; the read-back past the page cache; an allow-list of labels, `boot` and `userdata`, in device.toml. The writer is today's second small image, started from memory; the image written to `boot` is another (surya-starts-from-boot), so the plan declares two.
+
 About
 : surya-bare-root-default
 
@@ -4770,6 +4772,8 @@ Status
 Note
 : Written to boot, our image has no lab machine beside it. To design and prove before the wipe: it finds the root on userdata by its label and enters it; the petter holds the watchdog until the root says it is up (health's boot check, not a lease from the lab machine); when Debian does not come up in time, the phone goes to the BOOTLOADER by restart2's word (proven from the old system, not from our image), not round in circles; no count of failed starts is kept (the author's ruling of 2026-12-23: nothing is kept across starts), so ONE start that does not come up in time goes to the bootloader, where the lab or a person takes it from there; whether that is too strict for a phone in a pocket is said to the author beforehand, on the page of what changes, and holds up nothing. What a Debian upgrade may never touch: the boot partition (our empty zz-qcom-bootimg hook), no `mobile.model=`. Proof in a virtual machine: a good root starts by itself with no lab machine; a root whose init fails, one that hangs, and one without sshd each end at the bootloader's stand-in. On the phone, from memory, before the wipe: our image reaches fastboot by the word.
 FROM surya-recovery-second (2026-12-23), not known and not tried: does the bootloader start recovery by itself when boot fails, and does the restart word `recovery` reach it. The e/OS recovery there is also our one way out of a PMIC watchdog restart loop (its power-off): writing over it needs a replacement first.
+
+FROM THE WRITE'S TABLE, 2026-12-24 (procedures/first-write.md): (1) with no whole root of ours on userdata it restarts by the word `bootloader`, shown on the phone FROM MEMORY, three times, the old system in place, before anything is written; (2) the petter's own fall-back carries that word too (docs lease-petter-falls-back-to-a-choice: needed now, no longer "later"); (3) before it enters the root it waits some seconds on its USB network for the lab machine's "stay", so that a root that panics in a circle can be caught. NOT KNOWN: whether the word can be set beforehand (PMIC register 0x88f) so that ANY restart before the root is up, a panic or the watchdog, ends in fastboot; that would close the circle without a lab machine.
 
 About
 : surya-bare-root-default
