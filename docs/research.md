@@ -2862,3 +2862,19 @@ Question
 
 Found
 : In ~/.local/state/devlab/xiaomi-surya/reports on the lab machine, RUN.jsonl under the run's name (RUN-BOOT.jsonl for another start of that name), where lpoco lab gather keeps them from release 0.65.8. The 261 reports git held under tests/results until this change are there: 260 copied from git, equal by sha256; run 20261224-083326 as that gather brought it from the phone, the same lines and outcomes, with the phone's own values where git held stand-ins in three checks' details. The sha256 of git's sorted 'sum  name' list: dc9dde730335959b3161eec79c52efa429c50585d5598494cef72c5d88a9ae9e; git history holds them up to commit a7f1121, under tests/results/, so a path written there names the same file. Runs 20261223-145219 and 20261223-145653 have rows and never had a file under tests/results. Layout step S1 of docs' design one-flow-and-lab-layout.md section 8.
+
+
+<a id="surya-image-install-0-2-0"></a>
+### surya-image-install-0-2-0
+
+Date
+: 2026-12-24
+
+Brief
+: image-install 0.2.0 fits surya's start: it makes its plan at each start, so no kept set is refused; a plan now names device.toml and a run refuses one that reads differently
+
+Question
+: May surya's image-install pin move from 0.1.0 to 0.2.0, and does its refusal of a changed device.toml refuse the kept sets?
+
+Found
+: The one change is lab-tools #911: a plan names the declaration and the sha256 of what image-install reads of it ([device], [boot] back_wait, [install]); run, its dry run and check --plan refuse another. The start makes its plan itself (procedures/steps root_start_rig), so no kept set is refused; a kept plan from 0.1.0 names none and runs with a warning; 0.1.0 cannot read a 0.2.0 plan. Plans and run listings equal 0.1.0's but for [install.declaration] and the line 'declaration: FILE reads as when the plan was made'. The dry runs of pack-root and of the start's three stages pass. A start of 89b0eba624e0 in a virtual machine with 0.2.0 booted, pushed, entered and kept the lease; it ended (n) for lpoco-health.service failing with no phone hardware, as the 0.1.0 rehearsal did. No start on the phone with 0.2.0 yet.
