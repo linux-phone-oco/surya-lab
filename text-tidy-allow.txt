@@ -1,5 +1,5 @@
-# Values `text-tidy check` passes, each with its reason: VALUE  # reason
-02:42:ac:10:2c:01  # the root's USB network gadget, its device side: a constant of ours spelling the cable's own network
-02:42:ac:10:2c:02  # the same gadget's host side
-02:00:00:44:00:02  # the tap of a virtual machine, set by our own script
-00:00:00:00:00:01  # a scan test's made-up network, of no device
+# What `text-tidy check` passes: KIND COUNT PATH  # reason, or public serial FILE KEY  # reason
+public serial device.toml fastboot.serial  # the tools name the phone by it, until docs item a-units-own-values-stand-in-a-private-file moves it to the lab machine's private file (the Top's word)
+hardware-address 1 procedures/steps/tests/radios.rs  # a scan test's made-up network, of no device
+hardware-address 1 research/surya-bare-root-first-boot/2026-12-23-log-stream/ns.sh  # the tap of a virtual machine, set by our own script
+hardware-address 1 research/surya-bare-root-first-boot/2026-12-23-root-rehearsal/run.sh  # the tap of a virtual machine, set by our own script

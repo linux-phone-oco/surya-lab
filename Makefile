@@ -22,17 +22,18 @@ verify: check     ## what CI runs: data is valid and canonical
 	fi; echo "verify: data canonical"
 
 # Tracked text holds only stand-ins for hardware addresses, private network addresses and IMEI numbers: lab-tools'
-# text-tidy at the pinned commit (lab-tools pull request 918). `make mask` puts them in, with this lab machine's own map.
-TIDY_REV := e171f474ad98d811bd932d6a95190b2cbfec8b4c
-TIDY := $(HOME)/.cache/text-tidy/$(TIDY_REV)
+# text-tidy at its pinned release. `make mask` puts them in, with this lab machine's own map.
+TIDY_TAG := text-tidy-v0.1.0
+TIDY := $(HOME)/.cache/text-tidy/$(TIDY_TAG)
 TIDY_MAP ?= $(HOME)/.config/devlab/xiaomi-surya/stand-ins.txt
 .PHONY: tidy mask
 $(TIDY)/bin/text-tidy:
-	cargo install --locked -q --git https://github.com/linux-phone-oco/lab-tools --rev $(TIDY_REV) --root $(TIDY) text-tidy
+	cargo install --locked -q --git https://github.com/linux-phone-oco/lab-tools --tag $(TIDY_TAG) --root $(TIDY) text-tidy
 tidy: $(TIDY)/bin/text-tidy
-	$< check
+	$< check --map $(TIDY_MAP)
 # Only what differs from origin/main (changed, or new) is masked: a file the branch does not touch keeps what it holds,
 # a name in a tool among it. New files are put in git's index first, so that they are seen.
+# A map that the older tool wrote empty is refused, by --new-map too: delete it first.
 mask: $(TIDY)/bin/text-tidy
 	@set -e; git add -N .; base=$$(git merge-base origin/main HEAD); own=$$(git -c core.quotePath=false diff --name-only $$base); \
 	rc=0; $< mask --map $(TIDY_MAP) || rc=$$?; \
