@@ -1,0 +1,2 @@
+(udev-worker)[669]: vtcon0: Process '/etc/console-setup/cached_setup_font.sh' failed with exit code 1.
+(udev-worker)[639]: vtcon1: Process '/etc/console-setup/cached_setup_font.sh' failed with exit code 1.

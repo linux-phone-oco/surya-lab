@@ -1,0 +1,4 @@
+step 1: the last three starts of the root agree
+the three starts agree: root.tar.gz 9a96f2697df4133575797774bb90f32f2dbb0a506482df500c2a946cd5ef10a7, starts 2026-12-24-10, 2026-12-24-11, 2026-12-24-12: each ended on (a), every test as in 2026-12-24-10
+no worse than root.tar.gz 71388a07d8a40d28b48b2c0e6de640f8d27fc7e2c134c326afde513470e3d342 (start 2026-12-24-7), and the added part's checks pass: console-readable
+surya compare starts: all 1 steps passed

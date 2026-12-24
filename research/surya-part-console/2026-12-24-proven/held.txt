@@ -1,0 +1,245 @@
+@up=128
+@mem=5103628 kB
+@temp=aoss0-thermal:33300 cpu0-thermal:33300 cpu7-thermal:32300 cpu8-thermal:32300 cpu9-thermal:32000 gpuss0-thermal:30400 gpuss1-thermal:33000 aoss1-thermal:34100 cwlan-thermal:33500 audio-thermal:34100 ddr-thermal:34800 q6-hvx-thermal:34100 cpu1-thermal:32300 camera-thermal:34500 mdm-core-thermal:33500 mdm-dsp-thermal:34100 npu-thermal:34100 video-thermal:33800 qcom_qg:28100 pm6150-thermal:35316 pm6150l-thermal:37000 cpu2-thermal:31000 cpu3-thermal:33300 cpu4-thermal:33300 cpu5-thermal:33300 cpuss0-thermal:34600 cpuss1-thermal:33900 cpu6-thermal:33300 
+@battery=POWER_SUPPLY_STATUS=Charging POWER_SUPPLY_VOLTAGE_NOW=78311168 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4494362 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=281 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=189
+@mem=5105984 kB
+@temp=aoss0-thermal:32600 cpu0-thermal:32600 cpu7-thermal:32000 cpu8-thermal:32000 cpu9-thermal:31400 gpuss0-thermal:30400 gpuss1-thermal:33000 aoss1-thermal:33800 cwlan-thermal:33200 audio-thermal:33800 ddr-thermal:34500 q6-hvx-thermal:33500 cpu1-thermal:31700 camera-thermal:33200 mdm-core-thermal:33200 mdm-dsp-thermal:33800 npu-thermal:33800 video-thermal:33500 qcom_qg:28200 pm6150-thermal:35251 pm6150l-thermal:37000 cpu2-thermal:30700 cpu3-thermal:33300 cpu4-thermal:33000 cpu5-thermal:32600 cpuss0-thermal:33900 cpuss1-thermal:33600 cpu6-thermal:33300 
+@battery=POWER_SUPPLY_STATUS=Charging POWER_SUPPLY_VOLTAGE_NOW=78228224 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4498450 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=282 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=250
+@mem=5108136 kB
+@temp=aoss0-thermal:33000 cpu0-thermal:33000 cpu7-thermal:31700 cpu8-thermal:32600 cpu9-thermal:31700 gpuss0-thermal:30400 gpuss1-thermal:32600 aoss1-thermal:33800 cwlan-thermal:33200 audio-thermal:33800 ddr-thermal:34500 q6-hvx-thermal:33800 cpu1-thermal:32000 camera-thermal:33500 mdm-core-thermal:33200 mdm-dsp-thermal:33800 npu-thermal:34100 video-thermal:33800 qcom_qg:28300 pm6150-thermal:35316 pm6150l-thermal:37000 cpu2-thermal:30700 cpu3-thermal:33000 cpu4-thermal:33000 cpu5-thermal:32300 cpuss0-thermal:33900 cpuss1-thermal:33900 cpu6-thermal:32300 
+@battery=POWER_SUPPLY_STATUS=Charging POWER_SUPPLY_VOLTAGE_NOW=78178304 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4497087 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=283 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=310
+@mem=5105360 kB
+@temp=aoss0-thermal:32600 cpu0-thermal:33000 cpu7-thermal:32300 cpu8-thermal:32600 cpu9-thermal:31700 gpuss0-thermal:30400 gpuss1-thermal:33000 aoss1-thermal:33800 cwlan-thermal:33200 audio-thermal:33800 ddr-thermal:34500 q6-hvx-thermal:33800 cpu1-thermal:31700 camera-thermal:33500 mdm-core-thermal:33200 mdm-dsp-thermal:33800 npu-thermal:33800 video-thermal:33500 qcom_qg:28400 pm6150-thermal:35349 pm6150l-thermal:37000 cpu2-thermal:30700 cpu3-thermal:33300 cpu4-thermal:33300 cpu5-thermal:33000 cpuss0-thermal:33900 cpuss1-thermal:33600 cpu6-thermal:33300 
+@battery=POWER_SUPPLY_STATUS=Charging POWER_SUPPLY_VOLTAGE_NOW=78261504 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4498255 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=284 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=371
+@mem=5105884 kB
+@temp=aoss0-thermal:32600 cpu0-thermal:33000 cpu7-thermal:32300 cpu8-thermal:32300 cpu9-thermal:31400 gpuss0-thermal:30400 gpuss1-thermal:33000 aoss1-thermal:33800 cwlan-thermal:32900 audio-thermal:33800 ddr-thermal:34500 q6-hvx-thermal:34100 cpu1-thermal:32000 camera-thermal:33800 mdm-core-thermal:33200 mdm-dsp-thermal:33500 npu-thermal:34100 video-thermal:33500 qcom_qg:28400 pm6150-thermal:35414 pm6150l-thermal:37000 cpu2-thermal:30700 cpu3-thermal:33300 cpu4-thermal:33000 cpu5-thermal:33300 cpuss0-thermal:33900 cpuss1-thermal:33600 cpu6-thermal:33000 
+@battery=POWER_SUPPLY_STATUS=Charging POWER_SUPPLY_VOLTAGE_NOW=78278144 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4496503 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=284 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=432
+@mem=5104860 kB
+@temp=aoss0-thermal:33000 cpu0-thermal:33000 cpu7-thermal:32300 cpu8-thermal:32600 cpu9-thermal:31700 gpuss0-thermal:30400 gpuss1-thermal:33000 aoss1-thermal:34100 cwlan-thermal:33200 audio-thermal:33800 ddr-thermal:34500 q6-hvx-thermal:34100 cpu1-thermal:32000 camera-thermal:34100 mdm-core-thermal:33500 mdm-dsp-thermal:34100 npu-thermal:34100 video-thermal:33800 qcom_qg:28500 pm6150-thermal:35414 pm6150l-thermal:37000 cpu2-thermal:31000 cpu3-thermal:33300 cpu4-thermal:33000 cpu5-thermal:33000 cpuss0-thermal:34300 cpuss1-thermal:33600 cpu6-thermal:33900 
+@battery=POWER_SUPPLY_STATUS=Charging POWER_SUPPLY_VOLTAGE_NOW=78377728 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4509544 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=285 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=492
+@mem=5106160 kB
+@temp=aoss0-thermal:33000 cpu0-thermal:33000 cpu7-thermal:32000 cpu8-thermal:32300 cpu9-thermal:31700 gpuss0-thermal:30400 gpuss1-thermal:33000 aoss1-thermal:34100 cwlan-thermal:33500 audio-thermal:33800 ddr-thermal:34500 q6-hvx-thermal:34100 cpu1-thermal:32000 camera-thermal:33800 mdm-core-thermal:33500 mdm-dsp-thermal:34100 npu-thermal:34100 video-thermal:34100 qcom_qg:28600 pm6150-thermal:35511 pm6150l-thermal:37000 cpu2-thermal:31000 cpu3-thermal:33600 cpu4-thermal:33300 cpu5-thermal:33000 cpuss0-thermal:33900 cpuss1-thermal:33600 cpu6-thermal:33300 
+@battery=POWER_SUPPLY_STATUS=Charging POWER_SUPPLY_VOLTAGE_NOW=78178304 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4505457 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=286 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=553
+@mem=5107460 kB
+@temp=aoss0-thermal:33300 cpu0-thermal:32600 cpu7-thermal:32000 cpu8-thermal:32300 cpu9-thermal:31700 gpuss0-thermal:30700 gpuss1-thermal:33000 aoss1-thermal:34100 cwlan-thermal:33500 audio-thermal:33800 ddr-thermal:34500 q6-hvx-thermal:34100 cpu1-thermal:32000 camera-thermal:34100 mdm-core-thermal:33500 mdm-dsp-thermal:33800 npu-thermal:34500 video-thermal:33800 qcom_qg:28700 pm6150-thermal:35641 pm6150l-thermal:37000 cpu2-thermal:31000 cpu3-thermal:33300 cpu4-thermal:33300 cpu5-thermal:33000 cpuss0-thermal:34300 cpuss1-thermal:33600 cpu6-thermal:33900 
+@battery=POWER_SUPPLY_STATUS=Charging POWER_SUPPLY_VOLTAGE_NOW=77979136 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4507792 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=287 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=613
+@mem=5110932 kB
+@temp=aoss0-thermal:33000 cpu0-thermal:33000 cpu7-thermal:32300 cpu8-thermal:32600 cpu9-thermal:31700 gpuss0-thermal:30700 gpuss1-thermal:33000 aoss1-thermal:34100 cwlan-thermal:33500 audio-thermal:34100 ddr-thermal:34800 q6-hvx-thermal:34100 cpu1-thermal:32300 camera-thermal:34100 mdm-core-thermal:33500 mdm-dsp-thermal:33800 npu-thermal:34100 video-thermal:33800 qcom_qg:28700 pm6150-thermal:35608 pm6150l-thermal:37000 cpu2-thermal:31000 cpu3-thermal:33600 cpu4-thermal:33300 cpu5-thermal:33000 cpuss0-thermal:34600 cpuss1-thermal:33900 cpu6-thermal:33900 
+@battery=POWER_SUPPLY_STATUS=Charging POWER_SUPPLY_VOLTAGE_NOW=78244864 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4503316 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=287 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=674
+@mem=5109536 kB
+@temp=aoss0-thermal:33300 cpu0-thermal:33000 cpu7-thermal:32600 cpu8-thermal:33000 cpu9-thermal:32000 gpuss0-thermal:30700 gpuss1-thermal:33000 aoss1-thermal:34500 cwlan-thermal:33800 audio-thermal:34100 ddr-thermal:34800 q6-hvx-thermal:34100 cpu1-thermal:32300 camera-thermal:34500 mdm-core-thermal:33800 mdm-dsp-thermal:33800 npu-thermal:34500 video-thermal:34100 qcom_qg:28800 pm6150-thermal:35673 pm6150l-thermal:37000 cpu2-thermal:31400 cpu3-thermal:33600 cpu4-thermal:33300 cpu5-thermal:33000 cpuss0-thermal:34300 cpuss1-thermal:33900 cpu6-thermal:33000 
+@battery=POWER_SUPPLY_STATUS=Charging POWER_SUPPLY_VOLTAGE_NOW=78029056 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4506625 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=288 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=735
+@mem=5105488 kB
+@temp=aoss0-thermal:33300 cpu0-thermal:33000 cpu7-thermal:32600 cpu8-thermal:32300 cpu9-thermal:32000 gpuss0-thermal:31000 gpuss1-thermal:33300 aoss1-thermal:34100 cwlan-thermal:33500 audio-thermal:34100 ddr-thermal:34800 q6-hvx-thermal:34500 cpu1-thermal:32300 camera-thermal:34100 mdm-core-thermal:33800 mdm-dsp-thermal:33800 npu-thermal:34500 video-thermal:34100 qcom_qg:28800 pm6150-thermal:35835 pm6150l-thermal:37000 cpu2-thermal:31400 cpu3-thermal:33900 cpu4-thermal:33300 cpu5-thermal:33300 cpuss0-thermal:34600 cpuss1-thermal:33900 cpu6-thermal:33600 
+@battery=POWER_SUPPLY_STATUS=Charging POWER_SUPPLY_VOLTAGE_NOW=78095360 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4507792 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=288 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=795
+@mem=5106764 kB
+@temp=aoss0-thermal:33300 cpu0-thermal:33300 cpu7-thermal:32600 cpu8-thermal:33000 cpu9-thermal:32000 gpuss0-thermal:31000 gpuss1-thermal:33300 aoss1-thermal:34500 cwlan-thermal:33800 audio-thermal:34100 ddr-thermal:34800 q6-hvx-thermal:34500 cpu1-thermal:32300 camera-thermal:34500 mdm-core-thermal:33800 mdm-dsp-thermal:34100 npu-thermal:34500 video-thermal:34100 qcom_qg:28900 pm6150-thermal:35835 pm6150l-thermal:37000 cpu2-thermal:31000 cpu3-thermal:33600 cpu4-thermal:33300 cpu5-thermal:33000 cpuss0-thermal:34600 cpuss1-thermal:33900 cpu6-thermal:33600 
+@battery=POWER_SUPPLY_STATUS=Charging POWER_SUPPLY_VOLTAGE_NOW=77962496 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4504678 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=289 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=856
+@mem=5109784 kB
+@temp=aoss0-thermal:33300 cpu0-thermal:33000 cpu7-thermal:32600 cpu8-thermal:33000 cpu9-thermal:32000 gpuss0-thermal:31000 gpuss1-thermal:33300 aoss1-thermal:34100 cwlan-thermal:33800 audio-thermal:34100 ddr-thermal:35100 q6-hvx-thermal:34500 cpu1-thermal:32300 camera-thermal:34100 mdm-core-thermal:33800 mdm-dsp-thermal:34100 npu-thermal:34500 video-thermal:34100 qcom_qg:28900 pm6150-thermal:35933 pm6150l-thermal:37000 cpu2-thermal:31700 cpu3-thermal:33900 cpu4-thermal:33900 cpu5-thermal:33000 cpuss0-thermal:34900 cpuss1-thermal:34300 cpu6-thermal:33600 
+@battery=POWER_SUPPLY_STATUS=Charging POWER_SUPPLY_VOLTAGE_NOW=78145280 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4514799 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=289 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=917
+@mem=5107444 kB
+@temp=aoss0-thermal:33300 cpu0-thermal:34300 cpu7-thermal:33000 cpu8-thermal:33300 cpu9-thermal:32600 gpuss0-thermal:31000 gpuss1-thermal:33600 aoss1-thermal:34500 cwlan-thermal:33800 audio-thermal:34500 ddr-thermal:34800 q6-hvx-thermal:34500 cpu1-thermal:32600 camera-thermal:34100 mdm-core-thermal:33800 mdm-dsp-thermal:34500 npu-thermal:34500 video-thermal:34100 qcom_qg:29000 pm6150-thermal:35868 pm6150l-thermal:37000 cpu2-thermal:31400 cpu3-thermal:33600 cpu4-thermal:33300 cpu5-thermal:33300 cpuss0-thermal:34900 cpuss1-thermal:34300 cpu6-thermal:33900 
+@battery=POWER_SUPPLY_STATUS=Charging POWER_SUPPLY_VOLTAGE_NOW=77281536 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4505457 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=290 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=977
+@mem=5108144 kB
+@temp=aoss0-thermal:33300 cpu0-thermal:33000 cpu7-thermal:32300 cpu8-thermal:33000 cpu9-thermal:32600 gpuss0-thermal:31000 gpuss1-thermal:33600 aoss1-thermal:34500 cwlan-thermal:33800 audio-thermal:34100 ddr-thermal:34800 q6-hvx-thermal:34800 cpu1-thermal:32600 camera-thermal:34500 mdm-core-thermal:33800 mdm-dsp-thermal:34100 npu-thermal:34500 video-thermal:34500 qcom_qg:29000 pm6150-thermal:35997 pm6150l-thermal:37000 cpu2-thermal:31400 cpu3-thermal:33900 cpu4-thermal:33600 cpu5-thermal:33300 cpuss0-thermal:34900 cpuss1-thermal:34300 cpu6-thermal:33300 
+@battery=POWER_SUPPLY_STATUS=Charging POWER_SUPPLY_VOLTAGE_NOW=78178304 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4510323 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=290 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=1038
+@mem=5108696 kB
+@temp=aoss0-thermal:33300 cpu0-thermal:33300 cpu7-thermal:32300 cpu8-thermal:32600 cpu9-thermal:32000 gpuss0-thermal:31000 gpuss1-thermal:33600 aoss1-thermal:34500 cwlan-thermal:34100 audio-thermal:34500 ddr-thermal:34800 q6-hvx-thermal:34800 cpu1-thermal:32300 camera-thermal:34500 mdm-core-thermal:33800 mdm-dsp-thermal:34500 npu-thermal:34500 video-thermal:34100 qcom_qg:29100 pm6150-thermal:35997 pm6150l-thermal:37000 cpu2-thermal:31400 cpu3-thermal:33900 cpu4-thermal:33600 cpu5-thermal:33600 cpuss0-thermal:34600 cpuss1-thermal:33900 cpu6-thermal:33600 
+@battery=POWER_SUPPLY_STATUS=Charging POWER_SUPPLY_VOLTAGE_NOW=77995776 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4508960 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=291 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=1098
+@mem=5110176 kB
+@temp=aoss0-thermal:33300 cpu0-thermal:33300 cpu7-thermal:33000 cpu8-thermal:33000 cpu9-thermal:32300 gpuss0-thermal:31000 gpuss1-thermal:33600 aoss1-thermal:34800 cwlan-thermal:34100 audio-thermal:34500 ddr-thermal:35100 q6-hvx-thermal:34500 cpu1-thermal:32600 camera-thermal:34500 mdm-core-thermal:33800 mdm-dsp-thermal:34500 npu-thermal:34500 video-thermal:34500 qcom_qg:29100 pm6150-thermal:36160 pm6150l-thermal:37000 cpu2-thermal:31400 cpu3-thermal:34300 cpu4-thermal:33600 cpu5-thermal:33300 cpuss0-thermal:34900 cpuss1-thermal:34300 cpu6-thermal:33900 
+@battery=POWER_SUPPLY_STATUS=Charging POWER_SUPPLY_VOLTAGE_NOW=78012416 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4513632 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=291 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=1159
+@mem=5107636 kB
+@temp=aoss0-thermal:33300 cpu0-thermal:33300 cpu7-thermal:32600 cpu8-thermal:32300 cpu9-thermal:32600 gpuss0-thermal:31400 gpuss1-thermal:33600 aoss1-thermal:34500 cwlan-thermal:34100 audio-thermal:34100 ddr-thermal:35100 q6-hvx-thermal:34500 cpu1-thermal:32600 camera-thermal:34500 mdm-core-thermal:33800 mdm-dsp-thermal:34100 npu-thermal:34800 video-thermal:34100 qcom_qg:29200 pm6150-thermal:36257 pm6150l-thermal:37000 cpu2-thermal:31700 cpu3-thermal:33900 cpu4-thermal:33900 cpu5-thermal:33300 cpuss0-thermal:34900 cpuss1-thermal:34300 cpu6-thermal:33900 
+@battery=POWER_SUPPLY_STATUS=Charging POWER_SUPPLY_VOLTAGE_NOW=78128640 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4512853 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=292 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=1220
+@mem=5106260 kB
+@temp=aoss0-thermal:33600 cpu0-thermal:33900 cpu7-thermal:32300 cpu8-thermal:33000 cpu9-thermal:32300 gpuss0-thermal:31000 gpuss1-thermal:33600 aoss1-thermal:34800 cwlan-thermal:34100 audio-thermal:34500 ddr-thermal:35400 q6-hvx-thermal:34500 cpu1-thermal:32600 camera-thermal:34500 mdm-core-thermal:34100 mdm-dsp-thermal:34500 npu-thermal:34800 video-thermal:34100 qcom_qg:29200 pm6150-thermal:36095 pm6150l-thermal:37000 cpu2-thermal:31700 cpu3-thermal:33900 cpu4-thermal:33600 cpu5-thermal:33600 cpuss0-thermal:34900 cpuss1-thermal:34300 cpu6-thermal:33900 
+@battery=POWER_SUPPLY_STATUS=Charging POWER_SUPPLY_VOLTAGE_NOW=78194944 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4514605 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=292 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=1280
+@mem=5102380 kB
+@temp=aoss0-thermal:33600 cpu0-thermal:33300 cpu7-thermal:32600 cpu8-thermal:33300 cpu9-thermal:32600 gpuss0-thermal:31400 gpuss1-thermal:33900 aoss1-thermal:34800 cwlan-thermal:34100 audio-thermal:34500 ddr-thermal:35400 q6-hvx-thermal:34500 cpu1-thermal:32600 camera-thermal:34500 mdm-core-thermal:34100 mdm-dsp-thermal:34500 npu-thermal:34800 video-thermal:34500 qcom_qg:29300 pm6150-thermal:36160 pm6150l-thermal:37000 cpu2-thermal:31700 cpu3-thermal:33900 cpu4-thermal:33600 cpu5-thermal:33300 cpuss0-thermal:35200 cpuss1-thermal:34300 cpu6-thermal:34300 
+@battery=POWER_SUPPLY_STATUS=Charging POWER_SUPPLY_VOLTAGE_NOW=78112000 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4521612 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=293 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=1341
+@mem=5105932 kB
+@temp=aoss0-thermal:33600 cpu0-thermal:33300 cpu7-thermal:32600 cpu8-thermal:33000 cpu9-thermal:32000 gpuss0-thermal:31400 gpuss1-thermal:33900 aoss1-thermal:34800 cwlan-thermal:34100 audio-thermal:34500 ddr-thermal:35400 q6-hvx-thermal:34500 cpu1-thermal:32600 camera-thermal:34500 mdm-core-thermal:34100 mdm-dsp-thermal:34500 npu-thermal:34800 video-thermal:34100 qcom_qg:29300 pm6150-thermal:36127 pm6150l-thermal:37000 cpu2-thermal:31400 cpu3-thermal:34300 cpu4-thermal:33600 cpu5-thermal:33600 cpuss0-thermal:34600 cpuss1-thermal:34600 cpu6-thermal:33900 
+@battery=POWER_SUPPLY_STATUS=Charging POWER_SUPPLY_VOLTAGE_NOW=77896192 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4519665 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=293 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=1402
+@mem=5102220 kB
+@temp=aoss0-thermal:33600 cpu0-thermal:33300 cpu7-thermal:32600 cpu8-thermal:33000 cpu9-thermal:32300 gpuss0-thermal:31400 gpuss1-thermal:33600 aoss1-thermal:35100 cwlan-thermal:34100 audio-thermal:34500 ddr-thermal:35100 q6-hvx-thermal:34800 cpu1-thermal:32600 camera-thermal:34500 mdm-core-thermal:34100 mdm-dsp-thermal:34500 npu-thermal:34800 video-thermal:34500 qcom_qg:29300 pm6150-thermal:36160 pm6150l-thermal:37000 cpu2-thermal:31400 cpu3-thermal:33900 cpu4-thermal:33600 cpu5-thermal:33300 cpuss0-thermal:34900 cpuss1-thermal:34300 cpu6-thermal:33300 
+@battery=POWER_SUPPLY_STATUS=Charging POWER_SUPPLY_VOLTAGE_NOW=78112000 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4519860 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=293 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=1462
+@mem=5101792 kB
+@temp=aoss0-thermal:33600 cpu0-thermal:33600 cpu7-thermal:32300 cpu8-thermal:33000 cpu9-thermal:32300 gpuss0-thermal:31400 gpuss1-thermal:33900 aoss1-thermal:34800 cwlan-thermal:34500 audio-thermal:34800 ddr-thermal:35400 q6-hvx-thermal:34500 cpu1-thermal:32600 camera-thermal:34500 mdm-core-thermal:34100 mdm-dsp-thermal:34500 npu-thermal:34800 video-thermal:34800 qcom_qg:29400 pm6150-thermal:36127 pm6150l-thermal:37000 cpu2-thermal:31700 cpu3-thermal:34300 cpu4-thermal:33600 cpu5-thermal:33000 cpuss0-thermal:34900 cpuss1-thermal:34300 cpu6-thermal:33300 
+@battery=POWER_SUPPLY_STATUS=Charging POWER_SUPPLY_VOLTAGE_NOW=78012416 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4521612 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=294 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=1523
+@mem=5101500 kB
+@temp=aoss0-thermal:33600 cpu0-thermal:33300 cpu7-thermal:33000 cpu8-thermal:33000 cpu9-thermal:32300 gpuss0-thermal:31400 gpuss1-thermal:33900 aoss1-thermal:34800 cwlan-thermal:34100 audio-thermal:34500 ddr-thermal:35400 q6-hvx-thermal:34800 cpu1-thermal:32600 camera-thermal:34500 mdm-core-thermal:34100 mdm-dsp-thermal:34500 npu-thermal:34800 video-thermal:34500 qcom_qg:29400 pm6150-thermal:36387 pm6150l-thermal:37000 cpu2-thermal:32000 cpu3-thermal:34300 cpu4-thermal:33600 cpu5-thermal:33600 cpuss0-thermal:34900 cpuss1-thermal:34600 cpu6-thermal:33900 
+@battery=POWER_SUPPLY_STATUS=Charging POWER_SUPPLY_VOLTAGE_NOW=77912576 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4522390 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=294 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=1584
+@mem=5104212 kB
+@temp=aoss0-thermal:33600 cpu0-thermal:33600 cpu7-thermal:32600 cpu8-thermal:33000 cpu9-thermal:32300 gpuss0-thermal:31400 gpuss1-thermal:33900 aoss1-thermal:34800 cwlan-thermal:34100 audio-thermal:34800 ddr-thermal:35100 q6-hvx-thermal:35100 cpu1-thermal:32600 camera-thermal:34800 mdm-core-thermal:34100 mdm-dsp-thermal:34800 npu-thermal:34800 video-thermal:34500 qcom_qg:29400 pm6150-thermal:36354 pm6150l-thermal:37000 cpu2-thermal:31700 cpu3-thermal:33900 cpu4-thermal:33600 cpu5-thermal:33300 cpuss0-thermal:34900 cpuss1-thermal:34600 cpu6-thermal:33600 
+@battery=POWER_SUPPLY_STATUS=Charging POWER_SUPPLY_VOLTAGE_NOW=77979136 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4520638 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=294 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=1644
+@mem=5104360 kB
+@temp=aoss0-thermal:33600 cpu0-thermal:33300 cpu7-thermal:32600 cpu8-thermal:33000 cpu9-thermal:32300 gpuss0-thermal:31400 gpuss1-thermal:33600 aoss1-thermal:35100 cwlan-thermal:34100 audio-thermal:34800 ddr-thermal:35100 q6-hvx-thermal:34800 cpu1-thermal:32600 camera-thermal:34800 mdm-core-thermal:34100 mdm-dsp-thermal:34800 npu-thermal:34800 video-thermal:34500 qcom_qg:29400 pm6150-thermal:36419 pm6150l-thermal:37000 cpu2-thermal:31400 cpu3-thermal:33900 cpu4-thermal:33600 cpu5-thermal:33600 cpuss0-thermal:34900 cpuss1-thermal:34600 cpu6-thermal:34300 
+@battery=POWER_SUPPLY_STATUS=Charging POWER_SUPPLY_VOLTAGE_NOW=78062080 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4524531 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=294 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=1705
+@mem=5105356 kB
+@temp=aoss0-thermal:33900 cpu0-thermal:33600 cpu7-thermal:33000 cpu8-thermal:33000 cpu9-thermal:32600 gpuss0-thermal:31400 gpuss1-thermal:33900 aoss1-thermal:35100 cwlan-thermal:34100 audio-thermal:34500 ddr-thermal:35800 q6-hvx-thermal:35100 cpu1-thermal:32600 camera-thermal:34500 mdm-core-thermal:34100 mdm-dsp-thermal:34800 npu-thermal:35100 video-thermal:34500 qcom_qg:29400 pm6150-thermal:36387 pm6150l-thermal:37000 cpu2-thermal:31400 cpu3-thermal:34300 cpu4-thermal:33600 cpu5-thermal:33600 cpuss0-thermal:34900 cpuss1-thermal:34900 cpu6-thermal:33900 
+@battery=POWER_SUPPLY_STATUS=Charging POWER_SUPPLY_VOLTAGE_NOW=78145280 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4525310 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=294 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=1766
+@mem=5105436 kB
+@temp=aoss0-thermal:33600 cpu0-thermal:33600 cpu7-thermal:32600 cpu8-thermal:33000 cpu9-thermal:32600 gpuss0-thermal:31700 gpuss1-thermal:33900 aoss1-thermal:34800 cwlan-thermal:34100 audio-thermal:34800 ddr-thermal:35400 q6-hvx-thermal:34800 cpu1-thermal:32600 camera-thermal:34500 mdm-core-thermal:34500 mdm-dsp-thermal:34500 npu-thermal:34800 video-thermal:34500 qcom_qg:29500 pm6150-thermal:36549 pm6150l-thermal:37000 cpu2-thermal:31700 cpu3-thermal:34300 cpu4-thermal:33600 cpu5-thermal:33600 cpuss0-thermal:35200 cpuss1-thermal:34600 cpu6-thermal:34300 
+@battery=POWER_SUPPLY_STATUS=Charging POWER_SUPPLY_VOLTAGE_NOW=78029056 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4524531 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=295 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=1826
+@mem=5104404 kB
+@temp=aoss0-thermal:33900 cpu0-thermal:33900 cpu7-thermal:33300 cpu8-thermal:33000 cpu9-thermal:32600 gpuss0-thermal:31400 gpuss1-thermal:33900 aoss1-thermal:35100 cwlan-thermal:34100 audio-thermal:34800 ddr-thermal:35400 q6-hvx-thermal:34800 cpu1-thermal:32600 camera-thermal:34800 mdm-core-thermal:34100 mdm-dsp-thermal:34800 npu-thermal:35100 video-thermal:34500 qcom_qg:29500 pm6150-thermal:36452 pm6150l-thermal:37000 cpu2-thermal:31400 cpu3-thermal:34600 cpu4-thermal:33600 cpu5-thermal:33600 cpuss0-thermal:35200 cpuss1-thermal:34600 cpu6-thermal:34300 
+@battery=POWER_SUPPLY_STATUS=Charging POWER_SUPPLY_VOLTAGE_NOW=78261504 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4529397 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=295 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=1887
+@mem=5103048 kB
+@temp=aoss0-thermal:33600 cpu0-thermal:33300 cpu7-thermal:32600 cpu8-thermal:33000 cpu9-thermal:32300 gpuss0-thermal:31400 gpuss1-thermal:33900 aoss1-thermal:35100 cwlan-thermal:34500 audio-thermal:35100 ddr-thermal:35400 q6-hvx-thermal:34800 cpu1-thermal:33000 camera-thermal:35100 mdm-core-thermal:34500 mdm-dsp-thermal:34800 npu-thermal:35100 video-thermal:34800 qcom_qg:29500 pm6150-thermal:36452 pm6150l-thermal:37000 cpu2-thermal:32000 cpu3-thermal:34300 cpu4-thermal:33600 cpu5-thermal:33300 cpuss0-thermal:35200 cpuss1-thermal:34900 cpu6-thermal:33600 
+@battery=POWER_SUPPLY_STATUS=Charging POWER_SUPPLY_VOLTAGE_NOW=77979136 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4528619 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=295 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=1948
+@mem=5105256 kB
+@temp=aoss0-thermal:33600 cpu0-thermal:33300 cpu7-thermal:33300 cpu8-thermal:33000 cpu9-thermal:32300 gpuss0-thermal:31400 gpuss1-thermal:33900 aoss1-thermal:35100 cwlan-thermal:34500 audio-thermal:34800 ddr-thermal:35800 q6-hvx-thermal:34800 cpu1-thermal:32600 camera-thermal:34800 mdm-core-thermal:34100 mdm-dsp-thermal:34800 npu-thermal:35100 video-thermal:34800 qcom_qg:29500 pm6150-thermal:36387 pm6150l-thermal:37000 cpu2-thermal:32000 cpu3-thermal:34600 cpu4-thermal:33900 cpu5-thermal:33600 cpuss0-thermal:35200 cpuss1-thermal:34600 cpu6-thermal:34300 
+@battery=POWER_SUPPLY_STATUS=Charging POWER_SUPPLY_VOLTAGE_NOW=78161920 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4533290 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=296 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=2008
+@mem=5103428 kB
+@temp=aoss0-thermal:33900 cpu0-thermal:33600 cpu7-thermal:33300 cpu8-thermal:33300 cpu9-thermal:32600 gpuss0-thermal:31400 gpuss1-thermal:33900 aoss1-thermal:35100 cwlan-thermal:34500 audio-thermal:34500 ddr-thermal:35100 q6-hvx-thermal:34800 cpu1-thermal:33000 camera-thermal:34800 mdm-core-thermal:34500 mdm-dsp-thermal:34800 npu-thermal:35100 video-thermal:34800 qcom_qg:29600 pm6150-thermal:36549 pm6150l-thermal:37000 cpu2-thermal:31700 cpu3-thermal:34300 cpu4-thermal:33900 cpu5-thermal:33600 cpuss0-thermal:35200 cpuss1-thermal:34600 cpu6-thermal:33900 
+@battery=POWER_SUPPLY_STATUS=Charging POWER_SUPPLY_VOLTAGE_NOW=78145280 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4539518 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=296 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=2069
+@mem=5103524 kB
+@temp=aoss0-thermal:33900 cpu0-thermal:33600 cpu7-thermal:32600 cpu8-thermal:33300 cpu9-thermal:32600 gpuss0-thermal:31400 gpuss1-thermal:33900 aoss1-thermal:35100 cwlan-thermal:34500 audio-thermal:34500 ddr-thermal:35800 q6-hvx-thermal:35100 cpu1-thermal:33000 camera-thermal:34800 mdm-core-thermal:34500 mdm-dsp-thermal:34800 npu-thermal:35100 video-thermal:34500 qcom_qg:29600 pm6150-thermal:36549 pm6150l-thermal:37000 cpu2-thermal:31700 cpu3-thermal:34300 cpu4-thermal:33900 cpu5-thermal:33300 cpuss0-thermal:35200 cpuss1-thermal:34900 cpu6-thermal:33600 
+@battery=POWER_SUPPLY_STATUS=Charging POWER_SUPPLY_VOLTAGE_NOW=78377728 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4534458 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=296 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=2130
+@mem=5106256 kB
+@temp=aoss0-thermal:33600 cpu0-thermal:33900 cpu7-thermal:33300 cpu8-thermal:33300 cpu9-thermal:33000 gpuss0-thermal:31700 gpuss1-thermal:33600 aoss1-thermal:35100 cwlan-thermal:34500 audio-thermal:34800 ddr-thermal:35800 q6-hvx-thermal:35100 cpu1-thermal:33000 camera-thermal:34800 mdm-core-thermal:34100 mdm-dsp-thermal:34800 npu-thermal:35100 video-thermal:34800 qcom_qg:29600 pm6150-thermal:36516 pm6150l-thermal:37000 cpu2-thermal:31700 cpu3-thermal:34300 cpu4-thermal:33900 cpu5-thermal:33900 cpuss0-thermal:35200 cpuss1-thermal:34600 cpu6-thermal:34300 
+@battery=POWER_SUPPLY_STATUS=Charging POWER_SUPPLY_VOLTAGE_NOW=78145280 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4534068 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=296 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=2190
+@mem=5106840 kB
+@temp=aoss0-thermal:34300 cpu0-thermal:33600 cpu7-thermal:33000 cpu8-thermal:33000 cpu9-thermal:32600 gpuss0-thermal:31700 gpuss1-thermal:34300 aoss1-thermal:35100 cwlan-thermal:34500 audio-thermal:34800 ddr-thermal:35400 q6-hvx-thermal:35100 cpu1-thermal:33000 camera-thermal:34800 mdm-core-thermal:34500 mdm-dsp-thermal:34800 npu-thermal:35100 video-thermal:35100 qcom_qg:29700 pm6150-thermal:36581 pm6150l-thermal:37000 cpu2-thermal:32000 cpu3-thermal:34300 cpu4-thermal:34300 cpu5-thermal:33900 cpuss0-thermal:35200 cpuss1-thermal:34900 cpu6-thermal:34300 
+@battery=POWER_SUPPLY_STATUS=Charging POWER_SUPPLY_VOLTAGE_NOW=78411008 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4533485 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=297 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=2251
+@mem=5109228 kB
+@temp=aoss0-thermal:33900 cpu0-thermal:33600 cpu7-thermal:33000 cpu8-thermal:33300 cpu9-thermal:32600 gpuss0-thermal:31700 gpuss1-thermal:33900 aoss1-thermal:35100 cwlan-thermal:34500 audio-thermal:35100 ddr-thermal:35800 q6-hvx-thermal:35400 cpu1-thermal:33000 camera-thermal:34800 mdm-core-thermal:34500 mdm-dsp-thermal:35100 npu-thermal:35100 video-thermal:35100 qcom_qg:29700 pm6150-thermal:36452 pm6150l-thermal:37000 cpu2-thermal:31700 cpu3-thermal:34300 cpu4-thermal:34300 cpu5-thermal:33600 cpuss0-thermal:35200 cpuss1-thermal:34900 cpu6-thermal:33900 
+@battery=POWER_SUPPLY_STATUS=Charging POWER_SUPPLY_VOLTAGE_NOW=78444288 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4537183 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=297 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=2311
+@mem=5108192 kB
+@temp=aoss0-thermal:33900 cpu0-thermal:33600 cpu7-thermal:33000 cpu8-thermal:33600 cpu9-thermal:32600 gpuss0-thermal:31700 gpuss1-thermal:34300 aoss1-thermal:35100 cwlan-thermal:34500 audio-thermal:34800 ddr-thermal:35400 q6-hvx-thermal:35100 cpu1-thermal:33000 camera-thermal:34800 mdm-core-thermal:34500 mdm-dsp-thermal:34800 npu-thermal:35100 video-thermal:34800 qcom_qg:29700 pm6150-thermal:36581 pm6150l-thermal:37000 cpu2-thermal:32000 cpu3-thermal:34900 cpu4-thermal:34300 cpu5-thermal:33600 cpuss0-thermal:35200 cpuss1-thermal:34900 cpu6-thermal:33600 
+@battery=POWER_SUPPLY_STATUS=Charging POWER_SUPPLY_VOLTAGE_NOW=78377728 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4538350 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=297 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=2372
+@mem=5109272 kB
+@temp=aoss0-thermal:33900 cpu0-thermal:33600 cpu7-thermal:33300 cpu8-thermal:33600 cpu9-thermal:32600 gpuss0-thermal:31700 gpuss1-thermal:33900 aoss1-thermal:35100 cwlan-thermal:34800 audio-thermal:34800 ddr-thermal:35400 q6-hvx-thermal:35100 cpu1-thermal:33300 camera-thermal:34800 mdm-core-thermal:34100 mdm-dsp-thermal:34800 npu-thermal:35400 video-thermal:34800 qcom_qg:29700 pm6150-thermal:36679 pm6150l-thermal:37000 cpu2-thermal:31700 cpu3-thermal:34600 cpu4-thermal:34300 cpu5-thermal:33600 cpuss0-thermal:35200 cpuss1-thermal:34900 cpu6-thermal:34300 
+@battery=POWER_SUPPLY_STATUS=Charging POWER_SUPPLY_VOLTAGE_NOW=78194944 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4539713 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=297 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=2433
+@mem=5108424 kB
+@temp=aoss0-thermal:34300 cpu0-thermal:33900 cpu7-thermal:33000 cpu8-thermal:33300 cpu9-thermal:32600 gpuss0-thermal:31400 gpuss1-thermal:33900 aoss1-thermal:35100 cwlan-thermal:34800 audio-thermal:34800 ddr-thermal:35800 q6-hvx-thermal:35400 cpu1-thermal:33000 camera-thermal:34800 mdm-core-thermal:34500 mdm-dsp-thermal:35100 npu-thermal:35100 video-thermal:34800 qcom_qg:29700 pm6150-thermal:36679 pm6150l-thermal:37000 cpu2-thermal:31700 cpu3-thermal:34600 cpu4-thermal:33900 cpu5-thermal:33900 cpuss0-thermal:35200 cpuss1-thermal:34900 cpu6-thermal:34600 
+@battery=POWER_SUPPLY_STATUS=Charging POWER_SUPPLY_VOLTAGE_NOW=78593536 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4541270 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=297 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=2493
+@mem=5108132 kB
+@temp=aoss0-thermal:33900 cpu0-thermal:33900 cpu7-thermal:33300 cpu8-thermal:33300 cpu9-thermal:32600 gpuss0-thermal:31400 gpuss1-thermal:33900 aoss1-thermal:35100 cwlan-thermal:34500 audio-thermal:34800 ddr-thermal:35800 q6-hvx-thermal:35100 cpu1-thermal:33000 camera-thermal:34800 mdm-core-thermal:34500 mdm-dsp-thermal:34800 npu-thermal:34800 video-thermal:35100 qcom_qg:29800 pm6150-thermal:36387 pm6150l-thermal:37000 cpu2-thermal:31700 cpu3-thermal:34300 cpu4-thermal:33900 cpu5-thermal:33600 cpuss0-thermal:35200 cpuss1-thermal:34900 cpu6-thermal:34600 
+@battery=POWER_SUPPLY_STATUS=Full POWER_SUPPLY_VOLTAGE_NOW=0 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4532706 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=298 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=2554
+@mem=5103440 kB
+@temp=aoss0-thermal:33900 cpu0-thermal:33600 cpu7-thermal:33000 cpu8-thermal:33300 cpu9-thermal:32600 gpuss0-thermal:31400 gpuss1-thermal:33900 aoss1-thermal:34800 cwlan-thermal:34500 audio-thermal:34800 ddr-thermal:35400 q6-hvx-thermal:34800 cpu1-thermal:33000 camera-thermal:34800 mdm-core-thermal:34500 mdm-dsp-thermal:34800 npu-thermal:35100 video-thermal:34500 qcom_qg:29800 pm6150-thermal:36257 pm6150l-thermal:37000 cpu2-thermal:32000 cpu3-thermal:34600 cpu4-thermal:33900 cpu5-thermal:33900 cpuss0-thermal:35200 cpuss1-thermal:34900 cpu6-thermal:34300 
+@battery=POWER_SUPPLY_STATUS=Full POWER_SUPPLY_VOLTAGE_NOW=0 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4528229 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=298 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=2615
+@mem=5101988 kB
+@temp=aoss0-thermal:33900 cpu0-thermal:34300 cpu7-thermal:33000 cpu8-thermal:33300 cpu9-thermal:32600 gpuss0-thermal:31700 gpuss1-thermal:33900 aoss1-thermal:35100 cwlan-thermal:34500 audio-thermal:34800 ddr-thermal:35800 q6-hvx-thermal:35100 cpu1-thermal:33000 camera-thermal:34800 mdm-core-thermal:34500 mdm-dsp-thermal:34800 npu-thermal:35100 video-thermal:34800 qcom_qg:29800 pm6150-thermal:36160 pm6150l-thermal:37000 cpu2-thermal:31700 cpu3-thermal:34300 cpu4-thermal:34600 cpu5-thermal:33600 cpuss0-thermal:35200 cpuss1-thermal:34600 cpu6-thermal:34300 
+@battery=POWER_SUPPLY_STATUS=Full POWER_SUPPLY_VOLTAGE_NOW=0 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4524531 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=298 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=2676
+@mem=5104768 kB
+@temp=aoss0-thermal:33900 cpu0-thermal:33600 cpu7-thermal:33000 cpu8-thermal:33300 cpu9-thermal:32600 gpuss0-thermal:31700 gpuss1-thermal:34300 aoss1-thermal:35400 cwlan-thermal:34500 audio-thermal:34800 ddr-thermal:35800 q6-hvx-thermal:35100 cpu1-thermal:33300 camera-thermal:34800 mdm-core-thermal:34500 mdm-dsp-thermal:35100 npu-thermal:35100 video-thermal:34800 qcom_qg:29800 pm6150-thermal:36160 pm6150l-thermal:37000 cpu2-thermal:32000 cpu3-thermal:34600 cpu4-thermal:34300 cpu5-thermal:33900 cpuss0-thermal:35200 cpuss1-thermal:34900 cpu6-thermal:34600 
+@battery=POWER_SUPPLY_STATUS=Full POWER_SUPPLY_VOLTAGE_NOW=0 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4523558 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=298 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=2737
+@mem=5103368 kB
+@temp=aoss0-thermal:33900 cpu0-thermal:33600 cpu7-thermal:33300 cpu8-thermal:33000 cpu9-thermal:32300 gpuss0-thermal:31700 gpuss1-thermal:33900 aoss1-thermal:35100 cwlan-thermal:34100 audio-thermal:34800 ddr-thermal:35400 q6-hvx-thermal:34800 cpu1-thermal:32600 camera-thermal:34800 mdm-core-thermal:34500 mdm-dsp-thermal:34800 npu-thermal:35100 video-thermal:34800 qcom_qg:29800 pm6150-thermal:36354 pm6150l-thermal:37000 cpu2-thermal:32000 cpu3-thermal:34300 cpu4-thermal:34300 cpu5-thermal:33900 cpuss0-thermal:35200 cpuss1-thermal:34900 cpu6-thermal:34600 
+@battery=POWER_SUPPLY_STATUS=Full POWER_SUPPLY_VOLTAGE_NOW=0 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4522779 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=298 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=2797
+@mem=5104504 kB
+@temp=aoss0-thermal:33900 cpu0-thermal:33300 cpu7-thermal:33300 cpu8-thermal:33300 cpu9-thermal:32300 gpuss0-thermal:31700 gpuss1-thermal:34300 aoss1-thermal:35100 cwlan-thermal:34500 audio-thermal:34800 ddr-thermal:35400 q6-hvx-thermal:35100 cpu1-thermal:33000 camera-thermal:35100 mdm-core-thermal:34500 mdm-dsp-thermal:34800 npu-thermal:35100 video-thermal:34800 qcom_qg:29800 pm6150-thermal:36225 pm6150l-thermal:37000 cpu2-thermal:32000 cpu3-thermal:34600 cpu4-thermal:33900 cpu5-thermal:33600 cpuss0-thermal:35200 cpuss1-thermal:34900 cpu6-thermal:33900 
+@battery=POWER_SUPPLY_STATUS=Full POWER_SUPPLY_VOLTAGE_NOW=0 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4524726 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=298 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=2858
+@mem=5102832 kB
+@temp=aoss0-thermal:33900 cpu0-thermal:34300 cpu7-thermal:33300 cpu8-thermal:33600 cpu9-thermal:33000 gpuss0-thermal:31700 gpuss1-thermal:33900 aoss1-thermal:35100 cwlan-thermal:34500 audio-thermal:34500 ddr-thermal:36100 q6-hvx-thermal:34800 cpu1-thermal:33000 camera-thermal:34800 mdm-core-thermal:34500 mdm-dsp-thermal:34800 npu-thermal:35100 video-thermal:34800 qcom_qg:29800 pm6150-thermal:36257 pm6150l-thermal:37000 cpu2-thermal:32000 cpu3-thermal:34300 cpu4-thermal:33900 cpu5-thermal:33300 cpuss0-thermal:34900 cpuss1-thermal:34900 cpu6-thermal:33600 
+@battery=POWER_SUPPLY_STATUS=Full POWER_SUPPLY_VOLTAGE_NOW=0 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4522779 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=298 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=2888
+@mem=5103968 kB
+@temp=aoss0-thermal:33900 cpu0-thermal:34300 cpu7-thermal:33000 cpu8-thermal:33000 cpu9-thermal:32600 gpuss0-thermal:31700 gpuss1-thermal:33900 aoss1-thermal:35100 cwlan-thermal:34500 audio-thermal:34800 ddr-thermal:35800 q6-hvx-thermal:34800 cpu1-thermal:33600 camera-thermal:35100 mdm-core-thermal:34500 mdm-dsp-thermal:35100 npu-thermal:35100 video-thermal:34800 qcom_qg:29800 pm6150-thermal:36192 pm6150l-thermal:37000 cpu2-thermal:31700 cpu3-thermal:34300 cpu4-thermal:33900 cpu5-thermal:33900 cpuss0-thermal:35200 cpuss1-thermal:34900 cpu6-thermal:34600 
+@battery=POWER_SUPPLY_STATUS=Full POWER_SUPPLY_VOLTAGE_NOW=0 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4525310 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=298 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=2949
+@mem=5104436 kB
+@temp=aoss0-thermal:33900 cpu0-thermal:33600 cpu7-thermal:32600 cpu8-thermal:33300 cpu9-thermal:32600 gpuss0-thermal:31700 gpuss1-thermal:33900 aoss1-thermal:35100 cwlan-thermal:34500 audio-thermal:34800 ddr-thermal:35800 q6-hvx-thermal:35400 cpu1-thermal:33000 camera-thermal:34800 mdm-core-thermal:34500 mdm-dsp-thermal:34800 npu-thermal:35100 video-thermal:34500 qcom_qg:29800 pm6150-thermal:36225 pm6150l-thermal:37000 cpu2-thermal:32000 cpu3-thermal:34300 cpu4-thermal:33900 cpu5-thermal:33600 cpuss0-thermal:35200 cpuss1-thermal:34900 cpu6-thermal:34300 
+@battery=POWER_SUPPLY_STATUS=Full POWER_SUPPLY_VOLTAGE_NOW=0 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4521612 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=298 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=3010
+@mem=5106508 kB
+@temp=aoss0-thermal:33900 cpu0-thermal:33600 cpu7-thermal:33000 cpu8-thermal:33300 cpu9-thermal:32600 gpuss0-thermal:31700 gpuss1-thermal:33900 aoss1-thermal:35100 cwlan-thermal:34500 audio-thermal:35100 ddr-thermal:35100 q6-hvx-thermal:35100 cpu1-thermal:33300 camera-thermal:34800 mdm-core-thermal:34500 mdm-dsp-thermal:34800 npu-thermal:35100 video-thermal:34800 qcom_qg:29800 pm6150-thermal:36127 pm6150l-thermal:37000 cpu2-thermal:31700 cpu3-thermal:34600 cpu4-thermal:34300 cpu5-thermal:33600 cpuss0-thermal:35200 cpuss1-thermal:34900 cpu6-thermal:34300 
+@battery=POWER_SUPPLY_STATUS=Full POWER_SUPPLY_VOLTAGE_NOW=0 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4519081 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=298 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=3071
+@mem=5105196 kB
+@temp=aoss0-thermal:34300 cpu0-thermal:34300 cpu7-thermal:33600 cpu8-thermal:33300 cpu9-thermal:32600 gpuss0-thermal:31700 gpuss1-thermal:34300 aoss1-thermal:35100 cwlan-thermal:34500 audio-thermal:34800 ddr-thermal:35800 q6-hvx-thermal:35100 cpu1-thermal:33000 camera-thermal:35100 mdm-core-thermal:34500 mdm-dsp-thermal:34800 npu-thermal:35100 video-thermal:34800 qcom_qg:29800 pm6150-thermal:36322 pm6150l-thermal:37000 cpu2-thermal:31700 cpu3-thermal:33900 cpu4-thermal:34300 cpu5-thermal:34600 cpuss0-thermal:35200 cpuss1-thermal:34900 cpu6-thermal:34300 
+@battery=POWER_SUPPLY_STATUS=Full POWER_SUPPLY_VOLTAGE_NOW=0 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4519276 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=298 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=3131
+@mem=5104716 kB
+@temp=aoss0-thermal:34300 cpu0-thermal:33600 cpu7-thermal:33300 cpu8-thermal:33300 cpu9-thermal:32600 gpuss0-thermal:31700 gpuss1-thermal:33900 aoss1-thermal:34800 cwlan-thermal:34500 audio-thermal:34800 ddr-thermal:35800 q6-hvx-thermal:35100 cpu1-thermal:32600 camera-thermal:34800 mdm-core-thermal:34500 mdm-dsp-thermal:34800 npu-thermal:35100 video-thermal:35100 qcom_qg:29800 pm6150-thermal:36322 pm6150l-thermal:37000 cpu2-thermal:32000 cpu3-thermal:34300 cpu4-thermal:34600 cpu5-thermal:33900 cpuss0-thermal:35200 cpuss1-thermal:34900 cpu6-thermal:34300 
+@battery=POWER_SUPPLY_STATUS=Full POWER_SUPPLY_VOLTAGE_NOW=0 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4518497 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=298 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=3192
+@mem=5104892 kB
+@temp=aoss0-thermal:33900 cpu0-thermal:33300 cpu7-thermal:33000 cpu8-thermal:33000 cpu9-thermal:32300 gpuss0-thermal:31700 gpuss1-thermal:34300 aoss1-thermal:35100 cwlan-thermal:34500 audio-thermal:34800 ddr-thermal:35400 q6-hvx-thermal:35100 cpu1-thermal:33300 camera-thermal:34800 mdm-core-thermal:34500 mdm-dsp-thermal:35100 npu-thermal:35100 video-thermal:34800 qcom_qg:29800 pm6150-thermal:36322 pm6150l-thermal:37000 cpu2-thermal:32000 cpu3-thermal:34300 cpu4-thermal:34300 cpu5-thermal:33900 cpuss0-thermal:35200 cpuss1-thermal:34900 cpu6-thermal:34300 
+@battery=POWER_SUPPLY_STATUS=Full POWER_SUPPLY_VOLTAGE_NOW=0 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4518108 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=298 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=3252
+@mem=5103884 kB
+@temp=aoss0-thermal:33900 cpu0-thermal:33600 cpu7-thermal:33300 cpu8-thermal:33300 cpu9-thermal:32600 gpuss0-thermal:31400 gpuss1-thermal:33900 aoss1-thermal:35100 cwlan-thermal:34500 audio-thermal:35100 ddr-thermal:35800 q6-hvx-thermal:35100 cpu1-thermal:33000 camera-thermal:34800 mdm-core-thermal:34100 mdm-dsp-thermal:35100 npu-thermal:35100 video-thermal:34500 qcom_qg:29900 pm6150-thermal:36387 pm6150l-thermal:37000 cpu2-thermal:32000 cpu3-thermal:34900 cpu4-thermal:34600 cpu5-thermal:33600 cpuss0-thermal:35200 cpuss1-thermal:34900 cpu6-thermal:33600 
+@battery=POWER_SUPPLY_STATUS=Full POWER_SUPPLY_VOLTAGE_NOW=0 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4517914 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=299 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=3313
+@mem=5104636 kB
+@temp=aoss0-thermal:33900 cpu0-thermal:33600 cpu7-thermal:33000 cpu8-thermal:33300 cpu9-thermal:32300 gpuss0-thermal:31700 gpuss1-thermal:34300 aoss1-thermal:34800 cwlan-thermal:34800 audio-thermal:34800 ddr-thermal:35800 q6-hvx-thermal:35100 cpu1-thermal:33000 camera-thermal:34800 mdm-core-thermal:34500 mdm-dsp-thermal:34800 npu-thermal:35100 video-thermal:35100 qcom_qg:29800 pm6150-thermal:36322 pm6150l-thermal:37000 cpu2-thermal:32000 cpu3-thermal:34600 cpu4-thermal:34300 cpu5-thermal:33600 cpuss0-thermal:35200 cpuss1-thermal:34900 cpu6-thermal:34300 
+@battery=POWER_SUPPLY_STATUS=Full POWER_SUPPLY_VOLTAGE_NOW=0 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4515967 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=298 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=3374
+@mem=5106576 kB
+@temp=aoss0-thermal:33900 cpu0-thermal:33900 cpu7-thermal:33000 cpu8-thermal:33300 cpu9-thermal:32300 gpuss0-thermal:31700 gpuss1-thermal:33900 aoss1-thermal:35100 cwlan-thermal:34100 audio-thermal:34800 ddr-thermal:35400 q6-hvx-thermal:34800 cpu1-thermal:33000 camera-thermal:34800 mdm-core-thermal:34500 mdm-dsp-thermal:34800 npu-thermal:35100 video-thermal:34500 qcom_qg:29800 pm6150-thermal:36354 pm6150l-thermal:37000 cpu2-thermal:32000 cpu3-thermal:34300 cpu4-thermal:34300 cpu5-thermal:33600 cpuss0-thermal:35200 cpuss1-thermal:34900 cpu6-thermal:34300 
+@battery=POWER_SUPPLY_STATUS=Full POWER_SUPPLY_VOLTAGE_NOW=0 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4515773 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=299 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=3434
+@mem=5108104 kB
+@temp=aoss0-thermal:33900 cpu0-thermal:33900 cpu7-thermal:33300 cpu8-thermal:33600 cpu9-thermal:32600 gpuss0-thermal:31400 gpuss1-thermal:33900 aoss1-thermal:35400 cwlan-thermal:34500 audio-thermal:34800 ddr-thermal:35800 q6-hvx-thermal:35100 cpu1-thermal:33000 camera-thermal:34800 mdm-core-thermal:34500 mdm-dsp-thermal:35100 npu-thermal:35100 video-thermal:34800 qcom_qg:29900 pm6150-thermal:36322 pm6150l-thermal:37000 cpu2-thermal:31700 cpu3-thermal:34600 cpu4-thermal:34300 cpu5-thermal:33900 cpuss0-thermal:35200 cpuss1-thermal:34900 cpu6-thermal:34900 
+@battery=POWER_SUPPLY_STATUS=Full POWER_SUPPLY_VOLTAGE_NOW=0 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4515189 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=299 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=3495
+@mem=5105188 kB
+@temp=aoss0-thermal:33900 cpu0-thermal:33900 cpu7-thermal:33300 cpu8-thermal:33000 cpu9-thermal:32600 gpuss0-thermal:31700 gpuss1-thermal:33900 aoss1-thermal:35100 cwlan-thermal:34500 audio-thermal:35100 ddr-thermal:35400 q6-hvx-thermal:35100 cpu1-thermal:33000 camera-thermal:35100 mdm-core-thermal:34500 mdm-dsp-thermal:35100 npu-thermal:35100 video-thermal:35100 qcom_qg:29900 pm6150-thermal:36419 pm6150l-thermal:37000 cpu2-thermal:32000 cpu3-thermal:34600 cpu4-thermal:34300 cpu5-thermal:33900 cpuss0-thermal:35200 cpuss1-thermal:34900 cpu6-thermal:34600 
+@battery=POWER_SUPPLY_STATUS=Full POWER_SUPPLY_VOLTAGE_NOW=0 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4514994 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=299 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=3556
+@mem=5104984 kB
+@temp=aoss0-thermal:34300 cpu0-thermal:33600 cpu7-thermal:33000 cpu8-thermal:33600 cpu9-thermal:33000 gpuss0-thermal:31400 gpuss1-thermal:34300 aoss1-thermal:35400 cwlan-thermal:34500 audio-thermal:35100 ddr-thermal:35800 q6-hvx-thermal:35100 cpu1-thermal:33000 camera-thermal:35100 mdm-core-thermal:34500 mdm-dsp-thermal:34800 npu-thermal:35100 video-thermal:35100 qcom_qg:29900 pm6150-thermal:36387 pm6150l-thermal:37000 cpu2-thermal:32000 cpu3-thermal:34300 cpu4-thermal:34300 cpu5-thermal:33600 cpuss0-thermal:35200 cpuss1-thermal:34900 cpu6-thermal:33900 
+@battery=POWER_SUPPLY_STATUS=Full POWER_SUPPLY_VOLTAGE_NOW=0 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4515967 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=298 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=3616
+@mem=5106308 kB
+@temp=aoss0-thermal:33900 cpu0-thermal:33900 cpu7-thermal:33000 cpu8-thermal:33300 cpu9-thermal:32300 gpuss0-thermal:31700 gpuss1-thermal:33900 aoss1-thermal:35100 cwlan-thermal:34500 audio-thermal:34800 ddr-thermal:35800 q6-hvx-thermal:35100 cpu1-thermal:33000 camera-thermal:35100 mdm-core-thermal:34500 mdm-dsp-thermal:35100 npu-thermal:35100 video-thermal:34800 qcom_qg:29900 pm6150-thermal:36192 pm6150l-thermal:37000 cpu2-thermal:32300 cpu3-thermal:34600 cpu4-thermal:34300 cpu5-thermal:33600 cpuss0-thermal:35200 cpuss1-thermal:34900 cpu6-thermal:34300 
+@battery=POWER_SUPPLY_STATUS=Full POWER_SUPPLY_VOLTAGE_NOW=0 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4519860 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=299 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=3677
+@mem=5107656 kB
+@temp=aoss0-thermal:33900 cpu0-thermal:34300 cpu7-thermal:33000 cpu8-thermal:33300 cpu9-thermal:33000 gpuss0-thermal:31700 gpuss1-thermal:34300 aoss1-thermal:35100 cwlan-thermal:34500 audio-thermal:34800 ddr-thermal:35400 q6-hvx-thermal:35100 cpu1-thermal:33000 camera-thermal:34800 mdm-core-thermal:34500 mdm-dsp-thermal:34800 npu-thermal:35100 video-thermal:34800 qcom_qg:29800 pm6150-thermal:36289 pm6150l-thermal:37000 cpu2-thermal:31700 cpu3-thermal:34300 cpu4-thermal:34300 cpu5-thermal:33900 cpuss0-thermal:35200 cpuss1-thermal:34900 cpu6-thermal:34600 
+@battery=POWER_SUPPLY_STATUS=Full POWER_SUPPLY_VOLTAGE_NOW=0 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4514994 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=299 POWER_SUPPLY_VOLTAGE_NOW=0 
+@up=3737
+@mem=5105440 kB
+@temp=aoss0-thermal:33900 cpu0-thermal:33900 cpu7-thermal:32600 cpu8-thermal:33300 cpu9-thermal:32600 gpuss0-thermal:31700 gpuss1-thermal:34300 aoss1-thermal:35100 cwlan-thermal:34500 audio-thermal:34800 ddr-thermal:35800 q6-hvx-thermal:35100 cpu1-thermal:33000 camera-thermal:34800 mdm-core-thermal:34800 mdm-dsp-thermal:34800 npu-thermal:35100 video-thermal:34800 qcom_qg:29900 pm6150-thermal:36387 pm6150l-thermal:37000 cpu2-thermal:32000 cpu3-thermal:34600 cpu4-thermal:34300 cpu5-thermal:33600 cpuss0-thermal:35600 cpuss1-thermal:34900 cpu6-thermal:33900 
+@battery=POWER_SUPPLY_STATUS=Full POWER_SUPPLY_VOLTAGE_NOW=0 POWER_SUPPLY_STATUS=Unknown POWER_SUPPLY_VOLTAGE_NOW=4517914 POWER_SUPPLY_CAPACITY=100 POWER_SUPPLY_TEMP=299 POWER_SUPPLY_VOLTAGE_NOW=0 
+held 3609 s, uptime 3737 s

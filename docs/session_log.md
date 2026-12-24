@@ -3295,3 +3295,18 @@ Done
 
 Rejected
 : A second packer, or comparing against the kept files: the gate runs the packer's own steps and compares with what the starts declare.
+
+---
+
+
+<a id="2026-12-24-surya-font-proven"></a>
+### console/readable proven on surya from memory
+
+Entry date
+: 2026-12-24
+
+Done
+: Three starts of set 89b0eba624e0 (plain, hour, plain) all (a), compare-starts agreed, nothing written; the candidate became the proven root, console/readable named its run, item surya-part-console done (surya-console-proven).
+
+About
+: surya-bare-root-default

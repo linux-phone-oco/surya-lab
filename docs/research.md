@@ -2755,6 +2755,7 @@ WAITS ON THE AUTHOR: the wipe (surya-bare-root-default), with a tool that writes
 NOT SHOWN: whether the fuse stays armed in the bootloader; the watchdog's bite; sound and calls on Debian.
 SEEN: the old system's USB gadget goes and comes back once about 11 s after it first appears.
 NEVER: a 180 degree sensor rule beside firmware 971dfbf; mobile.model= on the command line; surya-audio/image/ as a way back; the nopetter image on the phone; opening a watchdog whose driver is not qcom_wdt; the start program under nice or ionice.
+SINCE 2026-12-24, 09:30 CET: the proven root is 89b0eba624e0 (proven/1 with console/readable; 42 pass, 3 known gaps, 0 fail; surya-console-proven), not 858939dabcc5. Next change: touch. The agents' programs are started as a scope in app.slice with taskset -c 0-11, under an outer timeout.
 
 About
 : surya-debian-packages-and-files
@@ -2823,3 +2824,25 @@ Found
 
 About
 : surya-bare-root-default
+
+
+<a id="surya-console-proven"></a>
+### surya-console-proven
+
+Date
+: 2026-12-24
+
+Brief
+: console/readable proven on proven/1: three starts agree, an hour held, console-readable passes (3.0 mm rows), nothing written; 89b0eba624e0 is the proven root
+
+Question
+: Does the root with the console part keep everything proven/1 has and make the console readable, on the phone?
+
+Found
+: Yes (2026-12-24, set 89b0eba624e0, three starts from memory, plain, hour, plain, all (a), no sector written): 42 pass, 3 known gaps, 15 not measured, 0 fail in every report (20261224-072234, -072656, -082713, -083107); compare-starts: the three agree, no test worse than proven/1's, console-readable passes: a row of tty1 is 3.0 mm tall. New in each start: two udevd errors (vtcon0, vtcon1) from Debian's console-setup rule, on which no test fails. Not shown: a person reading the screen.
+
+About
+: surya-bare-root-default
+
+Material
+: research/surya-part-console/2026-12-24-proven/
