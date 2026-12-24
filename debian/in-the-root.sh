@@ -44,13 +44,13 @@ apt-cache policy $(dpkg-query -W -f '${Package} ') 2>/dev/null | awk '/^[^ ]/{p=
 test "$(cut -d: -f1 /tmp/from-forky | sort | tr "\n" " ")" = "iio-sensor-proxy libssc2 rmtfs tqftpserv "   # those four and nothing else
 test "$(dpkg-query -W -f "\${Version}" rmtfs)" = 1.3-1
 echo "== our files"
-for part in sound calls modem; do
+for part in calls modem; do
 	for top in usr etc; do [ ! -d "/check/rootfs/$part/$top" ] || cp -r --no-preserve=ownership "/check/rootfs/$part/$top" /; done
 done
-chmod 755 /usr/libexec/surya-audio-heal /usr/libexec/surya-call-uplink
+chmod 755 /usr/libexec/surya-call-uplink
 chmod 600 /usr/lib/NetworkManager/system-connections/mobile.nmconnection
-systemctl --root=/ enable -q surya-audio-heal surya-call-uplink
-systemd-analyze verify --man=no surya-audio-heal.service surya-call-uplink.service q6voiced.service \
+systemctl --root=/ enable -q surya-call-uplink
+systemd-analyze verify --man=no surya-call-uplink.service q6voiced.service \
 	qcom-modem-setup.service rmtfs.service tqftpserv.service ModemManager.service NetworkManager.service
 grep -qx "ExecStart=/usr/libexec/q6voiced hw:0,6" /usr/lib/systemd/system/q6voiced.service.d/surya.conf; test -x /usr/libexec/q6voiced
 udevadm verify /usr/lib/udev/rules.d/60-hexagonrpcd-sns.rules
