@@ -910,10 +910,10 @@ mod tests {
         assert!(env.contains("GAPS='fingerprint camera-rear camera-front'\n"));
         // nothing is expected of parts this root has not
         assert!(env.contains("ABSENT='wifi modem bluetooth jack'\n"));
-        assert!(env.contains("SOUND_CARDS=''\nREMOTEPROCS='adsp:sensors'\n"));
+        assert!(env.contains("SOUND_CARDS='POCO X3'\nREMOTEPROCS='adsp:sensors'\n"));
         assert!(env.contains("/usr/lib/lpoco-health/device/base/boot-basics.sh"));
         assert!(!env.contains("amplifiers.sh"));
-        assert_eq!(files.len(), 13, "twelve checks and health.env");
+        assert_eq!(files.len(), 16, "fifteen checks and health.env");
     }
 
     #[test]
