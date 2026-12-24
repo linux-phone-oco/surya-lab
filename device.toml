@@ -60,7 +60,7 @@ battery_source = "fastboot-getvar"
 composed_kernel_mark = "-proven-"
 checks = "tests/health"   # surya's own; which of them are in the root: [procedures.surya-pack-root] root_checks
 absent = [                 # the suite's names (lab-tools health/suite/checks)
-  "wifi", "modem", "bluetooth", "jack",
+  "modem", "bluetooth", "jack",
 ]
 data_budget_mb = 250       # mobile data the checks may spend a month (the telephony layer's mobile-data, lab-tools):
                           # the author gave a SIM with 3 GB for tests; ~150 kB a boot and 5 MB a week stay under it
@@ -79,6 +79,8 @@ known_warnings = [
 # signal processors that must run, and the component resting on each
 [health.remoteprocs]
 adsp = "sensors"
+# the modem's, started by rmtfs (part wifi)
+modem = "modem-data"
 
 # paths lpoco lab refuses to carry to the phone (lpoco lab guard): reading them can hang the phone
 [[hazard]]
@@ -426,6 +428,10 @@ run = "20261224-123511"
 [[composition.part]]
 name = "sensors"
 
+# Wi-Fi and the modem's processor with nothing written to storage (parts/wifi.toml). No run yet.
+[[composition.part]]
+name = "wifi"
+
 # How the root packed above is put in the started image's RAM and entered, nothing written to the phone (linux-phone-oco/lab-tools
 # image-install; research surya-way-into-root). image-install reads this, [device] and [boot] back_wait. The key is the lab's test-image
 # key of surya (parts/lab/usb-access.toml lets it in), a mode-600 file outside git. NOT YET A RUN: the generated init has no
@@ -504,15 +510,15 @@ out = "~/.local/share/devlab/xiaomi-surya/root"
 # `size_mib = N`: the root image's size (rootfs.img), where osfact's 512 MiB is too small; set with the first root that needs it
 # what of the phone's own firmware the root carries, the names in usr/lib/firmware/qcom/sm7150/xiaomi/surya (procedures/steps firmware.rs):
 # a processor starts where its file is found, so each part names what it brings (touch: the panel's two files).
-root_firmware = "novatek_ts_huaxing_fw.bin novatek_ts_tianma_fw.bin adsp.mbn adspr.jsn adsps.jsn adspua.jsn"
+root_firmware = "novatek_ts_huaxing_fw.bin novatek_ts_tianma_fw.bin adsp.mbn adspr.jsn adsps.jsn adspua.jsn ipa_fws.mbn modem.mbn modem_pr modemr.jsn modemuw.jsn wlanmdsp.mbn"
 # rmtfs and tqftpserv of wifi, and the sensors' two, from testing: the reference pins the release, this adds the names
 from_suite = "forky"
-from_suite_packages = "iio-sensor-proxy libssc2"
+from_suite_packages = "iio-sensor-proxy libssc2 rmtfs tqftpserv"
 # written into each kept folder as NOTE
-note = "For the phone, by the lane coordinator's go only: core, way-back, lab/usb-access, kernel, no-storage, lab/words-to-the-kernel-log, lab/health (lpoco-health 0.65.6 with surya's checks and health.env, run once after every boot by its timer), health/awake, stays-as-built, console/readable (lpoco-console-scale 0.65.3), touch and sensors (unproven); boot.img is the second small image, whose init hands over."
+note = "For the phone, by the lane coordinator's go only: core, way-back, lab/usb-access, kernel, no-storage, lab/words-to-the-kernel-log, lab/health (lpoco-health 0.65.6 with surya's checks and health.env, run once after every boot by its timer), health/awake, stays-as-built, console/readable (lpoco-console-scale 0.65.3), touch, sensors and wifi (unproven; its firmware may not be passed on); boot.img is the second small image, whose init hands over."
 # the checks of [health] `checks` that the part lab/health puts in this root: those that are true of it as it is composed.
 # The others wait for their parts and for a sound server (item surya-health-checks-for-debian). Words apart.
-root_checks = "base/boot-basics.sh base/clock-rests-on.sh base/buttons-rtc-sim.sh base/pon-reason.sh base/power-radios-basics.sh base/sleep-way-back.sh base/stays-as-built.sh base/touch-firmware.sh base/no-endless-error.sh base/adsp-mapper-first.sh"
+root_checks = "base/boot-basics.sh base/clock-rests-on.sh base/buttons-rtc-sim.sh base/pon-reason.sh base/power-radios-basics.sh base/sleep-way-back.sh base/stays-as-built.sh base/touch-firmware.sh base/no-endless-error.sh base/adsp-mapper-first.sh base/wifi-scans.sh"
 
 # procedures/way-back-to-the-kept-image.rs: [images.u-boot-huaxing] back into boot, [images.nura-stock] into userdata.
 [procedures.surya-way-back]

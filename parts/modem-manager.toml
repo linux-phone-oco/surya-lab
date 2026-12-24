@@ -6,3 +6,13 @@ for = "the modem seen: ModemManager on the modem the part wifi starts; it connec
 needs = ["wifi"]
 packages = ["modemmanager"]
 services = ["modemmanager"]
+
+[[file]]
+path = "etc/systemd/system/ModemManager.service.d/surya-log.conf"
+content = '''
+# ModemManager says identities at info (the SIM identifier, ICCID, IMSI, the operator's name: its own log calls in
+# 1.24). Its words go to a journal of their own, in memory, which journald forwards to the kernel log only if told to,
+# so none reaches the log the run captures. systemd's lines of the unit (started, failed) stay in the main journal.
+[Service]
+LogNamespace=radio
+'''

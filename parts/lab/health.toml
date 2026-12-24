@@ -219,15 +219,16 @@ fi
 path = "usr/lib/lpoco-health/device/base/no-endless-error.sh"
 content = '''
 # shell-logic: phone-side
-# No error repeats itself without end. The kernel's error lines of this start, numbers and addresses taken out, are
-# counted by their words: more than 20 of one is a driver that fails and tries again for ever. In proven/1's hour one
+# No error repeats itself without end. The kernel's error lines of this start are counted by their words, with hardware,
+# IPv4 and IPv6 addresses taken out whole first (else their letters stay in the line it prints) and then numbers.
+# More than 20 of one is a driver that fails and tries again for ever. In proven/1's hour one
 # line came 910 times (the touch driver with no firmware), the next most 10 times (run 2026-12-24-8's kernel log).
 . "${LPOCO_HEALTH_LIB:-/usr/lib/lpoco-health/lib.sh}"
 if ! log=$(journalctl -k -b 0 -p err -o cat --no-pager 2>/dev/null); then
 	say no-error-without-end kernel fail "the journal cannot be asked for the kernel's errors"
 	exit 0
 fi
-most=$(printf '%s\n' "$log" | sed 's/0x[0-9a-fA-F]*/N/g; s/[0-9][0-9]*/N/g' | grep . | sort | uniq -c | sort -rn | head -n 1)
+most=$(printf '%s\n' "$log" | sed -E 's/([0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2}/ADDR/g; s/([0-9a-fA-F]{0,4}:){2,7}[0-9a-fA-F]{0,4}(%[A-Za-z0-9]+)?/ADDR/g; s/([0-9]{1,3}\.){3}[0-9]{1,3}/ADDR/g; s/0x[0-9a-fA-F]*/N/g; s/[0-9]+/N/g' | grep . | sort | uniq -c | sort -rn | head -n 1)
 n=$(printf '%s' "$most" | awk '{ print $1 + 0 }')
 check no-error-without-end kernel "$([ "${n:-0}" -le 20 ] && echo true)" "the most repeated kernel error line, ${n:-0} times: ${most:-none}"
 '''
@@ -259,15 +260,36 @@ check adsp-mapper-first sensors "$ok" "$detail"
 '''
 
 [[file]]
+path = "usr/lib/lpoco-health/device/base/wifi-scans.sh"
+content = '''
+# shell-logic: phone-side
+# Wi-Fi receives: a passive scan (nothing is transmitted, so no regulatory domain has to be chosen) counts the networks
+# whose beacons are heard. A count and nothing else: no name, no address, nothing is joined. The interface is brought up
+# for it and left up; it gets no address. iw prints one line `BSS <address>(on <interface>)` a network (iw scan.c).
+. "${LPOCO_HEALTH_LIB:-/usr/lib/lpoco-health/lib.sh}"
+R="${LPOCO_HEALTH_ROOT:-}"
+absent wifi && { say wifi-scans wifi skip "the manifest says this phone has no Wi-Fi"; exit 0; }
+w=$(ls "$R/sys/class/net" 2>/dev/null | grep -E '^wl' | head -n1)
+[ -n "$w" ] || { say wifi-scans wifi fail "no wireless interface"; exit 0; }
+ip link set dev "$w" up 2>/dev/null || { say wifi-scans wifi fail "$w does not come up"; exit 0; }
+if out=$(timeout 40 iw dev "$w" scan passive 2>/dev/null); then
+	n=$(printf '%s\n' "$out" | grep -c '^BSS ')
+	check wifi-scans wifi "$([ "$n" -gt 0 ] && echo true)" "$n networks heard by a passive scan"
+else
+	say wifi-scans wifi fail "$w: the scan did not run"
+fi
+'''
+
+[[file]]
 path = "etc/lpoco-health/health.env"
 content = """
 # written by devlab from the device's manifest ([health]) - do not edit here
 DEVICE='xiaomi-surya'
 SOUND_CARDS=''
-REMOTEPROCS='adsp:sensors'
+REMOTEPROCS='adsp:sensors modem:modem-data'
 KNOWN_WARNINGS='drivers/soc/qcom/rpmh-rsc.c:451 drivers/clk/clk.c:1188 drivers/clk/clk.c:1048'
 KNOWN_FAILED_UNITS=''
-ABSENT='wifi modem bluetooth jack'
+ABSENT='modem bluetooth jack'
 GAPS='fingerprint camera-rear camera-front'
 DATA_BUDGET_MB='250'
 SUSPEND_IRQ_MAX=''
@@ -280,5 +302,5 @@ AWAKE_GATES=''
 COMPOSED_KERNEL_MARK='-proven-'
 TEST_TONE_DBFS='-6'
 TEST_VOLUME='20%'
-PIECE_FILES='/usr/lib/lpoco-health/device/base/adsp-mapper-first.sh /usr/lib/lpoco-health/device/base/boot-basics.sh /usr/lib/lpoco-health/device/base/buttons-rtc-sim.sh /usr/lib/lpoco-health/device/base/clock-rests-on.sh /usr/lib/lpoco-health/device/base/no-endless-error.sh /usr/lib/lpoco-health/device/base/pon-reason.sh /usr/lib/lpoco-health/device/base/power-radios-basics.sh /usr/lib/lpoco-health/device/base/sleep-way-back.sh /usr/lib/lpoco-health/device/base/stays-as-built.sh /usr/lib/lpoco-health/device/base/touch-firmware.sh'
+PIECE_FILES='/usr/lib/lpoco-health/device/base/adsp-mapper-first.sh /usr/lib/lpoco-health/device/base/boot-basics.sh /usr/lib/lpoco-health/device/base/buttons-rtc-sim.sh /usr/lib/lpoco-health/device/base/clock-rests-on.sh /usr/lib/lpoco-health/device/base/no-endless-error.sh /usr/lib/lpoco-health/device/base/pon-reason.sh /usr/lib/lpoco-health/device/base/power-radios-basics.sh /usr/lib/lpoco-health/device/base/sleep-way-back.sh /usr/lib/lpoco-health/device/base/stays-as-built.sh /usr/lib/lpoco-health/device/base/touch-firmware.sh /usr/lib/lpoco-health/device/base/wifi-scans.sh'
 """

@@ -197,3 +197,34 @@ fn the_modems_firmware_revision_is_said_alone() {
     tree.program("mmcli", "echo 'error: couldn'\\''t find modem' >&2; exit 1");
     assert!(tree.check("modem-firmware.sh").starts_with("fail "));
 }
+
+/// The text a part places at `path`, of the two parts whose services' words the run's kernel log must not carry.
+fn drop_in(part: &str, path: &str) -> String {
+    let part: toml::Value = toml::from_str(part).unwrap();
+    let files = part["file"].as_array().unwrap();
+    let file = files.iter().find(|f| f["path"].as_str() == Some(path));
+    file.unwrap_or_else(|| panic!("{path} is not placed"))["content"]
+        .as_str()
+        .unwrap()
+        .to_string()
+}
+
+/// The root forwards every service's info lines to the kernel log, which the lab machine keeps: ModemManager's own
+/// words (they hold the SIM's identity) go to a journal of their own, and tqftpserv's lines of the carrier's folder are
+/// dropped. A virtual machine shows that systemd does it (research surya-radio-storage-vm's run.sh).
+#[test]
+fn what_names_a_sim_stays_out_of_the_log_the_run_captures() {
+    let modem = drop_in(
+        include_str!("../../../parts/modem-manager.toml"),
+        "etc/systemd/system/ModemManager.service.d/surya-log.conf",
+    );
+    assert!(modem.lines().any(|l| l == "LogNamespace=radio"), "{modem}");
+    let tftp = drop_in(
+        include_str!("../../../parts/wifi.toml"),
+        "etc/systemd/system/tqftpserv.service.d/surya.conf",
+    );
+    assert!(
+        tftp.lines().any(|l| l == "LogFilterPatterns=~modem_pr"),
+        "{tftp}"
+    );
+}

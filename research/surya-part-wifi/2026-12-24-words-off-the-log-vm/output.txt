@@ -1,0 +1,5 @@
+# Output of run.sh on the root a98105694984, 2026-12-24
+PROOF kernel log: WORD-plain WORD-unable-to-open 
+PROOF namespace journal: WORD-in-namespace 
+PROOF the unit's own lines in the main journal: 3
+PROOF done

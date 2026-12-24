@@ -44,6 +44,11 @@ content = '''
 [Unit]
 Requires=surya-storage-read-only.service
 After=surya-storage-read-only.service
+
+[Service]
+# A line that names a file under modem_pr names the SIM's carrier (its configuration folder): it is not kept, so it
+# never reaches the kernel log the run captures. The refused opens of every other file stay.
+LogFilterPatterns=~modem_pr
 '''
 
 [[file]]

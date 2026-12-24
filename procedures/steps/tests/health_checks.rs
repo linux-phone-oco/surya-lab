@@ -373,6 +373,15 @@ fn an_error_that_repeats_itself_without_end_fails_and_is_named() {
     );
     let line = says_of(&errors(20));
     assert!(line.starts_with("pass "), "{line}");
+    // invented addresses of the documentation ranges (RFC 7042, 5737, 3849): none of their letters stays in the line
+    let line = says_of(
+        &"wlan0: station 00:00:5e:00:53:af gone, 192.0.2.7 via 2001:db8::ab:1, fe80::200:5eff:fe00:53af%wlan0\n"
+            .repeat(21),
+    );
+    assert!(
+        line.starts_with("fail ") && line.ends_with("station ADDR gone, ADDR via ADDR, ADDR"),
+        "{line}"
+    );
     let line = says_of("");
     assert!(
         line.starts_with("pass ") && line.contains("0 times"),
