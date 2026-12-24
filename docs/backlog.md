@@ -4907,7 +4907,7 @@ Status
 : open
 
 Note
-: PREPARED (2026-12-24, branch builder/surya-part-console, not landed, not packed): lab-tools' part console/readable at the osfact-v0.61.0 tag, lpoco-console-scale 0.65.3 in build/packages, the candidate table and the N against N+1 comparison in procedures/steps (proof.rs). LEFT: after the proof of proven/1 is over, pack (rust-script --force procedures/pack-root.rs), name the candidate in device.toml, land, three starts.
+: PACKED AND DECLARED (2026-12-24): candidate set 89b0eba624e0 beside proven/1, rehearsed in a virtual machine (research surya-set-89b0eb-rehearsed). LEFT: three starts on the phone (plain, hour, plain), then compare-starts. Expected there: console-readable pass, and one udevd error for console-setup-linux s rule (lab-tools item).
 
 Blocked by
 : surya-root-hour

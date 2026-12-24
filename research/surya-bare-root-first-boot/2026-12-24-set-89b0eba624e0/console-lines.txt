@@ -1,0 +1,8 @@
+30,307,169575268,-;systemd[1]: keyboard-setup.service - Set the console keyboard layout skipped, unmet condition check ConditionPathExists=/bin/setupcon
+30,366,180836413,-;systemd[1]: console-setup.service - Set console font and keymap skipped, unmet condition check ConditionPathExists=/bin/setupcon
+30,417,194693297,-;systemd[1]: Starting lpoco-console-scale.service - Sets the console font from the panel's own physical size (console-scale)...
+30,422,197807539,-;console-scale[698]: console-scale: no framebuffer, so no panel: not known yet; the console font is left as it is
+30,423,198155876,-;systemd[1]: Finished lpoco-console-scale.service - Sets the console font from the panel's own physical size (console-scale).
+28,454,210936335,-;(udev-worker)[724]: vtcon0: Process '/etc/console-setup/cached_setup_font.sh' failed with exit code 1.
+30,586,383205088,-;systemd[1]: lpoco-console-scale.service: Deactivated successfully.
+30,587,383225087,-;systemd[1]: Stopped lpoco-console-scale.service - Sets the console font from the panel's own physical size (console-scale).

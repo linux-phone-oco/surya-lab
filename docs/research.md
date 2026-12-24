@@ -2782,3 +2782,25 @@ Sources
 
 About
 : audio-speaker
+
+
+<a id="surya-set-89b0eb-rehearsed"></a>
+### surya-set-89b0eb-rehearsed
+
+Date
+: 2026-12-24
+
+Brief
+: The console candidate 89b0eba624e0 boots in a virtual machine: composed-base brings up console/readable, no password, no timer, 19 fails all of hardware the machine lacks
+
+Question
+: Does the root with the console part boot and keep what proven/1 has?
+
+Found
+: Packed 2026-12-24, two builds equal: root.tar.gz 9a96f2697df41335, rootfs.img 59969a242d27841f, boot.img d6096c40 unchanged. Rehearsed, --stage hour with a 60 s hold, letter (n) from the 19 checks of hardware the machine lacks. console-readable skips (no panel); composed-base passes; udevd says: vtcon0: Process /etc/console-setup/cached_setup_font.sh failed with exit code 1. In the VM copy only: image-install patched from 60 to 600 s a line, waits 600 s, HEALTH_S 900, QUESTION_S 110, emulator at normal priority.
+
+About
+: surya-bare-root-first-boot
+
+Material
+: research/surya-bare-root-first-boot/2026-12-24-set-89b0eba624e0/
