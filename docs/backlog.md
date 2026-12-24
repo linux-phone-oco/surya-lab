@@ -4597,6 +4597,8 @@ ALSO MEASURED (from proven/1's hour, run 2026-12-24-8: 910 of about 950 kernel e
 
 READY (2026-12-24 08:25): branch builder/surya-part-touch stands on the font's composition (288c64a), its candidate keys filled but for the set and sum (candidate_must_pass touch-device touch-firmware-loaded no-error-without-end). If the font passes, the base is its set 89b0eba624e0 and its runs; pack then: `rust-script --force procedures/pack-root.rs` in the branch's worktree.
 
+PACKED AND REHEARSED (2026-12-24 09:00, ahead of the font's verdict; thrown away and packed again if the font fails): set a98105694984 on the font's composition (console/readable run 20261224-072656), root.tar.gz d921af9cdb24a7649b8ae8b3b57fdf3a1889a1e527bac5ce76d1e87045b31eb0, rootfs.img 159e74e716d95797565f1779540967c2bb7b9c70192a6016ba99b8281317d394, boot-surya-root.img d6096c402ff2401c663aafd634d4f8f4eb63fb9503075e3cb576078d8d5b501c (unchanged); two builds equal; the panel's two firmware files the only new ones, marked not to be passed on. Declared on branch builder/surya-part-touch as candidate_set, candidate_root_sha256 and candidate_must_pass (touch-device touch-firmware-loaded no-error-without-end), not landed: the proven keys come from the font's record. In the virtual machine (--stage hour, 60 s hold) the run went whole and ended (n) from hardware the machine lacks: composed-base passes and says "brought up now: touch", no-error-without-end, root-stays-as-built and sshd-takes-no-password pass; touch-device and touch-firmware-loaded fail there (no panel chip), so the firmware's load is first shown on the phone.
+
 Waits
 : lab-tools' shared parts no-storage, words-to-the-kernel-log and usb-access's shape (one-flow design, piece 9)
 
