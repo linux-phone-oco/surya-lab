@@ -3,7 +3,7 @@
 //! planned. No phone is asked anything. NOT for the phone while the root has no health check.
 //!   rust-script --force procedures/pack-root.rs
 //! `--stage parts` stops before anything is built: the declaration reads, `[install]` reads and the parts carry
-//! rootfs/'s own files (CI runs it). `--dry-run` walks every step and does nothing. The values: device.toml
+//! surya's health checks, and the rootfs/ files of any part that still has them (CI runs it). `--dry-run` walks every step and does nothing. The values: device.toml
 //! [[composition]], [install] and [procedures.surya-pack-root]; the steps: procedures/steps (root.rs, storage.rs). The
 //! images and their sums go to [procedures.surya-pack-root] out, in a folder named by the root image's sum, never into
 //! a repository. The boot image in them is the second small image, whose petter is told where the root is mounted.

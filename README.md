@@ -16,7 +16,7 @@ project map: linux-phone-oco/docs MAP.md
 | `procedures/` | what is run for surya, each as one command; their steps in the one crate `procedures/steps` |
 | `kernel/` | what surya's kernel is made of: its topics (`topics.toml`) and its config |
 | `parts/` | osfact's parts of the Debian root (schema: the `#:schema` line of each); `device.toml` `[[composition]]` says which the root takes |
-| `rootfs/` | our own files for the phone, one folder a part, at the path they have on it |
+| `rootfs/` | our files of the parts not yet osfact parts (a part in `parts/` holds its own files' text), at the path they have on the phone |
 | `debian/` | the packages Debian lacks (firmware, sensor daemon), the kernel's package, and the check in an arm64 root |
 | `tests/` | checks by where they run: CI, the lab machine, the phone; and the phone's reports |
 | `research/` | the material behind research rows, `research/ABOUT/DATE/` |

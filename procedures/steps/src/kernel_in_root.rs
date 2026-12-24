@@ -14,7 +14,6 @@ const PACKAGE: &str = "linux-xiaomi-surya";
 
 /// The one hook the root may hold where kernel packages look for hooks: ours, which does nothing.
 const HOOK: &str = "zz-qcom-bootimg";
-const OUR_HOOK: &str = include_str!("../../../rootfs/kernel/etc/kernel/postinst.d/zz-qcom-bootimg");
 
 /// Debian's word on the command line that makes its hook write the boot partition.
 pub(crate) const WRITES_BOOT: &str = "mobile.model=";
@@ -67,9 +66,19 @@ fn only_our_hook(hooks: &[String], text: &str) -> Result<(), String> {
             "etc/kernel/postinst.d holds {hooks:?}, not our {HOOK} alone"
         ));
     }
-    (text == OUR_HOOK)
-        .then_some(())
-        .ok_or_else(|| format!("{HOOK} in the root is not rootfs/kernel's empty hook"))
+    does_nothing(text).map_err(|why| format!("{HOOK} in the root is not an empty hook: {why}"))
+}
+
+/// A shell script of comments and `exit 0` alone: whoever runs it, nothing is written.
+fn does_nothing(script: &str) -> Result<(), String> {
+    let mut lines = script.lines();
+    if lines.next() != Some("#!/bin/sh") {
+        return Err("its first line is not #!/bin/sh".into());
+    }
+    lines
+        .map(str::trim)
+        .find(|l| !(l.is_empty() || l.starts_with('#') || *l == "exit 0"))
+        .map_or(Ok(()), |l| Err(format!("it would run `{l}`")))
 }
 
 fn never_writes_boot(cmdline: &str) -> Result<(), String> {
@@ -185,8 +194,16 @@ mod tests {
         names.iter().map(|n| (*n).into()).collect()
     }
 
+    const PART: &str = include_str!("../../../parts/kernel.toml");
+
+    /// The hook as the part places it.
+    fn our_hook() -> String {
+        crate::placed(PART, &format!("etc/kernel/postinst.d/{HOOK}"))
+    }
+
     /// A root with what the check reads, at the paths the packed root has them.
     fn root(name: &str, vmlinuz: &[u8]) -> std::path::PathBuf {
+        let hook = our_hook();
         let tree = std::env::temp_dir().join(format!("surya-kernel-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&tree);
         for (path, bytes) in [
@@ -196,7 +213,7 @@ mod tests {
                 b"".as_slice(),
             ),
             (format!("var/lib/dpkg/info/{PACKAGE}.list"), b""),
-            (format!("etc/kernel/postinst.d/{HOOK}"), OUR_HOOK.as_bytes()),
+            (format!("etc/kernel/postinst.d/{HOOK}"), hook.as_bytes()),
         ] {
             let path = tree.join(path);
             std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -253,12 +270,20 @@ mod tests {
     }
 
     #[test]
-    fn our_hook_stands_alone_and_is_ours() {
-        assert!(only_our_hook(&words(&[HOOK]), OUR_HOOK).is_ok());
-        assert!(only_our_hook(&words(&[HOOK, "zz-update"]), OUR_HOOK).is_err());
-        assert!(only_our_hook(&words(&[]), OUR_HOOK).is_err());
-        let debians = "#!/bin/sh\nmkbootimg --kernel x\nexit 0\n";
-        assert!(only_our_hook(&words(&[HOOK]), debians).is_err());
+    fn our_hook_stands_alone_and_does_nothing() {
+        let ours = our_hook();
+        assert!(only_our_hook(&words(&[HOOK]), &ours).is_ok());
+        assert!(only_our_hook(&words(&[HOOK, "zz-update"]), &ours).is_err());
+        assert!(only_our_hook(&words(&[]), &ours).is_err());
+        for (script, why) in [
+            ("#!/bin/sh\nmkbootimg --kernel x\nexit 0\n", "mkbootimg"),
+            ("#!/bin/sh\nexit 0; mkbootimg\n", "mkbootimg"),
+            ("#!/usr/bin/python3\nexit 0\n", "first line"),
+            ("", "first line"),
+        ] {
+            let said = only_our_hook(&words(&[HOOK]), script).unwrap_err();
+            assert!(said.contains(why), "{script:?}: {said}");
+        }
     }
 
     #[test]
@@ -274,10 +299,9 @@ mod tests {
 
     #[test]
     fn the_part_that_names_the_package_places_our_hook() {
-        let part: toml::Value =
-            toml::from_str(include_str!("../../../parts/kernel.toml")).expect("parts/kernel.toml");
+        let part: toml::Value = toml::from_str(PART).expect("parts/kernel.toml");
         assert_eq!(part["packages"][0].as_str(), Some(PACKAGE));
-        assert_eq!(part["file"][0]["content"].as_str(), Some(OUR_HOOK));
+        assert_eq!(only_our_hook(&words(&[HOOK]), &our_hook()), Ok(()));
         let file = manifest();
         assert!(file["package_files"]["debian"][PACKAGE]["sha256"].is_str());
     }

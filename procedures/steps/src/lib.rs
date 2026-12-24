@@ -24,5 +24,17 @@ pub mod storage;
 pub mod to_fastboot;
 pub mod visit;
 
+/// The text a part places at `path`, read from the part itself for a test's tree: there is no copy of it elsewhere.
+#[cfg(test)]
+pub(crate) fn placed(part: &str, path: &str) -> String {
+    let part: toml::Value = toml::from_str(part).expect("a part");
+    part["file"]
+        .as_array()
+        .and_then(|files| files.iter().find(|f| f["path"].as_str() == Some(path)))
+        .and_then(|f| f["content"].as_str())
+        .unwrap_or_else(|| panic!("the part places no {path}"))
+        .to_string()
+}
+
 /// The runner the entry files are written on, at the one release this crate's Cargo.toml pins.
 pub use lpoco_attended;

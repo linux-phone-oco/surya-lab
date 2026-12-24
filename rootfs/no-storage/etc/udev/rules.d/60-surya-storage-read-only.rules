@@ -1,4 +1,0 @@
-# This root lives in memory and writes nothing to the phone: every block device, each disk and each partition, is set
-# read-only as it appears. A second lock, no barrier: the kernel only warns of a write through it, and root can lift it.
-# Goes with the part when the root is on userdata; modemst1, modemst2, fsg, fsc and persist keep it then.
-ACTION!="remove", SUBSYSTEM=="block", KERNEL!="ram*|loop*|zram*", RUN+="/usr/sbin/blockdev --setro $devnode"

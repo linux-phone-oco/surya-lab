@@ -3250,3 +3250,21 @@ Rejected
 
 About
 : surya-bare-root-default
+
+---
+
+
+<a id="2026-12-24-rootfs-copies-gone"></a>
+### surya: way-back, kernel and no-storage have no copy under rootfs/
+
+Entry date
+: 2026-12-24
+
+Done
+: The three parts hold their files' text alone (layout step S2 of docs' one-flow-and-lab-layout). Their rootfs/ folders are removed; the steps' tests read the text from the parts or from osfact's captured answer; the kernel hook in the packed root is checked for doing nothing, not for equality with a copy; debian/in-the-root.sh no longer lays or checks those folders. osfact's compose answer is byte-identical before and after, and pack-root --stage parts passes; nothing was packed.
+
+Considered
+: A root tarball mode for debian/check.sh, to check the packed root from shell.
+
+Rejected
+: New shell logic: what check.sh asserted of those parts is asked of the packed root by procedures/pack-root.rs already (one hook, doing nothing) and by osfact verify (its files are the composition's).

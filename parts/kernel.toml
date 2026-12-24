@@ -1,7 +1,7 @@
 #:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/osfact-v0.61.0/osfact/schema/part.schema.json
 # The package is the lab's own file (device.toml [package_files]; debian/pack-kernel.sh makes it from the kept build), and has no maintainer
 # script. The hook stands here and not with `calls`, so that it is in every root that has a kernel package, before qcom-phone-utils could
-# bring Debian's, which writes the boot partition. The text is rootfs/kernel's, held equal by procedures/pack-root.rs.
+# bring Debian's, which writes the boot partition.
 for = "surya's kernel and its modules, an empty hook in place of the one that writes the boot partition, and no PMIC watchdog"
 packages = ["linux-xiaomi-surya"]
 
