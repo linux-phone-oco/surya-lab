@@ -31,8 +31,14 @@ $(TIDY)/bin/text-tidy:
 	cargo install --locked -q --git https://github.com/linux-phone-oco/lab-tools --rev $(TIDY_REV) --root $(TIDY) text-tidy
 tidy: $(TIDY)/bin/text-tidy
 	$< check
+# Only what differs from origin/main (changed, or new) is masked: a file the branch does not touch keeps what it holds,
+# a name in a tool among it. New files are put in git's index first, so that they are seen.
 mask: $(TIDY)/bin/text-tidy
-	$< mask --map $(TIDY_MAP)
+	@set -e; git add -N .; base=$$(git merge-base origin/main HEAD); own=$$(git -c core.quotePath=false diff --name-only $$base); \
+	rc=0; $< mask --map $(TIDY_MAP) || rc=$$?; \
+	git -c core.quotePath=false diff --name-only $$base | grep -vxF -e "$$own" | xargs -r -d '\n' git checkout -q $$base --; \
+	test $$rc -le 1; $< check --map $(TIDY_MAP); \
+	echo "make mask: only files that differ from origin/main are changed - read the diff (git diff) before you commit"
 verify: tidy
 
 # `gather --land` files a report as the phone wrote it. In the watch's own clone a pre-commit hook puts the stand-ins
