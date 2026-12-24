@@ -6,6 +6,7 @@
 |---|---|---|---|
 | `debian-on-surya` | in-progress |  | surya runs Debian as its only system: where that stands |
 | `surya-root-clock` | in-progress | surya-bare-root-first-boot | surya's Debian root knows the time, so its health reports carry the right date |
+| `surya-reboot-hang-ends` | in-progress | surya-bare-root-default | A restart of surya's Debian that hangs ends by itself |
 | `surya-part-wifi` | in-progress | surya-bare-root-default | Wi-Fi and Bluetooth in the Debian root, with nothing written to storage |
 | `surya-part-modem` | in-progress | surya-bare-root-default | The modem seen in the Debian root, without a SIM |
 | `surya-starts-from-boot` | in-progress | surya-bare-root-default | Debian starts by itself from boot, and falls back to the bootloader when it does not come up |
@@ -29,6 +30,7 @@
 | `surya-root-run-edges` | open |  | The root's start program: the smaller faults its review found |
 | `gps-measurable` | open |  | GPS: a component and a failing test, so location can be measured |
 | `surya-gps-first-fix` | open |  | GPS: the receiver runs, the satellites it sees counted, a fix if the place allows |
+| `surya-watchdog-sysfs` | open |  | surya's next kernel config turns CONFIG_WATCHDOG_SYSFS on, so the phone says which watchdog it has and its limits |
 | `sensors-proximity-cover-witnessed` | open | sensors | Witnessed: cover the proximity sensor at the ear, see the reading go near |
 | `verify-headphone-mic-earpiece` | open | audio-mic | Sound from the headphone jack heard |
 | `bt-pairing` | open |  | Bluetooth pairs and carries audio: from partial to works |

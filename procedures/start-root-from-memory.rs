@@ -5,7 +5,9 @@
 //! `--force` builds it anew: rust-script 0.36 does not see a change in steps/ and would run an older build.
 //! `--stage hour` holds the root for [procedures.surya-start-root-from-memory] `hold` seconds after its check, runs
 //! the check again at the end and tries a password login before the restart; `--stage lapse` lets the lease lapse
-//! inside Debian instead of restarting it. `procedures/compare-starts.rs` judges three starts.
+//! inside Debian instead of restarting it. `--stage hang` makes the restart of a root with the part hung-restart-ends
+//! hang and sees the watchdog end it; `--stage hang-control` does the same to the proven root, without the part, where
+//! only the hook's own 60 s end it. `procedures/compare-starts.rs` judges three starts.
 //! `--dry-run` walks every step and touches nothing. What is read goes to
 //! ~/.local/share/devlab/xiaomi-surya/start-root-from-memory/DATE/ (mode 700, files 600), never into a repository.
 //! The values: device.toml [install], [procedures.surya-start-root-from-memory] and
@@ -30,7 +32,8 @@ may sit in fastboot beside it: only the one with device.toml's serial is spoken 
   The start: image-install boots the image from memory, keeps its lease, pushes the root once the petter says
   GUARDED, unpacks it into memory and hands over to it. The kernel log is read over the cable from the first answer.
   The root is asked over ssh what it shows, its health check, run by its own timer, is waited for (at most 360 s), then it is told to restart; the
-  old system is awaited.
+  old system is awaited. In the hang stages the restart is held 60 s by a hook put into the root's memory: with the
+  part the watchdog ends it at about 30 s, without it the hook ends by itself.
   No person is asked anything. However the run ends, the last lines and outcome.txt give its letter, what was seen
   and where the phone is left. No image lives past 4500 s.
 ";
@@ -43,12 +46,47 @@ fn restart(run: &RootStart) -> Step {
     )
 }
 
+/// The hang stages: the root must be the one the stage is about, asked before anything is sent.
+fn the_root_fits(run: &RootStart, with_part: bool) -> Step {
+    Step::new(
+        Kind::Do,
+        "the root is the one this hang stage asks: with the part, or without it",
+        run.the_root_is_the_one_the_hang_stage_asks(with_part),
+    )
+}
+
+fn hung_restart(run: &RootStart, with_part: bool) -> Vec<Step> {
+    vec![
+        Step::new(
+            Kind::Do,
+            "put into the running root the hook that holds its restart for 60 s",
+            run.the_hook_is_put_into_the_root(),
+        ),
+        Step::new(
+            Kind::Do,
+            "restart the root, see what ends the hung restart and see the old system back",
+            run.the_restart_hangs_and_the_old_system_is_back(with_part),
+        ),
+    ]
+}
+
 fn main() {
     let _run = procedure("surya start root from memory", "xiaomi-surya");
     println!("{WHAT_WILL_HAPPEN}");
-    let run = RootStart::from_device();
+    let stage = stage();
+    let hang_with_part = match stage.as_deref() {
+        Some("hang") => Some(true),
+        Some("hang-control") => Some(false),
+        _ => None,
+    };
+    let run = if hang_with_part == Some(false) {
+        RootStart::of_the_proven_root()
+    } else {
+        RootStart::from_device()
+    };
+    let fits = hang_with_part.map(|with_part| the_root_fits(&run, with_part));
     // what stands between the health check and the phone being left, by --stage
-    let after_the_check = match stage().as_deref() {
+    let after_the_check = match stage.as_deref() {
         None => vec![restart(&run)],
         Some("hour") => vec![
             Step::new(
@@ -73,17 +111,21 @@ fn main() {
             "stop renewing the lease inside Debian and see the old system back by itself",
             run.the_lease_lapses_and_the_old_system_is_back(),
         )],
-        Some(other) => unknown_stage(other, &["hour", "lapse"]),
+        Some("hang") => hung_restart(&run, true),
+        Some("hang-control") => hung_restart(&run, false),
+        Some(other) => unknown_stage(other, &["hour", "lapse", "hang", "hang-control"]),
     };
     run_group(
         group(
             "surya's Debian root from memory",
-            [
-                Step::new(
-                    Kind::Do,
-                    "the image, the root and the plan are the declared ones",
-                    run.the_files_are_the_declared_ones(),
-                ),
+            [Step::new(
+                Kind::Do,
+                "the image, the root and the plan are the declared ones",
+                run.the_files_are_the_declared_ones(),
+            )]
+            .into_iter()
+            .chain(fits)
+            .chain([
                 Step::new(
                     Kind::Do,
                     "the lab machine has the programs",
@@ -110,8 +152,7 @@ fn main() {
                     "run the root's health check and keep its report",
                     run.the_health_check_is_run(),
                 ),
-            ]
-            .into_iter()
+            ])
             .chain(after_the_check)
             .chain([Step::new(
                 Kind::Do,

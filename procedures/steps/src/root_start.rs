@@ -38,6 +38,8 @@ pub struct RootFacts {
     pub set: String,
     /// seconds the root is held in `--stage hour`
     pub hold: u64,
+    /// the port the root's sender of the kernel log listens on
+    pub log_port: u16,
 }
 
 /// What is read of the lab machine's files before anything is sent.
@@ -93,6 +95,10 @@ pub trait RootRig {
     fn leave(&self, tale: &mut Tale) -> String;
     /// The logs of the run into its folder: after every ending, one that sends the phone nothing too.
     fn keep_the_logs(&self);
+    /// What a sender of the kernel log that the root's own shutdown hook started has sent: empty until it answers.
+    fn hook_log(&self) -> String;
+    /// Whether anything still answers at the root's address: a refused connection is an answer.
+    fn answers(&self) -> bool;
 }
 
 /// What the run has found so far.
@@ -102,6 +108,8 @@ pub struct RootTale {
     pub found: Vec<(Letter, String)>,
     /// the root was read, restarted and the old system came back
     pub passed: bool,
+    /// the declared root's own composition, once it is read
+    pub composition: String,
 }
 
 impl RootTale {
@@ -359,6 +367,7 @@ pub fn files_are_declared(
 ) -> Result<(), String> {
     let held = rig.held();
     let composition = held.composition.clone();
+    tale.composition = composition.clone().unwrap_or_default();
     files_may_be_started(facts, held)
         .and(composition)
         .map(|composition| rig.keep(DECLARED, &declared(facts, &composition)))
@@ -616,6 +625,17 @@ pub fn restarted(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> R
     // only a kernel of the old system that began sooner was the restart's own
     let asked_at = rig.seconds();
     let _ = rig.ask(&leased(facts, "reboot"));
+    old_system_back(rig, tale, asked_at, facts.reach)
+}
+
+/// After a restart asked for at `asked_at`: the old system, and brought by that restart, so its kernel began sooner
+/// than `within` s after it was asked, before anything else could have ended the root.
+pub(crate) fn old_system_back(
+    rig: &dyn RootRig,
+    tale: &mut RootTale,
+    asked_at: u64,
+    within: u64,
+) -> Result<(), String> {
     match rig.await_old(&mut tale.shared) {
         Reached::Old => {
             let began = match rig.old_uptime() {
@@ -627,13 +647,12 @@ pub fn restarted(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> R
                     ))
                 }
             };
-            if began >= facts.reach {
+            if began >= within {
                 return Err(tale.end_on(
                     Letter::I,
                     format!(
-                        "the old system's kernel began {began} s after the restart was asked, not sooner than the lease \
-                         reaches ({} s): the lease or the hard limit may have ended the root, and not the restart",
-                        facts.reach
+                        "the old system's kernel began {began} s after the restart was asked, not sooner than {within} s: \
+                         the lease or the hard limit may have ended the root, and not the restart"
                     ),
                 ));
             }

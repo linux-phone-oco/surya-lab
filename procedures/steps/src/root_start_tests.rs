@@ -4,6 +4,7 @@
 use super::*;
 use crate::ending::{Ending, Letter as Shared};
 use crate::keep::sha256_hex;
+use crate::root_hang;
 use crate::root_hour;
 use std::cell::RefCell;
 
@@ -27,6 +28,7 @@ fn facts() -> RootFacts {
         reach: 90,
         set: "3a360b511ba6".into(),
         hold: 3600,
+        log_port: 9002,
     }
 }
 
@@ -309,6 +311,8 @@ struct Course {
     restarts_under_the_hold: bool,
     /// the phone's lease is no longer the run's, under the hold
     keeper_lost: bool,
+    /// how a hung restart goes (`Then::Hang`)
+    hung: Hung,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -316,6 +320,8 @@ enum Then {
     Restart,
     Hour,
     Lapse,
+    /// with the part, or the control without it
+    Hang(bool),
 }
 
 const REFUSED: &str = "root@172.16.44.1: Permission denied (publickey).";
@@ -339,6 +345,7 @@ fn good() -> Course {
         login: (false, REFUSED),
         restarts_under_the_hold: false,
         keeper_lost: false,
+        hung: BITTEN,
     }
 }
 
@@ -346,6 +353,8 @@ struct Stand {
     course: Course,
     /// what the run has paused, added to the clock
     waited: std::cell::Cell<u64>,
+    /// `waited` when the root was told to restart
+    restarted_at: std::cell::Cell<Option<u64>>,
     calls: RefCell<Vec<&'static str>>,
     kept: RefCell<Vec<String>>,
     /// every script asked of the root, as it was sent
@@ -464,14 +473,20 @@ impl RootRig for Stand {
             return Ok(said(REPORT.into()));
         }
         self.asked.borrow_mut().push(script.to_string());
+        if script.contains("@hook=ready") {
+            self.call("hook");
+            let put = self.course.hung.put;
+            return Ok(said(if put { "@hook=ready\n" } else { "" }.into()));
+        }
         if script.contains("@written=") && !script.contains("@whole") {
             return Ok(said(self.course.written.into()));
         }
-        self.call(if script.contains("reboot") {
-            "reboot"
+        if script.contains("reboot") {
+            self.restarted_at.set(Some(self.waited.get()));
+            self.call("reboot");
         } else {
-            "ask"
-        });
+            self.call("ask");
+        }
         self.course.answers.clone().map(said)
     }
     fn password_login(&self, user: &str) -> Result<(bool, String), String> {
@@ -497,6 +512,193 @@ impl RootRig for Stand {
     fn keep_the_logs(&self) {
         self.call("logs");
     }
+    fn hook_log(&self) -> String {
+        let hung = &self.course.hung;
+        let Some(since) = self.since_the_hook_began() else {
+            return String::new();
+        };
+        let mut log = format!(
+            "surya-hang: the hook begins and sleeps 60 s\n{}\n",
+            hung.systemd
+        );
+        if hung.over_after.is_some_and(|after| since >= after) {
+            log.push_str("surya-hang: the sleep is over: the restart goes on\n");
+        }
+        log
+    }
+    fn answers(&self) -> bool {
+        self.since_the_hook_began()
+            .is_none_or(|since| since < self.course.hung.gone_after)
+    }
+}
+
+/// Seconds from `reboot` to the hook's first line in the stand-in.
+const HOOK_AFTER_S: u64 = 8;
+
+impl Stand {
+    fn since_the_hook_began(&self) -> Option<u64> {
+        let since = self.waited.get().checked_sub(self.restarted_at.get()?)?;
+        since.checked_sub(HOOK_AFTER_S)
+    }
+}
+
+/// A hung restart as the stand-in's root goes through it.
+#[derive(Clone, Copy)]
+struct Hung {
+    /// whether the hook could be put into the root
+    put: bool,
+    /// systemd-shutdown's line about the watchdog
+    systemd: &'static str,
+    /// seconds after the hook began at which its sleep is over; none: it is never said
+    over_after: Option<u64>,
+    /// seconds after the hook began at which nothing answers any more
+    gone_after: u64,
+}
+
+// systemd-shutdown's words as the hook's sender carried them from surya's root in a virtual machine, with the part's
+// drop-in and without it (research surya-hung-restart-vm)
+const SAID_TOOK: &str = include_str!("../tests/fixtures/hung-restart-part-vm.cap");
+const SAID_REFUSED: &str = include_str!("../tests/fixtures/hung-restart-control-vm.cap");
+/// The part's root: the watchdog ends the restart.
+const BITTEN: Hung = Hung {
+    put: true,
+    systemd: SAID_TOOK,
+    over_after: None,
+    gone_after: 30,
+};
+/// The control: the watchdog was disarmed, the hook's sleep runs out.
+const SLEPT: Hung = Hung {
+    put: true,
+    systemd: SAID_REFUSED,
+    over_after: Some(60),
+    gone_after: 63,
+};
+
+/// The stand-in's root with the part hung-restart-ends.
+fn held_with_the_part() -> Held {
+    Held {
+        composition: Ok(format!(
+            "{}part hung-restart-ends unproven\n",
+            with_health()
+        )),
+        ..held_for_the_stand_in()
+    }
+}
+
+fn hang(with_part: bool, hung: Hung) -> (Letter, Stand) {
+    let held: fn() -> Held = if with_part {
+        held_with_the_part
+    } else {
+        held_for_the_stand_in
+    };
+    run(Course {
+        held,
+        then: Then::Hang(with_part),
+        hung,
+        ..good()
+    })
+}
+
+fn told(stand: &Stand) -> String {
+    let kept = stand.kept.borrow();
+    kept.iter()
+        .find(|k| k.starts_with("hang.txt: "))
+        .expect("hang.txt")
+        .clone()
+}
+
+#[test]
+fn a_root_with_the_part_whose_hung_restart_the_watchdog_ends_at_30_s_ends_on_a() {
+    let (letter, stand) = hang(true, BITTEN);
+    assert_eq!(letter, Letter::A, "{}", told(&stand));
+    assert!(
+        told(&stand).contains("30 s after the hook began"),
+        "{}",
+        told(&stand)
+    );
+    let calls = stand.calls.borrow();
+    let at = |what: &str| calls.iter().position(|c| *c == what).expect("called");
+    assert!(
+        at("hook") < at("reboot") && at("reboot") < at("await_old"),
+        "{calls:?}"
+    );
+}
+
+#[test]
+fn with_the_part_a_sleep_that_runs_out_a_late_end_or_no_word_of_systemd_is_no_pass() {
+    for (hung, word) in [
+        (SLEPT, "no watchdog ended it"),
+        (
+            Hung {
+                gone_after: 100,
+                ..BITTEN
+            },
+            "not about 30 s",
+        ),
+        (
+            Hung {
+                gone_after: 2,
+                ..BITTEN
+            },
+            "not about 30 s",
+        ),
+        (
+            Hung {
+                systemd: "",
+                ..BITTEN
+            },
+            "did not say it holds the watchdog",
+        ),
+    ] {
+        let (letter, stand) = hang(true, hung);
+        assert_eq!(letter, Letter::N, "{word}");
+        assert!(told(&stand).contains(word), "{word}: {}", told(&stand));
+    }
+}
+
+#[test]
+fn without_the_part_only_a_sleep_that_runs_out_after_a_refused_watchdog_is_the_control() {
+    let (letter, stand) = hang(false, SLEPT);
+    assert_eq!(letter, Letter::A, "{}", told(&stand));
+    for (hung, word) in [
+        (BITTEN, "the part is not what ends a hung restart"),
+        (
+            Hung {
+                systemd: "",
+                ..SLEPT
+            },
+            "did not say the watchdog refused",
+        ),
+    ] {
+        let (letter, stand) = hang(false, hung);
+        assert_eq!(letter, Letter::N, "{word}");
+        assert!(told(&stand).contains(word), "{word}: {}", told(&stand));
+    }
+}
+
+#[test]
+fn a_stage_whose_root_is_not_its_own_sends_nothing_and_a_hook_not_put_restarts_nothing() {
+    for (with_part, held) in [
+        (true, held_for_the_stand_in as fn() -> Held),
+        (false, held_with_the_part as fn() -> Held),
+    ] {
+        let (letter, stand) = run(Course {
+            held,
+            then: Then::Hang(with_part),
+            ..good()
+        });
+        assert_eq!(letter, Letter::G);
+        assert_eq!(*stand.calls.borrow(), ["leave", "logs"]);
+    }
+    let (letter, stand) = hang(
+        true,
+        Hung {
+            put: false,
+            ..BITTEN
+        },
+    );
+    assert_eq!(letter, Letter::I);
+    assert!(!stand.calls.borrow().contains(&"reboot"));
 }
 
 /// The steps in the entry file's order, stopped as the runner stops them, then the end.
@@ -504,6 +706,7 @@ fn run(course: Course) -> (Letter, Stand) {
     let stand = Stand {
         course,
         waited: Default::default(),
+        restarted_at: Default::default(),
         calls: RefCell::default(),
         kept: RefCell::default(),
         asked: RefCell::default(),
@@ -511,6 +714,10 @@ fn run(course: Course) -> (Letter, Stand) {
     let facts = (stand.course.facts)();
     let mut tale = RootTale::default();
     let _ = files_are_declared(&stand, &facts, &mut tale)
+        .and_then(|()| match stand.course.then {
+            Then::Hang(with_part) => root_hang::root_fits(&mut tale, with_part),
+            _ => Ok(()),
+        })
         .and_then(|()| brought_to_fastboot(&stand, &mut tale))
         .and_then(|()| may_be_started(&stand, &mut tale))
         .and_then(|()| started_and_entered(&stand, &facts, &mut tale))
@@ -523,6 +730,8 @@ fn run(course: Course) -> (Letter, Stand) {
                 .and_then(|()| root_hour::passwords_refused(&stand, &facts, &mut tale))
                 .and_then(|()| restarted(&stand, &facts, &mut tale)),
             Then::Lapse => root_hour::lapsed(&stand, &facts, &mut tale),
+            Then::Hang(with_part) => root_hang::hook_put(&stand, &facts, &mut tale)
+                .and_then(|()| root_hang::restarted(&stand, &facts, &mut tale, with_part)),
         });
     let letter = end_of_run(&stand, &mut tale);
     (letter, stand)
