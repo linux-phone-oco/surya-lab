@@ -13,10 +13,22 @@ use crate::ramdisk::{
     Module, FINDER, PETTER, RESTART2,
 };
 use crate::reach::{base, declared_path, manifest, run};
-use lpoco_attended::{dev, proc};
+use lpoco_attended::{dev, Val};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::rc::Rc;
+
+/// A value of the packer's own table, by whatever procedure it is read.
+fn packing(key: &str) -> Val {
+    dev(&format!("procedures.surya-pack-small-image.{key}"))
+}
+
+/// One image as it was packed: what its start declares of it, and where the first packing left it.
+pub(crate) struct Packed {
+    pub name: String,
+    pub declared: Option<String>,
+    pub file: PathBuf,
+}
 
 /// One file of the kernel's build, held to its sha256.
 #[derive(Clone)]
@@ -28,8 +40,8 @@ struct Kept {
 impl Kept {
     fn declared(key: &str) -> Kept {
         Kept {
-            file: proc(key).text(),
-            sha256: proc(&format!("{key}_sha256")).text(),
+            file: packing(key).text(),
+            sha256: packing(&format!("{key}_sha256")).text(),
         }
     }
 
@@ -60,15 +72,15 @@ impl Build {
     /// `root_` for the second. The files' names are the same in both.
     fn declared(prefix: &str) -> Build {
         let kept = |key: &str| Kept {
-            file: proc(key).text(),
-            sha256: proc(&format!("{prefix}{key}_sha256")).text(),
+            file: packing(key).text(),
+            sha256: packing(&format!("{prefix}{key}_sha256")).text(),
         };
         Build {
-            dir: proc(&format!("{prefix}kernel_dir")).text(),
+            dir: packing(&format!("{prefix}kernel_dir")).text(),
             kernel: kept("kernel"),
             dtb: kept("dtb"),
             modules: kept("modules"),
-            release: proc(&format!("{prefix}release")).text(),
+            release: packing(&format!("{prefix}release")).text(),
         }
     }
 }
@@ -117,11 +129,11 @@ pub struct SmallImage(Rc<Facts>);
 impl SmallImage {
     pub fn from_device() -> SmallImage {
         let line = petter_line(&manifest()).unwrap_or_default();
-        let mount = proc("root_mount").text();
+        let mount = packing("root_mount").text();
         SmallImage(Rc::new(Facts {
             images: [
                 Image {
-                    name: proc("name").text(),
+                    name: packing("name").text(),
                     build: Build::declared(""),
                     root: None,
                     line: line.clone(),
@@ -130,7 +142,7 @@ impl SmallImage {
                     finder: None,
                 },
                 Image {
-                    name: proc("root_name").text(),
+                    name: packing("root_name").text(),
                     build: Build::declared("root_"),
                     line: second_line(&manifest(), &mount).unwrap_or_default(),
                     root: Some(mount),
@@ -152,15 +164,38 @@ impl SmallImage {
                 file: dev("procedures.surya-way-to-fastboot.finder").text(),
                 sha256: dev("procedures.surya-way-to-fastboot.finder_sha256").text(),
             },
-            bringup: proc("bringup").text(),
-            load: proc("load").text(),
-            net: proc("net").int(),
-            out: proc("out").text(),
-            tools_dir: proc("tools_dir").text(),
+            bringup: packing("bringup").text(),
+            load: packing("load").text(),
+            net: packing("net").int(),
+            out: packing("out").text(),
+            tools_dir: packing("tools_dir").text(),
             petter: Kept::declared("petter"),
             restart2: Kept::declared("restart2"),
             starts: declares_the_start(&manifest()),
         }))
+    }
+
+    /// The same packing into `out`, a folder of its own: no image is kept there yet, so every one is packed.
+    pub(crate) fn writing_to(self, out: &str) -> SmallImage {
+        let mut facts = Rc::into_inner(self.0).expect("a packer no step holds yet");
+        facts.out = out.to_string();
+        SmallImage(Rc::new(facts))
+    }
+
+    /// Every image, packed or not: the caller packs them first.
+    pub(crate) fn packed(&self) -> Result<Vec<Packed>, String> {
+        self.0
+            .images
+            .iter()
+            .map(|image| {
+                let [a, _] = self.packings(image)?;
+                Ok(Packed {
+                    name: self.image_file(image)?,
+                    declared: image.declared.clone(),
+                    file: a.join(self.image_file(image)?),
+                })
+            })
+            .collect()
     }
 
     fn out(&self) -> Result<PathBuf, String> {
@@ -240,6 +275,11 @@ impl SmallImage {
         }
     }
 
+    pub fn the_hosts_packer_is_the_pinned_one(&self) -> impl FnOnce() -> Result<(), String> {
+        let v = self.clone();
+        move || the_declared_bringup(&lpoco(&["bringup", "--version"])?, &v.0.bringup)
+    }
+
     /// Ramdisk and boot image of each image that is not kept, packed from nothing into each of two folders.
     pub fn pack_twice(&self) -> impl FnOnce() -> Result<(), String> {
         let v = self.clone();
@@ -256,7 +296,7 @@ impl SmallImage {
             if images.is_empty() {
                 return Ok(());
             }
-            the_declared_bringup(&lpoco(&["bringup", "--version"])?, &v.0.bringup)?;
+            v.the_hosts_packer_is_the_pinned_one()()?;
             let busybox = v.busybox()?;
             images.iter().try_for_each(|image| {
                 v.packings(image)?.iter().try_for_each(|dir| {
@@ -269,7 +309,7 @@ impl SmallImage {
 
     /// The static busybox `[static_builds.NAME]` declares, from the Nix store (built there where it is not).
     fn busybox(&self) -> Result<PathBuf, String> {
-        let name = proc("busybox").text();
+        let name = packing("busybox").text();
         let said = lpoco(&["bringup", "image", "ensure", &name])?;
         said.lines()
             .rev()
@@ -291,7 +331,8 @@ impl SmallImage {
             std::fs::remove_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
         }
         std::fs::create_dir_all(&root).map_err(|e| format!("{}: {e}", root.display()))?;
-        std::fs::copy(busybox, root.join("busybox")).map_err(|e| format!("busybox: {e}"))?;
+        std::fs::copy(busybox, root.join("busybox"))
+            .map_err(|e| format!("busybox, from {}: {e}", busybox.display()))?;
         for (tool, name) in [(&f.petter, PETTER), (&f.restart2, RESTART2)] {
             std::fs::copy(tool.read(&self.tools()?)?, root.join(name))
                 .map_err(|e| format!("{name}: {e}"))?;
@@ -531,10 +572,13 @@ fn utf8(path: &Path) -> Result<&str, String> {
         .ok_or_else(|| format!("{} is not UTF-8", path.display()))
 }
 
-/// `lpoco ARGS` in the lab's folder, where it reads device.toml: what it said, or why not.
+/// `lpoco ARGS` in the lab's folder, where it reads device.toml: what it said, or why not. Each call ends within ten
+/// minutes.
 fn lpoco(args: &[&str]) -> Result<String, String> {
-    let mut cmd = Command::new("lpoco");
-    cmd.args(args).current_dir(base());
+    let mut cmd = Command::new("timeout");
+    cmd.args(["-k", "10", "600", "lpoco"])
+        .args(args)
+        .current_dir(base());
     let said = run(cmd, "")?;
     if said.ok {
         Ok(said.out)
