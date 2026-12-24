@@ -20,6 +20,7 @@ restart, and none of them needs a word from the author. The state of each point 
 **The order** (docs decision `2026-12-23-one-lab-layout-and-the-flow-to-the-default`), one change per step: 1, 2 and 4 in one
 root, since they are what judges every later run; then 15, only the kernel changed; then 6; then 17, the first change to go
 the whole way; then 7 to 11, once lab-tools has the shared parts they stand on. 12 to 14 go beside them.
+18 is small and may go between 8 and 9; the lane coordinator says when.
 
 | | Point | Item | Proof | Who |
 |---|---|---|---|---|
@@ -40,6 +41,7 @@ the whole way; then 7 to 11, once lab-tools has the shared parts they stand on. 
 | 15 | Proven/1: the kernel is the base alone, the topics join with the check that covers them | `surya-kernel-proven` | the root starts on it, no check worse, `96-composed-base` passes | a surya builder, then a keeper |
 | 16 | The recovery partition looked at as a second start | `surya-recovery-second` | what is on it, its size, and what is known of the bootloader's way into it, by reading only | a keeper |
 | 17 | The console's font readable, by the shared part | `surya-part-console` | `console-readable` passes; no hand and no radio needed, so it comes right after 1 to 4 | a surya builder, then a keeper |
+| 18 | A restart that hangs ends by itself | `surya-reboot-hang-ends` | from memory, a shutdown hook that hangs: the watchdog ends it and the old system comes back | a surya builder, then a keeper |
 
 Points 12 to 14 need nothing from 7 to 11 and go beside them. If 10 or 11 turns out to need a write to the modem's
 partitions, that way is not taken (the gate, 5); it holds up no other point.
