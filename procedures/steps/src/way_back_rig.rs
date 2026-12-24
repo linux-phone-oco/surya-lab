@@ -1,9 +1,14 @@
 //! The real rig of `procedures/way-back-to-the-kept-image.rs`: `fastboot` by the declared serial, the files on the
 //! lab machine, the keeper's lease and the old system through `lpoco lab`. What is decided is in way_back.rs.
 
+use crate::ending::Tale;
+use crate::from_memory::leave_home;
+use crate::from_memory_rig::Bench;
 use crate::reach::{base, declared_path, manifest, run, Lab, Phone, Said};
+use crate::to_fastboot::bring_to_fastboot;
 use crate::way_back::{self, Facts, Form, Kept, Rig, Target};
 use lpoco_attended::dev;
+use std::cell::RefCell;
 use std::path::PathBuf;
 use std::process::Command;
 use std::rc::Rc;
@@ -25,7 +30,30 @@ struct Real {
     files: PathBuf,
     keeper: String,
     address: String,
+    /// where our write is run from: its logs say whether it has cleared `userdata`
+    write_runs: PathBuf,
     began: Instant,
+}
+
+/// Every `*.log` under `folder`; none where the folder is not there.
+fn logs_under(folder: &std::path::Path, found: &mut Vec<String>) -> Result<(), String> {
+    let entries = match std::fs::read_dir(folder) {
+        Ok(entries) => entries,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+        Err(e) => return Err(format!("{}: {e}", folder.display())),
+    };
+    for entry in entries {
+        let path = entry
+            .map_err(|e| format!("{}: {e}", folder.display()))?
+            .path();
+        if path.is_dir() {
+            logs_under(&path, found)?;
+        } else if path.extension().is_some_and(|e| e == "log") {
+            let bytes = std::fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+            found.push(String::from_utf8_lossy(&bytes).into_owned());
+        }
+    }
+    Ok(())
 }
 
 impl Rig for Real {
@@ -114,6 +142,12 @@ impl Rig for Real {
     fn say(&self, line: &str) {
         println!("{line}");
     }
+
+    fn write_logs(&self) -> Result<(String, Vec<String>), String> {
+        let mut logs = Vec::new();
+        logs_under(&self.write_runs, &mut logs)?;
+        Ok((self.write_runs.display().to_string(), logs))
+    }
 }
 
 /// The interface `ip -o route get ADDRESS` names (`... dev NAME ...`).
@@ -151,7 +185,12 @@ fn kept(folder: &str, image: &str) -> Kept {
 
 /// device.toml's words of the way back, and the rig; read at the top of main, where a dry run finds a missing key.
 #[derive(Clone)]
-pub struct WayBack(Rc<(Facts, Real, String)>);
+pub struct WayBack {
+    own: Rc<(Facts, Real, String)>,
+    /// the lab's way to surya's fastboot screen and home, the start from memory's own
+    bench: Rc<Bench>,
+    tale: Rc<RefCell<Tale>>,
+}
 
 impl WayBack {
     pub fn from_device() -> WayBack {
@@ -184,9 +223,15 @@ impl WayBack {
                 .as_str()
                 .unwrap_or_else(|| panic!("connection.addresses is empty"))
                 .to_string(),
+            write_runs: declared_path(&own("write_runs").text())
+                .unwrap_or_else(|why| panic!("{why}")),
             began: Instant::now(),
         };
-        WayBack(Rc::new((facts, real, own("second_copy").text())))
+        WayBack {
+            own: Rc::new((facts, real, own("second_copy").text())),
+            bench: Rc::new(Bench::from_device("way-back-runs")),
+            tale: Rc::default(),
+        }
     }
 
     fn step(
@@ -194,7 +239,7 @@ impl WayBack {
         step: impl FnOnce(&dyn Rig, &Facts) -> Result<(), String> + 'static,
     ) -> impl FnOnce() -> Result<(), String> {
         let v = self.clone();
-        move || step(&v.0 .1, &v.0 .0)
+        move || step(&v.own.1, &v.own.0)
     }
 
     pub fn the_files_are_the_declared_ones(&self) -> impl FnOnce() -> Result<(), String> {
@@ -205,7 +250,7 @@ impl WayBack {
     pub fn say_where_the_second_copy_lies(&self) -> impl FnOnce() -> Result<(), String> {
         let v = self.clone();
         move || {
-            println!("  not read here: {}", v.0 .2);
+            println!("  not read here: {}", v.own.2);
             Ok(())
         }
     }
@@ -226,7 +271,7 @@ impl WayBack {
     }
 
     pub fn write_name(&self, target: Target) -> String {
-        self.0 .0.write_name(target)
+        self.own.0.write_name(target)
     }
 
     pub fn write(&self, form: Form, target: Target) -> impl FnOnce() -> Result<(), String> {
@@ -234,7 +279,7 @@ impl WayBack {
     }
 
     pub fn restart_name(&self) -> String {
-        format!("restart: fastboot -s {} reboot", self.0 .0.serial)
+        format!("restart: fastboot -s {} reboot", self.own.0.serial)
     }
 
     pub fn restart(&self) -> impl FnOnce() -> Result<(), String> {
@@ -243,5 +288,39 @@ impl WayBack {
 
     pub fn the_old_system_is_seen(&self, form: Form) -> impl FnOnce() -> Result<(), String> {
         self.step(move |rig, facts| way_back::old_system_seen(rig, facts, form))
+    }
+
+    pub fn userdata_may_be_erased(&self, form: Form) -> impl FnOnce() -> Result<(), String> {
+        self.step(move |rig, _| way_back::may_erase(rig, form))
+    }
+
+    /// For the read: surya is at its fastboot screen after this, sent there from its old system by `restart2` where it
+    /// stood on it, as the other programs do it.
+    pub fn surya_is_brought_to_fastboot(&self) -> impl FnOnce() -> Result<(), String> {
+        let v = self.clone();
+        move || {
+            bring_to_fastboot(v.bench.as_ref(), &v.bench.facts, &mut v.tale.borrow_mut())
+                .map_err(|ending| format!("OUTCOME (g): {}", ending.text()))
+        }
+    }
+
+    /// Home again where this run sent it away: a phone found at its fastboot screen is left there, since what its
+    /// `boot` starts is not ours to guess.
+    pub fn surya_is_left_where_it_was(&self) -> impl FnOnce() -> Result<(), String> {
+        let v = self.clone();
+        move || {
+            let mut tale = v.tale.borrow_mut();
+            let left = if tale.sent_by_restart2 {
+                leave_home(v.bench.as_ref(), &v.bench.facts, &mut tale)
+            } else {
+                "at its fastboot screen, where this run found it".into()
+            };
+            println!("  surya is left: {left}");
+            // a run that sent surya away and does not see it home has not passed
+            if tale.sent_by_restart2 && !v.own.1.ssh_answers() {
+                return Err(format!("surya was sent away and is not seen home: {left}"));
+            }
+            Ok(())
+        }
     }
 }

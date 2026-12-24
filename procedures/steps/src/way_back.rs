@@ -121,6 +121,9 @@ pub trait Rig {
     fn seconds(&self) -> u64;
     fn pause(&self, seconds: u64);
     fn say(&self, line: &str);
+    /// The folder our write is run from, and every `*.log` under it: image-install writes its run's log beside its
+    /// plan.
+    fn write_logs(&self) -> Result<(String, Vec<String>), String>;
 }
 
 /// How a run of the way back ends, when not well: the letter says where the phone is.
@@ -186,6 +189,60 @@ fn file_holds(rig: &dyn Rig, facts: &Facts, target: Target) -> Result<u64, Strin
         return Err(format!("SHA256SUMS does not list {listed}"));
     }
     Ok(bytes)
+}
+
+/// Whether this log of image-install's write (its `install.log`) says `userdata`'s first MiB was cleared: the first byte
+/// of our write that the old system does not survive. The writer looks the partition up by its label, sends the line
+/// that zeroes the node it was answered, and logs that line's status (image-install `src/partition_run.rs`,
+/// `lookup_line` and `clear`; `src/log.rs`). A clearing sent and not answered with status 0 is none.
+pub fn cleared_userdata(log: &str) -> bool {
+    let (mut looking, mut node, mut clearing) = (false, None::<String>, false);
+    // `[   0.1 s] > SENT` and `[   0.1 s] < ANSWERED`; the lines of a second connection (the lease's), marked
+    // `second: `, come between them
+    for line in log.lines().filter_map(|l| l.split_once("s] ")) {
+        let line = line.1;
+        if let Some(sent) = line.strip_prefix("> ") {
+            looking = sent.contains("grep -qxF PARTNAME=userdata ");
+            clearing = node.as_ref().is_some_and(|node| {
+                sent.starts_with(&format!("dd if=/dev/zero of={node} bs=1048576 count=1 "))
+            });
+        } else if let Some(found) = line.strip_prefix("< PARTITION ") {
+            if looking {
+                node = found.split_whitespace().next().map(String::from);
+                looking = false;
+            }
+        } else if clearing && line.starts_with("< (") {
+            // that line's own answer
+            if line.ends_with(" shell status 0") {
+                return true;
+            }
+            clearing = false;
+        }
+    }
+    false
+}
+
+/// Before `userdata` may be erased: surya's old system must be gone by our own write. One that answers stands whole,
+/// and until the writer's log says it cleared `userdata` there is nothing to bring back.
+pub fn may_erase(rig: &dyn Rig, form: Form) -> Result<(), String> {
+    if form == Form::Boot {
+        return Ok(());
+    }
+    if rig.ssh_answers() {
+        return Err(Letter::G.end(
+            "surya's old system answers over ssh: it stands whole, and these two writes would erase it",
+        ));
+    }
+    let (folder, logs) = rig.write_logs().map_err(|why| Letter::G.end(why))?;
+    logs.iter()
+        .any(|log| cleared_userdata(log))
+        .then_some(())
+        .ok_or_else(|| {
+            Letter::G.end(format!(
+                "there is no record that our write has cleared userdata: no *.log under {folder} is image-install's log \
+                 of a write that zeroed userdata's first MiB. The old system may stand whole"
+            ))
+        })
 }
 
 /// Both files of the way back, by device.toml's sums and by the list beside them.
@@ -355,9 +412,11 @@ pub fn old_system_seen(rig: &dyn Rig, facts: &Facts, form: Form) -> Result<(), S
         }
         if form == Form::BootAndUserdata && rig.pings() {
             rig.say(
-                "  OUTCOME (a): every write succeeded and surya answers over the cable at the old address (sshd is off in \
-                 the image as downloaded). LEAVE IT POWERED: its first start grows its file system and may wait at a \
-                 first-start prompt; its screen says whether the system is up",
+                "  OUTCOME (a): every write succeeded and surya ANSWERS OVER THE CABLE at the old address. That is all that \
+                 is seen from here: sshd is off in the image as downloaded. LEAVE IT POWERED. Its first start grows its \
+                 file system, and its screen may stop at a first-start prompt, `Press Enter to continue` (seen with \
+                 this image in a virtual machine, not on the phone): press it there; the screen says whether the system \
+                 is up",
             );
             return Ok(());
         }

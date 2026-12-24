@@ -25,7 +25,7 @@ fn main() {
         None | Some("files") => the_files(&back),
         Some("read") => {
             the_files(&back);
-            the_phone_is_read(&back);
+            the_phone_is_read_and_left_where_it_was(&back);
         }
         Some("put-back-boot") => put_back(&back, Form::Boot),
         Some("put-back-boot-and-userdata") => put_back(&back, Form::BootAndUserdata),
@@ -59,12 +59,42 @@ fn the_phone_is_read(back: &WayBack) {
     );
 }
 
+/// The read: surya is brought to its fastboot screen by itself and sent home again, so that no hand sends a command.
+fn the_phone_is_read_and_left_where_it_was(back: &WayBack) {
+    const HOME: &str = "leave surya where this run found it";
+    run_group(
+        group(
+            "read surya in fastboot",
+            [
+                Step::new(
+                    Kind::Do,
+                    "the lease is held; surya is at its fastboot screen, or goes there from its old system by restart2",
+                    back.surya_is_brought_to_fastboot(),
+                ),
+                Step::new(
+                    Kind::Do,
+                    "surya in fastboot says what it is and what it holds, by getvar alone",
+                    back.surya_in_fastboot_is_as_declared(),
+                ),
+            ],
+        )
+        .way_back(Step::new(Kind::Do, HOME, back.surya_is_left_where_it_was())),
+    );
+    step(HOME, back.surya_is_left_where_it_was());
+}
+
 fn put_back(back: &WayBack, form: Form) {
     if let Err(why) = whole(std::env::args()) {
         eprintln!("surya way back: {why}; nothing was run");
         std::process::exit(2);
     }
     the_files(back);
+    if form == Form::BootAndUserdata {
+        step(
+            "surya's old system is gone by our own write: it does not answer, and the write's log says userdata was cleared",
+            back.userdata_may_be_erased(form),
+        );
+    }
     step("the phone's lease is held", back.the_lease_is_held());
     the_phone_is_read(back);
     step(

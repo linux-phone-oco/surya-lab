@@ -507,4 +507,7 @@ root_checks = "base/boot-basics.sh base/clock-rests-on.sh base/buttons-rtc-sim.s
 files = "~/.local/share/devlab/xiaomi-surya/way-back"   # read-only, with their SHA256SUMS (research surya-way-back-copied)
 userdata_size = 112556126208   # bytes of userdata as read off 2026-12-23 (/proc/partitions); boot's is [boot] partition_size
 back_wait = 600   # the downloaded image's first start grows its file system: not measured
-second_copy = "the lab's Pixel 2, /data/local/tmp/surya-way-back/surya-way-back.tar.zst, sha256 f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d: last seen equal 2026-12-23, read on that phone before and after one Android restart (google-walleye-lab run 50), reported by walleye's coordinator; walleye's keeper checks it"
+# Our write is run from a folder under this one: image-install writes its log beside its plan, and the way back asks a
+# log there whether userdata was cleared before it may erase it (the log is appended to).
+write_runs = "~/.local/share/devlab/xiaomi-surya/write"
+second_copy = "the lab's Pixel 2, /data/local/tmp/surya-way-back/surya-way-back.tar.zst, sha256 f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d: last seen equal 2026-12-23, read on that phone before and after one Android restart (google-walleye-lab run 50), reported by walleye's coordinator; its sum read equal again on that phone on 2026-12-24 at 08:17 and at 13:35 by walleye's keeper (walleye's coordinator to surya's)"

@@ -873,3 +873,28 @@ Scope
 
 Tracked by
 : surya-small-image-started
+
+
+<a id="2026-12-24-surya-fastboot-writes-by-the-way-back"></a>
+### 2026-12-24-surya-fastboot-writes-by-the-way-back
+
+Date
+: 2026-12-24
+
+Brief
+: surya: fastboot writes nothing but boot and userdata, only by the way back's two writing stages, only once our own write has begun, on the lane coordinator's go
+
+Decision
+: fastboot writes nothing on surya except by the stages put-back-boot and put-back-boot-and-userdata of procedures/way-back-to-the-kept-image.rs, to boot and userdata; only from the moment our own write has begun, on the lane coordinator's go. It opens nothing before the gate of quality. No switch in the code holds it: [fastboot] writes stays absent.
+
+Why
+: surya's lane coordinator, 2026-12-24. The way back has to work on the day something went wrong: a code switch forgotten that day would block it. The program itself refuses both writes while the old system answers or no log of our write says userdata was cleared.
+
+Rejected
+: Turning [fastboot] writes on in device.toml before the gate (it would also open lpoco lab flash); a code switch read by the program (forgotten on the day, it blocks the way back).
+
+Scope
+: surya-lab: its keepers, builders and coordinator
+
+Tracked by
+: surya-way-back-rehearsed

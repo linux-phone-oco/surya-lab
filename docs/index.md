@@ -4,7 +4,7 @@
 
 - [Backlog](backlog.md): 196
 - [Composed Pages](composed_pages.md): 0
-- [Decisions](decisions.md): 36
+- [Decisions](decisions.md): 37
 - [Devices](devices.md): 0
 - [Hardware](hardware.md): 0
 - [Kinds](kinds.md): 7
