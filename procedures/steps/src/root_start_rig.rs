@@ -72,25 +72,35 @@ impl Files {
     }
 }
 
+/// Read from the start's own table by name, never by the running procedure's (`proc`): compare-starts reads it too.
 pub(crate) fn root_facts() -> RootFacts {
     let file = manifest();
     let lease = &file["install"]["lease"]["surya-root"];
-    let sha256 = proc("image_sha256").text();
+    let start = &file["procedures"]["surya-start-root-from-memory"];
+    let text = |key: &str| {
+        start[key]
+            .as_str()
+            .unwrap_or_else(|| panic!("[procedures.surya-start-root-from-memory] says no {key}"))
+            .to_string()
+    };
+    let sha256 = text("image_sha256");
     RootFacts {
         image_sha256: (sha256 != "none").then_some(sha256),
-        root_sha256: proc("root_sha256").text(),
+        root_sha256: text("root_sha256"),
         lease_path: lease["path"].as_str().unwrap_or_default().to_string(),
         reach: lease["reach"]
             .as_integer()
             .and_then(|r| u64::try_from(r).ok())
             .unwrap_or_default(),
-        set: proc("set")
-            .text()
+        set: text("set")
             .rsplit('/')
             .next()
             .unwrap_or_default()
             .to_string(),
-        hold: u64::try_from(proc("hold").int()).unwrap_or_default(),
+        hold: start["hold"]
+            .as_integer()
+            .and_then(|h| u64::try_from(h).ok())
+            .unwrap_or_else(|| panic!("[procedures.surya-start-root-from-memory] says no hold")),
     }
 }
 
