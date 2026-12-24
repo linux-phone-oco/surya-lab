@@ -297,6 +297,23 @@ file = "firmware-xiaomi-surya-radio_2026.05.17+git971dfbf-2_all.deb"
 sha256 = "6565f5055d3d1569ce6e8374d5e6f0462454953b3eb7fff663a89f7d8307cc8d"
 may_be_passed_on = false
 
+# The touch panel's and the audio DSP's firmware (parts touch and sensors), and the sensors' daemon (debian/). No licence
+# lets anyone pass the firmware on, and publishing our daemon's build is not decided: may_be_passed_on is left unsaid on
+# the daemon, which counts as may not.
+[package_files.debian.firmware-xiaomi-surya-touch]
+file = "firmware-xiaomi-surya-touch_2026.05.17+git971dfbf-2_all.deb"
+sha256 = "060eb00d68c259e02def5cbf2f23a93b151b4b855e8473b461c08757bab36db6"
+may_be_passed_on = false
+
+[package_files.debian.firmware-xiaomi-surya-adsp]
+file = "firmware-xiaomi-surya-adsp_2026.05.17+git971dfbf-2_all.deb"
+sha256 = "e07fb6dde15537ef0222ffe2b8462f9852a6bb289eccccd389497319f7bd09c4"
+may_be_passed_on = false
+
+[package_files.debian.hexagonrpcd-sns]
+file = "hexagonrpcd-sns_0.5.0+24.g40e5041-1_arm64.deb"
+sha256 = "69b1770aceec59e819c1f268e6b2a0f119451b0c5780d3a84ab1c69122fe14ee"
+
 # lpoco-health 0.65.6, the arm64 .deb of lab-tools release lpoco-health-v0.65.6 (health/README.md, "The arm64 .debs on a
 # release"), fetched into build/packages beside the others; its sum is the release's own .deb.sha256. Ours, 0BSD.
 # lpoco-console-scale of the same release is not taken: the health check only reads with modetest what it would set, and
