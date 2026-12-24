@@ -94,7 +94,7 @@
 [ 1271.291407] Freezing remaining freezable tasks
 [ 1271.293176] Freezing remaining freezable tasks completed (elapsed 0.001 seconds)
 [ 1271.293195] printk: Suspending console(s) (use no_console_suspend to debug)
-[ 1271.318219] wlan0: deauthenticating from e8:df:70:7a:0b:02 by local choice (Reason: 3=DEAUTH_LEAVING)
+[ 1271.318219] wlan0: deauthenticating from 00:00:5e:00:53:04 by local choice (Reason: 3=DEAUTH_LEAVING)
 [ 1273.206986] dwc3-qcom-legacy a6f8800.usb: port-1 HS-PHY not in L2
 [ 1273.573897] OOM killer enabled.
 [ 1273.573909] Restarting tasks: Starting
@@ -113,13 +113,13 @@
 [ 1274.445874] Restarting tasks: Starting
 [ 1274.448416] Restarting tasks: Done
 [ 1274.456027] PM: suspend exit
-[ 1274.474155] wlan0: authenticate with e8:df:70:7a:0b:02 (local address=1a:c5:ef:67:3c:3d)
-[ 1274.474173] wlan0: send auth to e8:df:70:7a:0b:02 (try 1/3)
+[ 1274.474155] wlan0: authenticate with 00:00:5e:00:53:04 (local address=00:00:5e:00:53:05)
+[ 1274.474173] wlan0: send auth to 00:00:5e:00:53:04 (try 1/3)
 [ 1274.477360] wlan0: authenticated
-[ 1274.478574] wlan0: associate with e8:df:70:7a:0b:02 (try 1/3)
-[ 1274.481783] wlan0: RX AssocResp from e8:df:70:7a:0b:02 (capab=0x1511 status=0 aid=2)
+[ 1274.478574] wlan0: associate with 00:00:5e:00:53:04 (try 1/3)
+[ 1274.481783] wlan0: RX AssocResp from 00:00:5e:00:53:04 (capab=0x1511 status=0 aid=2)
 [ 1274.551834] wlan0: associated
-[ 1274.552164] wlan0: Limiting TX power to 20 (23 - 3) dBm as advertised by e8:df:70:7a:0b:02
+[ 1274.552164] wlan0: Limiting TX power to 20 (23 - 3) dBm as advertised by 00:00:5e:00:53:04
 [ 1276.711814] clk: Failed to runtime PM get '62ee0000.rxmacro' for clk 'lpass-rx-mclk'
 [ 1276.724563] remoteproc remoteproc0: powering up adsp
 [ 1276.764744] remoteproc remoteproc0: Booting fw image qcom/sm7150/xiaomi/surya/adsp.mbn, size 14934572

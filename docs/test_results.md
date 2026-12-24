@@ -7089,7 +7089,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-16 23:23:30
@@ -7120,7 +7120,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-16 23:23:30
@@ -8143,7 +8143,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-16 23:23:48
@@ -8174,7 +8174,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-16 23:23:48
@@ -9197,7 +9197,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-16 23:24:21
@@ -9228,7 +9228,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-16 23:24:21
@@ -10251,7 +10251,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-16 23:27:31
@@ -10282,7 +10282,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-16 23:27:31
@@ -11305,7 +11305,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-16 23:45:09
@@ -11336,7 +11336,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-16 23:45:09
@@ -12359,7 +12359,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 00:59:11
@@ -12390,7 +12390,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 00:59:11
@@ -13413,7 +13413,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 01:14:13
@@ -13444,7 +13444,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 01:14:13
@@ -14467,7 +14467,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 01:14:25
@@ -14498,7 +14498,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 01:14:25
@@ -15552,7 +15552,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 01:21:08
@@ -15583,7 +15583,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 01:21:08
@@ -16637,7 +16637,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 01:25:58
@@ -16668,7 +16668,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 01:25:58
@@ -17722,7 +17722,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 01:29:12
@@ -17753,7 +17753,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 01:29:12
@@ -18807,7 +18807,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 01:34:21
@@ -18838,7 +18838,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 01:34:21
@@ -19892,7 +19892,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 01:37:38
@@ -19923,7 +19923,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 01:37:38
@@ -20977,7 +20977,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 01:40:51
@@ -21008,7 +21008,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 01:40:51
@@ -22062,7 +22062,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 01:44:48
@@ -22093,7 +22093,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 01:44:48
@@ -23147,7 +23147,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 01:48:30
@@ -23178,7 +23178,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 01:48:30
@@ -24232,7 +24232,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 01:51:19
@@ -24263,7 +24263,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 01:51:19
@@ -25317,7 +25317,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 01:56:30
@@ -25348,7 +25348,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 01:56:30
@@ -26402,7 +26402,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 01:59:33
@@ -26433,7 +26433,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 01:59:33
@@ -27487,7 +27487,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 02:02:47
@@ -27518,7 +27518,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 02:02:47
@@ -28572,7 +28572,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 02:06:28
@@ -28603,7 +28603,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 02:06:28
@@ -29657,7 +29657,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 02:09:54
@@ -29688,7 +29688,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 02:09:54
@@ -30742,7 +30742,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 02:10:08
@@ -30773,7 +30773,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 02:10:08
@@ -31858,7 +31858,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 02:12:54
@@ -31889,7 +31889,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 02:12:54
@@ -32974,7 +32974,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 02:31:35
@@ -33005,7 +33005,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 02:31:35
@@ -34059,7 +34059,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 02:32:14
@@ -34090,7 +34090,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 02:32:14
@@ -35175,7 +35175,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 02:33:13
@@ -35206,7 +35206,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 02:33:13
@@ -36291,7 +36291,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 02:42:16
@@ -36322,7 +36322,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 02:42:16
@@ -37407,7 +37407,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 02:49:05
@@ -37438,7 +37438,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 02:49:05
@@ -38523,7 +38523,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 02:52:17
@@ -38554,7 +38554,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 02:52:17
@@ -39639,7 +39639,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 03:02:53
@@ -39670,7 +39670,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 03:02:53
@@ -40755,7 +40755,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 03:05:53
@@ -40786,7 +40786,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 03:05:53
@@ -41871,7 +41871,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 03:09:53
@@ -41902,7 +41902,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 03:09:53
@@ -42987,7 +42987,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 03:12:44
@@ -43018,7 +43018,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 03:12:44
@@ -44103,7 +44103,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 03:16:17
@@ -44134,7 +44134,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 03:16:17
@@ -45219,7 +45219,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 03:19:09
@@ -45250,7 +45250,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 03:19:09
@@ -46335,7 +46335,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 03:33:56
@@ -46366,7 +46366,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 03:33:56
@@ -47451,7 +47451,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 03:36:56
@@ -47482,7 +47482,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 03:36:56
@@ -48567,7 +48567,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 03:39:56
@@ -48598,7 +48598,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 03:39:56
@@ -49683,7 +49683,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 03:43:26
@@ -49714,7 +49714,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 03:43:26
@@ -50799,7 +50799,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 03:49:28
@@ -50830,7 +50830,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 03:49:28
@@ -51915,7 +51915,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 03:52:20
@@ -51946,7 +51946,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 03:52:20
@@ -53031,7 +53031,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 04:02:31
@@ -53062,7 +53062,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 04:02:31
@@ -54147,7 +54147,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 04:05:45
@@ -54178,7 +54178,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 04:05:45
@@ -55263,7 +55263,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 04:09:50
@@ -55294,7 +55294,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 04:09:50
@@ -56379,7 +56379,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 04:12:40
@@ -56410,7 +56410,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 04:12:40
@@ -57495,7 +57495,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 04:17:52
@@ -57526,7 +57526,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 04:17:52
@@ -58611,7 +58611,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 04:20:45
@@ -58642,7 +58642,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 04:20:45
@@ -59727,7 +59727,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 04:23:38
@@ -59758,7 +59758,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 04:23:38
@@ -60843,7 +60843,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 04:26:30
@@ -60874,7 +60874,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 04:26:30
@@ -61959,7 +61959,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 04:30:35
@@ -61990,7 +61990,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 04:30:35
@@ -63075,7 +63075,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 04:35:33
@@ -63106,7 +63106,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 04:35:33
@@ -64191,7 +64191,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 04:36:58
@@ -64222,7 +64222,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 04:36:58
@@ -65369,7 +65369,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 04:37:21
@@ -65400,7 +65400,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 04:37:21
@@ -66547,7 +66547,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 04:47:14
@@ -66578,7 +66578,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 04:47:14
@@ -67725,7 +67725,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 04:47:44
@@ -67756,7 +67756,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 04:47:44
@@ -68934,7 +68934,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 04:57:09
@@ -68965,7 +68965,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 04:57:09
@@ -70143,7 +70143,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 05:00:42
@@ -70174,7 +70174,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 05:00:42
@@ -71321,7 +71321,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 05:04:44
@@ -71352,7 +71352,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 05:04:44
@@ -72530,7 +72530,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 05:08:19
@@ -72561,7 +72561,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 05:08:19
@@ -73739,7 +73739,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 05:14:22
@@ -73770,7 +73770,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 05:14:22
@@ -74948,7 +74948,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 05:15:13
@@ -74979,7 +74979,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 05:15:13
@@ -76157,7 +76157,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 05:15:46
@@ -76188,7 +76188,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 05:15:46
@@ -77366,7 +77366,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 05:16:14
@@ -77397,7 +77397,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 05:16:14
@@ -78575,7 +78575,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 05:21:24
@@ -78606,7 +78606,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 05:21:24
@@ -79784,7 +79784,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 05:24:29
@@ -79815,7 +79815,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 05:24:29
@@ -80993,7 +80993,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 05:27:24
@@ -81024,7 +81024,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 05:27:24
@@ -82202,7 +82202,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 08:30:30
@@ -82233,7 +82233,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 08:30:30
@@ -83442,7 +83442,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 08:31:20
@@ -83473,7 +83473,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 08:31:20
@@ -84682,7 +84682,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 08:44:47
@@ -84713,7 +84713,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 08:44:47
@@ -85922,7 +85922,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 08:48:25
@@ -85953,7 +85953,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 08:48:25
@@ -87193,7 +87193,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 09:12:50
@@ -87224,7 +87224,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 09:12:50
@@ -88309,7 +88309,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 09:13:16
@@ -88340,7 +88340,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 09:13:16
@@ -89642,7 +89642,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 09:22:15
@@ -89673,7 +89673,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 09:22:15
@@ -90975,7 +90975,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 09:23:00
@@ -91006,7 +91006,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 09:23:00
@@ -92308,7 +92308,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 09:26:33
@@ -92339,7 +92339,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 09:26:33
@@ -93641,7 +93641,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 09:34:52
@@ -93672,7 +93672,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 09:34:52
@@ -94974,7 +94974,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 09:35:27
@@ -95005,7 +95005,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 09:35:27
@@ -96307,7 +96307,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 09:43:15
@@ -96338,7 +96338,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 09:43:15
@@ -97671,7 +97671,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 09:47:41
@@ -97702,7 +97702,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 09:47:41
@@ -99035,7 +99035,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 09:51:52
@@ -99066,7 +99066,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 09:51:52
@@ -100399,7 +100399,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 11:08:49
@@ -100430,7 +100430,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 11:08:49
@@ -101763,7 +101763,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 11:10:02
@@ -101794,7 +101794,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 11:10:02
@@ -103158,7 +103158,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 11:39:28
@@ -103189,7 +103189,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 11:39:28
@@ -104522,7 +104522,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 11:42:22
@@ -104553,7 +104553,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 11:42:22
@@ -105917,7 +105917,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 11:44:28
@@ -105948,7 +105948,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 11:44:28
@@ -107312,7 +107312,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 11:55:21
@@ -107343,7 +107343,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 11:55:21
@@ -108707,7 +108707,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 12:07:21
@@ -108738,7 +108738,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 12:07:21
@@ -110102,7 +110102,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 12:22:13
@@ -110133,7 +110133,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 12:22:13
@@ -111497,7 +111497,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 12:23:50
@@ -111528,7 +111528,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 12:23:50
@@ -112892,7 +112892,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 12:48:32
@@ -112923,7 +112923,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 12:48:32
@@ -114287,7 +114287,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 12:49:15
@@ -114318,7 +114318,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 12:49:15
@@ -115682,7 +115682,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 13:08:01
@@ -115713,7 +115713,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 13:08:01
@@ -117077,7 +117077,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 13:23:28
@@ -117108,7 +117108,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 13:23:28
@@ -118472,7 +118472,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 13:43:35
@@ -118503,7 +118503,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 13:43:35
@@ -119867,7 +119867,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 13:47:16
@@ -119898,7 +119898,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 13:47:16
@@ -121262,7 +121262,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 13:57:49
@@ -121293,7 +121293,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 13:57:49
@@ -122657,7 +122657,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 14:10:26
@@ -122688,7 +122688,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 14:10:26
@@ -123959,7 +123959,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 14:11:09
@@ -123990,7 +123990,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 14:11:09
@@ -125261,7 +125261,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 14:11:55
@@ -125292,7 +125292,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 14:11:55
@@ -126656,7 +126656,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 14:14:33
@@ -126687,7 +126687,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 14:14:33
@@ -128051,7 +128051,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 14:50:23
@@ -128082,7 +128082,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 14:50:23
@@ -129446,7 +129446,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 14:51:04
@@ -129477,7 +129477,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 14:51:04
@@ -130841,7 +130841,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 15:01:49
@@ -130872,7 +130872,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 15:01:49
@@ -132236,7 +132236,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 15:07:46
@@ -132267,7 +132267,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 15:07:46
@@ -133631,7 +133631,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 15:11:16
@@ -133662,7 +133662,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 15:11:16
@@ -135026,7 +135026,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 15:17:23
@@ -135057,7 +135057,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 15:17:23
@@ -136421,7 +136421,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 15:42:17
@@ -136452,7 +136452,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 15:42:17
@@ -137816,7 +137816,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 15:43:28
@@ -137847,7 +137847,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 15:43:28
@@ -139211,7 +139211,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 16:09:31
@@ -139242,7 +139242,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 16:09:31
@@ -140606,7 +140606,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 16:38:01
@@ -140637,7 +140637,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 16:38:01
@@ -141970,7 +141970,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 16:41:02
@@ -142001,7 +142001,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 16:41:02
@@ -143365,7 +143365,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 16:42:36
@@ -143396,7 +143396,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 16:42:36
@@ -147302,7 +147302,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 17:14:42
@@ -147333,7 +147333,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 17:14:42
@@ -148697,7 +148697,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 17:32:27
@@ -148728,7 +148728,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 17:32:27
@@ -150092,7 +150092,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 17:34:00
@@ -150123,7 +150123,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 17:34:00
@@ -151487,7 +151487,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 17:50:39
@@ -151518,7 +151518,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 17:50:39
@@ -152851,7 +152851,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 17:50:45
@@ -152882,7 +152882,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 17:50:45
@@ -154215,7 +154215,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 17:54:28
@@ -154246,7 +154246,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 17:54:28
@@ -155610,7 +155610,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 17:54:35
@@ -155641,7 +155641,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 17:54:35
@@ -157005,7 +157005,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 17:55:57
@@ -157036,7 +157036,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 17:55:57
@@ -158400,7 +158400,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 18:03:12
@@ -158431,7 +158431,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 18:03:12
@@ -159795,7 +159795,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 18:07:54
@@ -159826,7 +159826,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 18:07:54
@@ -161159,7 +161159,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 18:13:07
@@ -161190,7 +161190,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 18:13:07
@@ -162554,7 +162554,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-17 18:14:30
@@ -162585,7 +162585,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 18:14:30
@@ -168134,7 +168134,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-11-17 18:51:49
@@ -168165,7 +168165,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 18:51:49
@@ -169529,7 +169529,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-11-17 19:12:14
@@ -169560,7 +169560,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 19:12:14
@@ -170924,7 +170924,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-11-17 20:26:58
@@ -170955,7 +170955,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 20:26:58
@@ -172288,7 +172288,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-11-17 21:48:31
@@ -172319,7 +172319,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 21:48:31
@@ -173683,7 +173683,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-11-17 21:58:45
@@ -173714,7 +173714,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 21:58:45
@@ -175078,7 +175078,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-11-17 22:03:31
@@ -175109,7 +175109,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 22:03:31
@@ -176473,7 +176473,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-11-17 22:07:46
@@ -176504,7 +176504,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 22:07:46
@@ -177868,7 +177868,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-11-17 22:15:37
@@ -177899,7 +177899,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 22:15:37
@@ -179232,7 +179232,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-11-17 22:19:00
@@ -179263,7 +179263,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 22:19:00
@@ -180627,7 +180627,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-11-17 22:20:32
@@ -180658,7 +180658,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 22:20:32
@@ -182022,7 +182022,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-11-17 23:57:18
@@ -182053,7 +182053,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 23:57:18
@@ -183417,7 +183417,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-11-17 23:57:55
@@ -183448,7 +183448,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 23:57:55
@@ -184812,7 +184812,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-11-17 23:58:26
@@ -184843,7 +184843,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-17 23:58:26
@@ -186207,7 +186207,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-11-18 00:06:29
@@ -186238,7 +186238,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 00:06:29
@@ -187602,7 +187602,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-11-18 07:23:35
@@ -187633,7 +187633,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 07:23:35
@@ -188997,7 +188997,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-11-18 08:03:22
@@ -189028,7 +189028,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 08:03:22
@@ -190392,7 +190392,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-11-18 08:22:27
@@ -190423,7 +190423,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 08:22:27
@@ -191787,7 +191787,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-11-18 11:20:41
@@ -191818,7 +191818,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 11:20:41
@@ -193151,7 +193151,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-11-18 11:33:51
@@ -193182,7 +193182,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 11:33:51
@@ -194515,7 +194515,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-11-18 11:36:16
@@ -194546,7 +194546,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 11:36:16
@@ -195383,7 +195383,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-18 11:36:16
@@ -196127,7 +196127,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-11-18 11:40:32
@@ -196158,7 +196158,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 11:40:32
@@ -196995,7 +196995,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-18 11:40:32
@@ -197739,7 +197739,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-11-18 11:40:58
@@ -197770,7 +197770,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 11:40:58
@@ -198607,7 +198607,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-18 11:40:58
@@ -199351,7 +199351,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-11-18 12:18:00
@@ -199382,7 +199382,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 12:18:00
@@ -200219,7 +200219,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-18 12:18:00
@@ -200994,7 +200994,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-11-18 13:11:25
@@ -201025,7 +201025,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 13:11:25
@@ -201862,7 +201862,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-18 13:11:25
@@ -202637,7 +202637,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-11-18 13:20:01
@@ -202668,7 +202668,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 13:20:01
@@ -203505,7 +203505,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-18 13:20:01
@@ -204280,7 +204280,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-11-18 14:08:13
@@ -204311,7 +204311,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 14:08:13
@@ -205148,7 +205148,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-18 14:08:13
@@ -205923,7 +205923,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-11-18 14:29:12
@@ -205954,7 +205954,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 14:29:12
@@ -206791,7 +206791,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-18 14:29:12
@@ -207566,7 +207566,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-11-18 14:30:21
@@ -207597,7 +207597,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 14:30:21
@@ -208434,7 +208434,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-18 14:30:21
@@ -209209,7 +209209,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-11-18 17:49:58
@@ -209240,7 +209240,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 17:49:58
@@ -210077,7 +210077,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-18 17:49:58
@@ -210852,7 +210852,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-11-18 18:13:12
@@ -210883,7 +210883,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 18:13:12
@@ -211720,7 +211720,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-18 18:13:12
@@ -212495,7 +212495,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-11-18 18:16:40
@@ -212526,7 +212526,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 18:16:40
@@ -213363,7 +213363,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-18 18:16:40
@@ -214138,7 +214138,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-18 18:23:13
@@ -214169,7 +214169,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 18:23:13
@@ -215006,7 +215006,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-18 18:23:13
@@ -215781,7 +215781,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-18 18:26:59
@@ -215812,7 +215812,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 18:26:59
@@ -216649,7 +216649,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-18 18:26:59
@@ -217424,7 +217424,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-18 18:29:11
@@ -217455,7 +217455,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 18:29:11
@@ -218292,7 +218292,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-18 18:29:11
@@ -219067,7 +219067,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-18 18:47:20
@@ -219098,7 +219098,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 18:47:20
@@ -219935,7 +219935,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-18 18:47:20
@@ -220710,7 +220710,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-18 18:51:06
@@ -220741,7 +220741,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 18:51:06
@@ -221578,7 +221578,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-18 18:51:06
@@ -222353,7 +222353,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-18 19:13:39
@@ -222384,7 +222384,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 19:13:39
@@ -223221,7 +223221,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-18 19:13:39
@@ -223965,7 +223965,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-18 20:28:28
@@ -223996,7 +223996,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 20:28:28
@@ -224833,7 +224833,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-18 20:28:28
@@ -225577,7 +225577,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-18 20:29:45
@@ -225608,7 +225608,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 20:29:45
@@ -226445,7 +226445,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-18 20:29:45
@@ -227220,7 +227220,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-18 20:32:54
@@ -227251,7 +227251,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 20:32:54
@@ -228894,7 +228894,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-18 20:32:54
@@ -229793,7 +229793,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-18 20:36:06
@@ -229824,7 +229824,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 20:36:06
@@ -231467,7 +231467,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-18 20:36:06
@@ -232366,7 +232366,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-18 20:36:54
@@ -232397,7 +232397,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 20:36:54
@@ -233947,7 +233947,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-18 20:36:54
@@ -234846,7 +234846,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-18 20:45:04
@@ -234877,7 +234877,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 20:45:04
@@ -236427,7 +236427,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-18 20:45:04
@@ -237326,7 +237326,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-18 20:45:48
@@ -237357,7 +237357,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 20:45:48
@@ -238938,7 +238938,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-18 20:45:48
@@ -239837,7 +239837,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-18 20:46:42
@@ -239868,7 +239868,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 20:46:42
@@ -241449,7 +241449,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-18 20:46:42
@@ -242348,7 +242348,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-18 20:48:45
@@ -242379,7 +242379,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 20:48:45
@@ -243991,7 +243991,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-18 20:48:45
@@ -244983,7 +244983,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-18 21:22:07
@@ -245014,7 +245014,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 21:22:07
@@ -246626,7 +246626,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-18 21:22:07
@@ -247618,7 +247618,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-18 21:25:34
@@ -247649,7 +247649,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 21:25:34
@@ -249261,7 +249261,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-18 21:25:34
@@ -250253,7 +250253,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-18 23:07:20
@@ -250284,7 +250284,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 23:07:20
@@ -251896,7 +251896,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-18 23:07:20
@@ -252888,7 +252888,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-18 23:11:04
@@ -252919,7 +252919,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 23:11:04
@@ -254531,7 +254531,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-18 23:11:04
@@ -255523,7 +255523,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-18 23:20:49
@@ -255554,7 +255554,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 23:20:49
@@ -257166,7 +257166,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-18 23:20:49
@@ -258158,7 +258158,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-18 23:24:32
@@ -258189,7 +258189,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 23:24:32
@@ -259801,7 +259801,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-18 23:24:32
@@ -260793,7 +260793,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-18 23:43:38
@@ -260824,7 +260824,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 23:43:38
@@ -262436,7 +262436,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-18 23:43:38
@@ -263428,7 +263428,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-18 23:47:09
@@ -263459,7 +263459,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 23:47:09
@@ -265071,7 +265071,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-18 23:47:09
@@ -266063,7 +266063,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-18 23:50:35
@@ -266094,7 +266094,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 23:50:35
@@ -267706,7 +267706,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-18 23:50:35
@@ -268698,7 +268698,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-18 23:54:13
@@ -268729,7 +268729,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-18 23:54:13
@@ -270341,7 +270341,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-18 23:54:13
@@ -271333,7 +271333,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-19 00:31:56
@@ -271364,7 +271364,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-19 00:31:56
@@ -272976,7 +272976,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-19 00:31:56
@@ -273968,7 +273968,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-19 00:35:43
@@ -273999,7 +273999,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-19 00:35:43
@@ -275611,7 +275611,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-19 00:35:43
@@ -276603,7 +276603,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-19 01:13:41
@@ -276634,7 +276634,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-19 01:13:41
@@ -278246,7 +278246,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-19 01:13:41
@@ -279238,7 +279238,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-19 01:17:23
@@ -279269,7 +279269,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-19 01:17:23
@@ -280881,7 +280881,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-19 01:17:23
@@ -281873,7 +281873,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-19 01:24:09
@@ -281904,7 +281904,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-19 01:24:09
@@ -283516,7 +283516,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-19 01:24:09
@@ -284508,7 +284508,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-19 01:28:36
@@ -284539,7 +284539,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-19 01:28:36
@@ -286151,7 +286151,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-19 01:28:36
@@ -287143,7 +287143,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-19 01:32:05
@@ -287174,7 +287174,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-19 01:32:05
@@ -288786,7 +288786,7 @@ Outcome
 : fail
 
 Detail
-: BD Address: 39:90:21:74:07:00  ACL MTU: 0:0  SCO MTU: 0:0
+: BD Address: 00:00:5e:00:53:03  ACL MTU: 0:0  SCO MTU: 0:0
 
 Run at
 : 2026-11-19 01:32:05
@@ -289778,7 +289778,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-19 01:35:11
@@ -289809,7 +289809,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-19 01:35:11
@@ -291421,7 +291421,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-19 01:35:11
@@ -292413,7 +292413,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-19 01:36:49
@@ -292444,7 +292444,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-19 01:36:49
@@ -294056,7 +294056,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-19 01:36:49
@@ -295048,7 +295048,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-19 04:21:38
@@ -295079,7 +295079,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-19 04:21:38
@@ -296691,7 +296691,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-19 04:21:38
@@ -297683,7 +297683,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-19 04:22:26
@@ -297714,7 +297714,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-19 04:22:26
@@ -299326,7 +299326,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-19 04:22:26
@@ -300318,7 +300318,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-19 04:22:58
@@ -300349,7 +300349,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-19 04:22:58
@@ -301961,7 +301961,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-19 04:22:58
@@ -302953,7 +302953,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-19 04:23:41
@@ -302984,7 +302984,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-19 04:23:41
@@ -304596,7 +304596,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-19 04:23:41
@@ -305588,7 +305588,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-19 04:25:11
@@ -305619,7 +305619,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-19 04:25:11
@@ -307417,7 +307417,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-19 04:25:11
@@ -308409,7 +308409,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-19 05:03:14
@@ -308440,7 +308440,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-19 05:03:14
@@ -310238,7 +310238,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-19 05:03:14
@@ -311230,7 +311230,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-19 05:05:57
@@ -311261,7 +311261,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-19 05:05:57
@@ -313152,7 +313152,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-19 05:05:57
@@ -314268,7 +314268,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-19 07:11:25
@@ -314299,7 +314299,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-19 07:11:25
@@ -316190,7 +316190,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-19 07:11:25
@@ -317306,7 +317306,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-19 13:32:59
@@ -317337,7 +317337,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-19 13:32:59
@@ -319228,7 +319228,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-19 13:32:59
@@ -320344,7 +320344,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-19 13:33:32
@@ -320375,7 +320375,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-19 13:33:32
@@ -322266,7 +322266,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-19 13:33:32
@@ -323382,7 +323382,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-19 13:34:07
@@ -323413,7 +323413,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-19 13:34:07
@@ -325304,7 +325304,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-19 13:34:07
@@ -326420,7 +326420,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-19 13:46:32
@@ -326451,7 +326451,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-19 13:46:32
@@ -328342,7 +328342,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-19 13:46:32
@@ -329458,7 +329458,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-19 13:50:28
@@ -329489,7 +329489,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-19 13:50:28
@@ -331380,7 +331380,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-19 13:50:28
@@ -332496,7 +332496,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-19 14:08:07
@@ -332527,7 +332527,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-19 14:08:07
@@ -334418,7 +334418,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-19 14:08:07
@@ -335534,7 +335534,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-19 14:12:02
@@ -335565,7 +335565,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-19 14:12:02
@@ -337518,7 +337518,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-19 14:12:02
@@ -338634,7 +338634,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-19 14:20:59
@@ -338665,7 +338665,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-19 14:20:59
@@ -340618,7 +340618,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-19 14:20:59
@@ -341734,7 +341734,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-19 14:27:40
@@ -341765,7 +341765,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-19 14:27:40
@@ -343718,7 +343718,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-19 14:27:40
@@ -344834,7 +344834,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-19 14:49:54
@@ -344865,7 +344865,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-19 14:49:54
@@ -346818,7 +346818,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-19 14:49:54
@@ -347934,7 +347934,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-19 14:50:29
@@ -347965,7 +347965,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-19 14:50:29
@@ -349918,7 +349918,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-19 14:50:29
@@ -351034,7 +351034,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-19 14:55:00
@@ -351065,7 +351065,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-19 14:55:00
@@ -353018,7 +353018,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-19 14:55:00
@@ -354134,7 +354134,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-19 14:55:08
@@ -354165,7 +354165,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-19 14:55:08
@@ -356118,7 +356118,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-19 14:55:08
@@ -357234,7 +357234,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-19 15:21:21
@@ -357265,7 +357265,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-19 15:21:21
@@ -359218,7 +359218,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-19 15:21:21
@@ -360334,7 +360334,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-19 17:11:33
@@ -360365,7 +360365,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-19 17:11:33
@@ -362318,7 +362318,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-19 17:11:33
@@ -363434,7 +363434,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-19 17:23:05
@@ -363465,7 +363465,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-19 17:23:05
@@ -365418,7 +365418,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-19 17:23:05
@@ -366534,7 +366534,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-19 17:33:31
@@ -366565,7 +366565,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-19 17:33:31
@@ -368518,7 +368518,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-19 17:33:31
@@ -369634,7 +369634,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-19 17:37:26
@@ -369665,7 +369665,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-19 17:37:26
@@ -371618,7 +371618,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-19 17:37:26
@@ -372734,7 +372734,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-19 17:42:49
@@ -372765,7 +372765,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-19 17:42:49
@@ -374718,7 +374718,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-19 17:42:49
@@ -375834,7 +375834,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.182/24
+: wlan0 up, address 192.0.2.182/24
 
 Run at
 : 2026-11-19 17:43:10
@@ -375865,7 +375865,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-11-19 17:43:10
@@ -377818,7 +377818,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-11-19 17:43:10
@@ -378934,7 +378934,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-12-23 00:24:38
@@ -378965,7 +378965,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-12-23 00:24:38
@@ -380918,7 +380918,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-12-23 00:24:38
@@ -382127,7 +382127,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-12-23 02:06:57
@@ -382158,7 +382158,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-12-23 02:06:57
@@ -384111,7 +384111,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-12-23 02:06:57
@@ -385227,7 +385227,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-12-23 13:55:52
@@ -385258,7 +385258,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-12-23 13:55:52
@@ -387211,7 +387211,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-12-23 13:55:52
@@ -388420,7 +388420,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-12-23 15:05:20
@@ -388451,7 +388451,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-12-23 15:05:20
@@ -390404,7 +390404,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-12-23 15:05:20
@@ -393287,7 +393287,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-12-23 19:59:43
@@ -393318,7 +393318,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-12-23 19:59:43
@@ -395271,7 +395271,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-12-23 19:59:43
@@ -396387,7 +396387,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-12-23 20:21:46
@@ -396418,7 +396418,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-12-23 20:21:46
@@ -398371,7 +398371,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-12-23 20:21:46
@@ -401285,7 +401285,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-12-23 21:08:39
@@ -401316,7 +401316,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-12-23 21:08:39
@@ -403269,7 +403269,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-12-23 21:08:39
@@ -415173,7 +415173,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-12-23 23:44:08
@@ -415204,7 +415204,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-12-23 23:44:08
@@ -417126,7 +417126,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-12-23 23:44:08
@@ -418242,7 +418242,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-12-24 01:02:24
@@ -418273,7 +418273,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-12-24 01:02:24
@@ -420226,7 +420226,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-12-24 01:02:24
@@ -421342,7 +421342,7 @@ Outcome
 : pass
 
 Detail
-: wlan0 up, address 192.168.178.142/24
+: wlan0 up, address 192.0.2.142/24
 
 Run at
 : 2026-12-24 01:19:52
@@ -421373,7 +421373,7 @@ Outcome
 : pass
 
 Detail
-: gateway 192.168.178.1
+: gateway 192.0.2.1
 
 Run at
 : 2026-12-24 01:19:52
@@ -423326,7 +423326,7 @@ Outcome
 : pass
 
 Detail
-: BD Address: 02:00:91:49:D6:81  ACL MTU: 1024:7  SCO MTU: 60:8
+: BD Address: 00:00:5E:00:53:02  ACL MTU: 1024:7  SCO MTU: 60:8
 
 Run at
 : 2026-12-24 01:19:52

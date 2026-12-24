@@ -57,7 +57,7 @@ dnsmasq.service e2scrub_reap.service getty@.service ssh.service sshd-keygen.serv
   2 usb0 ether    routable configured
 Failed to connect to system bus: No such file or directory
 active
-1798065599 02:73:1e:8b:f8:9e 172.16.44.2 * 01:02:73:1e:8b:f8:9e
+1798065599 00:00:5e:00:53:12 172.16.44.2 * 01:00:00:5e:00:53:12
 [   10.188818] localhost systemd[1]: Listening on systemd-networkd.socket - Network Service Netlink Socket.
 [   12.270772] localhost systemd[1]: Starting systemd-networkd.service - Network Configuration...
 [   13.447252] localhost systemd-networkd[264]: lo: Link UP

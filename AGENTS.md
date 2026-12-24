@@ -19,6 +19,8 @@ still runs the old system; nothing of ours has started on it.** Nothing more is 
 
 ## How work is done
 
+- **Text taken off a phone or the lab machine is committed with stand-ins**, gathered health reports too: `make mask`
+  puts them in (this lab machine keeps the map), `make tidy` and CI refuse the rest without printing it.
 - **Kernel**: topic branches of linux-phone-oco/linux, listed in `kernel/topics.toml` and assembled by rhizoid; the
   config is `kernel/surya.config`. A change is a commit on a topic, never a patch file here.
 - **Root**: osfact parts (`parts/`, a file's text in its part; `rootfs/PART/` holds only what is not yet a part), taken by `device.toml` `[[composition]]`. A part
