@@ -4660,13 +4660,13 @@ Note
 Who hears it: NO microphone is plugged into the lab machine (walleye's steward looked, 2026-12-23), so surya hears itself, as it does in a call: a quiet tone on the speaker, recorded by its own two microphones, then on the earpiece, by ALSA alone (docs health-sound-checks-without-a-graphical-session, lab-tools'). Shown for each: the tone's frequency in the recording, well above the same recording without a tone, and the left and right speaker told apart by two frequencies. One limit to say in the result: a speaker and a microphone of the same phone can also share a fault in the same digital path; the recording with the amplifiers off, where the tone must be gone, shows that it went through the air. The Pixel 2's microphone is a second ear, agreed with walleye's coordinator, if surya's own leaves a doubt. Low level: device.toml [hear], the author's word.
 Proof: health's sound-card passes; the tone found in the recording, and not found with the amplifiers off.
 
-GO TEXT: surya's root from memory with the one change `sound` and kernel proven/2 (the base and three sound topics, assembled by rhizoid; its own boot image, so a new boot sum). must_pass: sound-card ucm-loads mic-records speaker-left-heard speaker-right-heard earpiece-heard speakers-silent-amps-off.
+GO TEXT: surya's root from memory with the one change `sound` and the candidate kernel, tree a11bd79b (the base and three sound topics, assembled by rhizoid; its own boot image, so a new boot sum; its release says -proven-2 only because composed-base asks a proven name, row surya-composed-base-candidate; it is proven/2 in no record until sound has passed, its tag local and never pushed before that). must_pass: sound-card ucm-loads mic-records speaker-left-heard speaker-right-heard earpiece-heard speakers-silent-amps-off.
 First tone: -47.9 dBFS digital (device.toml [hear]: -6 dBFS at 20 % on a cubic curve), amplifiers at 0 dB, earpiece 18 dB lower, 1 s each; the check refuses above -30 dBFS and plays nothing if the level cannot be computed.
-The card missing on any one of the three starts is (n), not a pass: kernel /2 is not proven until the race has its cause and cure (research surya-adsp-pd-mapper-order) or the count says 0 of 3. No healing restart is in the root. speakers-silent-amps-off failing: the tone went through the digital path, no proof of hearing. k or l may here be the kernel's; boot-warnings names a new warning.
+The card missing on any one of the three starts is (n), not a pass: the candidate kernel is not proven until the race has its cause and cure (research surya-adsp-pd-mapper-order) or the count says 0 of 3. No healing restart is in the root. speakers-silent-amps-off failing: the tone went through the digital path, no proof of hearing. k or l may here be the kernel's; boot-warnings names a new warning.
 BASE AND HOUR: the go names the newest proven set at that moment and the run folders of its proof (at 2026-12-24 04:00 proven/1: set 858939dabcc5, root.tar.gz 71388a07, runs 2026-12-24-6, -7 and -8 under ~/.local/share/devlab/xiaomi-surya/start-root-from-memory/, proven/1 passed whole (hour, lapse); if the console font has passed, its set and folders, the candidate repacked on it). Three starts from memory, one of them `--stage hour` (hold 3600 s, the health read at its end too: docs one-flow section 13, point 2), then procedures/compare-starts.rs. Command: under `lpoco lab keeper take surya-keeper`, `rust-script --force procedures/start-root-from-memory.rs [--stage hour]`. Set and sums: from the real pack. Nothing is written to the phone.
 LETTERS (procedures/first-root-from-memory.md): b, c, d, e, g: no start of the root; on the old system, or where it was (g). f: nothing answers, nothing more is sent: a person's hand on the power key. h: the run waited 355 s (back_wait 240 + lease reach 115) for the old system and the image still answers: it is told to restart; if it does not, the petter ends it 115 s after the last renewal and never past 4500 s of uptime; the old system comes back, no hand. i: cut short; old system. j, k, l, m: the root as a whole did not get in or hold; old system back (l once the lease lapses, at most about 2 min). n: up but not as it should be, restarted by command, old system back; composed-base failing there means two parts without a run: repack, no finding about this part.
 
-ALSO MEASURED, the mechanism at every start and not the outcome: health adsp-mapper-first (in part sensors) passes only when the kernel log says qcom_pd_mapper was loaded before qcom_q6v5_pas and before "powering up adsp", and probed before "remote processor adsp is now up", with the four times; a card that came up in the other order is a fail. The count of starts without a card goes on beside it over all later starts; 0 of 3 is no proof (8 of 42 gives 3 good in a row by luck 53 times in 100). must_pass gains adsp-mapper-first. Here kernel /2 is proven with it: a card missing on any start is still (n).
+ALSO MEASURED, the mechanism at every start and not the outcome: health adsp-mapper-first (in part sensors) passes only when the kernel log says qcom_pd_mapper was loaded before qcom_q6v5_pas and before "powering up adsp", and probed before "remote processor adsp is now up", with the four times; a card that came up in the other order is a fail. The count of starts without a card goes on beside it over all later starts; 0 of 3 is no proof (8 of 42 gives 3 good in a row by luck 53 times in 100). must_pass gains adsp-mapper-first. Here the candidate kernel is proven with it: a card missing on any start is still (n).
 
 Blocked by
 : surya-part-touch
@@ -5027,3 +5027,25 @@ Opened
 
 Needs
 : research
+
+
+<a id="surya-composed-base-candidate"></a>
+### lab-tools: composed-base takes a candidate's kernel from [layer.kernel] as declared, so a candidate carries no proven name
+
+Status
+: open
+
+Note
+: A row for lab-tools. composed-base passes only when the kernel's release ends -proven-N and the composition's kernel line ends /N (read 2026-12-24 at osfact-v0.61.0 and main), so a candidate kernel built from its own list must call itself the next proven number before it has passed. Wanted: a candidate's N, or its tag, taken from [layer.kernel] as the manifest declares it. Proof: a test with a candidate tag of another list that passes, and a wrong release that fails.
+
+Waits
+: lab-tools (health/suite/checks/base/96-composed-base.sh)
+
+Waits kind
+: none
+
+Opened
+: 2026-12-24
+
+Needs
+: build
