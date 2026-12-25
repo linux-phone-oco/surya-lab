@@ -46,6 +46,13 @@ jobs:
           cargo test --locked
           cargo fmt --check
           cargo clippy --locked --all-targets -- -D warnings
+      # what decides, and the build of the whole; its cases need the lab machine's images, read-off and QEMU
+      - name: tests, fmt and clippy of the write on virtual disks
+        run: |
+          cd tests/write-on-virtual-disks
+          cargo test --locked
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
       - name: every procedure compiles and walks its steps in a dry run
         run: |
           set -e

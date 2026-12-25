@@ -175,11 +175,11 @@ body with bytes changed in the middle of the gzip stream may also decompress (no
 be jumped into: then the phone restarts or hangs until Volume Down is held at power-on. So block 0 has to be cleared
 before the rest, written last, and zeroed again when the read-back differs.
 
-The write as it stood at lab-tools `e3dd2405` (not reviewed as a whole, tried on virtual disks only) did not do that: a
-cut inside the clearing of the first MiB left the old header over zeroed blocks, and a read-back mismatch left the new
-header over the wrong body. It is being reworked; the cases that must turn good are in the harness
-`tests/write-on-virtual-disks` (branch `builder/surya-write-on-virtual-disks`, not landed; moment 1 is its case
-`moment-1`).
+The released write does it in that order (lab-tools image-install 0.3.0; it passed two independent reads, and every case of
+the harness `tests/write-on-virtual-disks` holds on it, research `surya-write-holds-on-virtual-disks`; moment 1 is its
+case `moment-1`). What is left, said by its reader: its check that a file is a boot image looks at the magic alone. And if
+the flush or the read-back AFTER block 0 is not heard, `boot` holds a valid header over bytes that were read back before
+it, not after: the run ends with a failure and says so, and a restart would start them.
 
 ## The lease during the write
 
