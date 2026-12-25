@@ -119,7 +119,7 @@ sha256 = "452d55e3008b571c332589c7537a14a9ed31b4c9a156181f7b1d33e5d4b45545"
 # The image the root is entered from, named for [install.lease.surya-root] (lpoco-lab reads a lease only of an image declared here).
 # The small image of kernel proven/1 with its petter given `--root /mm` (procedures/pack-small-image.rs).
 [images.surya-root]
-root_sha256 = "02e16bf84de5aced53272f04fb983f05f036572c92179f16af53a217621871a9"   # the rootfs.img of the last pack, which the packer holds a pack to: the proven root 8a19cad53e08
+root_sha256 = "7ae06eb905578e9dea0838ccd978e0f4738be8cddbb070b5af326c456f40734c"   # the rootfs.img of the last pack, which the packer holds a pack to: the proven root 8a19cad53e08 packed again by osfact 0.65.0, the same but for osfact's own records and usr/lib/clock-epoch (never started yet)
 path = "boot-surya-root.img"   # in the small image packer.s out folder
 kernel_tag = "int/surya/proven/fd78d17954a8/1"   # proven from memory 2026-12-24; published by `lpoco bringup kernel publish`
 sha256 = "d6096c402ff2401c663aafd634d4f8f4eb63fb9503075e3cb576078d8d5b501c"
@@ -192,7 +192,7 @@ root_mount = "/mm"
 # reader would refuse it, and the kept small image is not changed. `bringup`: the version of `lpoco bringup` the images
 # are made with; another one stops the packing, so that a later release on the lab host does not make another image
 # silently.
-bringup = "0.65.12"
+bringup = "0.66.0"
 root_hand_over = "yes"
 kernel_dir = "~/.local/share/devlab/xiaomi-surya/kernel/running-fd78d17954a8-1"
 kernel = "Image.gz"
@@ -484,15 +484,15 @@ hard_limit = 4500
 # osfact-v0.48.0; it moves to image-install's by item surya-osfact-landing-4.)
 # The distribution is osfact's reference Debian, as that release's tag holds it.
 [procedures.surya-pack-root]
-osfact = "0.61.0"
-osfact_sha256 = "116e1d43fd9687ad8f4c74a5ca4b8b86174c0a65fc2712d63916eecfae236e89"   # the release's asset osfact-x86_64, its own .sha256
-distribution_sha256 = "c5e105f93c1a6fbcbb5492e1ab5a5ebaaa065f864d8a78cbb5dab069e84c57bf"   # osfact/distributions/debian/distribution.toml at that tag
+osfact = "0.65.0"
+osfact_sha256 = "ec261789c55409140b54218b2316075097a99fdcae4bdbbc2648323bbec19f38"   # the release's asset osfact-x86_64, its own .sha256
+distribution_sha256 = "f13968b04ffe1f252f7d9dec948d8e78657d0117f397bd3309819649d9d48ff9"   # osfact/distributions/debian/distribution.toml at that tag
 awake_sha256 = "97da6ef87c88096e9efb78c1d707957c291adb3b11110a52402b90f6f2688849"   # parts/health/awake.toml of lab-tools at the same tag, the commons of the composition
 suite_sha256 = "14f3706240cd07e1a516e78a150f6c1f4cce6d8b718589b6b820b9600593081b"   # parts/health/suite.toml there, which lab/health takes (`needs`)
 console_sha256 = "199aa026accc381d165417ca62cefe6969970378babd3134b35a6dbfb2cbc8a2"   # parts/console/readable.toml there: the console font chosen at boot from the panel's own size
 # lab-tools' image-install, which reads [install] and makes its plan: a first declaration, its moves are rhizoid's as osfact's are
-image_install = "0.2.0"
-image_install_sha256 = "80a68c24ebd594e0dae49130e0a59e76040f3ff05acfa66a3758766918b71350"
+image_install = "0.3.0"
+image_install_sha256 = "628475aaa815c2e8a8dd81b014106b361e8d701dccc8ab16e928264f5c12dab6"
 # the image's name in the set: the one whose lease [install.lease] declares
 image = "surya-root"
 out = "~/.local/share/devlab/xiaomi-surya/root"

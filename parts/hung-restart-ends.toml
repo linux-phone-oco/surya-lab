@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/osfact-v0.61.0/osfact/schema/part.schema.json
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/osfact-v0.65.0/osfact/schema/part.schema.json
 # Sources, read upstream. systemd 257.13: at a reboot the manager and systemd-shutdown open the watchdog with
 # RebootWatchdogSec, 10 min unless set (src/core/main.c), and close it, disarmed, when the driver refuses the time
 # (src/shared/watchdog.c, watchdog_open). surya's watchdog holds 32 s at most: 0xFFFFF ticks of the 32000 Hz sleep

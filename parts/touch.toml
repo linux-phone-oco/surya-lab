@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/osfact-v0.61.0/osfact/schema/part.schema.json
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/osfact-v0.65.0/osfact/schema/part.schema.json
 # The built-in driver asks for its firmware every 4 s until a root has it: no kernel change. A package of the panel's two
 # files alone: with them nothing else of the phone's firmware comes, so no processor starts.
 for = "the touch panel: its firmware, which the driver finds in the root on a later try"

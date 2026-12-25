@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/osfact-v0.61.0/osfact/schema/part.schema.json
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/osfact-v0.65.0/osfact/schema/part.schema.json
 # A composition stays as it was built (docs decision 2026-12-23-a-composition-depends-on-no-outer-state): Debian's timers that
 # change its packages or discard blocks, switched on by the packages' own scripts, are masked. Its own part and not no-storage:
 # that one leaves when the root is on userdata, and this must hold there most of all. For lab-tools to take as a shared part.

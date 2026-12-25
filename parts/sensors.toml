@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/osfact-v0.61.0/osfact/schema/part.schema.json
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/osfact-v0.65.0/osfact/schema/part.schema.json
 # The files' text is here alone; procedures/pack-root.rs holds the built root's to it. The ADSP first starts with this part,
 # so its start order (the PD mapper first) is here. Nothing is kept across starts and persist is never written: the
 # DSP's writable registry is made anew at each start in /run from the firmware package (the old system kept it in

@@ -504,7 +504,9 @@ impl Root {
             ];
             let size = size_args(&manifest())?;
             verb.extend(size.iter().map(String::as_str));
-            v.osfact(&verb).map(|s| println!("{s}"))
+            let said = v.osfact(&verb)?;
+            println!("{said}");
+            take_the_pack_folder(&said, &out)
         }
     }
 
@@ -622,6 +624,32 @@ impl Root {
     }
 }
 
+/// osfact lays a pack in a folder of `out` named by the root image's sum, and says it as `pack folder: PATH`. What it holds
+/// becomes `out` itself: our own name for a kept set comes from the sums of all its files (`keep_it_with_its_sums`).
+fn take_the_pack_folder(said: &str, out: &Path) -> Result<(), String> {
+    let folder = said
+        .lines()
+        .find_map(|line| line.trim().strip_prefix("pack folder: "))
+        .map(PathBuf::from)
+        .ok_or("osfact pack named no `pack folder: PATH`")?;
+    if folder.parent() != Some(out) {
+        return Err(format!(
+            "osfact's pack folder {} is not in {}",
+            folder.display(),
+            out.display()
+        ));
+    }
+    for path in entries(&folder)? {
+        let name = path.file_name().ok_or("no file name")?;
+        let to = out.join(name);
+        if to.exists() {
+            return Err(format!("{} is there already", to.display()));
+        }
+        std::fs::rename(&path, &to).map_err(|e| at(&path, e))?;
+    }
+    std::fs::remove_dir(&folder).map_err(|e| at(&folder, e))
+}
+
 /// The boot image's kernel with its device tree appended and the ramdisk of the second small image (`root_name`, the
 /// one a pushed root is entered from), as `built/kernel` and `built/ramdisk`: the kernel and the tree held to the
 /// sums `[procedures.surya-pack-small-image]` declares, the ramdisk to the sum its packer kept beside it.
@@ -704,6 +732,24 @@ mod tests {
 
     /// What the pinned osfact's `compose --format json` said of this lab's device.toml and parts/; renewed with the pin.
     const COMPOSED: &str = include_str!("../tests/fixtures/compose.cap");
+
+    #[test]
+    fn the_pack_folder_osfact_names_becomes_the_packing_folder() {
+        let out = std::env::temp_dir().join(format!("surya-pack-folder-{}", std::process::id()));
+        let folder = out.join("6b7dbae2bbff");
+        std::fs::create_dir_all(folder.join("work")).unwrap();
+        std::fs::write(folder.join("root.tar.gz"), "root").unwrap();
+        let said = format!("built twice: equal\npack folder: {}\n", folder.display());
+        assert!(take_the_pack_folder("built twice: equal\n", &out).is_err());
+        assert!(take_the_pack_folder("pack folder: /elsewhere/6b7dbae2bbff", &out).is_err());
+        take_the_pack_folder(&said, &out).unwrap();
+        assert_eq!(
+            std::fs::read_to_string(out.join("root.tar.gz")).unwrap(),
+            "root"
+        );
+        assert!(out.join("work").is_dir() && !folder.exists());
+        std::fs::remove_dir_all(&out).unwrap();
+    }
 
     fn composed() -> Composed {
         serde_json::from_str(COMPOSED).expect("osfact's answer")

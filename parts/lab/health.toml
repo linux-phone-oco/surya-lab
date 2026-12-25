@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/osfact-v0.61.0/osfact/schema/part.schema.json
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/osfact-v0.65.0/osfact/schema/part.schema.json
 # The phone's health in surya's root: the package lpoco-health (device.toml [package_files]), surya's own checks that are
 # true of this root ([procedures.surya-pack-root] root_checks, from tests/health/) and health.env, device.toml's [health]
 # and [hear] as lab-tools writes them. Copies, as osfact takes a part's file as text only; procedures/pack-root.rs holds

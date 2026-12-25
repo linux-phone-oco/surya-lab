@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/osfact-v0.61.0/osfact/schema/part.schema.json
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/osfact-v0.65.0/osfact/schema/part.schema.json
 # The modem's processor and its servers are the part wifi's. No NetworkManager, so nothing connects: rootfs/modem (its
 # conf and the mobile data connection, which connects by itself) stays for the mobile data item, with the SIM. No
 # calls: rootfs/calls needs the sound card.
