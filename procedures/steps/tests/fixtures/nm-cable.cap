@@ -1,0 +1,11 @@
+Dec 24 08:25:00.922001 lab-machine NetworkManager[880]: <info>  [1798097100.9219] device (usb0): interface index 217 renamed iface from 'usb0' to 'enp10s0f3u2i2'
+Dec 24 08:25:00.998754 lab-machine NetworkManager[880]: <info>  [1798097100.9987] device (enp10s0f3u2i2): carrier: link connected
+Dec 24 08:25:00.998887 lab-machine NetworkManager[880]: <info>  [1798097100.9988] device (enp10s0f3u2i2): state change: unavailable -> disconnected (reason 'carrier-changed', managed-type: 'full')
+Dec 24 08:25:01.002138 lab-machine NetworkManager[880]: <info>  [1798097101.0021] dhcp4 (enp10s0f3u2i2): activation: beginning transaction (timeout in 45 seconds)
+Dec 24 08:25:01.014228 lab-machine NetworkManager[880]: <info>  [1798097101.0141] dhcp4 (enp10s0f3u2i2): state changed no lease
+Dec 24 08:25:01.037088 lab-machine NetworkManager[880]: <info>  [1798097101.0370] dhcp4 (enp10s0f3u2i2): state changed new lease, address=172.16.44.2, acd pending
+Dec 24 08:25:01.189852 lab-machine NetworkManager[880]: <info>  [1798097101.1898] dhcp4 (enp10s0f3u2i2): state changed new lease, address=172.16.44.2
+Dec 24 09:25:01.014779 lab-machine NetworkManager[880]: <info>  [1798100701.0145] dhcp4 (enp10s0f3u2i2): activation: beginning transaction (timeout in 45 seconds)
+Dec 24 09:25:01.014886 lab-machine NetworkManager[880]: <info>  [1798100701.0148] dhcp4 (enp10s0f3u2i2): state changed no lease
+Dec 24 09:25:04.054347 lab-machine NetworkManager[880]: <info>  [1798100704.0543] dhcp4 (enp10s0f3u2i2): state changed new lease, address=172.16.44.2, acd pending
+Dec 24 09:25:04.183859 lab-machine NetworkManager[880]: <info>  [1798100704.1838] dhcp4 (enp10s0f3u2i2): state changed new lease, address=172.16.44.2
