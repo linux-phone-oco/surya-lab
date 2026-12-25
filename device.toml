@@ -119,9 +119,9 @@ sha256 = "452d55e3008b571c332589c7537a14a9ed31b4c9a156181f7b1d33e5d4b45545"
 # The image the root is entered from, named for [install.lease.surya-root] (lpoco-lab reads a lease only of an image declared here).
 # The small image of kernel proven/3 with its petter given `--root /mm` (procedures/pack-small-image.rs).
 [images.surya-root]
-root_sha256 = "411922d14fc418803834bfbf3147b239f16bf9fcfaf8c44897980ff13cfc7941"   # the rootfs.img of the last pack, which the packer holds a pack to: set 85369a0387bc, the proven root 8a19cad53e08 with kernel proven/3, packed by osfact 0.65.0 (its own records and usr/lib/clock-epoch are new too)
+root_sha256 = "411922d14fc418803834bfbf3147b239f16bf9fcfaf8c44897980ff13cfc7941"   # the rootfs.img of the last pack, which the packer holds a pack to: set 85369a0387bc, the proven root (8a19cad53e08 with kernel proven/3), packed by osfact 0.65.0
 path = "boot-surya-root.img"   # in the small image packer.s out folder
-kernel_tag = "int/surya/proven/fd78d17954a8/3"   # not started yet: item surya-touch-fault-fixed
+kernel_tag = "int/surya/proven/fd78d17954a8/3"   # proven 2026-12-25 and published: item surya-touch-fault-fixed
 sha256 = "6e4a8d81007e624797d8c6ecb9c4bbbb8c8428483c218002a2f6ee1b082bdad7"
 
 # The read-off before the wipe (procedures/read-off-before-the-wipe.rs, item surya-read-off-before-the-wipe): where the
@@ -294,13 +294,10 @@ back_wait = 240          # walleye's, until surya's first run
 image = "~/.local/share/devlab/xiaomi-surya/small-image/boot-surya-root.img"
 image_sha256 = "6e4a8d81007e624797d8c6ecb9c4bbbb8c8428483c218002a2f6ee1b082bdad7"
 # the pack of procedures/pack-root.rs that is pushed (its folder) and its root.tar.gz
-set = "~/.local/share/devlab/xiaomi-surya/root/8a19cad53e08"
-root_sha256 = "7e658dee5658eedf558915f8d6f5d9c180b7d8d4e64a927fa3e9408b1fac3a1f"
-# the candidate beside it (procedures/first-root-from-memory.md, item surya-touch-fault-fixed): the same root with kernel proven/3; the start image
-# above is of that kernel too, the proven root's own (d6096c40) is kept in ~/.local/share/devlab/xiaomi-surya/small-image-kept-d6096c40
-candidate_set = "~/.local/share/devlab/xiaomi-surya/root/85369a0387bc"
-candidate_root_sha256 = "94d4ad6d336e77a66989ae514f68b0d7d6e9f13b7d3139be254eac3d811ced16"
-candidate_must_pass = "touch-firmware-loaded no-oops"
+set = "~/.local/share/devlab/xiaomi-surya/root/85369a0387bc"
+root_sha256 = "94d4ad6d336e77a66989ae514f68b0d7d6e9f13b7d3139be254eac3d811ced16"
+# the start image above is of its kernel, proven/3; the image of the root before it (8a19cad53e08, image d6096c40) is kept in
+# ~/.local/share/devlab/xiaomi-surya/small-image-kept-d6096c40
 log_port = 9002          # the port the image's shell sends its kernel log on
 # seconds the root is held by lease renewals in `--stage hour` (item surya-root-hour); short of the second image's hard limit
 # by more than the start and the second check take
