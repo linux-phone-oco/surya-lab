@@ -7,8 +7,8 @@
 for = "motion, light and proximity, served by the audio DSP's sensor core"
 # polkitd: iio-sensor-proxy asks polkit before it lets anyone claim a sensor (src/iio-sensor-proxy.c,
 # check_claim_permission, 3.9); without its daemon every claim is denied, root's too.
-packages = ["hexagonrpcd-sns", "firmware-xiaomi-surya-adsp", "iio-sensor-proxy", "libssc2", "polkitd"]
-services = ["hexagonrpcd-adsp-sensorspd", "surya-order-log"]
+packages = ["hexagonrpcd-sns", "firmware-xiaomi-surya-adsp", "iio-sensor-proxy", "libssc2", "libssc-bin", "polkitd", "qrtr-tools"]
+services = ["hexagonrpcd-adsp-sensorspd", "surya-order-log", "surya-sensors-look-late"]
 health = ["motion-and-light", "adsp-running", "no-processor-crashes", "adsp-mapper-first", "light-reads"]
 
 [[file]]
@@ -113,4 +113,75 @@ content = '''
 # sensors, no identity of the phone.
 [Service]
 Environment=G_MESSAGES_DEBUG=all
+'''
+
+# TRIAL ONLY, not for main: what tells apart why sensors are missing at some starts (item surya-part-sensors). The
+# services of the kernel's QRTR name service (the sensor core is service 400) are listed as the proxy starts and at 60 s
+# of uptime; then the proxy's own words from the journal (its debug lines are below what reaches the kernel log) and each
+# sensor asked. Only after that, where one is missing, one marked step: hexagonrpcd restarted once, and looked again.
+# No timer: health refuses a root with a timer of a part.
+[[file]]
+path = "usr/libexec/surya-sensors-look"
+mode = 0o755
+content = '''
+#!/bin/sh
+# shell-logic: phone-side
+when=$1
+say() { sed "s/^/surya-look $when: /"; }
+up() { cut -d. -f1 /proc/uptime; }
+services() {
+	out=$(timeout 5 qrtr-lookup 2>&1)
+	printf 'at %s s, qrtr-lookup exit %s\n%s\n' "$(up)" "$?" "$out" | say
+}
+# false where one sensor is not named
+sensors() {
+	all=0
+	for s in accelerometer light proximity; do
+		out=$(timeout 10 ssccli --sensor "$s" --timeout 1 2>&1)
+		rc=$?
+		echo "ssccli $s: exit $rc" | say
+		[ $rc = 0 ] || { all=1; printf '%s\n' "$out" | tail -n 6 | say; }
+	done
+	return $all
+}
+while [ "$(up)" -lt 60 ]; do sleep 1; done
+services
+if ! systemctl is-active --quiet hexagonrpcd-adsp-sensorspd; then
+	echo "hexagonrpcd is not running: its sensors are not asked and nothing is restarted" | say
+	exit 0
+fi
+journalctl -b -u iio-sensor-proxy -o cat --no-pager | grep -E 'SSC|sensor' | head -n 30 | say
+sensors && exit 0
+echo "CURE STEP: hexagonrpcd restarted once; what follows is after it" | say
+systemctl restart hexagonrpcd-adsp-sensorspd
+sleep 10
+when=after-restart
+services
+sensors
+exit 0
+'''
+
+[[file]]
+path = "etc/systemd/system/surya-sensors-look-late.service"
+content = '''
+# TRIAL ONLY: see /usr/libexec/surya-sensors-look.
+[Unit]
+Description=Look at the sensors 60 s after the start (surya, trial)
+
+[Service]
+Type=exec
+Environment=G_MESSAGES_DEBUG=all
+ExecStart=/usr/libexec/surya-sensors-look late
+
+[Install]
+WantedBy=multi-user.target
+'''
+
+[[file]]
+path = "etc/systemd/system/iio-sensor-proxy.service.d/surya-look.conf"
+content = '''
+# TRIAL ONLY: the services the QRTR name service holds, as the proxy starts, in qrtr-lookup's own lines. One process
+# and no shell, so that the proxy is held up as little as can be; its failure holds nothing up.
+[Service]
+ExecStartPre=-/usr/bin/qrtr-lookup
 '''
