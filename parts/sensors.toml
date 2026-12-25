@@ -9,6 +9,8 @@ for = "motion, light and proximity, served by the audio DSP's sensor core"
 # check_claim_permission, 3.9); without its daemon every claim is denied, root's too.
 packages = ["hexagonrpcd-sns", "firmware-xiaomi-surya-adsp", "iio-sensor-proxy", "libssc2", "libssc-bin", "polkitd", "qrtr-tools"]
 services = ["hexagonrpcd-adsp-sensorspd", "surya-order-log", "surya-sensors-look-late"]
+# the trial: qrtr-tools brings a name service of its own, enabled; the kernel's is the one in use
+services_off = ["qrtr-ns"]
 health = ["motion-and-light", "adsp-running", "no-processor-crashes", "adsp-mapper-first", "light-reads"]
 
 [[file]]
