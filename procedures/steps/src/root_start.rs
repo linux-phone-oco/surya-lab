@@ -97,6 +97,8 @@ pub trait RootRig {
     fn keep_the_logs(&self);
     /// What a sender of the kernel log that the root's own shutdown hook started has sent: empty until it answers.
     fn hook_log(&self) -> String;
+    /// The kernel log as far as it has come over the cable since the image first answered.
+    fn kernel_log(&self) -> String;
     /// Whether anything still answers at the root's address: a refused connection is an answer.
     fn answers(&self) -> bool;
     /// The notes of the proven root's latest hour held to its end: its folder's name and held.txt.
