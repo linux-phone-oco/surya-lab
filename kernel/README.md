@@ -21,7 +21,12 @@ Built from that tag on 2026-12-23 with `surya.config` and clang 23.1.7, no error
 are in `~/.local/share/devlab/xiaomi-surya/kernel/running-fd78d17954a8-1/` with their `SHA256SUMS`. Not booted. The tag is local until an
 image names it (`lpoco bringup kernel publish`); the topics are on the fork.
 
-List `proven` is the base alone, `entries = []`: proven/1, tag `int/surya/proven/fd78d17954a8/1` (commit fd78d17954a86ea6ceb0c535e618ea129e09f8dd, tree
+List `proven` now holds the base and one repair, the touch driver that read freed firmware (research surya-touch-fault): proven/3, tag
+`int/surya/proven/fd78d17954a8/3` (commit 6c1e8d7a62fd72effeba10e6ab4f3c248d6af18f), release `7.1.0-sm7150-proven-3`, built 2026-12-25 into
+`~/.local/share/devlab/xiaomi-surya/kernel/proven-fd78d17954a8-3/` with no warning; its modules' code and both device trees equal proven/1's.
+proven/2 is the sound candidate's.
+
+Before, `proven` was the base alone, `entries = []`: proven/1, tag `int/surya/proven/fd78d17954a8/1` (commit fd78d17954a86ea6ceb0c535e618ea129e09f8dd, tree
 2834969df75bc757786ccc57c89169f5d03c67d6), assembled with rhizoid 0.5.2 by
 `rhizoid assemble proven --lists kernel/topics.toml --repo ~/Projects/linux-phone-oco/linux --reproduces fd78d17954a8`;
 an older rhizoid refuses the file. The tag is local, as `running`'s is. Release `7.1.0-sm7150-proven-1`.
