@@ -62,13 +62,30 @@ fn the_part_brings_the_daemon_the_sensor_claims_are_asked_of() {
 
 /// An ADSP started before the PD mapper is loaded can come up without its audio services (8 of 42 starts, 0 of 21
 /// with the order held).
+/// The same for qrtr-smd: loaded after the DSP opened its channel, it can miss the DSP's greeting, and no service of the
+/// DSP is known for that start (5 of 37 starts without a sensor).
 #[test]
-fn the_pd_mapper_is_loaded_before_the_signal_processors() {
+fn the_pd_mapper_and_qrtr_are_loaded_before_the_signal_processors() {
     let conf = text("etc/modprobe.d/surya-pd-mapper.conf");
     assert!(
         conf.lines()
-            .any(|l| l == "softdep qcom_q6v5_pas pre: qcom_pd_mapper"),
+            .any(|l| l == "softdep qcom_q6v5_pas pre: qcom_pd_mapper qrtr-smd"),
         "{conf}"
+    );
+}
+
+/// At multi-user the daemon's condition can be asked before the device is there, and it is then skipped for the whole start
+/// (1 of 37): the device itself asks for it.
+#[test]
+fn the_device_starts_the_daemon_that_serves_the_sensor_files() {
+    let rules = text("etc/udev/rules.d/90-surya-sensors.rules");
+    assert!(
+        rules
+            .lines()
+            .any(|l| l.contains(r#"KERNEL=="fastrpc-adsp""#)
+                && l.contains(r#"TAG+="systemd""#)
+                && l.contains(r#"ENV{SYSTEMD_WANTS}+="hexagonrpcd-adsp-sensorspd.service""#)),
+        "{rules}"
     );
 }
 
