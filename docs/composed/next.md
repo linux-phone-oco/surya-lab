@@ -19,7 +19,6 @@ The open work in order: what is in progress first, then what is open by rank, th
 | 16 | `surya-part-sensors` | open | surya-bare-root-default | Sensors in the Debian root |
 | 17 | `surya-part-sound` | open | surya-bare-root-default | Sound in the Debian root, heard by surya's own microphones |
 | 19 | `surya-part-bluetooth` | open | surya-bare-root-default | Bluetooth in the Debian root, after Wi-Fi |
-| 20 | `surya-write-read-back` | open | surya-bare-root-default | Debian's root and boot image written to named partitions and read back |
 | 21 | `surya-bare-root-to-baseline` | open |  | Parts added to the bare root one at a time until it passes what run 20261119-174310 passed |
 | 21 | `surya-kept-words-when` | open | surya-small-image-started | Which ends of a kernel keep its last words on surya, and which lose them |
 | 22 | `surya-bare-root-default` | open |  | The wipe: Debian written to surya as its only system, the old one gone |

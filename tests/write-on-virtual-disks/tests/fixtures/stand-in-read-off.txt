@@ -1,0 +1,20 @@
+Linux stand-in 0.0.0 aarch64 GNU/Linux
+major minor  #blocks  name
+
+   8        0     300000 sda
+   8        1       1024 sda1
+   8        2       4096 sda2
+   8        3     200000 sda3
+   8       64     100000 sde
+   8       65         64 sde1
+   8       66      16384 sde2
+   8       67       2048 sde3
+   8       68        128 sde4
+total 0
+lrwxrwxrwx 1 root root 11 Jan  1  1970 cache -> ../../sda1
+lrwxrwxrwx 1 root root 11 Jan  1  1970 super -> ../../sda2
+lrwxrwxrwx 1 root root 11 Jan  1  1970 userdata -> ../../sda3
+lrwxrwxrwx 1 root root 11 Jan  1  1970 vbmeta -> ../../sde1
+lrwxrwxrwx 1 root root 11 Jan  1  1970 boot -> ../../sde2
+lrwxrwxrwx 1 root root 11 Jan  1  1970 dtbo -> ../../sde3
+lrwxrwxrwx 1 root root 11 Jan  1  1970 other -> ../../sde4
