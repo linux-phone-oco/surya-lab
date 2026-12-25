@@ -51,4 +51,5 @@ The open work in order: what is in progress first, then what is open by rank, th
 | - | `surya-nice-refusal-untested` | open | surya-bare-root-first-boot | The root start's refusal at a nice value above 0 has no test of its own |
 | - | `surya-power-key` | open | surya-bare-root-default | What surya's power key does on the written Debian: short press nothing, long press off |
 | - | `surya-smmu-splash-faults` | open | surya-bare-root-default | The display's IOMMU reports ten context faults at each start of surya's root |
+| - | `surya-touch-fault-fixed` | open | debian-on-surya | A kernel whose touch driver does not read freed firmware, before the first write |
 
