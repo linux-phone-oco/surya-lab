@@ -101,6 +101,8 @@ pub trait RootRig {
     fn answers(&self) -> bool;
     /// The notes of the proven root's latest hour held to its end: its folder's name and held.txt.
     fn proven_hour(&self) -> Option<(String, String)>;
+    /// The lab machine's journal of NetworkManager since the run began, and the started phone's address on the cable.
+    fn cable(&self) -> Result<(String, String), String>;
 }
 
 /// What the run has found so far.

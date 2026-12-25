@@ -87,6 +87,10 @@ machine; on surya's USB gadget that is not known. `netconsole` is not in surya's
 
 `usb.txt`: the lab machine's kernel log of the run (the gadget seen, gone, back).
 
+`--stage hour` also reads the lab machine's NetworkManager journal at the hour's end (`cable.txt`): the lab machine's
+address on the cable came from the image's `udhcpd` for 3600 s, and the root's `dnsmasq` grants its renewal only with
+`dhcp-authoritative` (part `lab/usb-access`). A `no lease` on the cable's interface after that first lease is (n).
+
 ## How it ends
 
 Where several fit one run, the first of **f, h, d, g, b, e, c, j, k, l, m, i, n, a** is the outcome

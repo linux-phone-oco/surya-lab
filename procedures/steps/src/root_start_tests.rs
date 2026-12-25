@@ -309,6 +309,8 @@ struct Course {
     login: (bool, &'static str),
     /// the root shows a younger uptime under the hold
     restarts_under_the_hold: bool,
+    /// the lab machine's journal shows the cable's address lost
+    cable_lost: bool,
     /// the phone's lease is no longer the run's, under the hold
     keeper_lost: bool,
     /// how a hung restart goes (`Then::Hang`)
@@ -344,6 +346,7 @@ fn good() -> Course {
         then: Then::Restart,
         login: (false, REFUSED),
         restarts_under_the_hold: false,
+        cable_lost: false,
         keeper_lost: false,
         hung: BITTEN,
     }
@@ -515,6 +518,19 @@ impl RootRig for Stand {
     fn proven_hour(&self) -> Option<(String, String)> {
         let held = include_str!("../tests/fixtures/held-hour.cap");
         Some(("2026-12-24-18".into(), held.into()))
+    }
+
+    fn cable(&self) -> Result<(String, String), String> {
+        // NetworkManager's own lines: the lease given an hour and a minute ago, and the loss where the course says so
+        let first = NOW - 3660;
+        let line = |at: u64, state: &str| {
+            format!("x NetworkManager[1]: <info>  [{at}.0001] dhcp4 (usb): state changed {state}\n")
+        };
+        let mut journal = line(first, "new lease, address=172.16.44.2");
+        if self.course.cable_lost {
+            journal += &line(first + 3600, "no lease");
+        }
+        Ok((journal, "172.16.44.1".into()))
     }
     fn hook_log(&self) -> String {
         let hung = &self.course.hung;
@@ -731,6 +747,7 @@ fn run(course: Course) -> (Letter, Stand) {
             Then::Restart => restarted(&stand, &facts, &mut tale),
             Then::Hour => root_hour::held(&stand, &facts, &mut tale)
                 .and_then(|()| root_hour::health_at_the_end(&stand, &facts, &mut tale))
+                .and_then(|()| root_hour::cable_kept(&stand, &facts, &mut tale))
                 .and_then(|()| root_hour::passwords_refused(&stand, &facts, &mut tale))
                 .and_then(|()| restarted(&stand, &facts, &mut tale)),
             Then::Lapse => root_hour::lapsed(&stand, &facts, &mut tale),
@@ -819,6 +836,16 @@ fn the_hour_holds_checks_again_tries_the_passwords_and_restarts() {
     assert!(kept.iter().any(|k| k.starts_with("health-end.txt: ")));
     assert!(kept.iter().any(|k| k.starts_with("declared.txt: ")));
     let ends = |course: Course| ends_on(course);
+    // the cable's address is read at the hold's end: kept past the ramdisk's lease, and a loss is (n) by name
+    let cable = kept.iter().find(|k| k.starts_with("cable.txt: ")).unwrap();
+    assert!(cable.contains("past the ramdisk's lease"), "{cable}");
+    assert_eq!(
+        ends(Course {
+            cable_lost: true,
+            ..hour()
+        }),
+        Letter::N
+    );
     assert_eq!(
         ends(Course {
             login: (true, ""),

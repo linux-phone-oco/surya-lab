@@ -1,6 +1,7 @@
 //! The root held for an hour (`--stage hour`) and the lease let lapse (`--stage lapse`), after the steps of
 //! [`crate::root_start`]: what a check at boot alone does not see (docs research one-flow-and-lab-layout, section 13).
 
+use crate::cable;
 use crate::from_memory::Reached;
 use crate::hour_notes::{self, beside, idle_percent, top, PROCS};
 use crate::root_ending::Letter;
@@ -174,6 +175,24 @@ pub fn health_at_the_end(
             );
         }
     }
+    Ok(())
+}
+
+/// The lab machine's journal at the hold's end: did the phone's address on the cable stay (cable.rs)? A loss, or a
+/// journal that cannot say, is (n) and the run goes on.
+pub fn cable_kept(rig: &dyn RootRig, _: &RootFacts, tale: &mut RootTale) -> Result<(), String> {
+    let said = rig
+        .cable()
+        .and_then(|(journal, server)| cable::kept(&journal, &server, rig.time_of_day()));
+    let line = match said {
+        Ok(line) => line,
+        Err(why) => {
+            tale.end_on(Letter::N, why.clone());
+            why
+        }
+    };
+    rig.say(&format!("  {line}"));
+    rig.keep("cable.txt", &format!("{line}\n"));
     Ok(())
 }
 
