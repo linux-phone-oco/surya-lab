@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/osfact-v0.61.0/osfact/schema/part.schema.json
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/osfact-v0.65.0/osfact/schema/part.schema.json
 # Sources: research surya-way-into-root; systemd.generator(7):
 # an empty file of a generator's name under /etc masks it.
 for = "the root starts from memory and mounts nothing of the storage: no partition is looked for and mounted by its type"

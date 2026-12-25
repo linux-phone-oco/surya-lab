@@ -395,8 +395,8 @@ dependencies = [
 
 [[package]]
 name = "lpoco-root-finder"
-version = "0.1.0"
-source = "git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-root-finder-v0.1.0#73ac9c0860f9b63c0548a5412d05f5553280eb72"
+version = "0.1.1"
+source = "git+https://github.com/linux-phone-oco/lab-tools?tag=lpoco-root-finder-v0.1.1#5b7fa44e127a55dee32b41d89226c98b4840933a"
 dependencies = [
  "argenv-resolve",
  "libc",

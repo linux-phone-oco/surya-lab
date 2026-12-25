@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/osfact-v0.61.0/osfact/schema/part.schema.json
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/osfact-v0.65.0/osfact/schema/part.schema.json
 # The files' text is here alone; procedures/pack-root.rs holds the built root's to it. The speaker is stereo: two
 # amplifiers share one I2S line, the TAS2564 at 0x4d (top, labelled Left in the device tree) takes the left channel, the
 # TAS2562 at 0x4c (bottom, Right) the right one; the profile also sets both digital volumes to 0 dB (a restored mixer

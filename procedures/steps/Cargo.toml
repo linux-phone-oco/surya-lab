@@ -21,4 +21,4 @@ serde_json = "1"
 # device.toml read where the runner's values do not reach (the [[boot.start]] list) and in the tests
 toml = "0.8"
 # the finder's line, read by the type that says it
-lpoco-root-finder = { git = "https://github.com/linux-phone-oco/lab-tools", tag = "lpoco-root-finder-v0.1.0" }
+lpoco-root-finder = { git = "https://github.com/linux-phone-oco/lab-tools", tag = "lpoco-root-finder-v0.1.1" }

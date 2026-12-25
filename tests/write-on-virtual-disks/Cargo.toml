@@ -13,7 +13,7 @@ name = "write_vm"
 # the command line is declared once (argenv), not parsed by hand
 argenv-resolve = "0.4"
 # D's line, read by the type that says it
-lpoco-root-finder = { git = "https://github.com/linux-phone-oco/lab-tools", tag = "lpoco-root-finder-v0.1.0" }
+lpoco-root-finder = { git = "https://github.com/linux-phone-oco/lab-tools", tag = "lpoco-root-finder-v0.1.1" }
 # the data of a sparse disk image, found without reading its holes (SEEK_DATA, SEEK_HOLE)
 rustix = { version = "1", features = ["fs"] }
 serde_json = "1"
