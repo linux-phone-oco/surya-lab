@@ -7,7 +7,9 @@
 //! the check again at the end and tries a password login before the restart; `--stage lapse` lets the lease lapse
 //! inside Debian instead of restarting it. `--stage hang` makes the restart of a root with the part hung-restart-ends
 //! hang and sees the watchdog end it; `--stage hang-control` does the same to the proven root, without the part, where
-//! only the hook's own 60 s end it. `procedures/compare-starts.rs` judges three starts.
+//! only the hook's own 60 s end it. `--stage rebind` binds the touch driver 2000 times under load and wants no fault;
+//! `--stage rebind-control` does it up to 400 times on the old kernel, which must fault: that run needs a declaration
+//! naming the old image and root (item surya-touch-fault-fixed). `procedures/compare-starts.rs` judges three starts.
 //! `--dry-run` walks every step and touches nothing. What is read goes to
 //! ~/.local/share/devlab/xiaomi-surya/start-root-from-memory/DATE/ (mode 700, files 600), never into a repository.
 //! The values: device.toml [install], [procedures.surya-start-root-from-memory] and
@@ -33,7 +35,8 @@ may sit in fastboot beside it: only the one with device.toml's serial is spoken 
   GUARDED, unpacks it into memory and hands over to it. The kernel log is read over the cable from the first answer.
   The root is asked over ssh what it shows, its health check, run by its own timer, is waited for (at most 360 s), then it is told to restart; the
   old system is awaited. In the hang stages the restart is held 60 s by a hook put into the root's memory: with the
-  part the watchdog ends it at about 30 s, without it the hook ends by itself.
+  part the watchdog ends it at about 30 s, without it the hook ends by itself. In the rebind stages a fault of the
+  kernel ends the root: nothing is told to restart then, the lease lapses and the phone comes back by itself.
   No person is asked anything. However the run ends, the last lines and outcome.txt give its letter, what was seen
   and where the phone is left. No image lives past 4500 s.
 ";
@@ -68,6 +71,14 @@ fn hung_restart(run: &RootStart, with_part: bool) -> Vec<Step> {
             run.the_restart_hangs_and_the_old_system_is_back(with_part),
         ),
     ]
+}
+
+fn rebound(run: &RootStart, control: bool) -> Step {
+    Step::new(
+        Kind::Do,
+        "bind the touch driver again and again under load, then see the old system back",
+        run.the_touch_driver_is_bound_again_and_again(control),
+    )
 }
 
 fn main() {
@@ -118,7 +129,19 @@ fn main() {
         )],
         Some("hang") => hung_restart(&run, true),
         Some("hang-control") => hung_restart(&run, false),
-        Some(other) => unknown_stage(other, &["hour", "lapse", "hang", "hang-control"]),
+        Some("rebind") => vec![rebound(&run, false)],
+        Some("rebind-control") => vec![rebound(&run, true)],
+        Some(other) => unknown_stage(
+            other,
+            &[
+                "hour",
+                "lapse",
+                "hang",
+                "hang-control",
+                "rebind",
+                "rebind-control",
+            ],
+        ),
     };
     run_group(
         group(

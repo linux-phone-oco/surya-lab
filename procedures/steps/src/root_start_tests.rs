@@ -6,6 +6,7 @@ use crate::ending::{Ending, Letter as Shared};
 use crate::keep::sha256_hex;
 use crate::root_hang;
 use crate::root_hour;
+use crate::root_rebind;
 use std::cell::RefCell;
 
 const PLAN: &str = include_str!("../tests/fixtures/root-start/install.toml");
@@ -315,6 +316,8 @@ struct Course {
     keeper_lost: bool,
     /// how a hung restart goes (`Then::Hang`)
     hung: Hung,
+    /// the bind at which the kernel faults, after which the root answers no more (`Then::Rebind`)
+    faults_at: Option<u64>,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -324,6 +327,8 @@ enum Then {
     Lapse,
     /// with the part, or the control without it
     Hang(bool),
+    /// the control, or the repaired kernel
+    Rebind(bool),
 }
 
 const REFUSED: &str = "root@172.16.44.1: Permission denied (publickey).";
@@ -349,11 +354,14 @@ fn good() -> Course {
         cable_lost: false,
         keeper_lost: false,
         hung: BITTEN,
+        faults_at: None,
     }
 }
 
 struct Stand {
     course: Course,
+    /// the binds made so far
+    binds: std::cell::Cell<u64>,
     /// what the run has paused, added to the clock
     waited: std::cell::Cell<u64>,
     /// `waited` when the root was told to restart
@@ -440,6 +448,29 @@ impl RootRig for Stand {
             out,
             err: String::new(),
         };
+        if self.faulted() {
+            return Err("timed out".into());
+        }
+        if script.contains("@load=on") {
+            self.call("load");
+            return Ok(said("@load=on\n".into()));
+        }
+        if script.contains("systemctl stop surya-rebind-load") {
+            self.call("load off");
+            return Ok(said(String::new()));
+        }
+        if script.contains("@binds=") {
+            // 100 binds a batch, 20 s
+            self.binds.set(self.binds.get() + 100);
+            self.pause(20);
+            if self.faulted() {
+                return Err("timed out".into());
+            }
+            let (binds, up) = (self.binds.get(), self.seconds());
+            return Ok(said(format!(
+                "@binds={binds}\n@stopped=\n@uptime={up}\n@hot=60000\n"
+            )));
+        }
         // the check is the root's own timer's: the run only asks whether it has ended. It starts one of its own only
         // at the end of the hold
         assert!(
@@ -546,6 +577,14 @@ impl RootRig for Stand {
         }
         log
     }
+    fn kernel_log(&self) -> String {
+        match self.course.faults_at.filter(|_| self.faulted()) {
+            Some(at) => format!(
+                "surya-rebind: bind {at}.\nInternal error: Oops\npc : nt36xxx_download_firmware+0x684/0xac0\n"
+            ),
+            None => format!("surya-rebind: bind {}.\n", self.binds.get()),
+        }
+    }
     fn answers(&self) -> bool {
         self.since_the_hook_began()
             .is_none_or(|since| since < self.course.hung.gone_after)
@@ -556,6 +595,11 @@ impl RootRig for Stand {
 const HOOK_AFTER_S: u64 = 8;
 
 impl Stand {
+    fn faulted(&self) -> bool {
+        self.course
+            .faults_at
+            .is_some_and(|at| self.binds.get() >= at)
+    }
     fn since_the_hook_began(&self) -> Option<u64> {
         let since = self.waited.get().checked_sub(self.restarted_at.get()?)?;
         since.checked_sub(HOOK_AFTER_S)
@@ -721,10 +765,54 @@ fn a_stage_whose_root_is_not_its_own_sends_nothing_and_a_hook_not_put_restarts_n
     assert!(!stand.calls.borrow().contains(&"reboot"));
 }
 
+fn rebind(control: bool, faults_at: Option<u64>) -> (Letter, Stand) {
+    run(Course {
+        then: Then::Rebind(control),
+        faults_at,
+        ..good()
+    })
+}
+
+#[test]
+fn a_repaired_kernel_that_holds_every_bind_ends_on_a_and_restarts_in_its_order() {
+    let (letter, stand) = rebind(false, None);
+    assert_eq!(letter, Letter::A);
+    assert_eq!(stand.binds.get(), root_rebind::REPAIRED);
+    let calls = stand.calls.borrow();
+    let at = |what: &str| calls.iter().position(|c| *c == what).expect("called");
+    assert!(at("load") < at("load off") && at("load off") < at("reboot"));
+}
+
+#[test]
+fn a_fault_lets_the_lease_lapse_and_restarts_nothing() {
+    for (control, words) in [(true, "the test shows the fault"), (false, "does not hold")] {
+        let (letter, stand) = rebind(control, Some(170));
+        // the root no longer says what was written: that outweighs the rest, and is said beside it
+        assert_eq!(letter, Letter::M);
+        let kept = stand.kept.borrow();
+        assert!(
+            kept.iter().any(|k| k.starts_with("rebind.txt: ")
+                && k.contains("bind 170")
+                && k.contains(words)),
+            "{kept:?}"
+        );
+        let calls = stand.calls.borrow();
+        assert!(calls.contains(&"await_old") && !calls.contains(&"reboot"));
+    }
+}
+
+#[test]
+fn a_control_that_does_not_fault_shows_nothing() {
+    let (letter, stand) = rebind(true, None);
+    assert_eq!(letter, Letter::N);
+    assert_eq!(stand.binds.get(), root_rebind::CONTROL);
+}
+
 /// The steps in the entry file's order, stopped as the runner stops them, then the end.
 fn run(course: Course) -> (Letter, Stand) {
     let stand = Stand {
         course,
+        binds: Default::default(),
         waited: Default::default(),
         restarted_at: Default::default(),
         calls: RefCell::default(),
@@ -751,6 +839,7 @@ fn run(course: Course) -> (Letter, Stand) {
                 .and_then(|()| root_hour::passwords_refused(&stand, &facts, &mut tale))
                 .and_then(|()| restarted(&stand, &facts, &mut tale)),
             Then::Lapse => root_hour::lapsed(&stand, &facts, &mut tale),
+            Then::Rebind(control) => root_rebind::rebound(&stand, &facts, &mut tale, control),
             Then::Hang(with_part) => root_hang::hook_put(&stand, &facts, &mut tale)
                 .and_then(|()| root_hang::restarted(&stand, &facts, &mut tale, with_part)),
         });

@@ -16,6 +16,7 @@ use crate::reach::{base, declared_path, manifest, run, Said};
 use crate::root_ending::Letter;
 use crate::root_hang;
 use crate::root_hour;
+use crate::root_rebind;
 use crate::root_start::{self, Held, Installed, RootFacts, RootRig, RootTale, QUESTION_S};
 use crate::to_fastboot::bring_to_fastboot;
 use lpoco_attended::{dev, proc};
@@ -604,6 +605,13 @@ impl RootRig for Real {
             .so_far()
     }
 
+    fn kernel_log(&self) -> String {
+        self.follower
+            .borrow()
+            .as_ref()
+            .map_or_else(String::new, Follower::so_far)
+    }
+
     fn answers(&self) -> bool {
         // sshd is gone by then: a refused connection is the kernel's own answer
         let Ok(address) = format!("{}:22", self.files.address).parse() else {
@@ -762,6 +770,13 @@ impl RootStart {
         with_part: bool,
     ) -> impl FnOnce() -> Result<(), String> {
         self.step(move |rig, facts, tale| root_hang::restarted(rig, facts, tale, with_part))
+    }
+
+    pub fn the_touch_driver_is_bound_again_and_again(
+        &self,
+        control: bool,
+    ) -> impl FnOnce() -> Result<(), String> {
+        self.step(move |rig, facts, tale| root_rebind::rebound(rig, facts, tale, control))
     }
 
     pub fn the_root_is_held_for_the_hour(&self) -> impl FnOnce() -> Result<(), String> {

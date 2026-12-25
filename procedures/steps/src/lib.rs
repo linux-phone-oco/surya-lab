@@ -22,6 +22,7 @@ pub mod root;
 pub mod root_ending;
 pub mod root_hang;
 pub mod root_hour;
+pub mod root_rebind;
 pub mod root_start;
 pub mod root_start_rig;
 pub mod small_image;
