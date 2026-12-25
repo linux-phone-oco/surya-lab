@@ -1,0 +1,9 @@
+the hung restart, without the part: the watchdog refused systemd's 10 min, the hook's sleep ran out, and the phone went 63 s after the hook began
+12,643,4734128,-;lpoco-lease-petter: found the watchdog /dev/watchdog0: watchdog0, driver qcom_wdt, device 17c10000.watchdog, identity not known - opening it
+12,644,4748249,-;lpoco-lease-petter: holding the watchdog /dev/watchdog0
+2,1137,130402199,-;watchdog: watchdog0: watchdog did not stop!
+30,1145,130538934,-;systemd-shutdown[1]: Using hardware watchdog 'qcom_wdt', version 0, device /dev/watchdog0
+27,1146,130548436,-;systemd-shutdown[1]: Failed to set watchdog hardware timeout to 10min: Invalid argument
+12,1159,130640641,-;surya-hang: the hook begins and sleeps 60 s
+12,1160,190649461,-;surya-hang: the sleep is over: the restart goes on
+29,1143,130483035,-;systemd[1]: Shutting down.
