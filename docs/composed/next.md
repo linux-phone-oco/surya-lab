@@ -47,6 +47,8 @@ The open work in order: what is in progress first, then what is open by rank, th
 | 62 | `off-state-charging` | open |  | The phone stays off when it is told to, and charges while off |
 | 70 | `surya-audio-cleanup` | open | surya-bare-root-default | The build area ~/Projects/surya-audio read and cleaned: what the way back needs stays until the wipe |
 | 80 | `surya-sleep-on-debian` | open | deep-sleep | Deep sleep on surya's Debian: what keeps CX, AOSS and DDR up in s2idle, and the standby current beside Android's |
+| - | `how-it-stands-test-asks` | open |  | The how-it-stands test asks the base and the manifest instead of reading their files |
+| - | `radio-vm-run-reads-decl` | open | surya-part-wifi | The radio-storage VM try reads its root, tools version and services from what declares them |
 | - | `surya-composed-base-candidate` | open |  | lab-tools: composed-base takes a candidate's kernel from [layer.kernel] as declared, so a candidate carries no proven name |
 | - | `surya-nice-refusal-untested` | open | surya-bare-root-first-boot | The root start's refusal at a nice value above 0 has no test of its own |
 | - | `surya-power-key` | open | surya-bare-root-default | What surya's power key does on the written Debian: short press nothing, long press off |
