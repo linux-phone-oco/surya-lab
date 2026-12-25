@@ -11,6 +11,7 @@ The open work in order: what is in progress first, then what is open by rank, th
 | 18 | `surya-part-wifi` | in-progress | surya-bare-root-default | Wi-Fi and Bluetooth in the Debian root, with nothing written to storage |
 | 19 | `surya-part-modem` | in-progress | surya-bare-root-default | The modem seen in the Debian root, without a SIM |
 | 20 | `surya-starts-from-boot` | in-progress | surya-bare-root-default | Debian starts by itself from boot, and falls back to the bootloader when it does not come up |
+| 2 | `adsp-handover-loop` | open | surya-part-sensors | A kernel whose smp2p does not replay the DSP's old signals (the repeated handover line) |
 | 7 | `surya-osfact-parts` | open |  | Surya declared in osfact's new shape: its parts for Debian, its boot image, its first composition |
 | 9 | `surya-cameras-from-public-work` | open |  | The public camera work on surya read file by file: authors, licences, what to carry first |
 | 12 | `surya-health-checks-for-debian` | open | surya-osfact-parts | surya's own health checks are Debian's: each carried, rewritten, handed to the shared suite or dropped |
@@ -35,7 +36,6 @@ The open work in order: what is in progress first, then what is open by rank, th
 | 40 | `bt-pairing` | open |  | Bluetooth pairs and carries audio: from partial to works |
 | 40 | `surya-shutdown-hang-pr66` | open |  | The frozen restart on Debian: twenty restarts with a bound, with and without sm7150-mainline PR 66 |
 | 41 | `surya-adsp-audio-boot-race` | open | audio-speaker | A boot can come up with the ADSP lacking its audio services (no sound card): find why, make it self-heal |
-| 42 | `adsp-handover-loop` | open |  | The audio processor signalling handover every second |
 | 50 | `surya-kernel-supported-line` | open |  | Surya's kernel on a supported line |
 | 50 | `volte-and-emergency` | open |  | VoLTE and emergency calls, to finish calls and messages |
 | 51 | `surya-kernel-pmic-wdt` | open | deep-sleep | surya's kernel with the PMIC watchdog series (linux-phone-oco/linux topic/pmic-wdt-wake-in-suspend) and &pm6150_wdt enabled, wakeup-source |
