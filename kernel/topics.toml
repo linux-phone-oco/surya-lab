@@ -38,4 +38,8 @@ state = "trying"
 # back as one change of its own, in the lane's order.
 [lists.proven]
 base = "fd78d17954a8"
-entries = []
+# proven/3: the base and the one repair (proven/2 is the sound candidate's, held).
+[[lists.proven.entries]]
+branch = "topic/nt36xxx-firmware-freed-too-early"
+for = "the touch driver read its firmware after freeing it: a kernel fault, rare but real (research surya-touch-fault)"
+state = "trying"

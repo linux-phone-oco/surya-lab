@@ -93,7 +93,7 @@ name = "xiaomi-surya"
 
 [layer.kernel]
 tree = "https://github.com/linux-phone-oco/linux"
-tag = "int/surya/proven/fd78d17954a8/1"   # proven/1: the base alone, commit fd78d17954a86ea6ceb0c535e618ea129e09f8dd, tree 2834969df75bc757786ccc57c89169f5d03c67d6, 7.1.0-sm7150-proven-1 (kernel/topics.toml); published on GitHub, its image is [images.surya-root]
+tag = "int/surya/proven/fd78d17954a8/3"   # proven/3: the base and the touch driver's repair, commit 6c1e8d7a62fd72effeba10e6ab4f3c248d6af18f, tree c1d04a231ce47e1224dd2e8ef5a63ca83ec9ad9e, 7.1.0-sm7150-proven-3 (kernel/topics.toml); held in rhizoid, not published, until its starts have passed
 config = "kernel/surya.config"   # minimal defconfig form
 dtbs = ["qcom/sm7150-xiaomi-surya-huaxing.dtb", "qcom/sm7150-xiaomi-surya-tianma.dtb"]
 
@@ -117,12 +117,12 @@ path = "u-boot-sm7150-xiaomi-surya-tianma.img"
 sha256 = "452d55e3008b571c332589c7537a14a9ed31b4c9a156181f7b1d33e5d4b45545"
 
 # The image the root is entered from, named for [install.lease.surya-root] (lpoco-lab reads a lease only of an image declared here).
-# The small image of kernel proven/1 with its petter given `--root /mm` (procedures/pack-small-image.rs).
+# The small image of kernel proven/3 with its petter given `--root /mm` (procedures/pack-small-image.rs).
 [images.surya-root]
-root_sha256 = "7ae06eb905578e9dea0838ccd978e0f4738be8cddbb070b5af326c456f40734c"   # the rootfs.img of the last pack, which the packer holds a pack to: the proven root 8a19cad53e08 packed again by osfact 0.65.0, the same but for osfact's own records and usr/lib/clock-epoch (never started yet)
+root_sha256 = "411922d14fc418803834bfbf3147b239f16bf9fcfaf8c44897980ff13cfc7941"   # the rootfs.img of the last pack, which the packer holds a pack to: set 85369a0387bc, the proven root 8a19cad53e08 with kernel proven/3, packed by osfact 0.65.0 (its own records and usr/lib/clock-epoch are new too)
 path = "boot-surya-root.img"   # in the small image packer.s out folder
-kernel_tag = "int/surya/proven/fd78d17954a8/1"   # proven from memory 2026-12-24; published by `lpoco bringup kernel publish`
-sha256 = "d6096c402ff2401c663aafd634d4f8f4eb63fb9503075e3cb576078d8d5b501c"
+kernel_tag = "int/surya/proven/fd78d17954a8/3"   # not started yet: item surya-touch-fault-fixed
+sha256 = "6e4a8d81007e624797d8c6ecb9c4bbbb8c8428483c218002a2f6ee1b082bdad7"
 
 # The read-off before the wipe (procedures/read-off-before-the-wipe.rs, item surya-read-off-before-the-wipe): where the
 # old system keeps what only the phone holds, as docs' research surya-on-debian lists it. Lists are words apart.
@@ -211,14 +211,14 @@ petter = "lpoco-lease-petter-aarch64-unknown-linux-gnu"
 petter_sha256 = "9f8bacebc59466122eec47c5459dded4ee4d4c0b8bf07d70dd538a67c4fab894"
 restart2 = "restart2-aarch64-unknown-linux-gnu"
 restart2_sha256 = "7ef0d1055fe31da1f32ddc80cf4f9d6b79c455719107aec570d9a03db7951fdd"
-# The second image's own: kernel proven/1 (the files' names as above), and the petter's hard limit, long enough for
+# The second image's own: kernel proven/3 (the files' names as above), and the petter's hard limit, long enough for
 # the hour its root is held (item surya-root-hour); [install.lease.surya-root] says the same. The keys above are the
 # start from memory's image, kept with the old kernel.
-root_kernel_dir = "~/.local/share/devlab/xiaomi-surya/kernel/proven-fd78d17954a8-1"
-root_kernel_sha256 = "a9f6bcb1c4cb68436c48cfc458c654013907318b4615389b49eed8ab003fcc61"
+root_kernel_dir = "~/.local/share/devlab/xiaomi-surya/kernel/proven-fd78d17954a8-3"
+root_kernel_sha256 = "4f4c3d1965c6f71a729ec75682685031ec861a65cb82e6278162408b91968928"
 root_dtb_sha256 = "a43d069d0a49adcd3c6ba5e589940c91677c24f5a152d161ce1d1a5b6eb7a0dc"
-root_modules_sha256 = "269540be620d550263f17a97666333516260ce1fcfc115be6eb5b27547371823"
-root_release = "7.1.0-sm7150-proven-1"
+root_modules_sha256 = "1c08077a534348381c06f0d09154df5e8a24b35ac077dec061badaf98c0f1271"
+root_release = "7.1.0-sm7150-proven-3"
 root_hard_limit = 4500
 
 # The image that shows the way to fastboot (procedures/way-to-fastboot.md, item surya-starts-from-boot): the small
@@ -292,10 +292,15 @@ back_wait = 240          # walleye's, until surya's first run
 # `image_sha256`: `none` until the second image is packed with the released hand-over; then the packed file's.
 [procedures.surya-start-root-from-memory]
 image = "~/.local/share/devlab/xiaomi-surya/small-image/boot-surya-root.img"
-image_sha256 = "d6096c402ff2401c663aafd634d4f8f4eb63fb9503075e3cb576078d8d5b501c"
+image_sha256 = "6e4a8d81007e624797d8c6ecb9c4bbbb8c8428483c218002a2f6ee1b082bdad7"
 # the pack of procedures/pack-root.rs that is pushed (its folder) and its root.tar.gz
 set = "~/.local/share/devlab/xiaomi-surya/root/8a19cad53e08"
 root_sha256 = "7e658dee5658eedf558915f8d6f5d9c180b7d8d4e64a927fa3e9408b1fac3a1f"
+# the candidate beside it (procedures/first-root-from-memory.md, item surya-touch-fault-fixed): the same root with kernel proven/3; the start image
+# above is of that kernel too, the proven root's own (d6096c40) is kept in ~/.local/share/devlab/xiaomi-surya/small-image-kept-d6096c40
+candidate_set = "~/.local/share/devlab/xiaomi-surya/root/85369a0387bc"
+candidate_root_sha256 = "94d4ad6d336e77a66989ae514f68b0d7d6e9f13b7d3139be254eac3d811ced16"
+candidate_must_pass = "touch-firmware-loaded no-oops"
 log_port = 9002          # the port the image's shell sends its kernel log on
 # seconds the root is held by lease renewals in `--stage hour` (item surya-root-hour); short of the second image's hard limit
 # by more than the start and the second check take
@@ -308,8 +313,8 @@ hold = 3600
 dir = "build/packages"
 
 [package_files.debian.linux-xiaomi-surya]
-file = "linux-xiaomi-surya_7.1.0+fd78d17954a8.2_arm64.deb"
-sha256 = "a92d1b09c9b3effd7ee7d4685a92532102cc460186032e492e0b2cf36f965b02"
+file = "linux-xiaomi-surya_7.1.0+fd78d17954a8.3_arm64.deb"
+sha256 = "4e068ab2ea94eefa1ec727b3c497efe374ea4c6b52d666cd33237ee5725c0784"
 
 # The radio firmware of the part wifi: the modem's, wlanmdsp.mbn, the data path's and the Wi-Fi board file with surya in
 # it, and no file of the other processors, which would start by themselves. debian/ builds it (branch of the part
