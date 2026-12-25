@@ -1,0 +1,10 @@
+the hung restart: systemd held the watchdog with 30 s, and the phone went 29 s after the hook began
+12,655,4636866,-;lpoco-lease-petter: found the watchdog /dev/watchdog0: watchdog0, driver qcom_wdt, device 17c10000.watchdog, identity not known - opening it
+12,656,4650957,-;lpoco-lease-petter: holding the watchdog /dev/watchdog0
+2,1163,135510209,-;watchdog: watchdog0: watchdog did not stop!
+30,1165,135622307,-;systemd-shutdown[1]: Using hardware watchdog 'qcom_wdt', version 0, device /dev/watchdog0
+30,1166,135631865,-;systemd-shutdown[1]: Watchdog running with a hardware timeout of 30s.
+2,1179,135717542,-;watchdog: watchdog0: watchdog did not stop!
+12,1180,135728265,-;surya-hang: the hook begins and sleeps 60 s
+1,1181,164047223,-;watchdog0: pretimeout event
+29,1159,135456187,-;systemd[1]: Shutting down.

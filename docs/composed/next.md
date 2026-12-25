@@ -8,7 +8,6 @@ The open work in order: what is in progress first, then what is open by rank, th
 |---|---|---|---|---|
 | 1 | `debian-on-surya` | in-progress |  | surya runs Debian as its only system: where that stands |
 | 11 | `surya-root-clock` | in-progress | surya-bare-root-first-boot | surya's Debian root knows the time, so its health reports carry the right date |
-| 17 | `surya-reboot-hang-ends` | in-progress | surya-bare-root-default | A restart of surya's Debian that hangs ends by itself |
 | 18 | `surya-part-wifi` | in-progress | surya-bare-root-default | Wi-Fi and Bluetooth in the Debian root, with nothing written to storage |
 | 19 | `surya-part-modem` | in-progress | surya-bare-root-default | The modem seen in the Debian root, without a SIM |
 | 20 | `surya-starts-from-boot` | in-progress | surya-bare-root-default | Debian starts by itself from boot, and falls back to the bootloader when it does not come up |

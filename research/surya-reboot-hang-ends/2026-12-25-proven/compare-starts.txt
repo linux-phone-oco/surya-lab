@@ -1,0 +1,5 @@
+surya compare starts: held to the agents' CPUs: stepping out to a scope of its own in app.slice, CPUs 0-11
+step 1: the last three starts of the root agree
+the three starts agree: root.tar.gz 55876ea35b9ccc216012c8be6e87ba6d90d49c953d03a36737657c0aefb421be, starts 2026-12-25, 2026-12-25-2, 2026-12-25-3: each ended on (a), every test as in 2026-12-25
+no worse than root.tar.gz d921af9cdb24a7649b8ae8b3b57fdf3a1889a1e527bac5ce76d1e87045b31eb0 (start 2026-12-24-14), and the added part's checks pass: hung-restart-ends
+surya compare starts: all 1 steps passed
