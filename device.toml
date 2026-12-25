@@ -192,7 +192,7 @@ root_mount = "/mm"
 # reader would refuse it, and the kept small image is not changed. `bringup`: the version of `lpoco bringup` the images
 # are made with; another one stops the packing, so that a later release on the lab host does not make another image
 # silently.
-bringup = "0.65.12"
+bringup = "0.65.13"
 root_hand_over = "yes"
 kernel_dir = "~/.local/share/devlab/xiaomi-surya/kernel/running-fd78d17954a8-1"
 kernel = "Image.gz"
