@@ -18,7 +18,10 @@ content = '''
 # and its audio PD then never comes up (no sound card). Load the PD mapper before the remoteproc driver.
 # WORKAROUND(surya-adsp-audio-boot-race): the order the kernel should hold itself; goes when MODULE_SOFTDEP("pre:
 # qcom_pd_mapper") in qcom_common is in the kernel (research surya-adsp-pd-mapper-order).
-softdep qcom_q6v5_pas pre: qcom_pd_mapper
+# The same for qrtr-smd: loaded only once the DSP has opened its channel, it can miss the DSP's one greeting, and then none
+# of the DSP's services is ever known (no sensor: 5 of 37 starts). Loaded before, it cannot. The kernel's own cure is
+# mainline 1e81a249b53c ("net: qrtr: smd: hold packets that arrive before probe has finished"); it goes when ours has that.
+softdep qcom_q6v5_pas pre: qcom_pd_mapper qrtr-smd
 '''
 
 
@@ -68,6 +71,9 @@ path = "etc/udev/rules.d/90-surya-sensors.rules"
 content = '''
 # iio-sensor-proxy 3.9 reads only light and compass from a sensor hub; surya's accelerometer and proximity work too.
 SUBSYSTEM=="misc", KERNEL=="fastrpc-adsp", ENV{IIO_SENSOR_PROXY_TYPE}+="ssc-accel ssc-proximity"
+# The daemon that serves the DSP its sensor files starts when the device is there: at multi-user its condition can be asked
+# too early, and then it is skipped for the whole start (1 of 37).
+SUBSYSTEM=="misc", KERNEL=="fastrpc-adsp", TAG+="systemd", ENV{SYSTEMD_WANTS}+="hexagonrpcd-adsp-sensorspd.service"
 '''
 
 [[file]]
@@ -113,4 +119,12 @@ content = '''
 # sensors, no identity of the phone.
 [Service]
 Environment=G_MESSAGES_DEBUG=all
+'''
+
+[[file]]
+path = "etc/systemd/system/iio-sensor-proxy.service.d/surya-order.conf"
+content = '''
+# Both are asked for by the same device: the files' daemon first, the one that asks the DSP for its sensors after it.
+[Unit]
+After=hexagonrpcd-adsp-sensorspd.service
 '''
