@@ -153,7 +153,7 @@ struct Course<'a> {
 }
 
 /// One stage, from the conditions to the way home: its report, or why it stopped. However it ends, W is sent home
-/// unless a sector of the real storage was written: then nothing more is sent.
+/// unless the letter says to leave the phone: then nothing more is sent.
 pub fn run(rig: &dyn TryRig, plan: &Plan, stage: Stage) -> (Letter, String) {
     let mut course = Course {
         rig,
@@ -169,7 +169,7 @@ pub fn run(rig: &dyn TryRig, plan: &Plan, stage: Stage) -> (Letter, String) {
         ),
         Err(why) => why,
     };
-    if course.notes.started && !course.notes.home && ended.letter != Letter::W {
+    if course.notes.started && !course.notes.home && !ended.letter.leaves_the_phone() {
         let off = rig.let_go();
         rig.say(&format!("  {off}"));
         rig.restart();
@@ -179,7 +179,7 @@ pub fn run(rig: &dyn TryRig, plan: &Plan, stage: Stage) -> (Letter, String) {
                 ended = stop(Letter::F, format!("{}\n{why}", ended.why));
             }
         }
-    } else if ended.letter == Letter::W {
+    } else if ended.letter.leaves_the_phone() {
         course.note("nothing more is sent to the phone".to_string());
     }
     let (hottest, seconds) = (course.hottest, course.began.elapsed().as_secs());
@@ -461,7 +461,7 @@ impl Course<'_> {
         self.the_temperature_holds(&format!("before {which}"))
     }
 
-    fn start_tool(&self, partition: &str, log: &str) -> Result<Child, Stop> {
+    fn start_tool(&self, partition: &str, log: &str) -> Result<Tool, Stop> {
         self.rig
             .tool(
                 &[
@@ -474,6 +474,7 @@ impl Course<'_> {
                 ],
                 log,
             )
+            .map(Tool)
             .map_err(|why| stop(Letter::U, why))
     }
 
@@ -484,6 +485,7 @@ impl Course<'_> {
         let began = Instant::now();
         let status = self
             .start_tool(partition, log)?
+            .0
             .wait()
             .map_err(|e| stop(Letter::U, e.to_string()))?;
         self.rig.hold().map_err(|why| stop(Letter::I, why))?;
@@ -544,7 +546,7 @@ impl Course<'_> {
         let began = Instant::now();
         let sent = loop {
             let sent = self.received_bytes()?.saturating_sub(before);
-            if let Ok(Some(status)) = tool.try_wait() {
+            if let Ok(Some(status)) = tool.0.try_wait() {
                 return Err(stop(
                     Letter::I,
                     format!(
@@ -557,15 +559,13 @@ impl Course<'_> {
                 break sent;
             }
             if began.elapsed().as_secs() > plan.half_wait {
-                let _ = tool.kill();
-                let _ = tool.wait();
                 return Err(stop(Letter::I, format!("{sent} bytes arrived, not half")));
             }
             std::thread::sleep(Duration::from_millis(300));
         };
         let ended_how = match stage {
-            Stage::Cut => tool.kill().map(|()| "killed"),
-            _ => signal(&tool, "STOP").map(|()| "stopped, its connections open"),
+            Stage::Cut => tool.0.kill().map(|()| "killed"),
+            _ => signal(&tool.0, "STOP").map(|()| "stopped, its connections open"),
         }
         .map_err(|e| stop(Letter::I, e.to_string()))?;
         let ended_at = Instant::now();
@@ -579,8 +579,7 @@ impl Course<'_> {
                 .come_home(plan.reach + plan.back_wait)
                 .map_err(|why| stop(Letter::H, why))
         });
-        let _ = tool.kill();
-        let _ = tool.wait();
+        drop(tool);
         home?;
         self.notes.home = true;
         self.note(format!(
@@ -613,6 +612,17 @@ impl Course<'_> {
         self.the_real_storage_is_locked(false)?;
         self.no_sector_was_written()?;
         self.the_temperature_holds("at the end")
+    }
+}
+
+/// The write tool as a program of the lab machine: ended with the run, whatever ends it. One left behind would go on
+/// writing the try disk and renewing the lease that brings the phone home.
+struct Tool(Child);
+
+impl Drop for Tool {
+    fn drop(&mut self) {
+        let _ = self.0.kill();
+        let _ = self.0.wait();
     }
 }
 

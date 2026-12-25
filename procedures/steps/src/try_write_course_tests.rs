@@ -193,3 +193,22 @@ fn the_declaration_made_of_the_device_names_the_try_partitions_alone() {
     let stray = format!("{declared}\n[install.stray]\npartlabel = \"userdata\"\n");
     assert_eq!(judge_handed("x", &stray).unwrap_err().letter, Letter::N);
 }
+
+#[test]
+fn the_letters_that_leave_the_phone_are_f_h_and_w() {
+    use Letter::*;
+    let left: String = [F, H, W, L, N, M, T, G, U, I, A]
+        .into_iter()
+        .filter(|l| l.leaves_the_phone())
+        .map(Letter::letter)
+        .collect();
+    assert_eq!(left, "fhw");
+}
+
+#[test]
+fn a_tool_let_go_of_is_ended() {
+    let child = Command::new("sleep").arg("600").spawn().unwrap();
+    let id = child.id();
+    drop(Tool(child));
+    assert!(!Path::new(&format!("/proc/{id}")).exists());
+}

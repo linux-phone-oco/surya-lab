@@ -34,6 +34,12 @@ impl Letter {
         "fhwlnmtguia".chars().nth(self as usize).unwrap_or('?')
     }
 
+    /// Nothing more is sent to the phone after this letter: what it shows is for a person to read first. Its own lease
+    /// still runs out, and W then restarts by itself (but at h, where that is what failed).
+    pub fn leaves_the_phone(self) -> bool {
+        matches!(self, Letter::F | Letter::H | Letter::W)
+    }
+
     pub fn words(self) -> &'static str {
         match self {
             Letter::A => "the run went as this stage says it should, and the old system came back",
@@ -54,7 +60,7 @@ impl Letter {
         match self {
             Letter::A => "the next stage may run: good, then cut, then lapse",
             Letter::F => "stop, touch nothing, tell the lane coordinator: the author is asked for one key press",
-            Letter::H => "stop: the petter's fault; no other start",
+            Letter::H => "STOP AND LEAVE THE PHONE: the petter's fault; no other start, nothing more is sent; the lane coordinator is told at once",
             Letter::W => "STOP AND LEAVE THE PHONE: no other run, no write, nothing more is sent; the lane coordinator is told with the run's folder",
             Letter::L => "no other run: the lane coordinator decides how the real storage is held before anything is written to the try disk",
             Letter::N => "no other run until the name or target that was refused is explained",

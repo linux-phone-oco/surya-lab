@@ -327,7 +327,7 @@ impl Rehearsal {
         move || {
             let plan = this.phone.plan.borrow().clone();
             let (letter, _) = course::run(this.phone.as_ref(), &plan, this.stage);
-            this.let_be.set(matches!(letter, Letter::W | Letter::F));
+            this.let_be.set(letter.leaves_the_phone());
             (letter == Letter::A)
                 .then_some(())
                 .ok_or_else(|| format!("the stage ended with the letter {}", letter.letter()))
