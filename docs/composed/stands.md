@@ -10,16 +10,17 @@ Proven, each by three starts and an hour with no failed check:
 - the base root: it writes nothing to the storage, and when the lab computer goes silent the phone restarts into the old system by itself (surya-proven-held, surya-lease-lapsed);
 - readable console text, rows 3.0 mm tall (surya-console-proven);
 - the touch chip runs its firmware; no finger press tried yet (surya-touch-proven);
-- a restart that hangs ends by itself after about 30 s (surya-hung-restart-proven).
-The proven root is 2e16307be842.
+- a restart that hangs ends by itself after about 30 s (surya-hung-restart-proven);
+- the USB cable's address holds past the first hour (surya-cable-lease-holds).
+The proven root is 8a19cad53e08.
 
-Sensors: tried 2026-12-24, two good starts and an hour, the third without light and proximity: not proven; cause being sought (surya-part-sensors).
+Sensors: missing at some starts; three causes named, their cures being tried (surya-sensors-greeting).
 
-Also shown: our image, finding no system of ours, goes to the bootloader by itself (surya-way-shown); the way back to the old system is one program (surya-way-back-rehearsed-read).
+Also shown: our image, finding no system of ours, goes to the bootloader by itself (surya-way-shown); the way back to the old system is one program (surya-way-back-rehearsed-read); the write holds on virtual disks (surya-write-holds-on-virtual-disks).
 
-Next: the cable's lease (branch builder/surya-cable-lease), the power key (surya-power-key), sound, Wi-Fi, Bluetooth, the modem (surya-part-sound, -wifi, -bluetooth, -modem), the root saying for itself that it is up (surya-starts-from-boot).
+Next: sensors, the power key (surya-power-key), sound, Wi-Fi, Bluetooth, the modem, the start from storage (surya-starts-from-boot).
 
-Before the first write, the six points of the gate (procedures/road-to-the-wipe.md): point 1 is met, point 4 in part; 2, 3, 5 and 6 not yet.
+Before the first write, the six points of the gate (procedures/road-to-the-wipe.md): 1 is met; 2 and 5 are shown on virtual disks, not yet on the phone; 4 in part; 3 and 6 not yet.
 
 ## deep-sleep (2026-12-23)
 
