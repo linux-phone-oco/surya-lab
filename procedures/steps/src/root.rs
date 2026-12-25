@@ -14,7 +14,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::rc::Rc;
 
-const RELEASES: &str = "https://github.com/linux-phone-oco/lab-tools/releases/download";
+pub(crate) const RELEASES: &str = "https://github.com/linux-phone-oco/lab-tools/releases/download";
 const SOURCES: &str = "https://raw.githubusercontent.com/linux-phone-oco/lab-tools";
 
 /// What osfact says the composition holds: the part of its answer read here (schema/composition.schema.json).
@@ -699,7 +699,7 @@ fn sum_of<'a>(sums: &'a str, name: &str) -> Option<&'a str> {
 }
 
 /// URL into FILE, held to its sha256; a file that has it already is not fetched again.
-fn fetch(url: &str, sha256: &str, file: &Path) -> Result<(), String> {
+pub(crate) fn fetch(url: &str, sha256: &str, file: &Path) -> Result<(), String> {
     let holds = |f: &Path| std::fs::read(f).is_ok_and(|b| sha256_hex(&b) == sha256);
     if holds(file) {
         return Ok(());

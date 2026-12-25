@@ -303,16 +303,16 @@ pub fn questions() -> String {
 /// Asked of `class`, the root's /sys/class/block: the block devices that show a sector written or discarded since the
 /// kernel began (/sys/block/*/stat, fields 7 and 14), each `NAME:written/discarded`, a partition's name its label (the
 /// sdX letters are not the same from one start to the next); `unread` where there is no block device to read it from.
-fn written_question(class: &str) -> String {
+pub(crate) fn written_question(class: &str) -> String {
     format!(
         "echo \"@written=$(cd {class} || {{ echo unread; exit; }}; n=0; for b in *; do case $b in ram*|loop*|zram*|'*') continue;; esac; n=1; w= d=; read -r _ _ _ _ _ _ w _ _ _ _ _ _ d _ < $b/stat; [ \"$w.$d\" = 0.0 ] || {{ l=$(sed -n 's/^PARTNAME=//p' $b/uevent 2>/dev/null); printf '%s ' \"${{l:-$b}}:${{w:-?}}/${{d:-?}}\"; }}; done; [ $n = 1 ] || echo unread)\""
     )
 }
 
-const BLOCK_CLASS: &str = "/sys/class/block";
+pub(crate) const BLOCK_CLASS: &str = "/sys/class/block";
 
 /// What the answer to [`written_question`] says against the run: a block device written to, or no answer.
-fn written_wrong(said: &str) -> Option<String> {
+pub(crate) fn written_wrong(said: &str) -> Option<String> {
     let value = said
         .lines()
         .find_map(|l| l.trim().strip_prefix("@written="))

@@ -515,3 +515,27 @@ back_wait = 600   # the downloaded image's first start grows its file system: no
 # log there whether userdata was cleared before it may erase it (the log is appended to).
 write_runs = "~/.local/share/devlab/xiaomi-surya/write"
 second_copy = "the lab's Pixel 2, /data/local/tmp/surya-way-back/surya-way-back.tar.zst, sha256 f1a46ab7ae5697d3ddcbd2eeeef0c63cfbfcdf7e3d4a7cccda968f2fddb0d98d: last seen equal 2026-12-23, read on that phone before and after one Android restart (google-walleye-lab run 50), reported by walleye's coordinator; its sum read equal again on that phone on 2026-12-24 at 08:17 and at 13:35 by walleye's keeper (walleye's coordinator to surya's)"
+
+[static_builds.losetup]
+nixpkgs = "util-linuxMinimal"
+bin = "losetup"
+sha256 = "0ce7e9ff0c706b4f51952baa099c8e4151ade983f3143426229cdb5708fe7631"
+
+# The day's write rehearsed on a disk in the phone's memory (procedures/rehearse-the-write.rs). The write tool is the
+# release surya-pack-root pins, held to its sum; the names are the try disk's own, never a real partition's. boot_mib is
+# `boot` whole; the data partition takes what MemAvailable leaves beside reserve_mib, at most data_mib_most, and the
+# run does not begin under data_mib_least (the day's root image is 512 MiB). hot_millidegrees is the passive trip point
+# of the kept kernel's device tree (proven-fd78d17954a8-1, sm7150-xiaomi-surya-huaxing.dtb: passive 90000, hot 95000,
+# critical 110000).
+[procedures.surya-rehearse-the-write]
+try_boot = "surya-try-boot"
+try_data = "surya-try-data"
+boot_mib = 128
+data_mib_most = 1536
+data_mib_least = 600
+reserve_mib = 1024
+hot_millidegrees = 90000
+speed_read_mib = 512
+tool_port = 9001
+push_port = 9002
+half_wait = 300

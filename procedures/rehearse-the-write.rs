@@ -1,0 +1,76 @@
+#!/usr/bin/env -S rust-script --force
+//! The day's write (procedures/first-write.md) rehearsed on surya itself with nothing real touched: W is started
+//! from memory, every real block device is told to be read-only, a disk is made in the phone's memory, and the
+//! released write tool writes to that disk. By a keeper, with the phone on USB, at its fastboot screen or on its old
+//! system.
+//!   lpoco lab keeper take surya-keeper && rust-script --force procedures/rehearse-the-write.rs --stage good
+//! Then `--stage cut` and `--stage lapse`, each on a start of its own. `--dry-run` walks every step and touches
+//! nothing. What is read goes to ~/.local/share/devlab/xiaomi-surya/rehearse-the-write-STAGE/DATE/, never into a
+//! repository. The values: device.toml [procedures.surya-rehearse-the-write]; the steps: procedures/steps
+//! (try_write_course.rs, try_write.rs, try_write_rig.rs). The same course runs on a virtual machine:
+//! tests/write-on-virtual-disks (bin rehearse-vm).
+//!
+//! ```cargo
+//! [dependencies]
+//! surya-steps = { path = "steps" }
+//! ```
+
+use std::process::ExitCode;
+use surya_steps::lpoco_attended::prelude::*;
+use surya_steps::lpoco_attended::say;
+use surya_steps::try_write_course::Stage;
+use surya_steps::try_write_rig::{stand_in, Rehearsal};
+
+const WHAT_WILL_HAPPEN: &str = "\
+surya's write rehearsed on a disk in its memory. Nothing is flashed, erased or slotted, and no real partition is
+written: every real block device is set read-only and read back before anything is put on the phone, again before
+each write, and the sectors written on them must be none at the start and at the end.
+  --stage good: both try partitions written by the released tool as on the day, read back, and the real userdata's
+  reading speed measured (read only). --stage cut: the tool killed in the middle of the data partition. --stage
+  lapse: the tool stopped there, its lease no longer renewed. In the last two the phone restarts by itself.
+  Each stage takes some minutes. However it ends the last lines and outcome-STAGE.txt give its letter. At w (a real
+  sector written) nothing more is sent: leave the phone.
+";
+
+fn main() -> ExitCode {
+    // the write tool finds this program as its only `fastboot`
+    if let Some(code) = stand_in() {
+        return code;
+    }
+    let _run = procedure("surya rehearse the write", "xiaomi-surya");
+    say!("{WHAT_WILL_HAPPEN}");
+    let name = stage();
+    let Some(stage) = name.as_deref().and_then(Stage::of) else {
+        unknown_stage(name.as_deref().unwrap_or("none"), &["good", "cut", "lapse"])
+    };
+    let run = Rehearsal::from_device(stage);
+    run_group(
+        group(
+            "surya's write rehearsed",
+            [
+                Step::new(
+                    Kind::Do,
+                    "the released write tool and a static losetup are there, by their sums",
+                    run.the_programs_are_there(),
+                ),
+                Step::new(
+                    Kind::Do,
+                    "the lab machine has the programs",
+                    run.the_lab_machine_is_ready(),
+                ),
+                Step::new(
+                    Kind::Do,
+                    "start W, lock the real storage, make the disk in memory, run the stage",
+                    run.the_stage_is_walked(),
+                ),
+                Step::new(Kind::Do, "leave the phone", run.the_phone_is_left()),
+            ],
+        )
+        .way_back(Step::new(
+            Kind::Do,
+            "leave the phone",
+            run.the_phone_is_left(),
+        )),
+    );
+    ExitCode::SUCCESS
+}
