@@ -102,6 +102,14 @@ impl Device {
     }
 }
 
+/// D, the default boot image, held to the sum device.toml declares (`[procedures.surya-default-boot]`).
+pub fn default_boot_image() -> Result<PathBuf, String> {
+    let file = repository().join("device.toml");
+    let text = std::fs::read_to_string(&file).map_err(|e| format!("{}: {e}", file.display()))?;
+    Device(toml::from_str(&text).map_err(|e| format!("device.toml: {e}"))?)
+        .image("surya-default-boot")
+}
+
 /// The newest read-off: the folders are named by their date.
 fn newest_read_off(codename: &str) -> Result<PathBuf, String> {
     let root = home(&format!("~/.local/share/devlab/{codename}/read-off"))?;

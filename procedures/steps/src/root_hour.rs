@@ -246,6 +246,57 @@ pub fn passwords_refused(
     Ok(())
 }
 
+/// `--stage default-lapse`: nothing renews the lease after the last question; under D's petter line surya goes to
+/// fastboot by the word, no sooner than the lease reaches, and its old system does not start.
+pub fn lapsed_into_fastboot(
+    rig: &dyn RootRig,
+    facts: &RootFacts,
+    tale: &mut RootTale,
+) -> Result<(), String> {
+    let asked_at = rig.seconds();
+    written_last(rig, facts, tale);
+    rig.say(&format!(
+        "  the lease is not renewed any more: it lapses {} s from here, or at the window where that is later",
+        facts.reach
+    ));
+    match rig.await_old(&mut tale.shared) {
+        Reached::Fastboot => {
+            let seen = rig.seconds().saturating_sub(asked_at);
+            if let Err(why) = rig.phone_is_this() {
+                return Err(tale.end_on(
+                    Letter::I,
+                    format!("a phone is in fastboot and it is not shown to be surya: {why}"),
+                ));
+            }
+            if seen + LAPSE_SLACK_S < facts.reach {
+                return Err(tale.end_on(
+                    Letter::I,
+                    format!(
+                        "surya showed in fastboot {seen} s after the last write, sooner than the lease reaches ({} s): \
+                         something else ended the root",
+                        facts.reach
+                    ),
+                ));
+            }
+            tale.shared.notes.push(format!(
+                "nothing was told to restart: the lease was let lapse inside Debian, and surya was in fastboot by the \
+                 word {seen} s later"
+            ));
+            tale.by_the_word = true;
+            tale.passed = true;
+            Ok(())
+        }
+        Reached::Old => Err(tale.end_on(
+            Letter::O,
+            "after the lapse surya started its old system, not fastboot",
+        )),
+        Reached::Nothing => {
+            let gone = rig.nothing_answers(&tale.shared);
+            Err(tale.shared_end(gone))
+        }
+    }
+}
+
 /// Nothing renews the lease after the last question: the petter restarts the phone by itself, and the old system must
 /// come back, no sooner than the lease reaches.
 pub fn lapsed(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Result<(), String> {

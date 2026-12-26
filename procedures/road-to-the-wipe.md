@@ -19,8 +19,8 @@ restart, and none of them needs a word from the author. The state of each point 
 
 **The order** (docs decision `2026-12-23-one-lab-layout-and-the-flow-to-the-default`), one change per step: 1, 2 and 4 in one
 root, since they are what judges every later run; then 15, only the kernel changed; then 6; then 17, the first change to go
-the whole way; then 7 to 11, once lab-tools has the shared parts they stand on. 12 to 14 go beside them.
-18 is small and may go between 8 and 9; the lane coordinator says when.
+the whole way. 12 to 14 go beside them. **7 to 11 come after the write** (2026-12-26: a stable base first, the rest are
+candidates on top of it). 18 is small; the lane coordinator says when.
 
 | | Point | Item | Proof | Who |
 |---|---|---|---|---|

@@ -1,6 +1,8 @@
 #!/usr/bin/env -S rust-script --force
 //! surya's small image (procedures/small-image.md), packed on the lab machine. No phone is asked anything.
 //!   rust-script --force procedures/pack-small-image.rs
+//! `--stage default` packs D alone, the default boot image ([procedures.surya-default-boot]): it stops while the
+//! releases it needs are not pinned there.
 //! `--dry-run` walks every step and does nothing. The values: device.toml [boot], [boot.gadget],
 //! [static_builds.busybox], [procedures.surya-pack-small-image]; the steps: procedures/steps (small_image.rs).
 //! The image and its sums go to [procedures.surya-pack-small-image] out, never into a repository.
@@ -16,7 +18,15 @@ use surya_steps::small_image::SmallImage;
 
 fn main() {
     let _run = procedure("surya pack small image", "xiaomi-surya");
-    let image = SmallImage::from_device();
+    let image = match stage().as_deref() {
+        None => SmallImage::from_device(),
+        Some("default") => SmallImage::the_default_boot(),
+        Some(other) => unknown_stage(other, &["default"]),
+    };
+    step(
+        "the releases it is made with are pinned",
+        image.what_it_is_made_with_is_pinned(),
+    );
     step(
         "the kernel's files and the released tools are the declared ones",
         image.the_inputs_are_the_declared_ones(),

@@ -93,7 +93,7 @@ name = "xiaomi-surya"
 
 [layer.kernel]
 tree = "https://github.com/linux-phone-oco/linux"
-tag = "int/surya/proven/fd78d17954a8/4"   # proven/4: proven/3 and the smp2p repair (topic/smp2p-edges-replayed), commit 1097f2581643226bc216c477c54243555c2b6bee, tree 0cda786d85f3db5c5740e06804b6c7118d6df145, 7.1.0-sm7150-proven-4 (kernel/topics.toml); held in rhizoid, not published, until its starts have passed
+tag = "int/surya/proven/fd78d17954a8/3"   # proven/3: the base and the touch driver's repair, commit 6c1e8d7a62fd72effeba10e6ab4f3c248d6af18f, tree c1d04a231ce47e1224dd2e8ef5a63ca83ec9ad9e, 7.1.0-sm7150-proven-3 (kernel/topics.toml); held in rhizoid, not published, until its starts have passed
 config = "kernel/surya.config"   # minimal defconfig form
 dtbs = ["qcom/sm7150-xiaomi-surya-huaxing.dtb", "qcom/sm7150-xiaomi-surya-tianma.dtb"]
 
@@ -117,12 +117,12 @@ path = "u-boot-sm7150-xiaomi-surya-tianma.img"
 sha256 = "452d55e3008b571c332589c7537a14a9ed31b4c9a156181f7b1d33e5d4b45545"
 
 # The image the root is entered from, named for [install.lease.surya-root] (lpoco-lab reads a lease only of an image declared here).
-# The small image of kernel proven/4 with its petter given `--root /mm` (procedures/pack-small-image.rs).
+# The small image of kernel proven/3 with its petter given `--root /mm` (procedures/pack-small-image.rs).
 [images.surya-root]
-root_sha256 = "c9660c48229323cfacaa19a29e97c166ab97e8b81fdb546ab8692177a14f4b16"   # the rootfs.img of the last pack, which the packer holds a pack to: set 24904ab8bb3b, the proven root (85369a0387bc) with kernel proven/4, packed by osfact 0.65.0
+root_sha256 = "411922d14fc418803834bfbf3147b239f16bf9fcfaf8c44897980ff13cfc7941"   # the rootfs.img of the last pack, which the packer holds a pack to: set 85369a0387bc, the proven root (8a19cad53e08 with kernel proven/3), packed by osfact 0.65.0
 path = "boot-surya-root.img"   # in the small image packer.s out folder
-kernel_tag = "int/surya/proven/fd78d17954a8/4"   # not started yet: item adsp-handover-loop
-sha256 = "df9c22db506a2322c436243752c626d317c53bbaba0a34fa3795bf6873df60da"
+kernel_tag = "int/surya/proven/fd78d17954a8/3"   # proven 2026-12-25 and published: item surya-touch-fault-fixed
+sha256 = "6e4a8d81007e624797d8c6ecb9c4bbbb8c8428483c218002a2f6ee1b082bdad7"
 
 # The read-off before the wipe (procedures/read-off-before-the-wipe.rs, item surya-read-off-before-the-wipe): where the
 # old system keeps what only the phone holds, as docs' research surya-on-debian lists it. Lists are words apart.
@@ -211,14 +211,14 @@ petter = "lpoco-lease-petter-aarch64-unknown-linux-gnu"
 petter_sha256 = "9f8bacebc59466122eec47c5459dded4ee4d4c0b8bf07d70dd538a67c4fab894"
 restart2 = "restart2-aarch64-unknown-linux-gnu"
 restart2_sha256 = "7ef0d1055fe31da1f32ddc80cf4f9d6b79c455719107aec570d9a03db7951fdd"
-# The second image's own: kernel proven/4 (the files' names as above), and the petter's hard limit, long enough for
+# The second image's own: kernel proven/3 (the files' names as above), and the petter's hard limit, long enough for
 # the hour its root is held (item surya-root-hour); [install.lease.surya-root] says the same. The keys above are the
 # start from memory's image, kept with the old kernel.
-root_kernel_dir = "~/.local/share/devlab/xiaomi-surya/kernel/proven-fd78d17954a8-4"
-root_kernel_sha256 = "c706f78aa07a5038bcc5a4dcdafeab091cc8855e0b633caec1104a6f13dfdf20"
+root_kernel_dir = "~/.local/share/devlab/xiaomi-surya/kernel/proven-fd78d17954a8-3"
+root_kernel_sha256 = "4f4c3d1965c6f71a729ec75682685031ec861a65cb82e6278162408b91968928"
 root_dtb_sha256 = "a43d069d0a49adcd3c6ba5e589940c91677c24f5a152d161ce1d1a5b6eb7a0dc"
-root_modules_sha256 = "232104c965f3daf3206c17242928cf5ff61d0c20bf718894758f33885c5cdcab"
-root_release = "7.1.0-sm7150-proven-4"
+root_modules_sha256 = "1c08077a534348381c06f0d09154df5e8a24b35ac077dec061badaf98c0f1271"
+root_release = "7.1.0-sm7150-proven-3"
 root_hard_limit = 4500
 
 # The image that shows the way to fastboot (procedures/way-to-fastboot.md, item surya-starts-from-boot): the small
@@ -242,6 +242,42 @@ finder_sha256 = "724ee3a56ccb315601f15373e6353e238a869b1e4048f995923ed31ec74345f
 starts = 3
 line_wait = 90        # for the line on the port, from the moment the phone left fastboot
 fastboot_wait = 120   # for the phone in fastboot again, from the word
+
+# D, the default boot image (item surya-starts-from-boot; research surya-default-boot-design, surya-default-boot-proofs):
+# the second image's kernel, and lab-tools' init entering the root of ours by itself. Its declaration is derived from
+# this file (procedures/steps ramdisk.rs): `[boot] fall_back`, `[boot.root]` and its petter's line stand in that one
+# alone, as the pinned reader refuses them here. `[boot.root]`'s partlabel, ext4_label and port, and the word, are
+# [procedures.surya-way-to-fastboot]'s: one finder, one partition. `overlay` is loaded after
+# [procedures.surya-pack-small-image] load (CONFIG_OVERLAY_FS=m; ext4 is built in).
+# `pack-small-image.rs --stage default` packs it, `show-the-way-to-fastboot.rs --stage default` shows it from memory.
+# The releases it is made with, each by its published sum: lpoco-bringup 0.66.2, lpoco-lease-petter 0.4.1 (--fall-back,
+# --hard-limit none), lpoco-root-finder 0.1.1 (the lab machine's word is an exit status of its own). The two files go to
+# `tools_dir` under their release names; restart2 is [procedures.surya-pack-small-image]'s.
+[procedures.surya-default-boot]
+name = "surya-default"
+image = "~/.local/share/devlab/xiaomi-surya/small-image/boot-surya-default.img"
+image_sha256 = "679e02ac13c043db059ad52a37cdebea99fb4a0343bb23e7db0f6abe65de2a19"
+# D takes no pushed root, so its proofs from memory (research surya-default-boot-proofs) are made on the second image's
+# kind under D's petter line and word: `start-root-from-memory.rs --stage default-lapse, default-kill, default-hour`.
+# Packed beside D; `hold`: the hour as one start, past the old hard limit of 4500 s.
+root_name = "surya-default-root"
+root_image = "~/.local/share/devlab/xiaomi-surya/small-image/boot-surya-default-root.img"
+root_image_sha256 = "6e128e12bbcdf5b2244d4e118379d53ce3082e67ff569adc57ddbe1c77ed0fd1"
+hold = 4600
+fall_back = "bootloader"
+path = "/mm"
+command = "/sbin/init"
+listen_wait = 45      # seconds of every default boot in which the lab machine can say the word
+window = 300          # for the root to start writing the lease
+hard_limit = "none"
+lease_ahead = 660     # past the reach of the root's renewer (600 s)
+overlay = "fs/overlayfs/overlay"
+bringup = "0.66.2"
+tools_dir = "~/.local/share/devlab/xiaomi-surya/tools/default-boot"
+petter = "lpoco-lease-petter-aarch64-unknown-linux-gnu"
+petter_sha256 = "53957274c4cfbe8af468a0c8e33afb1199338beb5b5b0546f4af22345407927b"
+finder = "lpoco-root-finder-aarch64-unknown-linux-gnu"
+finder_sha256 = "34ec1ef5f3bd009706276e198850ccb8b63b13d84ea2b00c75d21f2b93ec2da3"
 
 # surya's small image started from memory (procedures/start-from-memory.rs; procedures/first-start-from-memory.md).
 # Nothing is written to the phone. The image's address, name, release, log word, the phone's serial and compatible and
@@ -292,15 +328,12 @@ back_wait = 240          # walleye's, until surya's first run
 # `image_sha256`: `none` until the second image is packed with the released hand-over; then the packed file's.
 [procedures.surya-start-root-from-memory]
 image = "~/.local/share/devlab/xiaomi-surya/small-image/boot-surya-root.img"
-image_sha256 = "df9c22db506a2322c436243752c626d317c53bbaba0a34fa3795bf6873df60da"
+image_sha256 = "6e4a8d81007e624797d8c6ecb9c4bbbb8c8428483c218002a2f6ee1b082bdad7"
 # the pack of procedures/pack-root.rs that is pushed (its folder) and its root.tar.gz
 set = "~/.local/share/devlab/xiaomi-surya/root/85369a0387bc"
 root_sha256 = "94d4ad6d336e77a66989ae514f68b0d7d6e9f13b7d3139be254eac3d811ced16"
-# the candidate beside it (procedures/first-root-from-memory.md, item adsp-handover-loop): the same root with kernel proven/4; the start image
-# above is of that kernel too, the proven root's own (6e4a8d81) is kept in ~/.local/share/devlab/xiaomi-surya/small-image-kept-6e4a8d81
-candidate_set = "~/.local/share/devlab/xiaomi-surya/root/24904ab8bb3b"
-candidate_root_sha256 = "b274f5e8364cfd57a4542dd99cf3fae87961c910906f244fce19b7abe09e7a49"
-candidate_must_pass = "no-oops"
+# the start image above is of its kernel, proven/3; the image of the root before it (8a19cad53e08, image d6096c40) is kept in
+# ~/.local/share/devlab/xiaomi-surya/small-image-kept-d6096c40
 log_port = 9002          # the port the image's shell sends its kernel log on
 # seconds the root is held by lease renewals in `--stage hour` (item surya-root-hour); short of the second image's hard limit
 # by more than the start and the second check take
@@ -313,8 +346,8 @@ hold = 3600
 dir = "build/packages"
 
 [package_files.debian.linux-xiaomi-surya]
-file = "linux-xiaomi-surya_7.1.0+fd78d17954a8.4_arm64.deb"
-sha256 = "b986ba9c1e8428b0dfe94416df998223878f10bc8d9089d2de035f98ea9289a6"
+file = "linux-xiaomi-surya_7.1.0+fd78d17954a8.3_arm64.deb"
+sha256 = "4e068ab2ea94eefa1ec727b3c497efe374ea4c6b52d666cd33237ee5725c0784"
 
 # The radio firmware of the part wifi: the modem's, wlanmdsp.mbn, the data path's and the Wi-Fi board file with surya in
 # it, and no file of the other processors, which would start by themselves. debian/ builds it (branch of the part

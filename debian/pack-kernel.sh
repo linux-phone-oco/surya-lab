@@ -14,6 +14,6 @@ tar -xzf "$kernel/modules.tgz" -C "$work"
 release=$(ls "$work/lib/modules")
 mv "$work/lib/modules/$release" "$work/build/modules"   # the release's own content, not a folder named by it: else no module is found
 echo "$release" >"$work/build/kernel.release"
-lpoco-layer pack --format deb --manifest "$here/device.toml" --kernel-build "$work/build" --out "$work/layer" --pkg-version "${3:-7.1.0+fd78d17954a8.4}" >/dev/null
+lpoco-layer pack --format deb --manifest "$here/device.toml" --kernel-build "$work/build" --out "$work/layer" --pkg-version "${3:-7.1.0+fd78d17954a8.3}" >/dev/null
 cp "$work"/layer/linux-xiaomi-surya_*.deb "$out/"
 cd "$out" && sha256sum ./*.deb

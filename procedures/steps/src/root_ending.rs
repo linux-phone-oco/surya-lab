@@ -91,7 +91,7 @@ impl Letter {
             Letter::M => "read kernel-stream.txt for the petter's words (a lapse says so) and the lease in root.txt; a renewal that was refused or lost, or a root that restarted",
             Letter::N => "read root.txt: the unit, the mount or the line; the part that brought it is changed and the root packed again",
             Letter::O => "surya is on its old system: the keeper reads the run's folder; no other start until why the word was not heeded is known",
-            Letter::P => "surya goes to its old system by the lapse of its lease (or is there): the keeper reads why in outcome.txt and, where it answers, takes it to fastboot again; no other start before that is put right",
+            Letter::P => "the root is left to its lease, which lapses (outcome.txt says where surya goes then, or is): the keeper reads why there and, where it answers, takes it to fastboot again; no other start before that is put right",
         }
     }
 }

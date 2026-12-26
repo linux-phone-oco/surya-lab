@@ -39,7 +39,27 @@ The first that happens ends the run; `outcome.txt` and the last lines say it, wh
 | i | the run was stopped before its end | run again once it is known why |
 | n | the line said something else (a root, another reason, a sector written) | a finding; nothing is written until it is explained |
 
+## D's own starts
+
+The same run, told the default boot image in its place (moment 0 of [first-write.md](first-write.md) for D's own bytes):
+
+    lpoco lab keeper take surya-keeper && rust-script --force procedures/show-the-way-to-fastboot.rs --stage default; lpoco lab keeper release surya-keeper
+
+`boot-surya-default.img` is packed by `pack-small-image.rs --stage default`, its sha256 in device.toml
+`[procedures.surya-default-boot]`: kernel proven/3, the overlay module, lab-tools' init with `[boot.root]`, its petter
+(`--window 300 --hard-limit none`, falling back to the bootloader), `restart2` and the finder, and no shell on the cable.
+The init calls the finder
+itself: it says its line on `172.16.44.1:9003` and takes the word there for 45 s. With the old `userdata` in place it
+finds no root, and the image reaches fastboot by the word: by the lab machine's (the finder ends for it) or, unasked, by
+the init's own giving up. What is expected of the line, the letters and where surya is left are those above; what is
+read goes to `default-boot-way-to-fastboot/DATE/`. A change to D after these starts is a new D, started again.
+
+D has no shell: the run waits past D's window before it calls the phone lost. D's ramdisk and the kernel of the pack
+were started from storage in a virtual machine on disks laid out as surya's (`tests/write-on-virtual-disks starts`,
+research `surya-default-boot-starts`).
+
 ## Not shown by it
 
-The default image's own steps (mounting a root, handing over), the petter's fall-back carrying the word, and the wait
-for the lab machine's "stay" before a root is entered.
+Mounting a root and handing over to it, the petter's fall-back carrying the word, and the lab machine's word keeping D
+out of a root that is there. The petter's fall-back under D's line is shown with a root pushed into memory:
+`start-root-from-memory.rs --stage default-lapse, default-kill, default-hour` ([first-root-from-memory.md](first-root-from-memory.md)).

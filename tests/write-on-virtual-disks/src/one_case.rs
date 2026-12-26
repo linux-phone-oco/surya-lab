@@ -221,7 +221,7 @@ fn answers(address: &str, port: u16) -> bool {
 fn start_the_writer(asked: &Asked, facts: &Facts, table: &Table) -> Result<Machine, String> {
     let others = Others {
         petter: asked.petter.as_deref(),
-        finder: None,
+        ..Others::default()
     };
     let ramdisk = ramdisk(
         &asked.dir,
@@ -684,6 +684,7 @@ fn start_d(asked: &Asked, facts: &Facts, table: &Table) -> Result<(Option<Report
     let others = Others {
         petter: asked.petter.as_deref(),
         finder: asked.finder.as_deref(),
+        ..Others::default()
     };
     let ramdisk = ramdisk(&asked.dir, "d", &facts.d_image, &facts.modules, others)?;
     let mut machine = Machine::start(facts, "d", &ramdisk, &drives(asked.case, table, false))?;

@@ -3,13 +3,14 @@
 use argenv_resolve::*;
 use std::path::PathBuf;
 use write_vm::cases::{Case, CASES};
+use write_vm::starts::{Start, STARTS};
 
 contract! {
     COMMAND: String = Input {
         key: "command",
         ty: Type::String,
         arg: Some(Arg::positional(0)),
-        summary: "run: every case, each in a world of its own. one: one case, in this world (what run starts).",
+        summary: "run: every case of the write, each in a world of its own. starts: D started from storage (--rootfs; src/starts.rs). one, start-one: one of them, in this world.",
         ..Input::EMPTY
     };
 
@@ -81,7 +82,23 @@ pub enum Line {
         case: &'static Case,
         rest: Rest,
     },
+    /// D from storage, each start or the one named
+    Starts {
+        starts: Vec<&'static Start>,
+        rest: Rest,
+    },
+    StartOne {
+        start: &'static Start,
+        rest: Rest,
+    },
     Help,
+}
+
+fn start_named(name: &str) -> Result<&'static Start, String> {
+    STARTS
+        .iter()
+        .find(|start| start.name == name)
+        .ok_or_else(|| format!("no start {name}"))
 }
 
 pub struct Rest {
@@ -138,7 +155,18 @@ pub fn line() -> Result<Line, String> {
             case: named(&case.ok_or("one needs --case")?)?,
             rest,
         }),
-        _ => Err("say run (--help)".into()),
+        Some("starts") => Ok(Line::Starts {
+            starts: match case {
+                Some(name) => vec![start_named(&name)?],
+                None => STARTS.iter().collect(),
+            },
+            rest,
+        }),
+        Some("start-one") => Ok(Line::StartOne {
+            start: start_named(&case.ok_or("start-one needs --case")?)?,
+            rest,
+        }),
+        _ => Err("say run or starts (--help)".into()),
     }
 }
 
@@ -158,6 +186,10 @@ pub fn usage() -> String {
     out.push_str("\nCases:\n");
     for case in CASES {
         out.push_str(&format!("  {:<26} {}\n", case.name, case.must_see));
+    }
+    out.push_str("\nStarts of D from storage (starts --rootfs FILE):\n");
+    for start in STARTS {
+        out.push_str(&format!("  {:<26} {}\n", start.name, start.why));
     }
     out
 }

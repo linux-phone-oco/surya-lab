@@ -12,6 +12,8 @@
 //! only the hook's own 60 s end it. `--stage rebind` binds the touch driver 2000 times under load and wants no fault;
 //! `--stage rebind-control` does it up to 400 times on the old kernel, which must fault: that run needs a declaration
 //! naming the old image and root (item surya-touch-fault-fixed). `procedures/compare-starts.rs` judges three starts.
+//! `--stage default-lapse`, `default-kill` and `default-hour` are D's proofs from memory: the root under D's petter
+//! line ([procedures.surya-default-boot] root_image, hold), which leaves surya in fastboot however the root ends.
 //! `--dry-run` walks every step and touches nothing. What is read goes to
 //! ~/.local/share/devlab/xiaomi-surya/start-root-from-memory/DATE/ (mode 700, files 600), never into a repository.
 //! The values: device.toml [install], [procedures.surya-start-root-from-memory] and
@@ -46,8 +48,13 @@ Another phone may sit in fastboot beside it: only the one with device.toml's ser
   the restart is held 60 s by a hook put into the root's memory; with the part the watchdog ends it at about 30 s,
   without it the hook ends by itself. In the rebind stages a fault of the kernel ends the root: nothing is told to
   restart then, the lease lapses and surya starts its old system by itself.
+  --stage default-lapse, default-kill, default-hour are D's proofs from memory: the proven root is pushed to the
+  second image's kind under D's petter line (window 300 s, no hard limit, --fall-back bootloader), from a set made
+  beside the pack. A root that ends there leaves surya in FASTBOOT by the word, and nobody has to act. It is on its
+  old system only where the word is lost (o) or the root was never entered (j, k). default-lapse: the lease is renewed no more. default-kill: the petter's petting process is killed; the
+  other one restarts the phone at once. default-hour: the hour stage held 4600 s, past the old hard limit.
   No person is asked anything. However the run ends, the last lines and outcome.txt give its letter, what was seen
-  and where the phone is left. No image lives past 4500 s.
+  and where the phone is left. No image of the other stages lives past 4500 s.
 ";
 
 fn restart(run: &RootStart) -> Step {
@@ -56,6 +63,33 @@ fn restart(run: &RootStart) -> Step {
         "restart the root by the word, its restart2 put into its memory, and see surya in fastboot",
         run.the_root_restarts_by_the_word_into_fastboot(),
     )
+}
+
+/// What stands between the health check and the way out in the hour stages.
+fn the_hour(run: &RootStart) -> Vec<Step> {
+    vec![
+        Step::new(
+            Kind::Do,
+            "hold the root by the lease for the declared hold, noting memory, temperature, battery and uptime",
+            run.the_root_is_held_for_the_hour(),
+        ),
+        Step::new(
+            Kind::Do,
+            "run the health check again at the hold's end",
+            run.the_health_check_is_run_again_at_the_end(),
+        ),
+        Step::new(
+            Kind::Do,
+            "read the lab machine's journal: the cable's address was never lost",
+            run.the_cable_kept_its_address(),
+        ),
+        Step::new(
+            Kind::Do,
+            "try a password login, as root and as a made-up user: both refused",
+            run.a_password_login_is_refused(),
+        ),
+        restart(run),
+    ]
 }
 
 /// The storage stage: a look that only reads, before the way out.
@@ -110,6 +144,8 @@ fn main() {
     };
     let run = if hang_with_part == Some(false) {
         RootStart::of_the_proven_root()
+    } else if stage.as_deref().is_some_and(|s| s.starts_with("default-")) {
+        RootStart::under_the_default_petter()
     } else {
         RootStart::from_device()
     };
@@ -117,29 +153,17 @@ fn main() {
     // what stands between the health check and the phone being left, by --stage
     let after_the_check = match stage.as_deref() {
         None => vec![restart(&run)],
-        Some("hour") => vec![
-            Step::new(
-                Kind::Do,
-                "hold the root for an hour by the lease, noting memory, temperature, battery and uptime",
-                run.the_root_is_held_for_the_hour(),
-            ),
-            Step::new(
-                Kind::Do,
-                "run the health check again at the hour's end",
-                run.the_health_check_is_run_again_at_the_end(),
-            ),
-            Step::new(
-                Kind::Do,
-                "read the lab machine's journal: the cable's address was never lost",
-                run.the_cable_kept_its_address(),
-            ),
-            Step::new(
-                Kind::Do,
-                "try a password login, as root and as a made-up user: both refused",
-                run.a_password_login_is_refused(),
-            ),
-            restart(&run),
-        ],
+        Some("hour" | "default-hour") => the_hour(&run),
+        Some("default-lapse") => vec![Step::new(
+            Kind::Do,
+            "stop renewing the lease inside Debian and see surya in fastboot by the word",
+            run.the_lease_lapses_and_surya_is_in_fastboot(),
+        )],
+        Some("default-kill") => vec![Step::new(
+            Kind::Do,
+            "kill the petter's petting process inside Debian and see surya in fastboot by the word",
+            run.the_petter_is_killed_and_surya_is_in_fastboot(),
+        )],
         Some("lapse") => vec![Step::new(
             Kind::Do,
             "stop renewing the lease inside Debian and see surya start its old system by itself (goes through it)",
@@ -160,6 +184,9 @@ fn main() {
                 "hang-control",
                 "rebind",
                 "rebind-control",
+                "default-lapse",
+                "default-kill",
+                "default-hour",
             ],
         ),
     };

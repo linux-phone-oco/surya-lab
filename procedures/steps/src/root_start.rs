@@ -40,6 +40,8 @@ pub struct RootFacts {
     pub hold: u64,
     /// the port the root's sender of the kernel log listens on
     pub log_port: u16,
+    /// the started image's petter falls back to the bootloader (D's line): a root that ends leaves surya in fastboot
+    pub falls_back: bool,
 }
 
 /// What is read of the lab machine's files before anything is sent.
@@ -707,7 +709,7 @@ pub fn end_of_run(rig: &dyn RootRig, tale: &mut RootTale) -> Letter {
     let phone = if gone {
         "nothing more is sent to it. It is brought to fastboot by hand: hold volume down and power until the screen says FASTBOOT, on the cable".into()
     } else if tale.by_the_word {
-        "at its fastboot screen, left there: the root's restart2 brought it by the word; nothing is sent to it over fastboot".into()
+        "at its fastboot screen, left there: brought by the word; nothing is sent to it over fastboot, and nobody has to act".into()
     } else {
         rig.leave(&mut tale.shared)
     };

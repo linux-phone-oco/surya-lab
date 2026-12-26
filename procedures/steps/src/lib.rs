@@ -5,6 +5,7 @@
 pub mod as_built;
 pub mod cable;
 pub mod cpio;
+pub mod default_set;
 pub mod ending;
 pub mod firmware;
 pub mod from_memory;

@@ -3,8 +3,10 @@
 //! the word, by itself, `starts` times in a row (procedures/way-to-fastboot.md), by a keeper with the phone on USB.
 //! Nothing is written to the phone and no person is asked anything.
 //!   lpoco lab keeper take surya-keeper && rust-script --force procedures/show-the-way-to-fastboot.rs; lpoco lab keeper release surya-keeper
+//! `--stage default` starts D, the default boot image ([procedures.surya-default-boot]), in its place: its own starts.
 //! `--dry-run` walks every step and touches nothing. What is read goes to
-//! ~/.local/share/devlab/xiaomi-surya/way-to-fastboot/DATE/, never into a repository.
+//! ~/.local/share/devlab/xiaomi-surya/way-to-fastboot/DATE/ (D's: default-boot-way-to-fastboot/), never into a
+//! repository.
 //! The values: device.toml [procedures.surya-way-to-fastboot]; the steps: procedures/steps (way_to_fastboot.rs).
 //!
 //! ```cargo
@@ -17,7 +19,11 @@ use surya_steps::way_to_fastboot_rig::Show;
 
 fn main() {
     let _run = procedure("surya show the way to fastboot", "xiaomi-surya");
-    let show = Show::from_device();
+    let show = match stage().as_deref() {
+        None => Show::from_device(),
+        Some("default") => Show::of_the_default_boot(),
+        Some(other) => unknown_stage(other, &["default"]),
+    };
     run_group(
         group(
             "surya's way to fastboot from our image",
