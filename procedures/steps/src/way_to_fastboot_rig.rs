@@ -133,7 +133,7 @@ impl Show {
 
     pub fn the_lab_machine_is_ready(&self) -> impl FnOnce() -> Result<(), String> {
         let s = self.clone();
-        move || s.noted(lab_machine_is_ready().map_err(not_met))
+        move || s.noted(lab_machine_is_ready(s.run.bench.folder()).map_err(not_met))
     }
 
     pub fn surya_is_brought_to_fastboot(&self) -> impl FnOnce() -> Result<(), String> {

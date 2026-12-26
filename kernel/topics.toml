@@ -43,3 +43,8 @@ base = "fd78d17954a8"
 branch = "topic/nt36xxx-firmware-freed-too-early"
 for = "the touch driver read its firmware after freeing it: a kernel fault, rare but real (research surya-touch-fault)"
 state = "known-good"
+# proven/4: and the DSP's old signals no longer replayed.
+[[lists.proven.entries]]
+branch = "topic/smp2p-edges-replayed"
+for = "our smp2p replayed the DSP's ready and handover at every signal of it; upstream's 954c2b1bbd77 unchanged (research surya-handover-replayed)"
+state = "trying"

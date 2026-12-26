@@ -27,7 +27,7 @@ pub struct Run {
 }
 
 impl Run {
-    /// `DATE`, then `DATE-2`, `DATE-3`, ... as [`crate::keep::Folder::new_in`] names them.
+    /// `DATE`, then `DATE-002`, ... as [`crate::keep::Folder::new_in`] names them (an earlier run's: `DATE-2`).
     fn order(&self) -> (&str, u32) {
         let day = self.name.get(..10).unwrap_or(&self.name);
         let nth = self

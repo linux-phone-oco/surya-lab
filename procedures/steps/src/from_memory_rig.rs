@@ -193,6 +193,16 @@ mod tests {
     }
 
     #[test]
+    fn a_run_that_cannot_keep_its_folder_is_refused_before_anything_else_is_asked() {
+        let file = std::env::temp_dir().join(format!("surya-no-folder-{}", std::process::id()));
+        std::fs::write(&file, "").unwrap();
+        let folder = Folder::new_in(&file.join("runs"), "2026-12-26");
+        let why = lab_machine_is_ready(folder.as_ref().map_err(String::clone)).unwrap_err();
+        assert!(why.contains("surya-no-folder"), "{why}");
+        std::fs::remove_file(&file).unwrap();
+    }
+
+    #[test]
     fn only_serials_in_fastboot_are_listed() {
         let devices = "fcbd04b4\tfastboot\nFA81N1A00790\tfastboot\nx\tsideload\n";
         assert_eq!(in_fastboot(devices), ["fcbd04b4", "FA81N1A00790"]);
@@ -519,7 +529,7 @@ impl Start {
 
     pub fn the_lab_machine_is_ready(&self) -> impl FnOnce() -> Result<(), String> {
         let s = self.clone();
-        move || s.not_met(lab_machine_is_ready())
+        move || s.not_met(lab_machine_is_ready(s.bench.folder()))
     }
 
     /// The lease held: surya at its fastboot screen, or sent there from its old system with restart2.
@@ -601,8 +611,6 @@ impl Start {
     }
 }
 
-/// Everything on the lab machine that would otherwise fail a run half way: the programs, a `lpoco lab` that reads
-/// this device.toml, and the old system's password.
 /// The programs on the path, or which is not.
 fn on_the_path(programs: &[&str]) -> Result<(), String> {
     programs.iter().try_for_each(|program| {
@@ -628,9 +636,11 @@ fn old_system_can_be_seen() -> Result<(), String> {
     })
 }
 
-/// Everything on the lab machine that would otherwise fail a run half way: the programs, a `lpoco lab` that reads
-/// this device.toml, and the old system's password.
-pub(crate) fn lab_machine_is_ready() -> Result<(), String> {
+/// The run's folder is made, and everything on the lab machine that would otherwise fail a run half way is there: the
+/// programs, a `lpoco lab` that reads this device.toml, and the old system's password. A run that cannot keep what it
+/// reads asks the phone nothing.
+pub(crate) fn lab_machine_is_ready(folder: Result<&Folder, String>) -> Result<(), String> {
+    folder?;
     on_the_path(&["lpoco", "fastboot", "timeout", "date"])?;
     old_system_can_be_seen()?;
     let mut check = Command::new("timeout");

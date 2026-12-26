@@ -27,6 +27,10 @@ List `proven` now holds the base and one repair, the touch driver that read free
 Proven on the phone from memory the same day (research surya-touch-fault-held).
 proven/2 is the sound candidate's.
 
+proven/4 is proven/3 and `topic/smp2p-edges-replayed` (deee11b156ad, upstream's 954c2b1bbd77): tag `int/surya/proven/fd78d17954a8/4` (commit
+1097f2581643226bc216c477c54243555c2b6bee), release `7.1.0-sm7150-proven-4`, built 2026-12-26 into `~/.local/share/devlab/xiaomi-surya/kernel/proven-fd78d17954a8-4/`
+with no warning; both device trees equal proven/3's, the configuration but for the release's name. Held, not published; not started yet (item adsp-handover-loop).
+
 Before, `proven` was the base alone, `entries = []`: proven/1, tag `int/surya/proven/fd78d17954a8/1` (commit fd78d17954a86ea6ceb0c535e618ea129e09f8dd, tree
 2834969df75bc757786ccc57c89169f5d03c67d6), assembled with rhizoid 0.5.2 by
 `rhizoid assemble proven --lists kernel/topics.toml --repo ~/Projects/linux-phone-oco/linux --reproduces fd78d17954a8`;
