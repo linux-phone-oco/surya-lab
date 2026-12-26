@@ -4,6 +4,7 @@
 //! device.toml.
 
 use crate::cpio;
+use crate::default_set;
 use crate::ending::{self, Tale};
 use crate::from_memory::{
     await_old, conditions, left, nothing_answers, phone_is_this, AtFastboot, Facts, Reached,
@@ -13,6 +14,7 @@ use crate::from_memory_rig::{image_of, lab_machine_is_ready, Bench};
 use crate::hour_notes::latest_hour;
 use crate::keep::sha256_hex;
 use crate::proof::{self, declared, proven, Declared};
+use crate::ramdisk::DEFAULT_BOOT;
 use crate::reach::{base, declared_path, manifest, run, Said};
 use crate::root_ending::Letter;
 use crate::root_hang;
@@ -47,7 +49,11 @@ fn sender(port: u16) -> String {
 struct Files {
     /// the second image's ramdisk, beside `image`: the image the plan boots must hold it
     ramdisk: PathBuf,
+    /// the pack of the root, and the set the plan is made of: the pack itself, or one made beside it
+    pack: PathBuf,
     set: PathBuf,
+    /// the boot image of a set the run makes itself (default_set.rs); none: the pack's own
+    boot: Option<PathBuf>,
     image_install: PathBuf,
     image_install_sha256: String,
     address: String,
@@ -55,15 +61,43 @@ struct Files {
     key: String,
 }
 
+/// Which image a run starts and pushes the root to.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Started {
+    /// the pack's own: the second image
+    Second,
+    /// the second image's kind under D's petter line, which falls back to the bootloader
+    UnderD,
+}
+
+fn path_of(text: &str) -> PathBuf {
+    declared_path(text).unwrap_or_else(|_| PathBuf::from(text))
+}
+
 impl Files {
-    fn from_device(root: &Declared) -> Files {
-        let path = |text: &str| declared_path(text).unwrap_or_else(|_| PathBuf::from(text));
-        let image = path(&proc("image").text());
-        let name = dev("procedures.surya-pack-small-image.root_name").text();
+    fn from_device(root: &Declared, started: Started) -> Files {
+        let path = path_of;
+        let own = |key: &str| dev(&format!("procedures.{DEFAULT_BOOT}.{key}")).text();
+        let (image, name, boot) = match started {
+            Started::Second => (
+                path(&proc("image").text()),
+                dev("procedures.surya-pack-small-image.root_name").text(),
+                None,
+            ),
+            Started::UnderD => {
+                let image = path(&own("root_image"));
+                (image.clone(), own("root_name"), Some(image))
+            }
+        };
         let version = dev("procedures.surya-pack-root.image_install").text();
         Files {
             ramdisk: image.with_file_name(format!("ramdisk-{name}.gz")),
-            set: path(&root.set),
+            set: match &boot {
+                Some(_) => default_set::folder(&path(&root.set), &own("root_image_sha256")),
+                None => path(&root.set),
+            },
+            pack: path(&root.set),
+            boot,
             image_install: path(&dev("procedures.surya-pack-root.out").text())
                 .join(".tools")
                 .join(format!("image-install-{version}"))
@@ -119,10 +153,23 @@ fn facts_of(root: Declared) -> RootFacts {
             .and_then(|r| u64::try_from(r).ok())
             .unwrap_or_default(),
         set: root.set.rsplit('/').next().unwrap_or_default().to_string(),
+        falls_back: false,
         hold: start["hold"]
             .as_integer()
             .and_then(|h| u64::try_from(h).ok())
             .unwrap_or_else(|| panic!("[procedures.surya-start-root-from-memory] says no hold")),
+    }
+}
+
+/// The second image's facts where D's petter line is the one in the started image.
+fn under_d(second: RootFacts) -> RootFacts {
+    let own = |key: &str| dev(&format!("procedures.{DEFAULT_BOOT}.{key}"));
+    let sha256 = own("root_image_sha256").text();
+    RootFacts {
+        image_sha256: (sha256 != "none").then_some(sha256),
+        falls_back: true,
+        hold: u64::try_from(own("hold").int()).unwrap_or_default(),
+        ..second
     }
 }
 
@@ -278,6 +325,15 @@ impl Real {
     }
 
     fn plan(&self) -> Result<String, String> {
+        if let Some(boot) = &self.files.boot {
+            let made = default_set::made(&self.files.pack, boot)?;
+            if made != self.files.set {
+                return Err(format!(
+                    "{}: not the declared image (root_image_sha256)",
+                    boot.display()
+                ));
+            }
+        }
         let mut command = self.image_install()?;
         command
             .args(["plan", "now", "--device", "device.toml", "--set"])
@@ -689,16 +745,26 @@ pub struct RootStart {
 impl RootStart {
     /// Read at the top of main, where a dry run finds a missing key.
     pub fn from_device() -> RootStart {
-        RootStart::of(declared_root())
+        RootStart::of(declared_root(), Started::Second)
     }
 
     /// The run of the proven root, whatever candidate is declared beside it (`--stage hang-control`).
     pub fn of_the_proven_root() -> RootStart {
-        RootStart::of(proven_root())
+        RootStart::of(proven_root(), Started::Second)
     }
 
-    fn of(root: Declared) -> RootStart {
-        let mut bench = Bench::from_device("start-root-from-memory");
+    /// The proofs of D from memory (`--stage default-...`): the proven root pushed to the image of the second image's
+    /// kind under D's petter line, held `[procedures.surya-default-boot] hold` seconds.
+    pub fn under_the_default_petter() -> RootStart {
+        RootStart::of(proven_root(), Started::UnderD)
+    }
+
+    fn of(root: Declared, started: Started) -> RootStart {
+        // D's proofs keep their own folder: compare-starts.rs takes the latest starts of a root from the other one
+        let mut bench = Bench::from_device(match started {
+            Started::Second => "start-root-from-memory",
+            Started::UnderD => "start-default-root-from-memory",
+        });
         // the run waits for the old system as long as the second image may live, not the small one's
         bench.facts.lease.hard_limit = manifest()["install"]["lease"]["surya-root"]["hard_limit"]
             .as_integer()
@@ -707,8 +773,11 @@ impl RootStart {
         RootStart {
             real: Rc::new(Real {
                 bench: Rc::new(bench),
-                files: Files::from_device(&root),
-                facts: facts_of(root),
+                files: Files::from_device(&root, started),
+                facts: match started {
+                    Started::Second => facts_of(root),
+                    Started::UnderD => under_d(facts_of(root)),
+                },
                 serial_env: OnceCell::new(),
                 follower: RefCell::new(None),
                 hook_follower: RefCell::new(None),
@@ -819,6 +888,16 @@ impl RootStart {
 
     pub fn a_password_login_is_refused(&self) -> impl FnOnce() -> Result<(), String> {
         self.step(root_hour::passwords_refused)
+    }
+
+    pub fn the_lease_lapses_and_surya_is_in_fastboot(&self) -> impl FnOnce() -> Result<(), String> {
+        self.step(root_hour::lapsed_into_fastboot)
+    }
+
+    pub fn the_petter_is_killed_and_surya_is_in_fastboot(
+        &self,
+    ) -> impl FnOnce() -> Result<(), String> {
+        self.step(root_way_out::petter_killed)
     }
 
     pub fn the_lease_lapses_and_the_old_system_is_back(

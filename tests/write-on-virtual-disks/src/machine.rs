@@ -67,7 +67,14 @@ fn filtered(command: &mut Command, input: &Path, out: &Path) -> Result<(), Strin
 pub struct Others<'a> {
     pub petter: Option<&'a Path>,
     pub finder: Option<&'a Path>,
+    /// the gadget's `UDC` reads as bound: the machine has no USB controller, and D enters no root without one
+    pub gadget_stands_in: bool,
 }
+
+/// Laid before the wrapper's own lines: once the init has made the gadget, its `UDC` holds a name.
+const GADGET_STAND_IN: &str = "( u=/sys/kernel/config/usb_gadget/g1/UDC; while [ ! -e $u ]; do sleep 1; done
+echo stand-in > /tmp/udc && mount --bind /tmp/udc $u && echo 'VM: the gadget reads as bound, a stand-in' > /dev/kmsg ) &
+";
 
 /// The image's own ramdisk with the machine's part laid over it: `NAME.ramdisk` in `dir`.
 pub fn ramdisk(
@@ -102,7 +109,13 @@ pub fn ramdisk(
     )
     .map_err(io)?;
     let wrapper = over.join("bin/lpoco-lease-petter");
-    std::fs::write(&wrapper, PETTER_WRAPPER).map_err(io)?;
+    let text = match PETTER_WRAPPER.split_once('\n') {
+        Some((shebang, rest)) if others.gadget_stands_in => {
+            format!("{shebang}\n{GADGET_STAND_IN}{rest}")
+        }
+        _ => PETTER_WRAPPER.to_string(),
+    };
+    std::fs::write(&wrapper, text).map_err(io)?;
     let mut programs = vec!["bin/lpoco-lease-petter", "bin/petter.real"];
     if let Some(petter) = others.petter {
         std::fs::copy(petter, over.join("bin/petter.real")).map_err(io)?;

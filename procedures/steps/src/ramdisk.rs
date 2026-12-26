@@ -9,6 +9,8 @@ pub const PETTER: &str = "lpoco-lease-petter";
 pub const RESTART2: &str = "restart2";
 /// lab-tools' root finder, in the ramdisk of the image that shows the way to fastboot (procedures/way-to-fastboot.md).
 pub const FINDER: &str = "lpoco-root-finder";
+/// Seconds D's init lets the finder wait for the partition (lab-tools bringup: the init's own, not declared).
+const PARTITION_WAIT: &str = "20";
 
 /// The mark of an image that cannot restart itself, so it is never started on the phone: the petter lies in it, and
 /// its init has no line that starts it (`[[boot.start]]`, lpoco 0.63).
@@ -28,20 +30,42 @@ pub fn cannot_be_started(name: &str) -> bool {
     name.contains(NOT_STARTABLE)
 }
 
+/// D's table, and the one whose finder it shares.
+pub const DEFAULT_BOOT: &str = "surya-default-boot";
+const WAY: &str = "surya-way-to-fastboot";
+
+/// The value at `[procedures.TABLE] KEY`.
+fn value<'a>(device: &'a toml::Value, table: &str, key: &str) -> Result<&'a toml::Value, String> {
+    device
+        .get("procedures")
+        .and_then(|p| p.get(table))
+        .and_then(|t| t.get(key))
+        .ok_or_else(|| format!("device.toml says no [procedures.{table}] {key}"))
+}
+
+/// That value as the word a line takes.
+fn said(device: &toml::Value, table: &str, key: &str) -> Result<String, String> {
+    let v = value(device, table, key)?;
+    v.as_str()
+        .map(str::to_string)
+        .or_else(|| v.as_integer().map(|n| n.to_string()))
+        .ok_or_else(|| format!("[procedures.{table}] {key} is no word or number"))
+}
+
+/// `line` with what stands behind `option` replaced.
+fn with_option(mut line: Vec<String>, option: &str, word: String) -> Result<Vec<String>, String> {
+    let at = line
+        .iter()
+        .position(|w| w == option)
+        .filter(|at| at + 1 < line.len())
+        .ok_or_else(|| format!("the petter's line has no {option}"))?;
+    line[at + 1] = word;
+    Ok(line)
+}
+
 /// The petter's line, from the one set of values the start program holds the image to
 /// (`[procedures.surya-start-from-memory]`).
 pub fn petter_line(device: &toml::Value) -> Result<Vec<String>, String> {
-    let values = &device["procedures"]["surya-start-from-memory"];
-    let value = |key: &str| {
-        values
-            .get(key)
-            .and_then(|v| {
-                v.as_str()
-                    .map(str::to_string)
-                    .or_else(|| v.as_integer().map(|n| n.to_string()))
-            })
-            .ok_or_else(|| format!("device.toml says no {key} for the petter's line"))
-    };
     let mut line = vec![format!("/bin/{PETTER}")];
     for (option, key) in [
         ("--window", "window"),
@@ -52,7 +76,7 @@ pub fn petter_line(device: &toml::Value) -> Result<Vec<String>, String> {
         ("--watchdog-driver", "watchdog_driver"),
     ] {
         line.push(option.into());
-        line.push(value(key)?);
+        line.push(said(device, "surya-start-from-memory", key)?);
     }
     Ok(line)
 }
@@ -82,14 +106,14 @@ pub fn declares_the_start(device: &toml::Value) -> Result<bool, String> {
         return Ok(false);
     };
     let line = petter_line(device)?;
-    let said = |key: &str| entry.get(key).and_then(|v| v.as_str());
+    let entry_says = |key: &str| entry.get(key).and_then(|v| v.as_str());
     if words(entry) != line {
         return Err(format!(
             "[[boot.start]] runs the petter as {:?}, device.toml's values make {line:?}",
             words(entry)
         ));
     }
-    if said("after") != Some("qcom-wdt") || said("on_exit") != Some("restart") {
+    if entry_says("after") != Some("qcom-wdt") || entry_says("on_exit") != Some("restart") {
         return Err(
             "the petter's [[boot.start]] is after = \"qcom-wdt\", on_exit = \"restart\"".into(),
         );
@@ -101,19 +125,29 @@ pub fn declares_the_start(device: &toml::Value) -> Result<bool, String> {
 /// limit (`[procedures.surya-pack-small-image] root_hard_limit`; the root is held for an hour, the small image's
 /// start is not), told where the root will be mounted.
 pub fn second_line(device: &toml::Value, mount: &str) -> Result<Vec<String>, String> {
-    let limit = device
-        .get("procedures")
-        .and_then(|p| p.get("surya-pack-small-image"))
-        .and_then(|p| p.get("root_hard_limit"))
-        .and_then(toml::Value::as_integer)
-        .ok_or("device.toml says no root_hard_limit for the second image's petter")?;
-    let mut line = petter_line(device)?;
-    let at = line
-        .iter()
-        .position(|w| w == "--hard-limit")
-        .ok_or("the petter's line has no --hard-limit")?;
-    line[at + 1] = limit.to_string();
+    let limit = said(device, "surya-pack-small-image", "root_hard_limit")?;
+    let line = with_option(petter_line(device)?, "--hard-limit", limit)?;
     Ok(root_line(&line, mount))
+}
+
+/// D's petter line: the start's one line with D's own window, hard limit and lease reach, told where D enters its root
+/// and how it gives up (`[procedures.surya-default-boot]`).
+pub fn default_line(device: &toml::Value) -> Result<Vec<String>, String> {
+    let line = [
+        ("--window", "window"),
+        ("--hard-limit", "hard_limit"),
+        ("--lease-ahead", "lease_ahead"),
+    ]
+    .into_iter()
+    .try_fold(petter_line(device)?, |line, (option, key)| {
+        with_option(line, option, said(device, DEFAULT_BOOT, key)?)
+    })?;
+    let mut line = root_line(&line, &said(device, DEFAULT_BOOT, "path")?);
+    line.extend([
+        "--fall-back".into(),
+        said(device, DEFAULT_BOOT, "fall_back")?,
+    ]);
+    Ok(line)
 }
 
 /// A petter line told where the pushed root will be mounted (lab-tools lease-petter/README.md `--root`: it enters it
@@ -127,22 +161,22 @@ pub fn root_line(line: &[String], mount: &str) -> Vec<String> {
 /// What an init with a hand-over holds (lab-tools bringup/src/handover.rs: the folder its shell's `switch_root` asks in).
 pub const HANDOVER: &str = "/run/handover";
 
+/// What an init that looks for its root by itself says of itself, and of the word it gives up by (lab-tools
+/// bringup/src/handover/root.sh and start.rs).
+const ENTERS_BY_ITSELF: &str = "# [boot.root]: the root is found by ";
+const GIVES_THE_WORD: &str = "# [boot] fall_back: the word bootloader is given by ";
+/// The init's own line where it offers nobody a shell on the cable.
+const NO_SHELL: &str = "# [boot.gadget] shell = false: no telnet and no shell on the serial port";
+
 /// Whether the second image's init hands over to the pushed root (`root_hand_over`): the lab host's lpoco knows the
 /// key then, and device.toml itself never holds it.
 pub fn hands_over(device: &toml::Value) -> bool {
-    device
-        .get("procedures")
-        .and_then(|p| p.get("surya-pack-small-image"))
-        .and_then(|p| p.get("root_hand_over"))
-        .and_then(|v| v.as_str())
-        == Some("yes")
+    said(device, "surya-pack-small-image", "root_hand_over").as_deref() == Ok("yes")
 }
 
-/// device.toml as the second image's init is made from it: the petter's `[[boot.start]]` entry runs
-/// [`root_line`], everything else as declared. One list in device.toml starts every program it names, so the second
-/// line cannot stand in it beside the first.
-pub fn device_for_the_root(device: &toml::Value, mount: &str) -> Result<toml::Value, String> {
-    let line = second_line(device, mount)?;
+/// device.toml with the petter's `[[boot.start]]` entry running `line`, everything else as declared. One list in
+/// device.toml starts every program it names, so another image's line cannot stand in it beside the first.
+fn with_the_petter_line(device: &toml::Value, line: Vec<String>) -> Result<toml::Value, String> {
     let program = format!("/bin/{PETTER}");
     let mut changed = device.clone();
     let entry = changed
@@ -164,46 +198,124 @@ pub fn device_for_the_root(device: &toml::Value, mount: &str) -> Result<toml::Va
         "run".into(),
         toml::Value::Array(line.into_iter().map(toml::Value::String).collect()),
     );
+    Ok(changed)
+}
+
+fn boot_table(
+    device: &mut toml::Value,
+) -> Result<&mut toml::map::Map<String, toml::Value>, String> {
+    device
+        .get_mut("boot")
+        .and_then(|b| b.as_table_mut())
+        .ok_or_else(|| "device.toml has no [boot]".into())
+}
+
+/// device.toml as the second image's init is made from it: the petter's line is [`second_line`].
+pub fn device_for_the_root(device: &toml::Value, mount: &str) -> Result<toml::Value, String> {
+    let mut changed = with_the_petter_line(device, second_line(device, mount)?)?;
     // the key only where the lpoco that reads it is installed: an older one refuses the whole file
     if hands_over(device) {
-        changed
-            .get_mut("boot")
-            .and_then(|b| b.as_table_mut())
-            .ok_or("device.toml has no [boot]")?
-            .insert("hand_over".into(), true.into());
+        boot_table(&mut changed)?.insert("hand_over".into(), true.into());
     }
     Ok(changed)
 }
 
-/// The finder's line in the image that shows the way to fastboot: `[procedures.surya-way-to-fastboot]`.
-pub fn finder_line(device: &toml::Value) -> Result<Vec<String>, String> {
-    let values = &device["procedures"]["surya-way-to-fastboot"];
-    let value = |key: &str| {
-        values
-            .get(key)
-            .and_then(|v| {
-                v.as_str()
-                    .map(str::to_string)
-                    .or_else(|| v.as_integer().map(|n| n.to_string()))
-            })
-            .ok_or_else(|| format!("device.toml says no {key} for the finder's line"))
-    };
+/// device.toml as D's init is made from it: the petter's line is [`default_line`], and `[boot]` says the word it gives
+/// up by and the root it enters by itself (lab-tools bringup/README.md, "Entering the root of ours").
+pub fn device_for_the_default(device: &toml::Value) -> Result<toml::Value, String> {
+    let mut changed = with_the_petter_line(device, default_line(device)?)?;
+    let root: toml::map::Map<String, toml::Value> = [
+        ("partlabel", WAY, "partition"),
+        ("ext4_label", WAY, "label"),
+        ("path", DEFAULT_BOOT, "path"),
+        ("command", DEFAULT_BOOT, "command"),
+        ("listen_wait", DEFAULT_BOOT, "listen_wait"),
+        ("port", WAY, "port"),
+    ]
+    .into_iter()
+    .map(|(key, table, from)| Ok((key.to_string(), value(device, table, from)?.clone())))
+    .collect::<Result<_, String>>()?;
+    let fall_back = value(device, DEFAULT_BOOT, "fall_back")?.clone();
+    let boot = boot_table(&mut changed)?;
+    boot.insert("fall_back".into(), fall_back);
+    boot.insert("root".into(), root.into());
+    // lab-tools starts D's petter before the first module and refuses an `after`: a load that never returns ends at
+    // its window
+    boot.get_mut("start")
+        .and_then(|s| s.as_array_mut())
+        .into_iter()
+        .flatten()
+        .filter_map(toml::Value::as_table_mut)
+        .for_each(|entry| drop(entry.remove("after")));
+    // no open shell on the cable at any moment; `[boot.root]` requires it said
+    boot.get_mut("gadget")
+        .and_then(toml::Value::as_table_mut)
+        .ok_or("device.toml has no [boot.gadget]")?
+        .insert("shell".into(), false.into());
+    Ok(changed)
+}
+
+/// device.toml as the init of D's proofs from memory is made from it: the second image's, which hands over to a pushed
+/// root, under D's own petter line and word. D itself takes no pushed root (research surya-default-boot-proofs).
+pub fn device_for_the_default_root(device: &toml::Value) -> Result<toml::Value, String> {
+    let mut changed = with_the_petter_line(device, default_line(device)?)?;
+    let fall_back = value(device, DEFAULT_BOOT, "fall_back")?.clone();
+    let boot = boot_table(&mut changed)?;
+    boot.insert("fall_back".into(), fall_back);
+    boot.insert("hand_over".into(), true.into());
+    Ok(changed)
+}
+
+/// The modules D loads: the small images' list, and the overlay its root is entered under.
+pub fn default_load(device: &toml::Value) -> Result<String, String> {
+    Ok(format!(
+        "{} {}",
+        said(device, "surya-pack-small-image", "load")?,
+        said(device, DEFAULT_BOOT, "overlay")?
+    ))
+}
+
+/// The finder told where to look and how long to take the word, `listen` the table and key that say the seconds.
+fn finder_words(device: &toml::Value, listen: (&str, &str)) -> Result<Vec<String>, String> {
     let mut line = vec![format!("/bin/{FINDER}")];
-    for (option, key) in [
-        ("--partition", "partition"),
-        ("--label", "label"),
-        ("--port", "port"),
-        ("--listen-for", "listen_for"),
+    for (option, table, key) in [
+        ("--partition", WAY, "partition"),
+        ("--label", WAY, "label"),
+        ("--port", WAY, "port"),
+        ("--listen-for", listen.0, listen.1),
     ] {
         line.push(option.into());
-        line.push(value(key)?);
+        line.push(said(device, table, key)?);
     }
+    Ok(line)
+}
+
+/// The finder's line in the image that shows the way to fastboot: it restarts by the word itself.
+pub fn finder_line(device: &toml::Value) -> Result<Vec<String>, String> {
+    let mut line = finder_words(device, (WAY, "listen_for"))?;
     line.extend([
         "--restart".into(),
         format!("/bin/{RESTART2}"),
         "--word".into(),
-        value("word")?,
+        said(device, WAY, "word")?,
     ]);
+    Ok(line)
+}
+
+/// The finder's line as D's init calls it: the init decides by its status, so it restarts nothing itself. `--for-entry
+/// --wait N` is the init's own (lab-tools bringup/src/start.rs: it waits 20 s for the partition), as captured in the
+/// packed init of lpoco-bringup 0.66.2.
+pub fn default_finder_line(device: &toml::Value) -> Result<Vec<String>, String> {
+    let mut line = finder_words(device, (DEFAULT_BOOT, "listen_wait"))?;
+    let after_label = line
+        .iter()
+        .position(|w| w == "--port")
+        .ok_or("the finder's line has no --port")?;
+    line.splice(
+        after_label..after_label,
+        ["--for-entry".into(), "--wait".into(), PARTITION_WAIT.into()],
+    );
+    line.extend(["--word".into(), said(device, WAY, "word")?]);
     Ok(line)
 }
 
@@ -228,17 +340,131 @@ pub fn device_for_the_way_to_fastboot(device: &toml::Value) -> Result<toml::Valu
     Ok(changed)
 }
 
+/// What an image's init does beside starting the petter: the declaration it is made from, and what the packed /init
+/// must show of it.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Init {
+    /// device.toml as it is
+    AsDeclared,
+    /// told that a root is pushed to `mount`, which it hands over to where the installed lpoco knows the key
+    Pushed { mount: String, hands_over: bool },
+    /// told that a root is pushed to it, under D's petter line and word (D's proofs from memory)
+    PushedUnderD,
+    /// starts the finder beside the petter, by this line
+    ShowsTheWay { finder: Vec<String> },
+    /// D: looks for the root of ours itself by this line, enters it at `path` and starts `command`, or gives the word
+    Default {
+        finder: Vec<String>,
+        path: String,
+        command: String,
+    },
+}
+
+impl Init {
+    pub fn default_of(device: &toml::Value) -> Result<Init, String> {
+        Ok(Init::Default {
+            finder: default_finder_line(device)?,
+            path: said(device, DEFAULT_BOOT, "path")?,
+            command: said(device, DEFAULT_BOOT, "command")?,
+        })
+    }
+
+    /// The finder's line, where the ramdisk holds the finder.
+    pub fn finder(&self) -> Option<&[String]> {
+        match self {
+            Init::ShowsTheWay { finder } | Init::Default { finder, .. } => Some(finder),
+            Init::AsDeclared | Init::Pushed { .. } | Init::PushedUnderD => None,
+        }
+    }
+
+    fn hands_over(&self) -> bool {
+        match self {
+            Init::Pushed { hands_over, .. } => *hands_over,
+            Init::Default { .. } | Init::PushedUnderD => true,
+            Init::AsDeclared | Init::ShowsTheWay { .. } => false,
+        }
+    }
+
+    /// The declaration this init is made from; none where that is device.toml itself.
+    pub fn declaration(&self, device: &toml::Value) -> Result<Option<toml::Value>, String> {
+        match self {
+            Init::AsDeclared => Ok(None),
+            Init::Pushed { mount, .. } => device_for_the_root(device, mount).map(Some),
+            Init::ShowsTheWay { .. } => device_for_the_way_to_fastboot(device).map(Some),
+            Init::Default { .. } => device_for_the_default(device).map(Some),
+            Init::PushedUnderD => device_for_the_default_root(device).map(Some),
+        }
+    }
+
+    /// The packed /init does with the finder, the root and the word what this says, and nothing of what it does not.
+    fn is_shown_by(&self, init: &str) -> Result<(), String> {
+        match self {
+            Init::ShowsTheWay { finder } => {
+                if !init.contains(&format!("{} &", finder.join(" "))) {
+                    return Err(format!(
+                        "the packed /init does not start the finder by {finder:?}"
+                    ));
+                }
+            }
+            Init::Default {
+                finder,
+                path,
+                command,
+            } => {
+                for part in [
+                    ENTERS_BY_ITSELF.to_string(),
+                    GIVES_THE_WORD.to_string(),
+                    NO_SHELL.to_string(),
+                    format!("$({})", finder.join(" ")),
+                    format!("handover {path} {command}\n"),
+                ] {
+                    if !init.contains(&part) {
+                        return Err(format!(
+                            "the packed /init lacks {part:?}: it does not enter the root as declared"
+                        ));
+                    }
+                }
+                return Ok(());
+            }
+            Init::AsDeclared | Init::Pushed { .. } | Init::PushedUnderD => {
+                if init.contains(FINDER) {
+                    return Err(
+                        "the packed /init speaks of the finder, though it is to hold none".into(),
+                    );
+                }
+            }
+        }
+        if *self == Init::PushedUnderD {
+            return match (
+                init.contains(GIVES_THE_WORD),
+                init.contains(ENTERS_BY_ITSELF),
+            ) {
+                (true, false) => Ok(()),
+                (false, _) => Err("the packed /init gives no word, though D's petter does".into()),
+                (true, true) => Err("the packed /init enters a root by itself: that is D".into()),
+            };
+        }
+        match [ENTERS_BY_ITSELF, GIVES_THE_WORD]
+            .into_iter()
+            .find(|mark| init.contains(mark))
+        {
+            Some(mark) => Err(format!(
+                "the packed /init says {mark:?}: that is the default boot image's alone"
+            )),
+            None => Ok(()),
+        }
+    }
+}
+
 /// The packed ramdisk holds what its name says: the released tools by their sha256, and the init that starts the
-/// petter by exactly that line and restarts when it ends, or an init that says nothing of it. Its init hands over to a
-/// root when `hands_over`, and speaks of no hand-over otherwise. It starts the finder by `finder`'s line, or says
-/// nothing of one.
+/// petter by exactly that line and restarts when it ends, or an init that says nothing of it. What else the init does
+/// is what `kind` says: a hand-over, the finder, the root it enters and the word it gives up by.
 pub fn holds_what_its_name_says(
     archive: &[u8],
     line: &[String],
     starts_the_petter: bool,
-    hands_over: bool,
+    kind: &Init,
     tools: &[(&str, &str)],
-    finder: Option<&[String]>,
 ) -> Result<(), String> {
     for &(name, sha256) in tools {
         let held = file(archive, &format!("bin/{name}"))?
@@ -251,17 +477,8 @@ pub fn holds_what_its_name_says(
     }
     let init = file(archive, "init")?.ok_or("the ramdisk holds no /init")?;
     let init = String::from_utf8_lossy(init);
-    match finder {
-        Some(finder) if !init.contains(&format!("{} &", finder.join(" "))) => {
-            return Err(format!(
-                "the packed /init does not start the finder by {finder:?}"
-            ))
-        }
-        None if init.contains(FINDER) => {
-            return Err("the packed /init speaks of the finder, though it is to hold none".into())
-        }
-        _ => {}
-    }
+    kind.is_shown_by(&init)?;
+    let hands_over = kind.hands_over();
     if init.contains(HANDOVER) != hands_over {
         return Err(match hands_over {
             true => "the packed /init has no hand-over, though its root is to be entered".into(),
@@ -572,8 +789,18 @@ on_exit = "restart"
         let line = petter_line(&device("")).unwrap();
         let (petter, restart2) = (sha256_hex(b"petter"), sha256_hex(b"restart2"));
         let tools = [(PETTER, petter.as_str()), (RESTART2, restart2.as_str())];
+        let pushed = |hands_over| Init::Pushed {
+            mount: "/mm".into(),
+            hands_over,
+        };
         let held = |init: &str, petter: &str, starts| {
-            holds_what_its_name_says(&archive(init, petter), &line, starts, false, &tools, None)
+            holds_what_its_name_says(
+                &archive(init, petter),
+                &line,
+                starts,
+                &Init::AsDeclared,
+                &tools,
+            )
         };
         // an init that hands over, as lpoco-bringup 0.65.0 made surya's second one (captured)
         let handing = |hands_over| {
@@ -581,9 +808,8 @@ on_exit = "restart"
                 &archive(HANDING_INIT, "petter"),
                 &root_line(&line, "/mm"),
                 true,
-                hands_over,
+                &pushed(hands_over),
                 &tools,
-                None,
             )
         };
         handing(true).unwrap();
@@ -592,9 +818,8 @@ on_exit = "restart"
             &archive(INIT, "petter"),
             &line,
             true,
-            true,
-            &tools,
-            None
+            &pushed(true),
+            &tools
         )
         .unwrap_err()
         .contains("no hand-over"));
@@ -638,17 +863,124 @@ on_exit = "restart"
         assert_eq!(after[..before.len()], before[..]);
 
         let line = petter_line(&file).unwrap();
-        let finder = finder_line(&file).unwrap();
-        let held = |init: &str, finder: Option<&[String]>| {
-            holds_what_its_name_says(&archive(init, "petter"), &line, true, false, &[], finder)
+        let shows = Init::ShowsTheWay {
+            finder: finder_line(&file).unwrap(),
         };
-        held(FINDING_INIT, Some(&finder)).unwrap();
-        assert!(held(FINDING_INIT, None)
+        let held = |init: &str, kind: &Init| {
+            holds_what_its_name_says(&archive(init, "petter"), &line, true, kind, &[])
+        };
+        held(FINDING_INIT, &shows).unwrap();
+        assert!(held(FINDING_INIT, &Init::AsDeclared)
             .unwrap_err()
             .contains("to hold none"));
-        assert!(held(INIT, Some(&finder))
+        assert!(held(INIT, &shows)
             .unwrap_err()
             .contains("does not start the finder"));
+    }
+
+    /// D's init as `lpoco-bringup` 0.66.2 wrote it from [`device_for_the_default`] of this
+    /// base, taken from the packed ramdisk (research/surya-starts-from-boot/2026-12-26-default-boot).
+    const DEFAULT_INIT: &str = include_str!(
+        "../../../research/surya-starts-from-boot/2026-12-26-default-boot/init-as-packed.txt"
+    );
+
+    #[test]
+    fn the_default_images_packed_init_is_held_to_what_it_declares() {
+        let file = crate::reach::manifest();
+        let line = default_line(&file).unwrap();
+        let own = Init::default_of(&file).unwrap();
+        let held = |init: &str, kind: &Init| {
+            holds_what_its_name_says(&archive(init, "petter"), &line, true, kind, &[])
+        };
+        held(DEFAULT_INIT, &own).unwrap();
+        // an image that looks for no root by itself does not pass as D, nor D's init as another's
+        for other in [INIT, FINDING_INIT] {
+            assert!(held(other, &own)
+                .unwrap_err()
+                .contains("does not enter the root"));
+        }
+        let pushed = Init::Pushed {
+            mount: "/mm".into(),
+            hands_over: true,
+        };
+        for kind in [&Init::AsDeclared, &pushed] {
+            assert!(held(DEFAULT_INIT, kind).unwrap_err().contains("finder"));
+        }
+        for changed in [
+            DEFAULT_INIT.replace("--listen-for 45", "--listen-for 5"),
+            DEFAULT_INIT.replace("handover /mm /sbin/init\n", ""),
+            DEFAULT_INIT.replace("--hard-limit none", "--hard-limit 900"),
+        ] {
+            assert!(held(&changed, &own).is_err());
+        }
+    }
+
+    fn words(entry: &toml::Value) -> Vec<&str> {
+        entry["run"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|w| w.as_str())
+            .collect()
+    }
+
+    /// D's declaration: the root it enters by itself, the word it gives up by, and the petter told both.
+    #[test]
+    fn the_default_images_declaration_enters_the_root_by_itself() {
+        let file = crate::reach::manifest();
+        let changed = device_for_the_default(&file).unwrap();
+        let start = changed["boot"]["start"].as_array().unwrap();
+        assert_eq!(start.len(), 1);
+        assert_eq!(
+            words(&start[0]).join(" "),
+            "/bin/lpoco-lease-petter --window 300 --hard-limit none --lease-ahead 660 --lease /run/surya/lease \
+             --watchdog /dev/watchdog0 --watchdog-driver qcom_wdt --root /mm --fall-back bootloader"
+        );
+        assert!(start[0].get("after").is_none());
+        assert_eq!(changed["boot"]["gadget"]["shell"].as_bool(), Some(false));
+        assert_eq!(start[0]["on_exit"].as_str(), Some("restart"));
+        assert_eq!(changed["boot"]["fall_back"].as_str(), Some("bootloader"));
+        let root: toml::Value = toml::from_str(
+            "partlabel = \"userdata\"\next4_label = \"debian\"\npath = \"/mm\"\ncommand = \"/sbin/init\"\n\
+             listen_wait = 45\nport = 9003\n",
+        )
+        .unwrap();
+        assert_eq!(changed["boot"]["root"], root);
+        // lab-tools refuses [boot.root] beside it: the init answers no shell's switch_root
+        assert!(changed["boot"].get("hand_over").is_none());
+    }
+
+    /// The pinned reader refuses D's keys, and the second image hands over: neither may hold them.
+    #[test]
+    fn the_root_and_the_fall_back_are_in_the_default_images_declaration_alone() {
+        let file = crate::reach::manifest();
+        for other in [
+            file.clone(),
+            device_for_the_root(&file, "/mm").unwrap(),
+            device_for_the_way_to_fastboot(&file).unwrap(),
+        ] {
+            assert!(other["boot"].get("root").is_none(), "{other}");
+            assert!(other["boot"].get("fall_back").is_none(), "{other}");
+        }
+    }
+
+    #[test]
+    fn the_default_image_loads_the_overlay_after_the_watchdog() {
+        let modules = Module::list(&default_load(&crate::reach::manifest()).unwrap()).unwrap();
+        assert!(modules_list(&modules).starts_with("/lib/modules/qcom-wdt.ko.zst\n"));
+        assert!(modules_list(&modules).ends_with("/lib/modules/overlay.ko.zst\n"));
+    }
+
+    /// The petter pets while the finder waits for the partition (up to 20 s) and then for the word: its window is
+    /// longer than that (lab-tools bringup/README.md, "Entering the root of ours").
+    #[test]
+    fn the_default_images_window_outlasts_the_finders_wait() {
+        let file = crate::reach::manifest();
+        let own = &file["procedures"]["surya-default-boot"];
+        let of = |key: &str| own[key].as_integer().unwrap();
+        // lab-tools refuses less: its waits and 60 s for the start (bringup/README.md)
+        assert!(of("window") > of("listen_wait") + 173);
+        assert!(of("lease_ahead") <= 3600, "no hard limit: at most an hour");
     }
 
     /// The finder's line is one the finder itself takes, and every way of it ends in the word for the bootloader.

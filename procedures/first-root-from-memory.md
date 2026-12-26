@@ -108,6 +108,28 @@ the partition with PARTLABEL `userdata`, required read-only (`blockdev --getro`)
 `dumpe2fs -h` and `e2fsck -n -f` of its second inner partition, each with its exit status. What it finds is written
 into the outcome and ends no letter. The proven root 85369a0387bc carries the programs it needs.
 
+## D's petter line, from memory
+
+D takes no pushed root, so what its petter line does under Debian is shown on the second image's kind with that line
+(`boot-surya-default-root.img`: window 300 s, no hard limit, `--fall-back bootloader`; `[procedures.surya-default-boot]`
+`root_image`), the proven root pushed to it from a set made beside the pack. A root that ends there leaves surya in
+FASTBOOT by the word; nobody has to act, and the next run starts from there. What is read goes to
+`start-default-root-from-memory/DATE/`, apart from the runs `compare-starts.rs` judges.
+
+Under these stages the letters' places differ from the table below: a root left to its lease or window (l, m, p) is
+in fastboot, not on its old system. It is on its old system where the word is lost (o) or the root was never entered
+(j, k).
+
+    lpoco lab keeper take surya-keeper && rust-script --force procedures/start-root-from-memory.rs --stage default-lapse; lpoco lab keeper release surya-keeper
+
+| Stage | What is done | Expected, and where the phone is |
+|---|---|---|
+| `default-lapse` | the lease is renewed no more | fastboot by the word, no sooner than the lease reaches (or at the window, where later) |
+| `default-kill` | the petting process of the two is killed | the other one restarts at once by the word: fastboot. A lost word ends on (o), surya on its old system. Killing the waiting parent instead is not a stage: the word may be lost with it |
+| `default-hour` | the `hour` stage held 4600 s, past the old hard limit of 4500 s | the root still up, then restarted by the word into fastboot |
+
+Each is one start. Where one fails before the root ends, the run leaves surya on its old system, as the other stages do.
+
 ## How it ends
 
 Where several fit one run, the first of **f, h, d, g, b, e, c, j, k, l, m, o, p, i, n, a** is the outcome

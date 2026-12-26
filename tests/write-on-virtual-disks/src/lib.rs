@@ -13,5 +13,6 @@ pub mod layout;
 pub mod machine;
 pub mod one_case;
 pub mod relay;
+pub mod starts;
 pub mod states;
 pub mod tool;

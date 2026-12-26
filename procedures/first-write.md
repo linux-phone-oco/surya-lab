@@ -20,8 +20,14 @@ run. A key pressed by a person is the last resort, never a step.
 ## The images
 
 - **W**, the writer: today's second small image, started from memory. It writes; it is never written.
-- **D**, the default's boot image (item `surya-starts-from-boot`, not built): finds our root on `userdata` by label, enters
-  it, and when there is none, or it does not say in time that it is up, restarts by the word `bootloader`.
+- **D**, the default's boot image (item `surya-starts-from-boot`; packed, its sha256 in device.toml
+  `[procedures.surya-default-boot]`, `way-to-fastboot.md`): finds our root on `userdata` by label, enters it, and when
+  there is none, or it does not say in time that it is up, restarts by the word `bootloader`.
+
+**Not yet: the root's half.** Nothing in the proven root renews the petter's lease (the lab machine does, in a run from
+memory). D on storage would enter Debian and, at the end of its window of 300 s, restart by the word into fastboot: a
+safe end, not a phone that stays up. The part `up` (item `surya-part-up`) renews it in Debian; it is not composed: the
+root's check "stays as built" refuses its timer. The write waits for it.
 
 ## Order A: `userdata`, then D from memory on it, then `boot`
 
@@ -86,17 +92,21 @@ It must behave as what it is: it never ends in fastboot. The word is given only 
   systemd-shutdown the lab machine read, give or take 1 s - a reboot of a root in RAM, not a power-off and not a
   root on storage. With the cable in, the bootloader starts `boot` again, telling the kernel it is charging
   (`androidboot.mode=charger`, read in Qualcomm's source): D does not read that today and would enter Debian, so a
-  power-off with the cable in would be a restart. Whether D has to honour it is open and comes before the write.
+  power-off with the cable in would be a restart. Whether D has to honour it is open. It no longer comes before the
+  write (2026-12-26): Debian starts again and is reachable.
 - **Our root on storage is never written by a start:** its node is set read-only before it is mounted `ro,noload`
   (without that, a read-only mount may still clean up orphan inodes), under a tmpfs overlay.
 - **A reboot word left behind.** After each start by the word the next `fastboot reboot` reached the old system; that
   an ordinary restart later does not end in fastboot for an old word has not been looked at by itself.
 
-How D's starts from memory show it, before the write, the old system in `boot`: D with the petter that is to be
-written and a root pushed into memory, then `reboot` in that root over ssh: the old system comes back, not fastboot; the
-same with a lease renewer slowed past a long stop. `poweroff` with the cable in: what the bootloader starts and with
-which command line. With no cable it is a person's look. After the write the first `reboot` of the written Debian comes
-back to Debian.
+What D's starts from memory would show of it, none of them a stage in the programs yet: with D's petter and a root
+pushed into memory, `reboot` in that root over ssh brings the old system back, not fastboot; the same with a lease
+renewer slowed past a long stop; `poweroff` with the cable in shows what the bootloader starts and with which command
+line. With no cable it is a person's look. After the write the first `reboot` of the written Debian comes back to
+Debian.
+
+D's own petter line is shown from memory by `start-root-from-memory.rs --stage default-lapse, default-kill,
+default-hour` (`first-root-from-memory.md`).
 
 ## The one thing no start from memory shows: the bootloader starting our image from `boot`
 

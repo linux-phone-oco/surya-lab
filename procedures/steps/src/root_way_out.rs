@@ -4,6 +4,7 @@
 
 use crate::from_memory::Reached;
 use crate::keep::sha256_hex;
+use crate::ramdisk::PETTER;
 use crate::root_ending::Letter;
 use crate::root_start::{leased, written_last, RootFacts, RootRig, RootTale};
 use base64::Engine;
@@ -48,10 +49,134 @@ fn tool_said(rig: &dyn RootRig, facts: &RootFacts) -> String {
     }
 }
 
-fn not_given(why: impl std::fmt::Display) -> String {
+fn not_given(falls_back: bool, why: impl std::fmt::Display) -> String {
+    let then = if falls_back {
+        "surya then goes to fastboot by the petter's word"
+    } else {
+        "surya then starts its old system"
+    };
+    format!("the word was not given: {why}. The root is left to its lease, which lapses: {then}")
+}
+
+/// Asked in the root: `Pid:` and `PPid:` of each process started as the petter. The grep's own line does not begin so.
+fn petters_script() -> String {
     format!(
-        "the word was not given: {why}. The root is left to its lease, which lapses: surya then starts its old system"
+        "grep -h -E '^P?Pid:' $(grep -l -a '^/bin/{PETTER}' /proc/[0-9]*/cmdline 2>/dev/null | sed 's/cmdline$/status/') /dev/null"
     )
+}
+
+/// The petter's petting child among [`petters_script`]'s answer: the one of them whose parent is another of them.
+fn petting_child(said: &str) -> Option<u32> {
+    let number = |line: &str, key: &str| line.strip_prefix(key)?.trim().parse::<u32>().ok();
+    let mut processes = Vec::new();
+    let mut pid = None;
+    for line in said.lines() {
+        if let Some(read) = number(line, "Pid:") {
+            pid = Some(read);
+        } else if let (Some(parent), Some(pid)) = (number(line, "PPid:"), pid.take()) {
+            processes.push((pid, parent));
+        }
+    }
+    processes
+        .iter()
+        .find(|(_, parent)| processes.iter().any(|(pid, _)| pid == parent))
+        .map(|(pid, _)| *pid)
+}
+
+/// Run in the root: `child` is killed, apart from the connection. It says `@stop=` or [`KILLED`].
+fn kill_script(child: u32) -> String {
+    format!(
+        "said=$(systemd-run -q --collect --unit=surya-kill-petter sh -c 'sleep {APART_S}; kill -9 {child}' 2>&1) \
+         || {{ echo \"@stop=systemd-run did not take the kill: $said\" | tr '\\n' ' '; echo; exit 0; }}\n\
+         echo '{KILLED}'\n"
+    )
+}
+
+const KILLED: &str = "@killed";
+
+/// After an end asked for at `asked_at` in an image under D's line: surya in fastboot by the word, sooner than the
+/// lease could have lapsed.
+fn fallen_back(
+    rig: &dyn RootRig,
+    facts: &RootFacts,
+    tale: &mut RootTale,
+    asked_at: u64,
+) -> Result<(), String> {
+    match rig.await_old(&mut tale.shared) {
+        Reached::Fastboot => {
+            let seen = rig.seconds().saturating_sub(asked_at);
+            if let Err(why) = rig.phone_is_this() {
+                return Err(tale.end_on(
+                    Letter::I,
+                    format!("a phone is in fastboot and it is not shown to be surya: {why}"),
+                ));
+            }
+            if seen >= facts.reach {
+                return Err(tale.end_on(
+                    Letter::I,
+                    format!(
+                        "surya showed in fastboot {seen} s after the petter was killed, not sooner than the lease could \
+                         lapse ({} s): it is not shown to be that end",
+                        facts.reach
+                    ),
+                ));
+            }
+            tale.shared.notes.push(format!(
+                "the petting child killed: surya in fastboot {seen} s after it was asked"
+            ));
+            tale.by_the_word = true;
+            tale.passed = true;
+            Ok(())
+        }
+        Reached::Old => Err(tale.end_on(
+            Letter::O,
+            "the petting child was killed and surya started its old system: the word of the fall-back was lost",
+        )),
+        Reached::Nothing => {
+            let gone = rig.nothing_answers(&tale.shared);
+            Err(tale.shared_end(gone))
+        }
+    }
+}
+
+/// `--stage default-kill`: the petter in the root is killed; its other process is expected to restart the phone by the
+/// fall-back word at once.
+pub fn petter_killed(
+    rig: &dyn RootRig,
+    facts: &RootFacts,
+    tale: &mut RootTale,
+) -> Result<(), String> {
+    written_last(rig, facts, tale);
+    let petters = match rig.ask(&leased(facts, &petters_script())) {
+        Ok(said) => said.out,
+        Err(why) => return Err(tale.end_on(Letter::M, format!("the root ended: {why}"))),
+    };
+    let Some(child) = petting_child(&petters) else {
+        return Err(tale.end_on(
+            Letter::P,
+            format!("the petter was not killed: no petting child among: {petters:?}"),
+        ));
+    };
+    let asked_at = rig.seconds();
+    let said = rig.ask(&leased(facts, &kill_script(child)));
+    let line = |mark: &str| {
+        said.as_ref().ok().and_then(|s| {
+            s.out
+                .lines()
+                .find_map(|l| l.trim().strip_prefix(mark))
+                .map(String::from)
+        })
+    };
+    if let Some(stop) = line("@stop=") {
+        return Err(tale.end_on(Letter::P, format!("the petter was not killed: {stop}")));
+    }
+    if line(KILLED).is_none() {
+        return Err(tale.end_on(
+            Letter::P,
+            "the petter is not known to have been killed: no answer to the question that kills it",
+        ));
+    }
+    fallen_back(rig, facts, tale, asked_at)
 }
 
 /// The last counters read, then the root restarts by the word: it passes only when surya shows in fastboot, by its
@@ -60,7 +185,7 @@ pub fn restarted(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> R
     written_last(rig, facts, tale);
     let tool = match rig.restart2() {
         Ok(tool) => tool,
-        Err(why) => return Err(tale.end_on(Letter::P, not_given(why))),
+        Err(why) => return Err(tale.end_on(Letter::P, not_given(facts.falls_back, why))),
     };
     let script = leased(facts, &word_script(&tool, TOOL));
     let asked_at = rig.seconds();
@@ -73,7 +198,7 @@ pub fn restarted(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> R
             .map(String::from)
     });
     if let Some(stop) = stop {
-        return Err(tale.end_on(Letter::P, not_given(stop)));
+        return Err(tale.end_on(Letter::P, not_given(facts.falls_back, stop)));
     }
     let given = said.is_ok_and(|s| s.out.lines().any(|l| l.trim() == SENT));
     match rig.await_old(&mut tale.shared) {
@@ -115,7 +240,10 @@ pub fn restarted(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> R
             let said = tool_said(rig, facts);
             Err(tale.end_on(
                 Letter::P,
-                not_given(format!("the root still answers; restart2 said: {said}")),
+                not_given(
+                    facts.falls_back,
+                    format!("the root still answers; restart2 said: {said}"),
+                ),
             ))
         }
         Reached::Nothing => {
@@ -163,6 +291,40 @@ mod tests {
         let put = std::fs::read(&to).unwrap();
         std::fs::remove_dir_all(dir).unwrap();
         (said, ran, put)
+    }
+
+    /// Two processes named as the petter's two are (research surya-default-boot-proofs: a child that pets, its parent):
+    /// what the script reads of them names the child, not the parent.
+    #[test]
+    fn the_petting_child_is_the_one_killed() {
+        use std::os::unix::process::CommandExt;
+        let mut parent = std::process::Command::new("bash")
+            .arg0(format!("/bin/{PETTER}"))
+            .args([
+                "-c",
+                &format!("bash -c 'exec -a /bin/{PETTER} sleep 20' & echo $!; wait"),
+            ])
+            .stdout(std::process::Stdio::piped())
+            .spawn()
+            .unwrap();
+        let mut child = String::new();
+        std::io::BufRead::read_line(
+            &mut std::io::BufReader::new(parent.stdout.take().unwrap()),
+            &mut child,
+        )
+        .unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        let out = std::process::Command::new("sh")
+            .args(["-c", &petters_script()])
+            .output()
+            .unwrap();
+        let _ = std::process::Command::new("kill")
+            .arg(child.trim())
+            .status();
+        parent.wait().unwrap();
+        let said = String::from_utf8(out.stdout).unwrap();
+        assert_eq!(petting_child(&said), child.trim().parse().ok(), "{said:?}");
+        assert_eq!(petting_child("Pid:\t7\nPPid:\t1\n"), None);
     }
 
     #[test]

@@ -34,6 +34,7 @@ fn facts() -> RootFacts {
         set: "3a360b511ba6".into(),
         hold: 3600,
         log_port: 9002,
+        falls_back: false,
     }
 }
 
