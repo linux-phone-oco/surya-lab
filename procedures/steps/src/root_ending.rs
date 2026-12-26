@@ -1,5 +1,5 @@
 //! How a run of the Debian root from memory ends (procedures/first-root-from-memory.md): its own letters. A letter the
-//! start from memory also has means the same here (ending.rs); what a root adds are j to n.
+//! start from memory also has means the same here (ending.rs); what a root adds are j to p.
 //!
 //! Also what the run of image-install ended on: image-install has no result as data, only its own words, so the step
 //! it says it failed at is read from them (its release 0.1.0, image-install/src/install.rs).
@@ -20,13 +20,15 @@ pub enum Letter {
     K,
     L,
     M,
+    O,
+    P,
     I,
     N,
     A,
 }
 
 impl Letter {
-    pub const ALL: [Letter; 14] = [
+    pub const ALL: [Letter; 16] = [
         Letter::F,
         Letter::H,
         Letter::D,
@@ -38,19 +40,21 @@ impl Letter {
         Letter::K,
         Letter::L,
         Letter::M,
+        Letter::O,
+        Letter::P,
         Letter::I,
         Letter::N,
         Letter::A,
     ];
 
     pub fn letter(self) -> char {
-        "fhdgbecjklmina".chars().nth(self as usize).unwrap_or('?')
+        "fhdgbecjklmopina".chars().nth(self as usize).unwrap_or('?')
     }
 
     /// What was seen.
     pub fn words(self) -> &'static str {
         match self {
-            Letter::A => "the Debian root started from memory as it should be, was left as the run says, and the old system came back",
+            Letter::A => "the Debian root started from memory as it should be and was left as the run says: surya in fastboot by the word, or, in the stages that let the lease lapse or restart plainly, on its old system",
             Letter::B => "surya's old system did not bring it to its bootloader by restart2: no start was made",
             Letter::C => "started, but the petter says UNGUARDED: no lease holds the image",
             Letter::D => "refused, with the bootloader's words",
@@ -64,6 +68,8 @@ impl Letter {
             Letter::L => "handed over, but Debian does not answer over ssh",
             Letter::M => "Debian answers, but its lease is not renewed: it ended sooner than the run ended it",
             Letter::N => "Debian is up but not as it should be: a failed unit, something of the storage mounted or swapped on, or a line of debian/first-start.md not met",
+            Letter::O => "restart2 was run with the word bootloader and surya started its old system: the word was not heeded",
+            Letter::P => "the word was not given: the root was not restarted by restart2, and surya is not left in fastboot",
         }
     }
 
@@ -75,7 +81,7 @@ impl Letter {
             Letter::C => "read kernel-stream.txt for the petter's why; no root is started again until it says GUARDED",
             Letter::D => "read boot.txt; nothing is written on this, the lane coordinator decides",
             Letter::E => "read kernel-stream.txt and usb.txt; no words are kept over a restart; no second try",
-            Letter::F => "stop, touch nothing, tell the lane coordinator: the author is asked for one key press",
+            Letter::F => "stop, send nothing more, tell the lane coordinator: the author holds volume down and power until the screen says FASTBOOT, with the phone on the cable",
             Letter::G => "put right what the run says was not met, then the run may be made",
             Letter::H => "the petter's fault; it was told to restart; no other start",
             Letter::I => "read the run's folder; no other start",
@@ -84,6 +90,8 @@ impl Letter {
             Letter::L => "read kernel-stream.txt: the last words of the kernel and of systemd; then usb.txt: whether the cable's device stayed",
             Letter::M => "read kernel-stream.txt for the petter's words (a lapse says so) and the lease in root.txt; a renewal that was refused or lost, or a root that restarted",
             Letter::N => "read root.txt: the unit, the mount or the line; the part that brought it is changed and the root packed again",
+            Letter::O => "surya is on its old system: the keeper reads the run's folder; no other start until why the word was not heeded is known",
+            Letter::P => "surya goes to its old system by the lapse of its lease (or is there): the keeper reads why in outcome.txt and, where it answers, takes it to fastboot again; no other start before that is put right",
         }
     }
 }
@@ -159,7 +167,7 @@ mod tests {
     fn the_order_of_the_letters_is_the_one_the_page_gives() {
         assert!(Letter::ALL.windows(2).all(|p| p[0] < p[1]));
         let said: String = Letter::ALL.iter().map(|l| l.letter()).collect();
-        assert_eq!(said, "fhdgbecjklmina");
+        assert_eq!(said, "fhdgbecjklmopina");
     }
 
     #[test]

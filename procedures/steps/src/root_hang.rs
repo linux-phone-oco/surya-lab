@@ -181,7 +181,8 @@ fn evidence(log: &str) -> String {
         .join("\n")
 }
 
-/// The root is told to restart, with its hook in place: how the hung restart ends, then the old system back.
+/// The root is told to restart plainly, with its hook in place: how the hung restart ends, then the old system back.
+/// A plain restart is what this stage shows, so it goes through the old system.
 pub fn restarted(
     rig: &dyn RootRig,
     facts: &RootFacts,
@@ -189,6 +190,9 @@ pub fn restarted(
     with_part: bool,
 ) -> Result<(), String> {
     written_last(rig, facts, tale);
+    tale.shared
+        .notes
+        .push("a plain restart is what this stage shows: it goes through the old system".into());
     let asked_at = rig.seconds();
     // the link goes with the restart: its answer says nothing
     let _ = rig.ask(&leased(facts, "reboot"));
