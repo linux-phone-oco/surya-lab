@@ -714,9 +714,10 @@ impl RootStart {
 
     pub fn the_lab_machine_is_ready(&self) -> impl FnOnce() -> Result<(), String> {
         let key = self.real.files.key.clone();
+        let bench = self.real.bench.clone();
         self.step(move |rig, _, tale| {
             runs_at_normal_priority(rig)
-                .and_then(|()| lab_machine_is_ready())
+                .and_then(|()| lab_machine_is_ready(bench.folder()))
                 .and_then(|()| {
                     // without it the root would only be seen not to answer, after it was entered
                     std::fs::metadata(&key)

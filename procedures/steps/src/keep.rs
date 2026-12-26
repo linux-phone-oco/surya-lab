@@ -26,26 +26,24 @@ pub fn begins_with(partition: &[u8], image_len: usize, image_sha256: &str) -> bo
 pub struct Folder(PathBuf);
 
 impl Folder {
-    /// `ROOT/DATE`, or `ROOT/DATE-2`, `-3`, ... where that is there already: an existing folder is never used.
+    /// `ROOT/DATE`, then `ROOT/DATE-002`, `-003`, ... one past the day's latest, so that the names sort as the runs
+    /// were made and an existing folder is never used. A day holds [`DAY_HOLDS`].
     pub fn new_in(root: &Path, date: &str) -> Result<Folder, String> {
         private_dir(root, true)?;
-        for n in 1..100 {
-            let name = if n == 1 {
-                date.to_string()
-            } else {
-                format!("{date}-{n}")
-            };
-            let path = root.join(name);
-            if path.exists() {
-                continue;
-            }
-            private_dir(&path, false)?;
-            return Ok(Folder(path));
+        let n = latest_of(root, date)? + 1;
+        if n > DAY_HOLDS {
+            return Err(format!(
+                "{}: every folder for {date} is taken",
+                root.display()
+            ));
         }
-        Err(format!(
-            "{}: every folder for {date} is taken",
-            root.display()
-        ))
+        let path = root.join(if n == 1 {
+            date.to_string()
+        } else {
+            format!("{date}-{n:03}")
+        });
+        private_dir(&path, false)?;
+        Ok(Folder(path))
     }
 
     pub fn path(&self) -> &Path {
@@ -75,6 +73,27 @@ impl Folder {
             .and_then(|mut f| f.write_all(text.as_bytes()))
             .map_err(|e| format!("{}: {e}", path.display()))
     }
+}
+
+/// The folders of one day: what three digits number.
+const DAY_HOLDS: u32 = 999;
+
+/// The number of `date`'s latest folder in `root`, 0 where it has none: `DATE` is the first, `DATE-N` the Nth.
+fn latest_of(root: &Path, date: &str) -> Result<u32, String> {
+    let failed = |e: std::io::Error| format!("{}: {e}", root.display());
+    let mut latest = 0;
+    for entry in std::fs::read_dir(root).map_err(failed)? {
+        let name = entry.map_err(failed)?.file_name();
+        let number = name
+            .to_str()
+            .and_then(|name| name.strip_prefix(date))
+            .and_then(|rest| match rest {
+                "" => Some(1),
+                _ => rest.strip_prefix('-')?.parse().ok(),
+            });
+        latest = latest.max(number.unwrap_or(0));
+    }
+    Ok(latest)
 }
 
 fn private_dir(path: &Path, may_exist: bool) -> Result<(), String> {
@@ -149,7 +168,7 @@ mod tests {
         let first = Folder::new_in(&root, "2026-12-23").unwrap();
         first.put("a", b"first").unwrap();
         let second = Folder::new_in(&root, "2026-12-23").unwrap();
-        assert_eq!(second.path(), root.join("2026-12-23-2"));
+        assert_eq!(second.path(), root.join("2026-12-23-002"));
         assert_eq!(std::fs::read(first.path().join("a")).unwrap(), b"first");
         assert!(first.put("a", b"again").is_err(), "written over");
         assert_eq!(mode(&root), 0o700);
@@ -157,6 +176,35 @@ mod tests {
         assert_eq!(mode(&first.path().join("a")), 0o600);
         first.append("report.txt", "x").unwrap();
         assert_eq!(mode(&first.path().join("report.txt")), 0o600);
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn a_day_holds_more_than_99_runs_and_their_names_sort_in_the_order_they_were_made() {
+        let root = scratch("day");
+        let made: Vec<String> = (0..101)
+            .map(|_| {
+                let folder = Folder::new_in(&root, "2026-12-26").unwrap();
+                folder.path().file_name().unwrap().to_string_lossy().into()
+            })
+            .collect();
+        assert_eq!(made[1], "2026-12-26-002");
+        assert_eq!(made[100], "2026-12-26-101");
+        let mut by_name = made.clone();
+        by_name.sort();
+        assert_eq!(by_name, made);
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn a_folder_comes_after_the_days_latest_also_where_an_earlier_one_is_gone_or_was_named_unpadded(
+    ) {
+        let root = scratch("after");
+        std::fs::create_dir_all(root.join("2026-12-26-7")).unwrap();
+        let next = Folder::new_in(&root, "2026-12-26").unwrap();
+        assert_eq!(next.path(), root.join("2026-12-26-008"));
+        std::fs::create_dir(root.join("2026-12-26-999")).unwrap();
+        assert!(Folder::new_in(&root, "2026-12-26").is_err());
         std::fs::remove_dir_all(&root).unwrap();
     }
 }
