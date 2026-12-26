@@ -1092,9 +1092,28 @@ fn on_old_system(rig: &dyn Rig, facts: &Facts, tale: &mut Tale, how: &str) -> St
     }
 }
 
+/// What is done with a phone that waits at its fastboot screen when a run ends.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) enum AtFastboot {
+    /// sent to its old system by `fastboot reboot`
+    SendHome,
+    /// left there: nothing is sent to it over fastboot, so the old system on its storage does not start
+    Stay,
+}
+
 /// Where the phone is left, sent there where it waits at its fastboot screen. Only under the lease, and only a phone
 /// that is shown to be surya is sent anything.
 pub(crate) fn leave_home(rig: &dyn Rig, facts: &Facts, tale: &mut Tale) -> String {
+    left(rig, facts, tale, AtFastboot::SendHome)
+}
+
+/// Where the phone is left, under the lease, with `at_fastboot` done to one that waits there.
+pub(crate) fn left(
+    rig: &dyn Rig,
+    facts: &Facts,
+    tale: &mut Tale,
+    at_fastboot: AtFastboot,
+) -> String {
     if let Err(why) = lease_is_held(rig, facts) {
         return format!("nothing is sent and nothing is read: {why}");
     }
@@ -1120,6 +1139,9 @@ pub(crate) fn leave_home(rig: &dyn Rig, facts: &Facts, tale: &mut Tale) -> Strin
                 return why;
             }
         }
+    }
+    if at_fastboot == AtFastboot::Stay {
+        return "at its fastboot screen, left there: nothing is sent to it over fastboot".into();
     }
     if let Err(why) = phone_is_this(rig, facts) {
         return format!("at its fastboot screen; nothing is sent to it: {why}");

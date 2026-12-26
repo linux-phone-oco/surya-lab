@@ -11,7 +11,7 @@ Every program here is one whole run; their steps are in the one crate `steps/`, 
 `first-write.md`: where the phone is left if it restarts at any moment of the first write, and the order that follows from it.
 
 `start-root-from-memory.rs`: by a keeper, under the phone's lease: the root started from memory, read, its health check run,
-restarted by command; nothing is written: `rust-script --force procedures/start-root-from-memory.rs`.
+restarted by the word and left in fastboot; nothing is written: `rust-script --force procedures/start-root-from-memory.rs`.
 
 `pack-small-image.rs`: on the lab machine, no phone: the three small images (the second enters a pushed root, the third
 shows the way to fastboot), each

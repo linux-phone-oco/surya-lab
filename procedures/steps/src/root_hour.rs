@@ -277,7 +277,8 @@ pub fn lapsed(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Resu
                 ));
             }
             tale.shared.notes.push(
-                "nothing was told to restart: the lease was let lapse inside Debian, and the old system came back by itself"
+                "nothing was told to restart: the lease was let lapse inside Debian, and the old system came back by \
+                 itself. The lapse is what this stage shows: it goes through the old system"
                     .into(),
             );
             tale.passed = true;

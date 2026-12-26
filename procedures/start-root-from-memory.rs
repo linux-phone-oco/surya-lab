@@ -3,9 +3,11 @@
 //! at its fastboot screen or on its old system. Nothing is written to the phone and no person is asked anything.
 //!   lpoco lab keeper take surya-keeper && rust-script --force procedures/start-root-from-memory.rs
 //! `--force` builds it anew: rust-script 0.36 does not see a change in steps/ and would run an older build.
+//! A start that passed ends by the word: restart2 run in the root, surya left in fastboot, its old system not started.
+//! `--stage storage` looks at the UFS health and at the old filesystem, reading only.
 //! `--stage hour` holds the root for [procedures.surya-start-root-from-memory] `hold` seconds after its check, runs
 //! the check again at the end and tries a password login before the restart; `--stage lapse` lets the lease lapse
-//! inside Debian instead of restarting it. `--stage hang` makes the restart of a root with the part hung-restart-ends
+//! inside Debian instead and goes through the old system, as the hang stages do. `--stage hang` makes the restart of a root with the part hung-restart-ends
 //! hang and sees the watchdog end it; `--stage hang-control` does the same to the proven root, without the part, where
 //! only the hook's own 60 s end it. `--stage rebind` binds the touch driver 2000 times under load and wants no fault;
 //! `--stage rebind-control` does it up to 400 times on the old kernel, which must fault: that run needs a declaration
@@ -25,18 +27,25 @@ use surya_steps::lpoco_attended::prelude::*;
 use surya_steps::root_start_rig::RootStart;
 
 const WHAT_WILL_HAPPEN: &str = "\
-surya, its Debian root started from memory, read, and restarted. The phone is on USB at its fastboot screen or on
-its old system. Nothing is written to a partition by us: no flash, erase, format, slot or oem command. Another phone
-may sit in fastboot beside it: only the one with device.toml's serial is spoken to.
-  Before anything is sent: the second image, the pushed root and image-install's plan are the declared ones, and the
-  root carries the health check: a trial root is given to no phone.
-  On its old system: restart2 and the fuse, as in the start from memory.
+surya, its Debian root started from memory, read, and restarted into fastboot. The phone is on USB at its fastboot
+screen or on its old system. Nothing is written to a partition by us: no flash, erase, format, slot or oem command.
+Another phone may sit in fastboot beside it: only the one with device.toml's serial is spoken to.
+  Before anything is sent: the second image, the pushed root, image-install's plan and restart2 are the declared
+  ones, and the root carries the health check: a trial root is given to no phone.
+  Only where it is not at its fastboot screen already: restart2 and the fuse on its old system, as in the start from
+  memory.
   The start: image-install boots the image from memory, keeps its lease, pushes the root once the petter says
   GUARDED, unpacks it into memory and hands over to it. The kernel log is read over the cable from the first answer.
-  The root is asked over ssh what it shows, its health check, run by its own timer, is waited for (at most 360 s), then it is told to restart; the
-  old system is awaited. In the hang stages the restart is held 60 s by a hook put into the root's memory: with the
-  part the watchdog ends it at about 30 s, without it the hook ends by itself. In the rebind stages a fault of the
-  kernel ends the root: nothing is told to restart then, the lease lapses and the phone comes back by itself.
+  The root is asked over ssh what it shows, and its health check, run by its own timer, is waited for (at most 360 s).
+  Then the way out: restart2 is put into the root's memory, its sum checked there, and run with the word bootloader.
+  surya is LEFT in fastboot, no `fastboot reboot` is sent, and its old system does not start. (A start the bootloader
+  refuses is still sent home by image-install itself: then the old system starts.)
+  --stage storage, before the way out: the UFS health and errors, and dumpe2fs -h and e2fsck -n of the old filesystem
+  through a read-only loop device; nothing is mounted or written.
+  --stage lapse and the hang stages end without the word on purpose and go THROUGH THE OLD SYSTEM: in the hang stages
+  the restart is held 60 s by a hook put into the root's memory; with the part the watchdog ends it at about 30 s,
+  without it the hook ends by itself. In the rebind stages a fault of the kernel ends the root: nothing is told to
+  restart then, the lease lapses and surya starts its old system by itself.
   No person is asked anything. However the run ends, the last lines and outcome.txt give its letter, what was seen
   and where the phone is left. No image lives past 4500 s.
 ";
@@ -44,8 +53,17 @@ may sit in fastboot beside it: only the one with device.toml's serial is spoken 
 fn restart(run: &RootStart) -> Step {
     Step::new(
         Kind::Do,
-        "restart the root by command and see the old system back",
-        run.the_root_restarts_and_the_old_system_is_back(),
+        "restart the root by the word, its restart2 put into its memory, and see surya in fastboot",
+        run.the_root_restarts_by_the_word_into_fastboot(),
+    )
+}
+
+/// The storage stage: a look that only reads, before the way out.
+fn looked_at(run: &RootStart) -> Step {
+    Step::new(
+        Kind::Do,
+        "read the UFS health and errors, and dumpe2fs and e2fsck -n of the old filesystem through a read-only loop",
+        run.the_storage_is_looked_at(),
     )
 }
 
@@ -67,7 +85,7 @@ fn hung_restart(run: &RootStart, with_part: bool) -> Vec<Step> {
         ),
         Step::new(
             Kind::Do,
-            "restart the root, see what ends the hung restart and see the old system back",
+            "restart the root plainly, see what ends the hung restart and see the old system back (goes through it)",
             run.the_restart_hangs_and_the_old_system_is_back(with_part),
         ),
     ]
@@ -76,7 +94,7 @@ fn hung_restart(run: &RootStart, with_part: bool) -> Vec<Step> {
 fn rebound(run: &RootStart, control: bool) -> Step {
     Step::new(
         Kind::Do,
-        "bind the touch driver again and again under load, then see the old system back",
+        "bind the touch driver again and again under load, then restart by the word (a fault: lapse, old system)",
         run.the_touch_driver_is_bound_again_and_again(control),
     )
 }
@@ -124,9 +142,10 @@ fn main() {
         ],
         Some("lapse") => vec![Step::new(
             Kind::Do,
-            "stop renewing the lease inside Debian and see the old system back by itself",
+            "stop renewing the lease inside Debian and see surya start its old system by itself (goes through it)",
             run.the_lease_lapses_and_the_old_system_is_back(),
         )],
+        Some("storage") => vec![looked_at(&run), restart(&run)],
         Some("hang") => hung_restart(&run, true),
         Some("hang-control") => hung_restart(&run, false),
         Some("rebind") => vec![rebound(&run, false)],
@@ -135,6 +154,7 @@ fn main() {
             other,
             &[
                 "hour",
+                "storage",
                 "lapse",
                 "hang",
                 "hang-control",
@@ -184,13 +204,13 @@ fn main() {
             .chain(after_the_check)
             .chain([Step::new(
                 Kind::Do,
-                "leave surya on its old system and write the outcome",
+                "leave surya where the run leaves it, nothing sent over fastboot, and write the outcome",
                 run.the_phone_is_left_and_the_outcome_written(),
             )]),
         )
         .way_back(Step::new(
             Kind::Do,
-            "leave surya on its old system and write the outcome",
+            "leave surya where it is, nothing sent over fastboot, and write the outcome",
             run.the_same_after_a_stop(),
         )),
     );

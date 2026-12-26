@@ -148,14 +148,14 @@ pub fn rebound(
     rig.add("rebind.txt", &format!("{told}\n"));
     if met.is_none() {
         let _ = rig.ask(&leased(facts, &format!("systemctl stop {LOAD}")));
-        return crate::root_start::restarted(rig, facts, tale);
+        return crate::root_way_out::restarted(rig, facts, tale);
     }
     written_last(rig, facts, tale);
     match rig.await_old(&mut tale.shared) {
         Reached::Old => {
             tale.shared
                 .notes
-                .push("after the fault nothing was told to restart: the lease lapsed".into());
+                .push("after the fault nothing was told to restart: the lease lapsed, and surya is on its old system".into());
             tale.passed = true;
             Ok(())
         }

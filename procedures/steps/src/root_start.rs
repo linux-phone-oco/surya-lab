@@ -78,6 +78,10 @@ pub trait RootRig {
     /// `image-install run now`, the kernel log followed from the image's first answer.
     fn install(&self) -> Installed;
     fn in_fastboot(&self) -> bool;
+    /// A phone in fastboot is surya: its serial is listed and its bootloader names the product (from_memory.rs).
+    fn phone_is_this(&self) -> Result<(), String>;
+    /// lab-tools' released restart2, only where its sha256 is the declared one.
+    fn restart2(&self) -> Result<Vec<u8>, String>;
     /// A root script in the root, over ssh, ended within [`QUESTION_S`].
     fn ask(&self, script: &str) -> Result<Said, String>;
     /// `text` at the end of the run's file `name`, which grows while the run goes on.
@@ -112,8 +116,10 @@ pub trait RootRig {
 pub struct RootTale {
     pub shared: Tale,
     pub found: Vec<(Letter, String)>,
-    /// the root was read, restarted and the old system came back
+    /// the root was read and left as the run says
     pub passed: bool,
+    /// the root's restart2 brought surya to fastboot, where it is left
+    pub by_the_word: bool,
     /// the declared root's own composition, once it is read
     pub composition: String,
 }
@@ -375,6 +381,8 @@ pub fn files_are_declared(
     let composition = held.composition.clone();
     tale.composition = composition.clone().unwrap_or_default();
     files_may_be_started(facts, held)
+        // the way out of the root: checked before anything is sent, not found out at the end
+        .and_then(|()| rig.restart2().map(drop))
         .and(composition)
         .map(|composition| rig.keep(DECLARED, &declared(facts, &composition)))
         .map_err(|why| tale.end_on(Letter::G, why))
@@ -624,16 +632,6 @@ pub(crate) fn written_last(rig: &dyn RootRig, facts: &RootFacts, tale: &mut Root
     }
 }
 
-/// The root restarts by command; the old system must come back.
-pub fn restarted(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Result<(), String> {
-    written_last(rig, facts, tale);
-    // the link goes with the restart: its answer says nothing. The lease just written lapses `reach` after this, so
-    // only a kernel of the old system that began sooner was the restart's own
-    let asked_at = rig.seconds();
-    let _ = rig.ask(&leased(facts, "reboot"));
-    old_system_back(rig, tale, asked_at, facts.reach)
-}
-
 /// After a restart asked for at `asked_at`: the old system, and brought by that restart, so its kernel began sooner
 /// than `within` s after it was asked, before anything else could have ended the root.
 pub(crate) fn old_system_back(
@@ -676,7 +674,8 @@ pub(crate) fn old_system_back(
     }
 }
 
-/// The end of every run: the phone is left on its old system where that can be done, and the letter is said and kept.
+/// The end of every run: a phone in fastboot is left there, nothing is sent to it over fastboot, and the letter is
+/// said and kept.
 pub fn end_of_run(rig: &dyn RootRig, tale: &mut RootTale) -> Letter {
     let first = |tale: &RootTale| {
         tale.shared
@@ -687,7 +686,12 @@ pub fn end_of_run(rig: &dyn RootRig, tale: &mut RootTale) -> Letter {
             .collect::<Vec<_>>()
     };
     if first(tale).is_empty() {
-        let (letter, why) = if tale.passed {
+        let (letter, why) = if tale.passed && tale.by_the_word {
+            (
+                Letter::A,
+                "the root was up as it should be and surya is in fastboot by the word",
+            )
+        } else if tale.passed {
             (
                 Letter::A,
                 "the root was up as it should be and the old system is back",
@@ -701,7 +705,9 @@ pub fn end_of_run(rig: &dyn RootRig, tale: &mut RootTale) -> Letter {
     }
     let gone = first(tale).iter().any(|(l, _)| *l == Letter::F);
     let phone = if gone {
-        "nothing more is sent to it".into()
+        "nothing more is sent to it. It is brought to fastboot by hand: hold volume down and power until the screen says FASTBOOT, on the cable".into()
+    } else if tale.by_the_word {
+        "at its fastboot screen, left there: the root's restart2 brought it by the word; nothing is sent to it over fastboot".into()
     } else {
         rig.leave(&mut tale.shared)
     };

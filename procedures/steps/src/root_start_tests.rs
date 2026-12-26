@@ -7,7 +7,11 @@ use crate::keep::sha256_hex;
 use crate::root_hang;
 use crate::root_hour;
 use crate::root_rebind;
+use crate::root_storage;
+use crate::root_way_out;
 use std::cell::RefCell;
+
+const TOOL: &[u8] = b"restart2's bytes";
 
 const PLAN: &str = include_str!("../tests/fixtures/root-start/install.toml");
 const DRY_RUN: &str = include_str!("../tests/fixtures/root-start/dry-run.txt");
@@ -157,7 +161,7 @@ fn a_block_device_written_to_is_named_and_ends_the_run_on_n() {
         ..good()
     });
     assert_eq!(letter, Letter::N);
-    assert!(stand.calls.borrow().contains(&"reboot"));
+    assert!(stand.calls.borrow().contains(&"restart2"));
     // the outcome itself names the device
     assert!(stand
         .kept
@@ -294,7 +298,16 @@ struct Course {
     in_fastboot: bool,
     install: (bool, &'static str, &'static str),
     answers: Result<String, String>,
-    old: Reached,
+    /// what is reached after the last restart asked; none: what the word or a plain restart brings
+    old: Option<Reached>,
+    /// whether the root still answers where neither comes
+    root_answers: bool,
+    /// what the root says to the script that runs restart2
+    word: &'static str,
+    /// whether the phone in fastboot is shown to be surya
+    product: Result<(), &'static str>,
+    /// the released restart2, or why it is not the declared one
+    tool: Result<&'static [u8], &'static str>,
     /// seconds after restart2 at which the run is
     now: u64,
     /// what the health check ends with; empty: it has not ended
@@ -324,6 +337,8 @@ struct Course {
 enum Then {
     Restart,
     Hour,
+    /// the look at the storage, then the word
+    Storage,
     Lapse,
     /// with the part, or the control without it
     Hang(bool),
@@ -342,7 +357,11 @@ fn good() -> Course {
         in_fastboot: false,
         install: (true, "the run is done", GUARDED),
         answers: Ok(good_answers()),
-        old: Reached::Old,
+        old: None,
+        root_answers: true,
+        word: "@sent=restart2 --command bootloader\n",
+        product: Ok(()),
+        tool: Ok(TOOL),
         now: 200,
         health: "0",
         back_after: 60,
@@ -441,6 +460,12 @@ impl RootRig for Stand {
     fn in_fastboot(&self) -> bool {
         self.course.in_fastboot
     }
+    fn phone_is_this(&self) -> Result<(), String> {
+        self.course.product.map_err(String::from)
+    }
+    fn restart2(&self) -> Result<Vec<u8>, String> {
+        self.course.tool.map(<[u8]>::to_vec).map_err(String::from)
+    }
     fn ask(&self, script: &str) -> Result<Said, String> {
         assert!(script.contains("/run/surya/lease"), "no lease: {script}");
         let said = |out: String| Said {
@@ -450,6 +475,26 @@ impl RootRig for Stand {
         };
         if self.faulted() {
             return Err("timed out".into());
+        }
+        if script.contains("> /run/surya/restart2 <<") {
+            self.call("restart2");
+            self.asked.borrow_mut().push(script.to_string());
+            return Ok(said(self.course.word.into()));
+        }
+        if script.contains("restart2.said 2>&1") && !script.contains("base64") {
+            return Ok(said("restart2: it came back\n".into()));
+        }
+        if script.contains("storage-look.sh <<") {
+            self.call("storage look");
+            return Ok(said("@look=on\n".into()));
+        }
+        if script.contains("grep -qx @done") {
+            return Ok(said("@ended\n".into()));
+        }
+        if script.contains("cat /run/surya/storage.txt") {
+            return Ok(said(
+                "@life_time_estimation_a=0x01\n@e2fsck-exit=4\n@done\n".into(),
+            ));
         }
         if script.contains("@load=on") {
             self.call("load");
@@ -531,7 +576,13 @@ impl RootRig for Stand {
     fn await_old(&self, _: &mut Tale) -> Reached {
         self.call("await_old");
         self.waited.set(self.waited.get() + self.course.back_after);
-        self.course.old
+        self.course
+            .old
+            .unwrap_or(if self.calls.borrow().contains(&"restart2") {
+                Reached::Fastboot
+            } else {
+                Reached::Old
+            })
     }
     fn old_uptime(&self) -> Result<u64, String> {
         self.course.old_uptime.map_err(String::from)
@@ -586,8 +637,10 @@ impl RootRig for Stand {
         }
     }
     fn answers(&self) -> bool {
-        self.since_the_hook_began()
-            .is_none_or(|since| since < self.course.hung.gone_after)
+        self.course.root_answers
+            && self
+                .since_the_hook_began()
+                .is_none_or(|since| since < self.course.hung.gone_after)
     }
 }
 
@@ -780,7 +833,7 @@ fn a_repaired_kernel_that_holds_every_bind_ends_on_a_and_restarts_in_its_order()
     assert_eq!(stand.binds.get(), root_rebind::REPAIRED);
     let calls = stand.calls.borrow();
     let at = |what: &str| calls.iter().position(|c| *c == what).expect("called");
-    assert!(at("load") < at("load off") && at("load off") < at("reboot"));
+    assert!(at("load") < at("load off") && at("load off") < at("restart2"));
 }
 
 #[test]
@@ -797,7 +850,7 @@ fn a_fault_lets_the_lease_lapse_and_restarts_nothing() {
             "{kept:?}"
         );
         let calls = stand.calls.borrow();
-        assert!(calls.contains(&"await_old") && !calls.contains(&"reboot"));
+        assert!(calls.contains(&"await_old") && !calls.contains(&"restart2"));
     }
 }
 
@@ -832,12 +885,14 @@ fn run(course: Course) -> (Letter, Stand) {
         .and_then(|()| read(&stand, &facts, &mut tale))
         .and_then(|()| health(&stand, &facts, &mut tale))
         .and_then(|()| match stand.course.then {
-            Then::Restart => restarted(&stand, &facts, &mut tale),
+            Then::Restart => root_way_out::restarted(&stand, &facts, &mut tale),
+            Then::Storage => root_storage::looked_at(&stand, &facts, &mut tale)
+                .and_then(|()| root_way_out::restarted(&stand, &facts, &mut tale)),
             Then::Hour => root_hour::held(&stand, &facts, &mut tale)
                 .and_then(|()| root_hour::health_at_the_end(&stand, &facts, &mut tale))
                 .and_then(|()| root_hour::cable_kept(&stand, &facts, &mut tale))
                 .and_then(|()| root_hour::passwords_refused(&stand, &facts, &mut tale))
-                .and_then(|()| restarted(&stand, &facts, &mut tale)),
+                .and_then(|()| root_way_out::restarted(&stand, &facts, &mut tale)),
             Then::Lapse => root_hour::lapsed(&stand, &facts, &mut tale),
             Then::Rebind(control) => root_rebind::rebound(&stand, &facts, &mut tale, control),
             Then::Hang(with_part) => root_hang::hook_put(&stand, &facts, &mut tale)
@@ -859,16 +914,115 @@ fn a_good_run_ends_on_a_with_the_root_read_and_restarted() {
             "install",
             "ask",
             "health",
-            "reboot",
+            "restart2",
             "await_old",
-            "leave",
             "logs"
         ]
     );
+    // left in fastboot: nothing is sent over fastboot, so `leave` is not asked
     let kept = stand.kept.borrow();
-    assert!(kept
-        .last()
-        .is_some_and(|k| k.starts_with("outcome.txt: ") && k.contains("OUTCOME (a)")));
+    let last = kept.last().expect("the outcome");
+    assert!(last.starts_with("outcome.txt: ") && last.contains("OUTCOME (a)"));
+    assert!(
+        last.contains("The phone: at its fastboot screen, left there"),
+        "{last}"
+    );
+}
+
+fn outcome(stand: &Stand) -> String {
+    stand.kept.borrow().last().expect("the outcome").clone()
+}
+
+#[test]
+fn a_word_that_is_not_heeded_not_given_or_late_has_its_own_letter_and_says_where_the_phone_is() {
+    let heeded_not = run(Course {
+        old: Some(Reached::Old),
+        ..good()
+    });
+    assert_eq!(heeded_not.0, Letter::O, "{}", outcome(&heeded_not.1));
+    assert!(heeded_not.1.calls.borrow().contains(&"leave"));
+    for (course, letter) in [
+        (
+            Course {
+                word: "@stop=the tool in the root has sha256 x\n",
+                ..good()
+            },
+            Letter::P,
+        ),
+        (
+            Course {
+                word: "",
+                old: Some(Reached::Old),
+                ..good()
+            },
+            Letter::P,
+        ),
+        (
+            Course {
+                old: Some(Reached::Nothing),
+                ..good()
+            },
+            Letter::P,
+        ),
+        (
+            Course {
+                product: Err("product walleye"),
+                ..good()
+            },
+            Letter::I,
+        ),
+        (
+            Course {
+                back_after: 200,
+                ..good()
+            },
+            Letter::I,
+        ),
+    ] {
+        let (is, stand) = run(course);
+        assert_eq!(is, letter, "{}", outcome(&stand));
+        assert!(!outcome(&stand).contains("restart2 brought it by the word"));
+    }
+    let gone = run(Course {
+        old: Some(Reached::Nothing),
+        root_answers: false,
+        ..good()
+    });
+    assert_eq!(gone.0, Letter::F);
+    let said = outcome(&gone.1);
+    assert!(
+        said.contains("volume down and power until the screen says FASTBOOT"),
+        "{said}"
+    );
+    assert!(!gone.1.calls.borrow().contains(&"leave"));
+}
+
+#[test]
+fn a_tool_that_is_not_the_declared_one_sends_nothing() {
+    let (letter, stand) = run(Course {
+        tool: Err("restart2 has not the sha256 device.toml declares"),
+        ..good()
+    });
+    assert_eq!(letter, Letter::G);
+    assert_eq!(*stand.calls.borrow(), ["leave", "logs"]);
+}
+
+#[test]
+fn the_storage_stage_keeps_what_it_read_says_it_and_leaves_by_the_word() {
+    let (letter, stand) = run(Course {
+        then: Then::Storage,
+        ..good()
+    });
+    assert_eq!(letter, Letter::A, "{}", outcome(&stand));
+    let calls = stand.calls.borrow();
+    let at = |what: &str| calls.iter().position(|c| *c == what).expect("called");
+    assert!(at("storage look") < at("restart2"), "{calls:?}");
+    assert!(stand
+        .kept
+        .borrow()
+        .iter()
+        .any(|k| k.starts_with("storage.txt: ")));
+    assert!(outcome(&stand).contains("e2fsck-exit=4"));
 }
 
 #[test]
@@ -904,7 +1058,7 @@ fn the_hour_holds_checks_again_tries_the_passwords_and_restarts() {
     let calls = stand.calls.borrow();
     assert_eq!(calls.iter().filter(|c| **c == "password").count(), 2);
     let at = |what: &str| calls.iter().position(|c| *c == what).unwrap();
-    assert!(at("check again") < at("password") && at("password") < at("reboot"));
+    assert!(at("check again") < at("password") && at("password") < at("restart2"));
     assert!(calls.iter().filter(|c| **c == "renew").count() >= 60);
     assert_eq!(
         ends_on(Course {
@@ -1050,20 +1204,16 @@ fn every_ending_is_rehearsed() {
     };
     let (letter, stand) = run(degraded);
     assert_eq!(letter, L::N);
-    assert!(stand.calls.borrow().contains(&"reboot"));
+    assert!(stand.calls.borrow().contains(&"restart2"));
     let gone = Course {
-        old: Reached::Nothing,
+        old: Some(Reached::Nothing),
+        root_answers: false,
         ..good()
     };
     let (letter, stand) = run(gone);
     assert_eq!(letter, L::F);
     assert!(!stand.calls.borrow().contains(&"leave"));
     assert!(stand.calls.borrow().contains(&"logs"));
-    let stuck = Course {
-        old: Reached::Fastboot,
-        ..good()
-    };
-    assert_eq!(ends_on(stuck), L::I);
 }
 
 #[test]
@@ -1098,7 +1248,7 @@ fn a_health_check_that_fails_or_never_ends_is_n_and_the_root_is_still_restarted(
             ..good()
         });
         assert_eq!(letter, Letter::N, "{status:?}");
-        assert!(stand.calls.borrow().contains(&"reboot"));
+        assert!(stand.calls.borrow().contains(&"restart2"));
     }
 }
 
@@ -1127,6 +1277,7 @@ fn a_root_that_ended_by_its_lease_is_not_said_to_have_restarted_by_command() {
     assert_eq!(letter, Letter::I);
     assert!(stand.kept.borrow().iter().any(|k| k.contains("lease")));
     let unread = Course {
+        then: Then::Lapse,
         old_uptime: Err("no answer"),
         ..good()
     };

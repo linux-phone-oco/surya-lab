@@ -39,8 +39,15 @@ pack-root, then `set` and `root_sha256`. Rehearsed whole in a virtual machine wi
    starts none beside it and waits for that one (at most 360 s, the lease renewed at each look). Its
    report kept as `health.txt`. Its own verdict counts: a `fail` line it holds against the phone is (n), a test not
    measured is not.
-8. The root restarts by command; the old system must come back.
-9. The last lines and `outcome.txt` give the letter, what was seen and where the phone is.
+8. `--stage storage` only, before the way out: the storage is read, nothing on it is mounted or written (below).
+9. The way out, without the old system: the released `restart2` (its sum is device.toml's) is put into the root's
+   `/run`, its sha256 is checked there, and it is run as `restart2 --command bootloader`. The run passes only when
+   surya, by its serial and `product`, shows in fastboot sooner than the lease could have lapsed (115 s). It is LEFT
+   there: the run sends no `fastboot reboot`, so the old system on its storage does not start. (A start the bootloader
+   refuses, d, is still sent home by image-install itself.)
+   This ends a plain run, `hour`, `storage` and the rebind stages. `--stage lapse` and the hang stages end without the
+   word, since that is what they show, and go through the old system.
+10. The last lines and `outcome.txt` give the letter, what was seen and where the phone is.
 
 ## The lease across the hand-over, in numbers
 
@@ -91,28 +98,40 @@ machine; on surya's USB gadget that is not known. `netconsole` is not in surya's
 address on the cable came from the image's `udhcpd` for 3600 s, and the root's `dnsmasq` grants its renewal only with
 `dhcp-authoritative` (part `lab/usb-access`). A `no lease` on the cable's interface after that first lease is (n).
 
+## The storage, a stage of its own
+
+    lpoco lab keeper take surya-keeper && rust-script --force procedures/start-root-from-memory.rs --stage storage; lpoco lab keeper release surya-keeper
+
+One start. A script in the root's `/run`, bounded at 720 s, keeps `storage.txt` in the run's folder: the UFS health
+(`health_descriptor`: `life_time_estimation_a` and `_b`, `eol_info`), the UFS error counters and dmesg lines, and, of
+the partition with PARTLABEL `userdata`, required read-only (`blockdev --getro`), through a read-only loop device:
+`dumpe2fs -h` and `e2fsck -n -f` of its second inner partition, each with its exit status. What it finds is written
+into the outcome and ends no letter. The proven root 85369a0387bc carries the programs it needs.
+
 ## How it ends
 
-Where several fit one run, the first of **f, h, d, g, b, e, c, j, k, l, m, i, n, a** is the outcome
+Where several fit one run, the first of **f, h, d, g, b, e, c, j, k, l, m, o, p, i, n, a** is the outcome
 (procedures/steps/src/root_ending.rs, which also says what to read and what follows). A letter the start from memory
 has means the same here.
 
 | Letter | What was seen | The phone is left |
 |---|---|---|
-| a | the root up as it should be, restarted by command (or let lapse, `--stage lapse`), the old system back | on its old system |
+| a | the root up as it should be, restarted by the word into fastboot (or let lapse, `--stage lapse`, the old system back) | in fastboot (lapse, hang: on its old system) |
 | b | `restart2` did not bring it to fastboot: no start | on its old system |
 | c | the petter says UNGUARDED: no lease holds the image | on its old system once the window ends |
-| d | refused, with the bootloader's words | at fastboot, then sent to its old system |
+| d | refused, with the bootloader's words | on its old system: image-install 0.3.0 sends `fastboot reboot` itself when the boot fails |
 | e | it left fastboot and the image was not seen | on its old system |
-| f | nothing answers within all bounds | nothing more is sent |
+| f | nothing answers within all bounds | nothing more is sent; by hand: hold volume down and power until the screen says FASTBOOT, on the cable |
 | g | a condition not met: no start | where it was |
 | h | the image or root outlives its window or lapsed lease | told to restart |
-| i | cut short, or an end none of these names | on its old system |
+| i | cut short, or an end none of these names | where the outcome says |
 | j | the root was not put into memory: push, sum or unpack | on its old system (the way back) |
 | k | no hand-over to the root's init | on its old system (the way back) |
 | l | handed over, Debian does not answer | on its old system once the lease lapses |
 | m | Debian answers, but ended sooner than the run ended it (lease not renewed) | on its old system |
-| n | Debian up but not as it should be | restarted by command |
+| n | Debian up but not as it should be | restarted by the word, left in fastboot |
+| o | the word was given and the old system came | on its old system |
+| p | the word was not given: `restart2` not put or not run in the root, or run and nothing restarted | where the outcome says: its old system, or the root until the lease lapses |
 
 A phone that leaves fastboot, or is found restarted, about 30 s after `restart2` was sent fits the fuse of the way to
 fastboot (it lights 3 s after the script and bites 30 s on); the run says so under its letter. Whether the fuse stays

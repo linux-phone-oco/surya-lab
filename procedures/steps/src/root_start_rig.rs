@@ -6,7 +6,8 @@
 use crate::cpio;
 use crate::ending::{self, Tale};
 use crate::from_memory::{
-    await_old, conditions, leave_home, nothing_answers, Facts, Reached, Rig as _,
+    await_old, conditions, left, nothing_answers, phone_is_this, AtFastboot, Facts, Reached,
+    Rig as _,
 };
 use crate::from_memory_rig::{image_of, lab_machine_is_ready, Bench};
 use crate::hour_notes::latest_hour;
@@ -18,6 +19,8 @@ use crate::root_hang;
 use crate::root_hour;
 use crate::root_rebind;
 use crate::root_start::{self, Held, Installed, RootFacts, RootRig, RootTale, QUESTION_S};
+use crate::root_storage;
+use crate::root_way_out;
 use crate::to_fastboot::bring_to_fastboot;
 use lpoco_attended::{dev, proc};
 use std::cell::{OnceCell, RefCell};
@@ -503,6 +506,18 @@ impl RootRig for Real {
             .is_ok_and(|s| s.contains(&self.bench.facts.serial))
     }
 
+    fn phone_is_this(&self) -> Result<(), String> {
+        phone_is_this(self.bench.as_ref(), &self.bench.facts)
+    }
+
+    fn restart2(&self) -> Result<Vec<u8>, String> {
+        let tool = self.bench.tool();
+        self.bench
+            .facts
+            .tool_is_declared(tool.as_deref())
+            .map(<[u8]>::to_vec)
+    }
+
     fn ask(&self, script: &str) -> Result<Said, String> {
         let mut command = Command::new("timeout");
         command
@@ -585,7 +600,13 @@ impl RootRig for Real {
     }
 
     fn leave(&self, tale: &mut Tale) -> String {
-        leave_home(self.bench.as_ref(), &self.bench.facts, tale)
+        // never sent home from fastboot: the old system on the storage is not to start
+        left(
+            self.bench.as_ref(),
+            &self.bench.facts,
+            tale,
+            AtFastboot::Stay,
+        )
     }
 
     fn proven_hour(&self) -> Option<(String, String)> {
@@ -748,10 +769,14 @@ impl RootStart {
         self.step(root_start::health)
     }
 
-    pub fn the_root_restarts_and_the_old_system_is_back(
+    pub fn the_root_restarts_by_the_word_into_fastboot(
         &self,
     ) -> impl FnOnce() -> Result<(), String> {
-        self.step(root_start::restarted)
+        self.step(root_way_out::restarted)
+    }
+
+    pub fn the_storage_is_looked_at(&self) -> impl FnOnce() -> Result<(), String> {
+        self.step(root_storage::looked_at)
     }
 
     /// `with_part`: the stage is about the root that has the part.
