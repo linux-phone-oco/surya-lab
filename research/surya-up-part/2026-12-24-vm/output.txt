@@ -1,0 +1,19 @@
+99.94 first lease seen
+100.69 ssh=active timer=active lease=699
+171.44 ssh=active timer=active lease=759
+172.16 health: pass surya-says-up power surya-up.timer active; the lease says 759, the uptime is 171 s
+172.93 kill -9 of sshd, pid 228
+179.25 after 5 s: pid 969, restarts 1
+180.04 ssh=active timer=active lease=759
+250.77 ssh=active timer=active lease=821
+250.84 mask and stop ssh.service
+262.17 ssh=inactive timer=active lease=861
+332.96 ssh=inactive timer=active lease=861
+333.57 health: pass surya-says-up power surya-up.timer active; the lease says 861, the uptime is 333 s
+334.01 failed units: lpoco-health.service loaded failed failed The phone's health, measured on the phone (lpoco);
+334.75 surya-up.service: Result=exec-condition ActiveState=inactive 
+867.11 the lease has passed
+867.95 ssh=inactive timer=active lease=861
+868.57 health: fail surya-says-up power surya-up.timer active; the lease says 861, the uptime is 868 s
+868.96 lines of the kernel log that name surya-up: 0
+869.36 done

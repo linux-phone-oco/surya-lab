@@ -42,6 +42,9 @@ pub struct RootFacts {
     pub log_port: u16,
     /// the started image's petter falls back to the bootloader (D's line): a root that ends leaves surya in fastboot
     pub falls_back: bool,
+    /// the root writes its own lease (its part [`RENEWER`]), so far ahead: the run then writes none, for a run that
+    /// wrote it would prove nothing about the part
+    pub own_reach: Option<u64>,
 }
 
 /// What is read of the lab machine's files before anything is sent.
@@ -278,8 +281,12 @@ pub fn fuse_fits(restart2_at: Option<u64>, now: u64) -> Option<String> {
     })
 }
 
-/// The lease written, then `script`: one question to the root, which the lease outlives.
+/// The lease written, then `script`: one question to the root, which the lease outlives. A root that writes its own
+/// lease is asked `script` alone.
 pub fn leased(facts: &RootFacts, script: &str) -> String {
+    if facts.own_reach.is_some() {
+        return script.to_string();
+    }
     let folder = facts
         .lease_path
         .rsplit_once('/')
@@ -373,6 +380,29 @@ pub fn judge(said: &str) -> Option<Vec<String>> {
     })
 }
 
+/// The part that makes a root write the petter's lease itself (parts/up.toml).
+pub const RENEWER: &str = "up";
+
+/// Whether a root's own composition names this part.
+pub(crate) fn has_part(composition: &str, part: &str) -> bool {
+    composition
+        .lines()
+        .any(|l| l.split_whitespace().take(2).eq(["part", part]))
+}
+
+/// Under D's petter line the run writes no lease only for a root that writes its own, and the pushed root says which
+/// it is.
+fn renewer_as_said(facts: &RootFacts, composition: &str) -> Result<(), String> {
+    let has = has_part(composition, RENEWER);
+    if !facts.falls_back || has == facts.own_reach.is_some() {
+        return Ok(());
+    }
+    Err(format!(
+        "device.toml's composition and the pushed root do not agree on the part {RENEWER}: the pushed root {}",
+        if has { "has it" } else { "has none" }
+    ))
+}
+
 /// The files are checked before anything is sent: between `restart2` and the start nothing slow is done.
 pub fn files_are_declared(
     rig: &dyn RootRig,
@@ -383,6 +413,7 @@ pub fn files_are_declared(
     let composition = held.composition.clone();
     tale.composition = composition.clone().unwrap_or_default();
     files_may_be_started(facts, held)
+        .and_then(|()| renewer_as_said(facts, &tale.composition))
         // the way out of the root: checked before anything is sent, not found out at the end
         .and_then(|()| rig.restart2().map(drop))
         .and(composition)

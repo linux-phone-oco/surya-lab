@@ -4,8 +4,14 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-/// The timers that may run: the health check's own, and systemd's cleaning of /tmp (static in its package).
-const TIMERS: [&str; 2] = ["lpoco-health.timer", "systemd-tmpfiles-clean.timer"];
+/// The timers that may run, the health check's own first: it must be on. systemd's cleaning of /tmp is static in its
+/// package. `surya-up.timer` (parts/up.toml) is ours and declared by name: every 30 s it writes the petter's lease in
+/// memory while the phone is well, without which the default boot falls back at its window.
+const TIMERS: [&str; 3] = [
+    "lpoco-health.timer",
+    "systemd-tmpfiles-clean.timer",
+    "surya-up.timer",
+];
 /// Where a timer is switched on: a link in a target's `.wants`.
 const UNIT_DIRS: [&str; 2] = ["etc/systemd/system", "usr/lib/systemd/system"];
 
@@ -141,7 +147,7 @@ pub(crate) fn holds(tree: &Path) -> Result<(), String> {
     }
     println!(
         "the root stays as built: no timer on but {}; sshd takes no password and forwards no X11",
-        TIMERS.join(" and ")
+        TIMERS.join(", ")
     );
     Ok(())
 }
@@ -211,6 +217,30 @@ mod tests {
         with_the_parts(&tree);
         assert_eq!(findings(&tree).unwrap(), Vec::<String>::new());
         std::fs::remove_dir_all(tree).unwrap();
+    }
+
+    #[test]
+    fn the_declared_timer_is_allowed_and_no_other_of_ours() {
+        let tree = as_packed("up");
+        with_the_parts(&tree);
+        let wants = "etc/systemd/system/timers.target.wants";
+        put(&tree, &format!("{wants}/surya-up.timer"), "[Timer]\n");
+        assert_eq!(findings(&tree).unwrap(), Vec::<String>::new());
+        put(&tree, &format!("{wants}/surya-other.timer"), "[Timer]\n");
+        assert_eq!(
+            findings(&tree).unwrap(),
+            ["timer surya-other.timer is switched on"]
+        );
+        std::fs::remove_dir_all(tree).unwrap();
+
+        let said = check(
+            "undeclared",
+            &["lpoco-health.timer", "surya-up.timer", "surya-other.timer"],
+            OURS,
+        );
+        assert!(said.starts_with("root-stays-as-built fail"), "{said}");
+        assert!(said.contains("surya-other.timer"), "{said}");
+        assert!(!said.contains("surya-up.timer"), "{said}");
     }
 
     #[test]

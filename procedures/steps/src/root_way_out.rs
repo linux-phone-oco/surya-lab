@@ -49,13 +49,67 @@ fn tool_said(rig: &dyn RootRig, facts: &RootFacts) -> String {
     }
 }
 
-fn not_given(falls_back: bool, why: impl std::fmt::Display) -> String {
-    let then = if falls_back {
+fn not_given(facts: &RootFacts, why: impl std::fmt::Display) -> String {
+    if facts.own_reach.is_some() {
+        return format!(
+            "the word was not given: {why}. The root writes its own lease: the run stops the unit it calls well at \
+             its end"
+        );
+    }
+    let then = if facts.falls_back {
         "surya then goes to fastboot by the petter's word"
     } else {
         "surya then starts its old system"
     };
     format!("the word was not given: {why}. The root is left to its lease, which lapses: {then}")
+}
+
+/// Run in the root, apart from the connection: the one unit it calls well (parts/up.toml) is stopped, so that it
+/// writes its lease no more.
+const UNWELL: &str = "said=$(systemd-run -q --collect --unit=surya-unwell sh -c 'sleep 2; . /etc/surya-up/well.env; \
+     systemctl stop \"$WELL_UNIT\"' 2>&1) || { echo \"@stop=systemd-run did not take the stop: $said\" | tr '\\n' ' '; \
+     echo; exit 0; }\necho '@unwell'\n";
+
+/// The root that writes its own lease is made unwell: an error says why it is not known to be.
+pub fn made_unwell(rig: &dyn RootRig) -> Result<(), String> {
+    let said = rig.ask(UNWELL)?;
+    if said.out.lines().any(|l| l.trim() == "@unwell") {
+        return Ok(());
+    }
+    Err(said.out.trim().to_string())
+}
+
+/// A run that ends without the word leaves a root that writes its own lease up for good under D's line, which has no
+/// end of its own: its renewer is stopped, so that the lease lapses and surya goes to fastboot, and that is waited for
+/// as long as the root's own lease reaches. Nothing is sent by a run that no longer holds the phone.
+pub fn renewing_stopped(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) {
+    let Some(own) = facts.own_reach else { return };
+    if tale.by_the_word || tale.shared.started_at.is_none() || rig.in_fastboot() {
+        return;
+    }
+    if let Err(why) = rig.renew_keeper() {
+        let line = format!(
+            "nothing is sent, the root's own lease is left as it is ({why}): surya stays up while its unit is well"
+        );
+        rig.say(&format!("  {line}"));
+        tale.shared.notes.push(line);
+        return;
+    }
+    let stopped = made_unwell(rig);
+    let line = match &stopped {
+        Ok(()) => format!(
+            "the root's own lease is written no more: surya goes to fastboot by the petter's word within {own} s"
+        ),
+        Err(why) => format!(
+            "the root's own lease was not stopped ({why}): a surya still in Debian stays up until it is restarted"
+        ),
+    };
+    rig.say(&format!("  {line}"));
+    tale.shared.notes.push(line);
+    if stopped.is_ok() {
+        // the leaving after this waits no longer than the run's own writes reach: what it finds there it says
+        rig.await_old(&mut tale.shared);
+    }
 }
 
 /// Asked in the root: `Pid:` and `PPid:` of each process started as the petter. The grep's own line does not begin so.
@@ -185,7 +239,7 @@ pub fn restarted(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> R
     written_last(rig, facts, tale);
     let tool = match rig.restart2() {
         Ok(tool) => tool,
-        Err(why) => return Err(tale.end_on(Letter::P, not_given(facts.falls_back, why))),
+        Err(why) => return Err(tale.end_on(Letter::P, not_given(facts, why))),
     };
     let script = leased(facts, &word_script(&tool, TOOL));
     let asked_at = rig.seconds();
@@ -198,7 +252,7 @@ pub fn restarted(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> R
             .map(String::from)
     });
     if let Some(stop) = stop {
-        return Err(tale.end_on(Letter::P, not_given(facts.falls_back, stop)));
+        return Err(tale.end_on(Letter::P, not_given(facts, stop)));
     }
     let given = said.is_ok_and(|s| s.out.lines().any(|l| l.trim() == SENT));
     match rig.await_old(&mut tale.shared) {
@@ -240,10 +294,7 @@ pub fn restarted(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> R
             let said = tool_said(rig, facts);
             Err(tale.end_on(
                 Letter::P,
-                not_given(
-                    facts.falls_back,
-                    format!("the root still answers; restart2 said: {said}"),
-                ),
+                not_given(facts, format!("the root still answers; restart2 said: {said}")),
             ))
         }
         Reached::Nothing => {

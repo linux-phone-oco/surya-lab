@@ -18,6 +18,7 @@ bootloader, UFS, the USB gadget (a stand-in holds its place) and the real watchd
 | good-root, proven root 85369a0387bc | as it is | **the word, at the window** | 304 | yes | 0 |
 | without-sshd, root with `up` | sshd masked | the word | 304 | yes | 0 |
 | good-root, root with `up` | as it is | stays up, Debian's sshd answering, past the window and past 4500 s | 4701 | yes | 0 |
+| good-root, the packed root with `up` (24b0ede369cb) | as it is | **runs on**, sshd answers (watched 900 s, research `surya-part-up-packed`) | 900 | yes | 0 |
 
 The root with `up` is 85369a0387bc and the part `up`, built by pack-root as far as its step 13 and not kept as a pack
 (sha256 of `rootfs.img` `bd101c1a970575ff51772239f5b1a935f3933ff42e75f33620a0b4150000ab93`). `init-hangs` ran on the

@@ -54,6 +54,7 @@ pub enum End {
     Running,
 }
 
+#[derive(Clone, Copy)]
 pub struct Start {
     pub name: &'static str,
     pub userdata: Userdata,

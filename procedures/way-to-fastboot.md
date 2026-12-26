@@ -42,6 +42,8 @@ The first that happens ends the run; `outcome.txt` and the last lines say it, wh
 ## D's own starts
 
 The same run, told the default boot image in its place (moment 0 of [first-write.md](first-write.md) for D's own bytes):
+This stage begins at the fastboot screen and leaves surya there: nothing starts its old system, and a phone that is
+not in fastboot gets nothing sent to it (letter g).
 
     lpoco lab keeper take surya-keeper && rust-script --force procedures/show-the-way-to-fastboot.rs --stage default; lpoco lab keeper release surya-keeper
 

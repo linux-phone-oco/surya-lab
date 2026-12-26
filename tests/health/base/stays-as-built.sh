@@ -1,12 +1,13 @@
 # shell-logic: phone-side
 # The root stays as it was built and lets no password in. Asked at every start: the timers that run (only the health
-# check's own and systemd's cleaning of /tmp, so none upgrades a package or discards a block; a timer switched on by a
+# check's own, systemd's cleaning of /tmp and surya-up.timer (parts/up.toml: the lease in memory, the default boot falls back
+# without it), so none upgrades a package or discards a block; a timer switched on by a
 # new package fails it by name), and what sshd offers, by sshd's own answer. Nothing is changed.
 . "${LPOCO_HEALTH_LIB:-/usr/lib/lpoco-health/lib.sh}"
 R="${LPOCO_HEALTH_ROOT:-}"
 if t=$(systemctl list-units --type=timer --state=active --plain --no-legend 2>/dev/null); then
-	other=$(printf '%s\n' "$t" | awk '$1 != "" && $1 != "lpoco-health.timer" && $1 != "systemd-tmpfiles-clean.timer" { printf "%s ", $1 }')
-	check root-stays-as-built kernel "$([ -z "$other" ] && echo true)" "active timers beyond the health check's and systemd's /tmp cleaning: ${other:-none}"
+	other=$(printf '%s\n' "$t" | awk '$1 != "" && $1 != "lpoco-health.timer" && $1 != "systemd-tmpfiles-clean.timer" && $1 != "surya-up.timer" { printf "%s ", $1 }')
+	check root-stays-as-built kernel "$([ -z "$other" ] && echo true)" "active timers beyond the declared ones (health check, /tmp cleaning, surya-up): ${other:-none}"
 else
 	say root-stays-as-built kernel fail "systemctl cannot be asked for the timers"
 fi

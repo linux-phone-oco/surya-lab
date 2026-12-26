@@ -62,6 +62,14 @@ contract! {
         ..Input::EMPTY
     };
 
+    WATCHED: String = Input {
+        key: "watched",
+        ty: Type::String,
+        arg: Some(Arg { value_name: "SECONDS", ..Arg::long("watched") }),
+        summary: "starts: how long each start is watched, instead of its own time (a good root past the petter's window: 900).",
+        ..Input::EMPTY
+    };
+
     HELP: bool = Input {
         key: "help",
         ty: Type::Bool,
@@ -104,6 +112,7 @@ fn start_named(name: &str) -> Result<&'static Start, String> {
 pub struct Rest {
     pub tool: Option<PathBuf>,
     pub rootfs: Option<PathBuf>,
+    pub watched: Option<u64>,
     pub petter: Option<PathBuf>,
     pub finder: Option<PathBuf>,
     pub work: PathBuf,
@@ -136,6 +145,13 @@ pub fn line() -> Result<Line, String> {
     let rest = Rest {
         tool: file(Contract::TOOL.get_from(&r), "--tool")?,
         rootfs: file(Contract::ROOTFS.get_from(&r), "--rootfs")?,
+        watched: Contract::WATCHED
+            .get_from(&r)
+            .map(|s| {
+                s.parse()
+                    .map_err(|e| format!("--watched {s}: seconds: {e}"))
+            })
+            .transpose()?,
         petter: file(Contract::PETTER.get_from(&r), "--petter")?,
         finder: file(Contract::FINDER.get_from(&r), "--finder")?,
         work: work

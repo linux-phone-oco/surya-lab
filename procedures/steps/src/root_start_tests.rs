@@ -35,6 +35,7 @@ fn facts() -> RootFacts {
         hold: 3600,
         log_port: 9002,
         falls_back: false,
+        own_reach: None,
     }
 }
 
@@ -341,6 +342,8 @@ enum Then {
     /// the look at the storage, then the word
     Storage,
     Lapse,
+    /// D's lapse of a root that writes its own lease
+    Unwell,
     /// with the part, or the control without it
     Hang(bool),
     /// the control, or the repaired kernel
@@ -468,7 +471,14 @@ impl RootRig for Stand {
         self.course.tool.map(<[u8]>::to_vec).map_err(String::from)
     }
     fn ask(&self, script: &str) -> Result<Said, String> {
-        assert!(script.contains("/run/surya/lease"), "no lease: {script}");
+        if (self.course.facts)().own_reach.is_none() {
+            assert!(script.contains("/run/surya/lease"), "no lease: {script}");
+        } else {
+            assert!(
+                !script.contains("> /run/surya/lease"),
+                "the run wrote the lease of a root that writes its own: {script}"
+            );
+        }
         let said = |out: String| Said {
             ok: true,
             out,
@@ -541,8 +551,12 @@ impl RootRig for Stand {
                 "@up={up}\n@mem=900000 kB\n@temp=\n@battery=\n"
             )));
         }
+        if script.contains("--unit=surya-unwell") {
+            self.call("unwell");
+            return Ok(said("@unwell\n".into()));
+        }
         // a renewal alone
-        if script.ends_with('\n') && script.lines().count() == 1 {
+        if script.is_empty() || (script.ends_with('\n') && script.lines().count() == 1) {
             return Ok(said(String::new()));
         }
         if script.contains("@health=") {
@@ -701,6 +715,89 @@ fn held_with_the_part() -> Held {
         )),
         ..held_for_the_stand_in()
     }
+}
+
+/// The stand-in's root with the part up, under D's petter line.
+fn held_with_up() -> Held {
+    Held {
+        composition: Ok(format!("{}part up unproven\n", with_health())),
+        ..held_for_the_stand_in()
+    }
+}
+
+fn renewing_facts() -> RootFacts {
+    RootFacts {
+        falls_back: true,
+        own_reach: Some(600),
+        ..image_facts()
+    }
+}
+
+fn renewing(then: Then) -> Course {
+    Course {
+        held: held_with_up,
+        facts: renewing_facts,
+        then,
+        ..good()
+    }
+}
+
+#[test]
+fn a_root_that_writes_its_own_lease_is_never_written_one_by_the_run() {
+    let (letter, stand) = run(renewing(Then::Hour));
+    assert_eq!(letter, Letter::A);
+    // every question was asked without the lease's line (the stand-in refuses one); no renewer is stopped after a
+    // run that ended by the word
+    assert!(!stand.calls.borrow().contains(&"unwell"));
+}
+
+#[test]
+fn a_run_of_such_a_root_that_ends_without_the_word_stops_its_renewer() {
+    let (letter, stand) = run(Course {
+        word: "@stop=systemd-run did not take the restart\n",
+        ..renewing(Then::Restart)
+    });
+    assert_eq!(letter, Letter::P);
+    let calls = stand.calls.borrow();
+    // and fastboot is waited for after the stop, before the phone is left
+    let stopped = calls.iter().position(|c| *c == "unwell").expect("stopped");
+    assert!(calls[stopped..].contains(&"await_old"), "{calls:?}");
+}
+
+#[test]
+fn a_run_that_lost_the_phone_stops_no_renewer() {
+    let (letter, stand) = run(Course {
+        keeper_lost: true,
+        back_after: 200,
+        ..renewing(Then::Hour)
+    });
+    assert_ne!(letter, Letter::A);
+    assert!(!stand.calls.borrow().contains(&"unwell"));
+}
+
+#[test]
+fn its_lapse_is_asked_by_making_it_unwell_and_comes_no_sooner_than_its_own_reach() {
+    let lapse = |back_after| Course {
+        old: Some(Reached::Fastboot),
+        back_after,
+        ..renewing(Then::Unwell)
+    };
+    let (letter, stand) = run(lapse(590));
+    assert_eq!(letter, Letter::A);
+    assert!(stand.calls.borrow().contains(&"unwell"));
+    // sooner than the last write could have lapsed: something else ended it
+    assert_eq!(ends_on(lapse(400)), Letter::I);
+}
+
+#[test]
+fn a_pushed_root_that_does_not_agree_on_the_renewer_is_not_started() {
+    let course = Course {
+        held: held_for_the_stand_in,
+        ..renewing(Then::Restart)
+    };
+    let (letter, stand) = run(course);
+    assert_eq!(letter, Letter::G);
+    assert!(!stand.calls.borrow().contains(&"install"));
 }
 
 fn hang(with_part: bool, hung: Hung) -> (Letter, Stand) {
@@ -895,10 +992,12 @@ fn run(course: Course) -> (Letter, Stand) {
                 .and_then(|()| root_hour::passwords_refused(&stand, &facts, &mut tale))
                 .and_then(|()| root_way_out::restarted(&stand, &facts, &mut tale)),
             Then::Lapse => root_hour::lapsed(&stand, &facts, &mut tale),
+            Then::Unwell => root_hour::lapsed_into_fastboot(&stand, &facts, &mut tale),
             Then::Rebind(control) => root_rebind::rebound(&stand, &facts, &mut tale, control),
             Then::Hang(with_part) => root_hang::hook_put(&stand, &facts, &mut tale)
                 .and_then(|()| root_hang::restarted(&stand, &facts, &mut tale, with_part)),
         });
+    root_way_out::renewing_stopped(&stand, &facts, &mut tale);
     let letter = end_of_run(&stand, &mut tale);
     (letter, stand)
 }

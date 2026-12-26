@@ -12,8 +12,9 @@
 //! only the hook's own 60 s end it. `--stage rebind` binds the touch driver 2000 times under load and wants no fault;
 //! `--stage rebind-control` does it up to 400 times on the old kernel, which must fault: that run needs a declaration
 //! naming the old image and root (item surya-touch-fault-fixed). `procedures/compare-starts.rs` judges three starts.
-//! `--stage default-lapse`, `default-kill` and `default-hour` are D's proofs from memory: the root under D's petter
-//! line ([procedures.surya-default-boot] root_image, hold), which leaves surya in fastboot however the root ends.
+//! `--stage default-lapse`, `default-kill` and `default-hour` are D's proofs from memory: the declared root (a
+//! candidate where one is declared) under D's petter line ([procedures.surya-default-boot] root_image, hold), which
+//! leaves surya in fastboot however the root ends.
 //! `--dry-run` walks every step and touches nothing. What is read goes to
 //! ~/.local/share/devlab/xiaomi-surya/start-root-from-memory/DATE/ (mode 700, files 600), never into a repository.
 //! The values: device.toml [install], [procedures.surya-start-root-from-memory] and
@@ -48,11 +49,14 @@ Another phone may sit in fastboot beside it: only the one with device.toml's ser
   the restart is held 60 s by a hook put into the root's memory; with the part the watchdog ends it at about 30 s,
   without it the hook ends by itself. In the rebind stages a fault of the kernel ends the root: nothing is told to
   restart then, the lease lapses and surya starts its old system by itself.
-  --stage default-lapse, default-kill, default-hour are D's proofs from memory: the proven root is pushed to the
-  second image's kind under D's petter line (window 300 s, no hard limit, --fall-back bootloader), from a set made
-  beside the pack. A root that ends there leaves surya in FASTBOOT by the word, and nobody has to act. It is on its
-  old system only where the word is lost (o) or the root was never entered (j, k). default-lapse: the lease is renewed no more. default-kill: the petter's petting process is killed; the
-  other one restarts the phone at once. default-hour: the hour stage held 4600 s, past the old hard limit.
+  --stage default-lapse, default-kill, default-hour are D's proofs from memory: the declared root (a candidate
+  where one is declared) is pushed to the second image's kind under D's petter line (window 300 s, no hard limit,
+  --fall-back bootloader), from a set made beside the pack. A root that ends there leaves surya in FASTBOOT by the
+  word, and nobody has to act. It is on its old system only where the word is lost (o) or the root was never entered
+  (j, k). default-lapse: the lease is renewed no more. A root with the part `up` writes its own lease: the run
+  writes none, makes it unwell instead (stops the unit it calls well), and does the same where such a run ends
+  otherwise, so that the lease lapses. default-kill: the petter's petting process is killed; the other one restarts
+  the phone at once. default-hour: the hour stage held 4600 s, past the old hard limit.
   No person is asked anything. However the run ends, the last lines and outcome.txt give its letter, what was seen
   and where the phone is left. No image of the other stages lives past 4500 s.
 ";
