@@ -154,6 +154,7 @@ fn facts_of(root: Declared) -> RootFacts {
             .unwrap_or_default(),
         set: root.set.rsplit('/').next().unwrap_or_default().to_string(),
         falls_back: false,
+        own_reach: None,
         hold: start["hold"]
             .as_integer()
             .and_then(|h| u64::try_from(h).ok())
@@ -165,12 +166,25 @@ fn facts_of(root: Declared) -> RootFacts {
 fn under_d(second: RootFacts) -> RootFacts {
     let own = |key: &str| dev(&format!("procedures.{DEFAULT_BOOT}.{key}"));
     let sha256 = own("root_image_sha256").text();
+    let renews = composes(&manifest(), root_start::RENEWER);
     RootFacts {
         image_sha256: (sha256 != "none").then_some(sha256),
         falls_back: true,
+        own_reach: renews.then(|| u64::try_from(own("renewer_reach").int()).unwrap_or_default()),
         hold: u64::try_from(own("hold").int()).unwrap_or_default(),
         ..second
     }
+}
+
+/// Whether device.toml's composition, the one the declared root is packed from, names this part.
+fn composes(device: &toml::Value, part: &str) -> bool {
+    device["composition"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|c| c.get("part")?.as_array())
+        .flatten()
+        .any(|p| p.get("name").and_then(toml::Value::as_str) == Some(part))
 }
 
 /// The kernel log as it comes over the cable, read on a thread of its own from the image's first answer on.
@@ -638,7 +652,8 @@ impl RootRig for Real {
 
     fn await_old(&self, tale: &mut Tale) -> Reached {
         let facts = &self.bench.facts;
-        let bound = facts.back_wait + self.facts.reach;
+        // a root that writes its own lease lapses that far on, not as far as the run's own writes reach
+        let bound = facts.back_wait + self.facts.reach.max(self.facts.own_reach.unwrap_or(0));
         await_old(self.bench.as_ref(), facts, tale, bound, true)
     }
 
@@ -753,10 +768,11 @@ impl RootStart {
         RootStart::of(proven_root(), Started::Second)
     }
 
-    /// The proofs of D from memory (`--stage default-...`): the proven root pushed to the image of the second image's
-    /// kind under D's petter line, held `[procedures.surya-default-boot] hold` seconds.
+    /// The proofs of D from memory (`--stage default-...`): the declared root, a candidate where one is declared,
+    /// pushed to the image of the second image's kind under D's petter line, held `[procedures.surya-default-boot]
+    /// hold` seconds.
     pub fn under_the_default_petter() -> RootStart {
-        RootStart::of(proven_root(), Started::UnderD)
+        RootStart::of(declared_root(), Started::UnderD)
     }
 
     fn of(root: Declared, started: Started) -> RootStart {
@@ -907,9 +923,11 @@ impl RootStart {
     }
 
     fn end(&self) -> Letter {
-        *self
-            .ended
-            .get_or_init(|| root_start::end_of_run(self.real.as_ref(), &mut self.tale.borrow_mut()))
+        *self.ended.get_or_init(|| {
+            let mut tale = self.tale.borrow_mut();
+            root_way_out::renewing_stopped(self.real.as_ref(), &self.real.facts, &mut tale);
+            root_start::end_of_run(self.real.as_ref(), &mut tale)
+        })
     }
 
     /// The last step of a run whose steps all passed: it passes only when the outcome is (a).

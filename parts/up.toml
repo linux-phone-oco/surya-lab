@@ -1,0 +1,59 @@
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/osfact-v0.65.0/osfact/schema/part.schema.json
+# surya's first form of the shared part health/up (asked of lab-tools, research surya-default-boot-design); it leaves
+# this repository when that part is released. A candidate (item surya-part-up): in device.toml's composition with no run.
+#
+# The default boot has no lab machine beside it: nobody writes the petter's lease but the root itself, and only while
+# the phone is well. The lease reaches 600 s; the petter's line takes it (--lease-ahead 660) and falls back to the
+# bootloader when it lapses. So sshd killed and started again by systemd within seconds costs nothing, and sshd gone
+# for good brings the phone to fastboot within ten minutes. A shutdown begins with at least 570 s of lease.
+#
+# WHAT WELL IS is one line, in etc/surya-up/well.env: the unit that must be active. A lab image's petter (--lease-ahead
+# 120) refuses this lease and says so at each write: the part belongs beside the default boot's petter line.
+for = "surya says it is up: while it is well the petter's lease is written, and when it stops being well the lease lapses and the petter falls back"
+services = ["surya-up.timer"]
+health = ["surya-says-up"]
+
+[[file]]
+path = "etc/surya-up/well.env"
+content = '''
+# When surya is well: the ONE unit that must be active for surya to write the petter's lease. surya lives in the lab,
+# whose only way into it is sshd. WHOEVER SWITCHES SSH OFF CHANGES THIS LINE to another unit, or the lease lapses
+# within ten minutes and the phone goes to fastboot.
+WELL_UNIT=ssh.service
+'''
+
+[[file]]
+path = "etc/systemd/system/surya-up.service"
+content = '''
+[Unit]
+Description=Write the petter's lease while surya is well
+
+[Service]
+Type=oneshot
+# a start that hangs would leave the unit activating and the timer with nothing to start: it is ended, the next beat runs
+TimeoutStartSec=25s
+EnvironmentFile=/etc/surya-up/well.env
+# not well: the start is skipped, not failed, and nothing is written
+ExecCondition=/usr/bin/systemctl is-active --quiet ${WELL_UNIT}
+# the writer's line of the petter's own contract (lab-tools lease-petter/README.md): one line, the deadline in seconds
+# of uptime, 600 s ahead
+ExecStart=/bin/sh -c 'mkdir -p /run/surya && echo $$(( $$(cut -d. -f1 /proc/uptime) + 600 )) > /run/surya/lease'
+# the manager's lines of each start would be two on the kernel log every 30 s
+LogLevelMax=notice
+'''
+
+[[file]]
+path = "etc/systemd/system/surya-up.timer"
+content = '''
+[Unit]
+Description=Every 30 s, write the petter's lease while surya is well
+
+[Timer]
+OnActiveSec=1s
+OnUnitActiveSec=30s
+# the default lets a timer be a minute late
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target
+'''

@@ -206,6 +206,7 @@ fn way() -> Way {
         starts: 3,
         line_wait: 90,
         fastboot_wait: 120,
+        stays_in_fastboot: false,
     }
 }
 
@@ -235,7 +236,7 @@ fn old_userdata() -> String {
 fn run(phone: &Phone) -> (Letter, String) {
     let mut tale = Tale::default();
     let ran = starts(phone, phone, &facts(), &way(), &mut tale);
-    closed(phone, &facts(), &mut tale, Some(&ran))
+    closed(phone, &facts(), &way(), &mut tale, Some(&ran))
 }
 
 #[test]
@@ -251,7 +252,7 @@ fn three_starts_that_find_no_root_and_reach_fastboot_are_a() {
 #[test]
 fn a_run_cut_short_is_not_a_and_one_whose_old_system_does_not_return_is_f() {
     let phone = Phone::new(old_userdata());
-    let (letter, _) = closed(&phone, &facts(), &mut Tale::default(), None);
+    let (letter, _) = closed(&phone, &facts(), &way(), &mut Tale::default(), None);
     assert_eq!(letter, Letter::I);
 
     let mut phone = Phone::new(old_userdata());
@@ -348,4 +349,29 @@ fn without_the_lease_nothing_is_started_and_nothing_sent() {
     assert_eq!(letter, Letter::G);
     assert!(text.contains("nothing is sent"), "{text}");
     assert_eq!((phone.starts.get(), phone.reboots.get()), (0, 0));
+}
+
+fn staying() -> Way {
+    Way {
+        stays_in_fastboot: true,
+        ..way()
+    }
+}
+
+#[test]
+fn a_run_that_stays_in_fastboot_begins_there_and_sends_nothing_to_an_old_system() {
+    let phone = Phone::new(old_userdata());
+    let mut tale = Tale::default();
+    let ran = brought_to_fastboot(&phone, &facts(), &staying(), &mut tale)
+        .and_then(|()| starts(&phone, &phone, &facts(), &staying(), &mut tale));
+    let (letter, text) = closed(&phone, &facts(), &staying(), &mut tale, Some(&ran));
+    assert_eq!(letter, Letter::A, "{text}");
+    assert_eq!(phone.reboots.get(), 0);
+    assert_eq!(phone.at.get(), At::Fastboot);
+
+    let phone = Phone::new(old_userdata());
+    phone.at.set(At::Old);
+    let stop = brought_to_fastboot(&phone, &facts(), &staying(), &mut Tale::default()).unwrap_err();
+    assert_eq!(stop.letter, Letter::G);
+    assert_eq!(phone.at.get(), At::Old);
 }

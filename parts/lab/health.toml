@@ -167,17 +167,33 @@ check way-back-apss-watchdog-by-identity sleep "$([ -n "$a" ] && [ -c "/dev/$a" 
 '''
 
 [[file]]
+path = "usr/lib/lpoco-health/device/base/surya-up.sh"
+content = '''
+# shell-logic: phone-side
+# surya says it is up (part up, parts/up.toml): its timer runs, and the lease the petter reads lies ahead of the
+# uptime. In a lab image the lab machine writes the same file, so there the timer is what this adds. Nothing is changed.
+. "${LPOCO_HEALTH_LIB:-/usr/lib/lpoco-health/lib.sh}"
+R="${LPOCO_HEALTH_ROOT:-}"
+now=$(cut -d. -f1 "$R/proc/uptime" 2>/dev/null)
+lease=$(cat "$R/run/surya/lease" 2>/dev/null)
+timer=$(systemctl is-active surya-up.timer 2>/dev/null)
+check surya-says-up power "$([ "$timer" = active ] && [ "${lease:-0}" -gt "${now:-0}" ] 2>/dev/null && echo true)" \
+	"surya-up.timer ${timer:-not said}; the lease says ${lease:-nothing}, the uptime is ${now:-not said} s"
+'''
+
+[[file]]
 path = "usr/lib/lpoco-health/device/base/stays-as-built.sh"
 content = '''
 # shell-logic: phone-side
 # The root stays as it was built and lets no password in. Asked at every start: the timers that run (only the health
-# check's own and systemd's cleaning of /tmp, so none upgrades a package or discards a block; a timer switched on by a
+# check's own, systemd's cleaning of /tmp and surya-up.timer (parts/up.toml: the lease in memory, the default boot falls back
+# without it), so none upgrades a package or discards a block; a timer switched on by a
 # new package fails it by name), and what sshd offers, by sshd's own answer. Nothing is changed.
 . "${LPOCO_HEALTH_LIB:-/usr/lib/lpoco-health/lib.sh}"
 R="${LPOCO_HEALTH_ROOT:-}"
 if t=$(systemctl list-units --type=timer --state=active --plain --no-legend 2>/dev/null); then
-	other=$(printf '%s\n' "$t" | awk '$1 != "" && $1 != "lpoco-health.timer" && $1 != "systemd-tmpfiles-clean.timer" { printf "%s ", $1 }')
-	check root-stays-as-built kernel "$([ -z "$other" ] && echo true)" "active timers beyond the health check's and systemd's /tmp cleaning: ${other:-none}"
+	other=$(printf '%s\n' "$t" | awk '$1 != "" && $1 != "lpoco-health.timer" && $1 != "systemd-tmpfiles-clean.timer" && $1 != "surya-up.timer" { printf "%s ", $1 }')
+	check root-stays-as-built kernel "$([ -z "$other" ] && echo true)" "active timers beyond the declared ones (health check, /tmp cleaning, surya-up): ${other:-none}"
 else
 	say root-stays-as-built kernel fail "systemctl cannot be asked for the timers"
 fi
@@ -266,5 +282,5 @@ AWAKE_GATES=''
 COMPOSED_KERNEL_MARK='-proven-'
 TEST_TONE_DBFS='-6'
 TEST_VOLUME='20%'
-PIECE_FILES='/usr/lib/lpoco-health/device/base/boot-basics.sh /usr/lib/lpoco-health/device/base/buttons-rtc-sim.sh /usr/lib/lpoco-health/device/base/clock-rests-on.sh /usr/lib/lpoco-health/device/base/hung-restart-ends.sh /usr/lib/lpoco-health/device/base/no-endless-error.sh /usr/lib/lpoco-health/device/base/pon-reason.sh /usr/lib/lpoco-health/device/base/power-radios-basics.sh /usr/lib/lpoco-health/device/base/sleep-way-back.sh /usr/lib/lpoco-health/device/base/stays-as-built.sh /usr/lib/lpoco-health/device/base/touch-firmware.sh'
+PIECE_FILES='/usr/lib/lpoco-health/device/base/boot-basics.sh /usr/lib/lpoco-health/device/base/buttons-rtc-sim.sh /usr/lib/lpoco-health/device/base/clock-rests-on.sh /usr/lib/lpoco-health/device/base/hung-restart-ends.sh /usr/lib/lpoco-health/device/base/no-endless-error.sh /usr/lib/lpoco-health/device/base/pon-reason.sh /usr/lib/lpoco-health/device/base/power-radios-basics.sh /usr/lib/lpoco-health/device/base/sleep-way-back.sh /usr/lib/lpoco-health/device/base/stays-as-built.sh /usr/lib/lpoco-health/device/base/surya-up.sh /usr/lib/lpoco-health/device/base/touch-firmware.sh'
 """

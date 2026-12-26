@@ -159,6 +159,11 @@ fn each_start_in_a_world_of_its_own(starts: &[&Start], rest: &Rest) -> Result<u8
             .arg(root)
             .arg("--work")
             .arg(&rest.work)
+            .args(
+                rest.watched
+                    .iter()
+                    .flat_map(|s| ["--watched".into(), s.to_string()]),
+            )
             .stdin(Stdio::null())
             .status()
             .map_err(|e| format!("unshare: {e}"))?;
@@ -175,6 +180,10 @@ fn this_start_in_this_world(start: &Start, rest: &Rest) -> Result<u8, String> {
     let facts = Facts::from_device()?;
     isolation::prepare(&facts.address)?;
     let root = rest.rootfs.as_ref().ok_or("start-one needs --rootfs")?;
+    let start = &Start {
+        watched: rest.watched.unwrap_or(start.watched),
+        ..*start
+    };
     let seen = starts::run(start, &facts, &default_boot_image()?, root, &dir)?;
     let missed = starts::judge(start, &seen);
     let verdict = if missed.is_empty() {

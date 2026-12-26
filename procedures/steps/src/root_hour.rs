@@ -8,6 +8,7 @@ use crate::root_ending::Letter;
 use crate::root_start::{
     failed_tests, leased, written_last, RootFacts, RootRig, RootTale, HEALTH_EVERY_S, HEALTH_S,
 };
+use crate::root_way_out::made_unwell;
 
 /// Seconds between two writes of the lease while the root is held: short of its reach.
 const RENEW_EVERY_S: u64 = 30;
@@ -25,7 +26,10 @@ pub const NOTE: &str = "echo \"@up=$(cut -d. -f1 /proc/uptime)\"\n\
      echo \"@mem=$(sed -n 's/^MemAvailable: *//p' /proc/meminfo)\"\n\
      echo \"@temp=$(for z in /sys/class/thermal/thermal_zone*; do t=$(cat $z/temp 2>/dev/null) && printf '%s:%s ' \"$(cat $z/type)\" \"$t\"; done)\"\n\
      echo \"@battery=$(grep -hE '_(CAPACITY|VOLTAGE_NOW|TEMP|STATUS)=' /sys/class/power_supply/*/uevent 2>/dev/null | tr '\\n' ' ')\"\n\
-     echo \"@stat=$(sed -n 1p /proc/stat)\"\n";
+     echo \"@stat=$(sed -n 1p /proc/stat)\"\n\
+     echo \"@lease=$(cat /run/surya/lease 2>/dev/null)\"\n";
+/// The beat of the timer of a root that writes its own lease (parts/up.toml, `OnUnitActiveSec`).
+pub const RENEWER_BEAT_S: u64 = 30;
 
 /// The processes with the most CPU time, as held.txt keeps them under `word`; a root that does not answer this keeps
 /// none, and the hold is judged by its notes alone.
@@ -247,7 +251,8 @@ pub fn passwords_refused(
 }
 
 /// `--stage default-lapse`: nothing renews the lease after the last question; under D's petter line surya goes to
-/// fastboot by the word, no sooner than the lease reaches, and its old system does not start.
+/// fastboot by the word, no sooner than the lease reaches, and its old system does not start. A root that writes its
+/// own lease is made unwell first: the unit it calls well is stopped.
 pub fn lapsed_into_fastboot(
     rig: &dyn RootRig,
     facts: &RootFacts,
@@ -255,10 +260,25 @@ pub fn lapsed_into_fastboot(
 ) -> Result<(), String> {
     let asked_at = rig.seconds();
     written_last(rig, facts, tale);
-    rig.say(&format!(
-        "  the lease is not renewed any more: it lapses {} s from here, or at the window where that is later",
-        facts.reach
-    ));
+    let reach = match facts.own_reach {
+        None => {
+            rig.say(&format!(
+                "  the lease is not renewed any more: it lapses {} s from here, or at the window where that is later",
+                facts.reach
+            ));
+            facts.reach
+        }
+        Some(own) => {
+            if let Err(why) = made_unwell(rig) {
+                return Err(tale.end_on(Letter::P, format!("the root was not made unwell: {why}")));
+            }
+            rig.say(&format!(
+                "  the unit the root calls well is stopped: its own lease lapses within {own} s from here"
+            ));
+            // its last write was at most one beat of its timer before the stop
+            own.saturating_sub(RENEWER_BEAT_S)
+        }
+    };
     match rig.await_old(&mut tale.shared) {
         Reached::Fastboot => {
             let seen = rig.seconds().saturating_sub(asked_at);
@@ -268,13 +288,12 @@ pub fn lapsed_into_fastboot(
                     format!("a phone is in fastboot and it is not shown to be surya: {why}"),
                 ));
             }
-            if seen + LAPSE_SLACK_S < facts.reach {
+            if seen + LAPSE_SLACK_S < reach {
                 return Err(tale.end_on(
                     Letter::I,
                     format!(
-                        "surya showed in fastboot {seen} s after the last write, sooner than the lease reaches ({} s): \
-                         something else ended the root",
-                        facts.reach
+                        "surya showed in fastboot {seen} s after the lapse was asked for, sooner than the lease reaches \
+                         ({reach} s): something else ended the root"
                     ),
                 ));
             }

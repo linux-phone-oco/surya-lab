@@ -4,8 +4,8 @@
 
 use crate::ending::{self, Tale};
 use crate::from_memory::{
-    await_old, boot_answer, conditions, leave_home, old_is_this, waited, BootAnswer, Facts,
-    Reached, Rig,
+    await_old, boot_answer, conditions, leave_home, left, old_is_this, phone_is_this, waited,
+    AtFastboot, BootAnswer, Facts, Reached, Rig,
 };
 use crate::to_fastboot::bring_to_fastboot;
 use lpoco_root_finder::{Reason, Report, Verdict};
@@ -20,6 +20,8 @@ pub struct Way {
     pub line_wait: u64,
     /// seconds for the phone in fastboot again, from the word
     pub fastboot_wait: u64,
+    /// the run begins at the fastboot screen and leaves surya there: its old system is not started
+    pub stays_in_fastboot: bool,
 }
 
 /// The finder's port on the started image.
@@ -105,9 +107,23 @@ impl Stop {
         }
     }
 }
-
-/// surya at its fastboot screen, sent there from its old system where it was there.
-pub fn brought_to_fastboot(rig: &dyn Rig, facts: &Facts, tale: &mut Tale) -> Result<(), Stop> {
+/// surya at its fastboot screen, sent there from its old system where it was there. A run that stays in fastboot
+/// begins there: nothing is sent to an old system.
+pub fn brought_to_fastboot(
+    rig: &dyn Rig,
+    facts: &Facts,
+    way: &Way,
+    tale: &mut Tale,
+) -> Result<(), Stop> {
+    if way.stays_in_fastboot && !rig.serials().is_ok_and(|s| s.contains(&facts.serial)) {
+        return Err(Stop::new(
+            Letter::G,
+            format!(
+                "this run begins at the fastboot screen and {} is not there: nothing is sent to it",
+                facts.serial
+            ),
+        ));
+    }
     bring_to_fastboot(rig, facts, tale).map_err(|e| {
         let letter = match e.letter {
             ending::Letter::F => Letter::F,
@@ -277,11 +293,13 @@ fn in_fastboot_again(rig: &dyn Rig, facts: &Facts, way: &Way, tale: &mut Tale) -
 }
 
 /// The end of every run: surya is left on its old system (as the start from memory leaves it: under the lease, and
-/// only the phone that says it is surya), and the outcome is written. `ran` is None for a run cut short, which is
-/// never (a); a run that passed but whose old system is not seen is (f).
+/// only the phone that says it is surya), or, where the run stays in fastboot, at its fastboot screen with nothing
+/// sent to it over fastboot; and the outcome is written. `ran` is None for a run cut short, which is never (a); a run
+/// that passed but whose phone is not seen where it is to be left is (f).
 pub fn closed(
     rig: &dyn Rig,
     facts: &Facts,
+    way: &Way,
     tale: &mut Tale,
     ran: Option<&Result<(), Stop>>,
 ) -> (Letter, String) {
@@ -292,12 +310,24 @@ pub fn closed(
     };
     let left = if letter == Letter::F {
         "nothing more is sent to it".to_string()
+    } else if way.stays_in_fastboot {
+        left(rig, facts, tale, AtFastboot::Stay)
     } else {
         leave_home(rig, facts, tale)
     };
-    if letter == Letter::A && !old_is_this(rig, facts) {
-        letter = Letter::F;
-        why = "all starts passed, and surya's old system does not answer after them".into();
+    if letter == Letter::A {
+        let missing = if way.stays_in_fastboot {
+            phone_is_this(rig, facts)
+                .err()
+                .map(|e| format!("surya is not at its fastboot screen after them: {e}"))
+        } else {
+            (!old_is_this(rig, facts))
+                .then(|| "surya's old system does not answer after them".into())
+        };
+        if let Some(missing) = missing {
+            letter = Letter::F;
+            why = format!("all starts passed, and {missing}");
+        }
     }
     let text = format!(
         "{why}\nOUTCOME ({c}): {}\nNEXT ({c}): {}\n{left}\n",

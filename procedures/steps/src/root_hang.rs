@@ -6,7 +6,9 @@
 //! hooks after 90 s (systemd 257.13, src/shared/exec-util.c, do_execute's alarm).
 
 use crate::root_ending::Letter;
-use crate::root_start::{leased, old_system_back, written_last, RootFacts, RootRig, RootTale};
+use crate::root_start::{
+    has_part, leased, old_system_back, written_last, RootFacts, RootRig, RootTale,
+};
 use std::ops::RangeInclusive;
 
 /// The part whose work is shown: the stage `hang` asks a root with it, `hang-control` one without.
@@ -67,11 +69,7 @@ fn put_script(port: u16) -> String {
 
 /// Before anything is sent: the root that is to be started is the one the stage is about.
 pub fn root_fits(tale: &mut RootTale, with_part: bool) -> Result<(), String> {
-    let has = tale
-        .composition
-        .lines()
-        .any(|l| l.split_whitespace().take(2).eq(["part", PART]));
-    if has == with_part {
+    if has_part(&tale.composition, PART) == with_part {
         return Ok(());
     }
     let why = if with_part {

@@ -119,6 +119,8 @@ impl Run {
                 starts: u32::try_from(secs("starts")).unwrap_or(u32::MAX),
                 line_wait: secs("line_wait"),
                 fastboot_wait: secs("fastboot_wait").max(outlived),
+                // D's starts go fastboot to fastboot: its old system is not started before or after them
+                stays_in_fastboot: shown.table == DEFAULT_BOOT,
             },
             shown,
         }
@@ -193,8 +195,12 @@ impl Show {
     pub fn surya_is_brought_to_fastboot(&self) -> impl FnOnce() -> Result<(), String> {
         let s = self.clone();
         move || {
-            let done =
-                brought_to_fastboot(&s.run.bench, &s.run.bench.facts, &mut s.tale.borrow_mut());
+            let done = brought_to_fastboot(
+                &s.run.bench,
+                &s.run.bench.facts,
+                &s.run.way,
+                &mut s.tale.borrow_mut(),
+            );
             s.noted(done)
         }
     }
@@ -238,6 +244,7 @@ impl Show {
         let (letter, text) = closed(
             bench,
             &bench.facts,
+            &self.run.way,
             &mut self.tale.borrow_mut(),
             self.ran.borrow().as_ref(),
         );
