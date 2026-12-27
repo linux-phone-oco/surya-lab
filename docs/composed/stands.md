@@ -2,25 +2,17 @@
 
 # How it stands
 
-## debian-on-surya (2026-12-25)
+## debian-on-surya (2026-12-27)
 
-surya is a Xiaomi POCO X3 NFC phone; the aim is a bare Debian as its only system. Nothing has been written to the phone: its old system is whole, and all below ran from memory, over USB (surya-how-it-stands).
+surya is a Xiaomi POCO X3 NFC phone; the aim is a bare Debian as its only system. Nothing has been written to the phone; all below ran from memory, over USB (surya-how-it-stands).
 
-Proven, each by three starts and an hour with no failed check:
-- the base root: writes nothing to storage, and restarts into the old system when the lab computer goes silent (surya-proven-held, surya-lease-lapsed);
-- readable console text, rows 3.0 mm tall (surya-console-proven);
-- the touch chip runs its firmware (surya-touch-proven), its driver repaired: the old kernel faulted at bind 16, the new held 2000 (surya-touch-fault-held); no finger press tried;
-- a restart that hangs ends by itself after about 30 s (surya-hung-restart-proven);
-- the USB cable's address holds past an hour (surya-cable-lease-holds).
-The proven root is 85369a0387bc.
+The proven root is 24b0ede369cb. It is 85369a0387bc and the part up: the root itself writes the petter's lease while ssh is active. Under the default boot image D's petter line it held 4606 s by itself, fell back to fastboot when ssh stopped (610 s) and when the petter was killed (9 s); health 51 pass, 0 fail (surya-default-on-phone). The kernel is proven/3 (surya-touch-fault-held).
 
-Sensors: missing at some starts; three causes named, cures being tried (surya-sensors-greeting).
+D with no root of ours reaches fastboot by itself; the storage is read healthy (surya-default-on-phone). Readable console, touch firmware, a restart that hangs ending by itself and the cable's address are proven (surya-console-proven, surya-touch-proven, surya-hung-restart-proven, surya-cable-lease-holds). The write holds on virtual disks (surya-write-holds-on-virtual-disks).
 
-Also shown: our image, finding no system of ours, goes to the bootloader (surya-way-shown); the way back is one program (surya-way-back-rehearsed-read); the write holds on virtual disks (surya-write-holds-on-virtual-disks).
+Not shown: D entering a root on the real storage, sensors at every start, sound, Wi-Fi, Bluetooth, the modem, the power key, sleep.
 
-Next: sensors, power key, sound, Wi-Fi, Bluetooth, modem, start from storage (surya-starts-from-boot).
-
-Before the first write, the gate (procedures/road-to-the-wipe.md): 1 met; 2 and 5 shown on virtual disks only; 4 in part; 3 and 6 not yet.
+Before the first write (procedures/road-to-the-wipe.md): the write rehearsed on the phone on a disk in its memory, then the gate's six points on the day.
 
 ## deep-sleep (2026-12-23)
 
