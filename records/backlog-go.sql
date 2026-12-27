@@ -1,5 +1,5 @@
 -- A person's go on an item that needs a witness: it is ready, for an unattended session, until the moment given
--- (--until not given closes the go). Say it when the person says go, and what they were told to expect in the
+-- (--until not given closes the go - on any item, a witness or not, so a keeper ends a go it served). Say it when the person says go, and what they were told to expect in the
 -- item's note; the window is what tad q ready reads.
 -- --id     string   the item (one with --witness person)
 -- --until  string?  when the go ends, with its offset: date -Is, or "2026-11-18T19:30:00+01:00"
@@ -39,7 +39,8 @@ SELECT
 
 SELECT
   CASE
-    WHEN NOT EXISTS (
+    WHEN $until IS NOT NULL
+    AND NOT EXISTS (
       SELECT
         1
       FROM
@@ -49,7 +50,7 @@ SELECT
         AND witness IS NOT NULL
     ) THEN error(
       $id
-      || ' needs no witness (ikb backlog --witness person says it does)'
+      || ' needs no witness, so no go can open on it (ikb backlog --witness person says it does); ending a go needs none: leave --until out'
     )
   END;
 
