@@ -10,6 +10,9 @@ Every program here is one whole run; their steps are in the one crate `steps/`, 
 
 `first-write.md`: where the phone is left if it restarts at any moment of the first write, and the order that follows from it.
 
+`rehearse-the-write.rs`: by a keeper: the first write rehearsed on the phone, on a disk in its memory, every real block
+device read-only; `--stage good`, `cut`, `lapse`. The same course runs on a virtual machine (tests/write-on-virtual-disks).
+
 `start-root-from-memory.rs`: by a keeper, under the phone's lease: the root started from memory, read, its health check run,
 restarted by the word and left in fastboot; nothing is written: `rust-script --force procedures/start-root-from-memory.rs`.
 

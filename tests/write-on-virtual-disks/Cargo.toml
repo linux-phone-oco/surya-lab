@@ -17,6 +17,8 @@ lpoco-root-finder = { git = "https://github.com/linux-phone-oco/lab-tools", tag 
 # the data of a sparse disk image, found without reading its holes (SEEK_DATA, SEEK_HOLE)
 rustix = { version = "1", features = ["fs"] }
 serde_json = "1"
+# the rehearsal of the write (bin rehearse-vm) walks the phone's own course
+surya-steps = { path = "../../procedures/steps" }
 sha2 = "0.11"
 # device.toml, the one place that says which images and values
 toml = "0.8"

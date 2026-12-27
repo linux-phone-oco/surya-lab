@@ -1,8 +1,18 @@
 # The first write, moment by moment
 
 Where surya is left if it restarts without our word at any moment of the first write (points 3 and 4 of the gate in
-`road-to-the-wipe.md`), and why `boot` is written before `userdata`. Asked by the Top on 2026-12-24. Nothing of this has
-run. A key pressed by a person is the last resort, never a step.
+`road-to-the-wipe.md`), and why `boot` is written before `userdata`. Asked by the Top on 2026-12-24; read against what is
+true on 2026-12-27. Nothing of the write has run. A key pressed by a person is the last resort, never a step.
+
+**The way back is fastboot and our own images** (the author, 2026-12-27, as surya's coordinator passed it on: nothing of the old system is needed): surya is
+brought to fastboot (by the word, or by a hand with Volume Down and Power), and our image is started from memory or
+`boot` is written again. Putting U-Boot and the old `userdata` back is no part of the plan and no condition of the day;
+the stages `put-back-boot` and `put-back-boot-and-userdata` of `way-back-to-the-kept-image.rs` are not used, and point 4 of
+the gate is read as this way back. The kept
+files stay where they are.
+
+Only `boot` and `userdata` are written, in that order. `persist`, `modemst1`, `modemst2`, `fsg`, `fsc` and every other
+partition stay untouched, and are checked; `dtbo` and `vbmeta` stay as they are.
 
 ## What the parts do, and how that is known
 
@@ -19,56 +29,58 @@ run. A key pressed by a person is the last resort, never a step.
 
 ## The images
 
-- **W**, the writer: today's second small image, started from memory. It writes; it is never written.
-- **D**, the default's boot image (item `surya-starts-from-boot`; packed, its sha256 in device.toml
-  `[procedures.surya-default-boot]`, `way-to-fastboot.md`): finds our root on `userdata` by label, enters it, and when
-  there is none, or it does not say in time that it is up, restarts by the word `bootloader`.
+- **W**, the writer: the second small image (device.toml `[procedures.surya-start-root-from-memory]` `image`, sha256
+  `image_sha256`), started from memory. It writes; it is never written. Its petter restarts plainly, with no word.
+- **D**, the default's boot image (`[procedures.surya-default-boot]` `image`, `image_sha256`): finds our root on
+  `userdata` by label, enters it, and when there is none, or it does not say in time that it is up, restarts by the word
+  `bootloader`. It goes to `boot`.
+- **The root**: set `24b0ede369cb` (`[images.surya-root]` `root_sha256` is its `rootfs.img`'s), with the part `up`: the
+  root itself writes the petter's lease while it is well, so D on storage is not thrown to fastboot at its window.
 
-**Not yet: the root's half.** Nothing in the proven root renews the petter's lease (the lab machine does, in a run from
-memory). D on storage would enter Debian and, at the end of its window of 300 s, restart by the word into fastboot: a
-safe end, not a phone that stays up. The part `up` (item `surya-part-up`) renews it in Debian; it is not composed: the
-root's check "stays as built" refuses its timer. The write waits for it.
+**Why `boot` first.** `userdata` first would leave U-Boot in `boot` standing on a cleared or half-written system: its
+menu waits for a key and serves no USB (read in the image on the phone and in its source; not seen). With D there first,
+every unplanned restart lands in an image that goes to fastboot by itself when it finds no whole root.
 
-## Order A: `userdata`, then D from memory on it, then `boot`
-
-| Moment | An unplanned restart lands | Brought back by |
-|---|---|---|
-| W runs, nothing written | the old system | itself |
-| `userdata` cleared, being written, or written | **U-Boot's menu: stands still, no USB** | **a key press** |
-| D from memory on the new root | the same | **a key press** |
-| `boot` being written | fastboot (inferred) | the lab machine |
-| both written | D | itself, or fastboot by the word |
-
-The whole of the long write, its read-back and the trial stand over a gap that only a hand closes. **Not taken.**
-
-## Order B: D into `boot` first, then `userdata`
+## Order: D into `boot` first, then `userdata`
 
 | | Moment | An unplanned restart lands | Brought back by | What is lost by then |
 |---|---|---|---|---|
-| 0 | D started from MEMORY, the old system in place | the old system | itself; D itself must reach fastboot by the word | nothing |
-| 1 | `boot` being written (14 MB, a second or two) | fastboot (see "a cut while boot is written" below) | the lab machine: U-Boot back into `boot` | nothing |
-| 2 | `boot` holds D, `userdata` still the old one | D, finds no root of ours, fastboot by the word | the lab machine: go on, or U-Boot back and the old system starts whole | nothing |
-| 3 | `userdata` cleared or half written | D, finds no whole root, fastboot by the word | the lab machine: W again, write again | the old `userdata` |
-| 4 | `userdata` written, not read back yet | D enters it; not up in time: fastboot by the word | itself, or the lab machine | the same |
-| 5 | both written and read back | D and Debian | itself, or fastboot by the word | the same |
+| 0 | D started from MEMORY, nothing written | what `boot` holds (U-Boot, then the old system) | itself | nothing |
+| 1 | `boot` being written (14 MB, a second or two) | fastboot (see "a cut while boot is written" below) | write `boot` again | nothing |
+| 2 | `boot` holds D, `userdata` still the old one | D, finds no root of ours, fastboot by the word | go on | nothing |
+| 3 | `userdata` cleared or half written | D, finds no whole root, fastboot by the word | W again, write again | the old `userdata` |
+| 4 | `userdata` written behind its first block, being read back; first block not yet written | D, finds no root of ours, fastboot by the word | write again | the same |
+| 5 | `userdata` whole, **not proven at the end** (cut in the second read-back) | **D would enter it** | the lab machine answers D's wait with `bootloader`; then see below | the same |
+| 6 | both written and read back | D and Debian | itself, or fastboot by the word | the same |
 
-**Taken.** Up to moment 2 everything can be put back with nothing lost, the point of no return is the clearing of `userdata`
-alone, and by then `boot` holds an image already seen, on this phone, to end in fastboot by itself.
+**A cut read-back means one of two things** (read in image-install 0.3.0's `procedure`; its report says which). One
+deadline, `wait`, covers the flush, the read-back of everything behind the first block, the writing of the first block
+and a second read-back of the whole.
 
-What makes the table true, each to be shown before the write:
-1. **D goes to fastboot by the word when it finds no root of ours**: on the phone, from memory, three times, with the old
-   system in place. No write is needed for it. This is moment 0, and it proves moments 2 and 3. Shown for the image
-   that shows the way to fastboot (2026-12-24, three of three); **not yet for D's own bytes**, which need the same
-   three starts.
-2. **`boot`'s first block is written last.** The writer clears it, writes and syncs the rest, reads it back, then writes the
-   first block: at every moment the partition holds a whole image or none, never half of one with a good header.
-3. **`userdata`'s first MiB is written last**, in the same way: the label D looks for exists only on a whole root. A broken
-   root behind a good label is the petter's to end.
+- Cut before the first block was written: the partition reads as no image. D goes to fastboot by the word; write again.
+- Cut after it: the partition is whole and was read back once, but is not proven. The tool cannot clear it, since the
+  phone did not answer, and when W's lease lapses D would enter that root (or, for `boot`, start). What we do: the lab
+  machine answers D's wait with `bootloader`, W is started from memory, and the tool's own `proof` line (reading only, in
+  its report and `install.log`) decides: equal, it counts; different or unheard, the partition is written again.
+
+The point of no return is the clearing of `userdata` alone, and by then `boot` holds an image seen on this phone to end
+in fastboot by itself. What makes the table true:
+
+1. **D goes to fastboot by the word when it finds no root of ours**: shown on the phone for D's own bytes, three runs of
+   three boots from memory, nothing written (research `surya-default-on-phone`).
+2. **`boot`'s first block is written last.** The writer clears it, writes and syncs the rest, reads it back, then writes
+   the first block: at every moment the partition holds a whole image or none.
+3. **`userdata`'s first MiB is written last**, in the same way: the label D looks for exists only on a whole root. A
+   broken root behind a good label is the petter's to end (D's petter line under Debian, shown from memory: the hour
+   held, a lapse and a killed petter reached fastboot, research `surya-default-on-phone`).
 4. **D that restarts without a word in a circle** (a root that panics: `panic=5` carries no word) is caught by the lab
-   machine: D waits some seconds on its USB network for the lab's "stay" before it enters the root. Without a lab machine it
-   would go on in a circle; whether a word can be set beforehand, for any restart, is not known (item below).
+   machine: D waits some seconds on its USB network for the lab's "stay" before it enters the root. Without a lab machine
+   it would go on in a circle.
 5. D hanging before its petter runs is caught by nobody: only the power key. The bytes in `boot` are those seen starting
    from memory; that is what stands against it.
+
+**Not shown:** D entering a root on the real storage (virtual disks only), a start with no lab machine on the cable,
+sleep, a plain reboot and a power-off under D.
 
 ## An ordinary power-off or restart of the written Debian
 
@@ -77,8 +89,8 @@ It must behave as what it is: it never ends in fastboot. The word is given only 
 - **`reboot` in Debian.** systemd stops the services, then stops every process, signals it and lets it go on, so the
   petter and the init's left-over wrapper die together and neither restarts by the word (read in systemd's
   `killall.c`, not shown on the phone). The kernel restarts, the bootloader starts `boot`, D waits and enters the root.
-  One way it would still end in fastboot: a shutdown that takes longer than the lease has left. So the default root
-  writes, as its shutdown starts, a lease longer than its longest stop timeout. A second: after the petter has died the
+  One way it would still end in fastboot: a shutdown that takes longer than the lease has left; the part `up` writes a
+  lease of 600 s, so a shutdown begins with at least 570 s. A second: after the petter has died the
   watchdog it held runs on, and Debian's systemd (257.13, read upstream) opens it for the reboot and asks for its
   default of 10 minutes; this watchdog holds 32 s at most (`qcom-wdt.c` at fd78d17954a8: 0xFFFFF ticks, over the 32000 Hz sleep clock our
   device tree declares; the phone's own sysfs does not say it), so systemd is refused and disarms it:
@@ -99,14 +111,9 @@ It must behave as what it is: it never ends in fastboot. The word is given only 
 - **A reboot word left behind.** After each start by the word the next `fastboot reboot` reached the old system; that
   an ordinary restart later does not end in fastboot for an old word has not been looked at by itself.
 
-What D's starts from memory would show of it, none of them a stage in the programs yet: with D's petter and a root
-pushed into memory, `reboot` in that root over ssh brings the old system back, not fastboot; the same with a lease
-renewer slowed past a long stop; `poweroff` with the cable in shows what the bootloader starts and with which command
-line. With no cable it is a person's look. After the write the first `reboot` of the written Debian comes back to
-Debian.
+What would show these from memory is not built; they are under "Not shown" above.
 
-D's own petter line is shown from memory by `start-root-from-memory.rs --stage default-lapse, default-kill,
-default-hour` (`first-root-from-memory.md`).
+D's own petter line is shown from memory by `start-default-root-from-memory` runs (`first-root-from-memory.md`).
 
 ## The one thing no start from memory shows: the bootloader starting our image from `boot`
 
@@ -134,22 +141,14 @@ git.codelinaro.org/clo/la/abl/tianocore/edk2; which tag Xiaomi built from is not
 does what the public source does; what it does with a `boot` it refuses. The write checks before it starts that `dtbo`
 is still all zero and `vbmeta`'s flags still 3.
 
-### The way back from the first start from `boot`
+### When the first start from `boot` goes wrong
 
-`boot` is written first, while the old `userdata` still stands untouched, so here the way back is `boot` alone.
-
-1. D starts, finds no root of ours in the old `userdata`, and restarts by the word: surya is in fastboot. Nothing is
-   lost; to go back, go on at 4.
-2. The bootloader refuses D: it is in fastboot by itself (inferred above). Go on at 4.
-3. D starts and goes round in circles, or nothing is seen: the lab machine answers D's wait with `bootloader`. Where D
-   never serves the wait (a hang before it), a hand holds volume down and power until the screen says FASTBOOT: this is
-   the one step that may need a finger.
-4. In fastboot, the lab machine asks `product` (`surya`) and `serialno` (`fcbd04b4`), and checks the way back's file
-   against its sha256 (`279902a1...`, the Huaxing panel's).
-5. It writes that file to `boot`, and nothing to any other partition: `procedures/way-back-to-the-kept-image.rs --stage
-   put-back-boot`.
-6. It restarts the phone, and the old system is seen answering over USB (ssh at 172.16.42.1). It is the system that
-   stood there before the write: its `userdata` was never touched.
+1. D starts, finds no root of ours in the old `userdata`, and restarts by the word: fastboot, and the write goes on.
+2. The bootloader refuses D: it is in fastboot by itself (inferred above). `boot` is looked at, D written again.
+3. D goes round in circles, or nothing is seen: the lab machine answers D's wait with `bootloader`. Where D never serves
+   the wait, a hand holds volume down and power until the screen says FASTBOOT.
+4. In fastboot the lab machine asks `product` (`surya`) and `serialno` (`fcbd04b4`), then starts our image from memory
+   or writes `boot` again.
 
 ## A plain restart that stays, and why the phone is still reachable
 
@@ -166,7 +165,7 @@ else may be put before it:
 | Before the wait | Fails as | What makes it as good as impossible |
 |---|---|---|
 | the bootloader reading `boot` | it goes to fastboot (inferred): no loop | the first block written last, the partition read back |
-| the bootloader handing over to our kernel from `boot` | a hang or a restart | **not shown by any start from memory**: only the first write shows it; the old system's U-Boot goes back into `boot` from fastboot if the bootloader falls there |
+| the bootloader handing over to our kernel from `boot` | a hang or a restart | **not shown by any start from memory**: only the first write shows it; from fastboot D is started from memory or `boot` is written again |
 | the kernel up to the init: our command line, device tree, built-in drivers, UFS among them | panic (a circle) or hang (no watchdog yet) | the same bytes as the image proven by its starts from memory and the hour; nothing changes it after |
 | the init: its mounts, `qcom-wdt` and the petter, the USB modules and gadget, `usb0`'s address, the DHCP server | the lab never sees the wait | the same starts; the image carries no shell, no telnet and no module but the watchdog's and the USB path's; the finder is started without waiting for any of them |
 | the USB controller not coming up (the init waits up to 60 s for it) | the lab cannot reach the wait, and D goes on into the root | the same starts; where the root is then whole the phone runs; where it is not, the word sends it to fastboot |
@@ -195,5 +194,39 @@ it, not after: the run ends with a failure and says so, and a restart would star
 
 The lab machine renews W's lease every 10 s with a reach of 115 s, over a connection of its own beside the write; W's hard
 limit is 4500 s. The write: about 512 MB at about 30 MB/s, 20 s, the same again to read it back, and the clearing; the time
-is measured in the virtual machine and bounded at a tenth of the hard limit. In order B a lapse in the middle is moment 3:
+is measured in the virtual machine and bounded at a tenth of the hard limit. A lapse in the middle is moment 3:
 fastboot, write again. It costs time and nothing else.
+
+## The day's commands, and what they lack
+
+The released `image-install` 0.3.0 writes **one partition a run**: each run starts W from memory, writes, reads back and
+leaves W holding until its lease lapses; W then restarts plainly, the bootloader starts `boot`, and D, finding no root,
+goes to fastboot. So between the two runs surya starts from `boot` for the first time, with the old `userdata` still
+whole (moment 2). The keeper holds surya's lease, and every fastboot call goes by the serial `fcbd04b4`.
+
+1. surya at its fastboot screen, the battery well over the floor, the gate's six points said by the coordinator and the
+   Top.
+2. `image-install plan now --device device.toml --set DAY/image-set.json`: makes `DAY/install-write.toml`; nothing on the
+   phone.
+3. `image-install run now --plan DAY/install-write.toml --partition boot --dry-run`, read line by line.
+4. The same without `--dry-run`: **writes `boot`** (D, 14 MB).
+5. Wait: W lapses, surya starts D from `boot`, D reaches fastboot by the word. Where it does not, the list above.
+6. `... --partition userdata --dry-run`, read line by line.
+7. The same without `--dry-run`: **clears `userdata` and writes the root image** (512 MiB). The point of no return.
+8. Wait: W lapses, D from `boot` enters Debian; the lab machine sees ssh at 172.16.44.1 and reads the health check.
+
+**Missing for the day** (nothing of this exists yet; it is made and reviewed before the day):
+
+- `[install.partition_write]` in device.toml for `boot` and `userdata` (the writer W, the lease, `userdata`'s size from the
+  read-off, `discard`, the ext4 label, and what `way_back_files` names now that the way back is our own images);
+- the day's folder `DAY` with `image-set.json`: D as `boot`, the root's `rootfs.img` as `rootfs`, its `root.tar.gz`. The
+  set a pack makes names W as `boot` and is not it;
+- the reading that `dtbo` is all zero and `vbmeta`'s flags are 3, and the sums of the partitions that stay untouched
+  before and after: no program makes them;
+- the day's `wait`, set from the speed the rehearsal measures on the real storage (reading only). Two read-backs of
+  512 MiB must fit in it: at the rehearsal's 300 s that needs 3.4 MiB/s. The send has its own, `send_wait`: at 300 s
+  the storage must take 1.7 MiB/s;
+- a `health` run on the written system, and the record of the write.
+
+**Not rehearsed on the phone:** the tool's own `fastboot boot` of W, the second run's start after the first, and the real
+storage's write speed, discard and flush.
