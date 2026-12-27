@@ -11,7 +11,6 @@ The open work in order: what is in progress first, then what is open by rank, th
 | 11 | `surya-root-clock` | in-progress | surya-bare-root-first-boot | surya's Debian root knows the time, so its health reports carry the right date |
 | 18 | `surya-part-wifi` | in-progress | surya-bare-root-default | Wi-Fi and Bluetooth in the Debian root, with nothing written to storage |
 | 19 | `surya-part-modem` | in-progress | surya-bare-root-default | The modem seen in the Debian root, without a SIM |
-| 19 | `surya-part-up` | in-progress | surya-bare-root-default | The root renews the petter's lease, so that D on storage stays up |
 | 20 | `surya-starts-from-boot` | in-progress | surya-bare-root-default | Debian starts by itself from boot, and falls back to the bootloader when it does not come up |
 | 7 | `surya-osfact-parts` | open |  | Surya declared in osfact's new shape: its parts for Debian, its boot image, its first composition |
 | 9 | `surya-cameras-from-public-work` | open |  | The public camera work on surya read file by file: authors, licences, what to carry first |
