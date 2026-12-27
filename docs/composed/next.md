@@ -7,11 +7,12 @@ The open work in order: what is in progress first, then what is open by rank, th
 | rank | item | status | about | what |
 |---|---|---|---|---|
 | 1 | `debian-on-surya` | in-progress |  | surya runs Debian as its only system: where that stands |
+| 1 | `surya-starts-from-boot` | in-progress | surya-bare-root-default | Debian starts by itself from boot, and falls back to the bootloader when it does not come up |
 | 2 | `adsp-handover-loop` | in-progress | surya-part-sensors | A kernel whose smp2p does not replay the DSP's old signals (the repeated handover line) |
 | 11 | `surya-root-clock` | in-progress | surya-bare-root-first-boot | surya's Debian root knows the time, so its health reports carry the right date |
 | 18 | `surya-part-wifi` | in-progress | surya-bare-root-default | Wi-Fi and Bluetooth in the Debian root, with nothing written to storage |
 | 19 | `surya-part-modem` | in-progress | surya-bare-root-default | The modem seen in the Debian root, without a SIM |
-| 20 | `surya-starts-from-boot` | in-progress | surya-bare-root-default | Debian starts by itself from boot, and falls back to the bootloader when it does not come up |
+| 2 | `surya-bare-root-default` | open |  | The wipe: Debian written to surya as its only system, the old one gone |
 | 7 | `surya-osfact-parts` | open |  | Surya declared in osfact's new shape: its parts for Debian, its boot image, its first composition |
 | 9 | `surya-cameras-from-public-work` | open |  | The public camera work on surya read file by file: authors, licences, what to carry first |
 | 12 | `surya-health-checks-for-debian` | open | surya-osfact-parts | surya's own health checks are Debian's: each carried, rewritten, handed to the shared suite or dropped |
@@ -21,7 +22,6 @@ The open work in order: what is in progress first, then what is open by rank, th
 | 19 | `surya-part-bluetooth` | open | surya-bare-root-default | Bluetooth in the Debian root, after Wi-Fi |
 | 21 | `surya-bare-root-to-baseline` | open |  | Parts added to the bare root one at a time until it passes what run 20261119-174310 passed |
 | 21 | `surya-kept-words-when` | open | surya-small-image-started | Which ends of a kernel keep its last words on surya, and which lose them |
-| 22 | `surya-bare-root-default` | open |  | The wipe: Debian written to surya as its only system, the old one gone |
 | 23 | `surya-sim-back-measured` | open |  | SIM back in: calls, SMS and data measured on the bare root |
 | 24 | `surya-osfact-landing-4` | open | surya-osfact-parts | Surya takes the release that moves osfact's commands: the installer is a tool of its own |
 | 24 | `surya-start-runs-place` | open | surya-small-image-started | A start from memory is recorded in a place of its own, not as a health suite's run |
