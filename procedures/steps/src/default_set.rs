@@ -46,6 +46,12 @@ pub fn made(pack: &Path, image: &Path) -> Result<PathBuf, String> {
     let sha256 = sha256_hex(&bytes);
     let out = folder(pack, &sha256);
     std::fs::create_dir_all(&out).map_err(|e| at(&out, e))?;
+    put(pack, &bytes, &out)?;
+    Ok(out)
+}
+
+/// The set of `pack` with `bytes` as its boot image, put into `out`, which is there.
+pub fn put(pack: &Path, bytes: &[u8], out: &Path) -> Result<(), String> {
     for name in SHARED {
         let (from, to) = (pack.join(name), out.join(name));
         if !to.exists() {
@@ -54,10 +60,10 @@ pub fn made(pack: &Path, image: &Path) -> Result<PathBuf, String> {
     }
     let set = pack.join(SET);
     let text = std::fs::read_to_string(&set).map_err(|e| at(&set, e))?;
-    let text = with_boot(&text, &sha256, bytes.len())?;
-    std::fs::write(out.join(BOOT), &bytes).map_err(|e| at(&out, e))?;
-    std::fs::write(out.join(SET), text).map_err(|e| at(&out, e))?;
-    Ok(out)
+    let text = with_boot(&text, &sha256_hex(bytes), bytes.len())?;
+    std::fs::write(out.join(BOOT), bytes).map_err(|e| at(out, e))?;
+    std::fs::write(out.join(SET), text).map_err(|e| at(out, e))?;
+    Ok(())
 }
 
 #[cfg(test)]
