@@ -138,20 +138,27 @@ impl Values {
 mod tests {
     use super::*;
 
-    /// The packer holds the last pack, a candidate among them, to `[images.surya-root] root_sha256`: what the write
-    /// and its way back take is the written set's own sum, the one the write's declaration names.
+    /// The way back of `userdata` is what is on the phone: neither a candidate's pack (`[images.surya-root]`) nor a
+    /// candidate taken as the proven root, which a next write takes, moves it.
     #[test]
-    fn a_pack_of_a_candidate_moves_nothing_of_what_is_written() {
+    fn neither_a_pack_nor_a_new_proven_root_moves_the_way_back() {
         let mut declared = crate::write_declaration::of_the_lab().unwrap();
         declared["images"]["surya-root"]["root_sha256"] = "a candidate's".into();
+        declared["procedures"]["surya-start-root-from-memory"]["rootfs_sha256"] =
+            "the next proven root's".into();
         let read = Values::read(&mut |key| find(&declared, key)).unwrap();
-        let written = declared["install"]["partition_write"]["way_back_files"]
+        let way_back = declared["install"]["partition_write"]["way_back_files"]
             .as_array()
             .unwrap()
             .iter()
             .find(|f| f["partlabel"].as_str() == Some("userdata"))
             .unwrap();
-        assert_eq!(written["sha256"].as_str(), Some(&*read.rootfs_sha256));
+        let there = &declared["procedures"]["surya-on-userdata"];
+        assert_eq!(read.rootfs_sha256, "the next proven root's");
+        assert_eq!(way_back["sha256"], there["rootfs_sha256"]);
+        let folder = there["set"].as_str().unwrap().rsplit('/').next().unwrap();
+        let file = way_back["file"].as_str().unwrap();
+        assert!(file.ends_with(&format!("/{folder}/rootfs.img")), "{file}");
     }
 
     #[test]

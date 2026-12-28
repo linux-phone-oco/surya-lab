@@ -845,10 +845,10 @@ mod tests {
         std::fs::remove_dir_all(day).unwrap();
     }
 
-    /// What the declaration of the write names is what the rest of device.toml proves: one value in two places
-    /// is held equal here.
+    /// What the declaration of the write names is what the rest of device.toml says: the way back is D's proven image
+    /// and what is on userdata, the writer the proven start image. One value in two places is held equal here.
     #[test]
-    fn the_write_s_declaration_names_the_proven_images() {
+    fn the_write_s_declaration_names_the_images_the_lab_names() {
         let d = crate::write_declaration::of_the_lab().unwrap();
         let write = &d["install"]["partition_write"];
         let s = |v: &toml::Value| v.as_str().unwrap().to_string();
@@ -865,7 +865,7 @@ mod tests {
         );
         assert_eq!(
             way("userdata"),
-            s(&d["procedures"]["surya-start-root-from-memory"]["rootfs_sha256"])
+            s(&d["procedures"]["surya-on-userdata"]["rootfs_sha256"])
         );
         assert_eq!(
             s(&write["writer"]["sha256"]),
