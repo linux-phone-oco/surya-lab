@@ -56,7 +56,13 @@ pack-root, then `set` and `root_sha256`. Rehearsed whole in a virtual machine wi
 The image's petter keeps the furthest deadline it has read, in its own memory, so what was written before the
 hand-over still holds the boot after it, though the root's `/run` starts empty; until 180 s of uptime the window holds
 it whatever is written. The root's own lease is `[install.lease.surya-root]`: reach 115 s (the petter refuses more than
-`--lease-ahead` 120), period 10 s. The small image's start keeps its own values.
+`--lease-ahead` 120), period 10 s. The small image's start keeps its own values. A root with the part `up` writes its
+own lease 600 s ahead, which this petter refuses (`lease not taken` in `kernel-stream.txt`): only the run's writes hold
+the root, so a run that stops renewing is followed by the lapse whatever the root does (`procedures/steps/tests/up.rs`).
+The run's write is one ssh question: a root that no longer answers gets none and lapses by itself; one that is unwell
+but answers is held until the run ends it.
+Under D's line, `--lease-ahead` 660, the root's lease is taken: there the run writes none and `default-lapse` makes the
+root unwell.
 
 | From | To | Seconds | Known by |
 |---|---|---|---|
