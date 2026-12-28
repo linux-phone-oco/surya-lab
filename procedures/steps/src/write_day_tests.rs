@@ -101,6 +101,66 @@ fn only_the_set_running_over_userdata_is_the_written_system() {
     assert!(on_storage(&good.replace("@whole\n", ""), "c", "p").is_err());
 }
 
+#[test]
+fn a_proof_that_was_not_read_is_told_from_one_that_differs() {
+    let (image, other) = ("a".repeat(64), "b".repeat(64));
+    let proof = |said: Option<&str>| Proof::of(said, &image);
+    assert_eq!(proof(Some(&format!("@sum={image}\n"))), Proof::Equal);
+    assert_eq!(proof(Some(&format!("@sum={other}\n"))), Proof::Different);
+    for unheard in [Some("@sum=unread\n"), Some(""), None] {
+        assert_eq!(proof(unheard), Proof::Unheard);
+    }
+}
+
+/// The question itself, in a shell whose `head` hands on two bytes and then ends well or, as on a disk error, not.
+#[test]
+fn a_read_that_breaks_off_is_no_sum() {
+    let asked = |head_ends: u8| {
+        let question = proof_question("sda16", 4096);
+        let script = format!(
+            "fsync() {{ :; }}; blockdev() {{ :; }}; head() {{ printf ab; return {head_ends}; }}; {question}"
+        );
+        let said = std::process::Command::new("bash")
+            .args(["-c", &script])
+            .output()
+            .unwrap();
+        Proof::of(
+            Some(&String::from_utf8_lossy(&said.stdout)),
+            &sha256_hex(b"ab"),
+        )
+    };
+    assert_eq!(asked(0), Proof::Equal);
+    assert_eq!(asked(1), Proof::Unheard);
+}
+
+/// The state of 2026-12-28 after `boot` was written: only `prove` may end on it, and only on exactly it.
+#[test]
+fn boot_alone_proven_is_its_own_ending_only_between_the_writes() {
+    use Proof::{Different, Equal, Unheard};
+    let judged = |boot, userdata, between| {
+        proven(
+            &[("boot".into(), boot), ("userdata".into(), userdata)],
+            between,
+        )
+    };
+    assert_eq!(judged(Equal, Different, true), Ok(Proven::BootAlone));
+    assert!(judged(Equal, Different, false).is_err());
+    for between in [true, false] {
+        assert_eq!(judged(Equal, Equal, between), Ok(Proven::Whole));
+        for (boot, userdata) in [
+            (Equal, Unheard),
+            (Different, Different),
+            (Different, Equal),
+            (Unheard, Different),
+            (Unheard, Equal),
+        ] {
+            assert!(judged(boot, userdata, between).is_err());
+        }
+    }
+    assert!(proven(&[], true).is_err());
+    assert!(proven(&[("userdata".into(), Different)], true).is_err());
+}
+
 /// The restart after a proof that held, which lets surya start from its storage, carries no word: with one surya would
 /// stay at the bootloader.
 #[test]

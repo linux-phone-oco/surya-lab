@@ -1,0 +1,16 @@
+# the writer after the boot run, from the keeper's watch of the cable (6-watch.log): time, in fastboot, its network up
+02:32:35 fastboot=0 net=1
+02:35:21 fastboot=0 net=0
+02:35:35 fastboot=0 net=1
+02:36:20 fastboot=0 net=0
+02:36:22 fastboot=1 net=0
+END fastboot 02:36:22
+
+# the later look (12-later-look.log): the start asked over ssh, then the lab machine's kernel log since the restart
+Mon 28 Dec 03:11:32 CET 2026
+uptime_s 1311.22 10458.79
+system running
+failed:
+surya-up.timer active
+Dec 28 02:49:46 New USB device found, idVendor=1d6b, idProduct=0104, bcdDevice= 1.00
+Dec 28 02:49:46 Product: POCO X3 NFC surya small image from memory

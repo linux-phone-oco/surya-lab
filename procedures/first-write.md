@@ -2,7 +2,14 @@
 
 Where surya is left if it restarts without our word at any moment of the first write (points 3 and 4 of the gate in
 `road-to-the-wipe.md`), and why `boot` is written before `userdata`. Asked by the Top on 2026-12-24; read against what is
-true on 2026-12-27. Nothing of the write has run. A key pressed by a person is the last resort, never a step.
+true on 2026-12-27, before the write. A key pressed by a person is the last resort, never a step.
+
+**The write was done on 2026-12-28**, by a keeper, with the steps under "The day's commands": `boot` (D, sha256 `679e02ac...`)
+at 02:32 and `userdata` (the root set `24b0ede369cb`, its image `7ee72654...`) by 02:41, with `image-install` 0.3.0 and the
+day's program built from commit `65175af` (sha256 `04793c6e...`). Both read back equal, the 73 other partitions were as
+before, Debian came up from its storage and came back by itself from one restart. What was seen and what was not: research
+`surya-first-write-done`. The rest of this page is the reasoning from before the write, and the steps as they stand for
+another one; where the day showed something else, the page says so.
 
 **The way back is fastboot and our own images** (the author, 2026-12-27, as surya's coordinator passed it on: nothing of the old system is needed): surya is
 brought to fastboot (by the word, or by a hand with Volume Down and Power), and our image is started from memory or
@@ -60,8 +67,8 @@ run can end in a restart into the old system, which may hang and take a hand; no
 - a failed check of that run, or a refused `fastboot boot` of W: image-install restarts the phone itself, plainly (its
   own line for a plan of writes, or `fastboot reboot`), and nothing comes in ahead of it;
 - the tool killed, or hung and then stopped (Ctrl-C), the lab machine alive: `write-day.rs --stage leave` brings W to
-  fastboot by the word, within the lease's 115 s;
-- the lab machine dead: W restarts when its lease lapses.
+  fastboot by the word, at once (how long W stays: "The lease during the write");
+- the lab machine dead: W restarts when its lease has lapsed and its window is over.
 
 It concerns the `boot` run alone: once D is in `boot`, the same restart leads to fastboot.
 
@@ -104,8 +111,9 @@ in fastboot by itself. What makes the table true:
 5. D hanging before its petter runs is caught by nobody: only the power key. The bytes in `boot` are those seen starting
    from memory; that is what stands against it.
 
-**Not shown:** D entering a root on the real storage (virtual disks only), a start with no lab machine on the cable,
-sleep, a plain reboot and a power-off under D.
+**Not shown** (since 2026-12-28 D has entered the root on the real storage and one plain reboot came back): a start with no
+lab machine on the cable, a start from switched off,
+sleep and a power-off under D.
 
 ## An ordinary power-off or restart of the written Debian
 
@@ -222,6 +230,12 @@ limit is 4500 s. The write: about 512 MB at about 30 MB/s, 20 s, the same again 
 is measured in the virtual machine and bounded at a tenth of the hard limit. A lapse in the middle is moment 3:
 fastboot, write again. It costs time and nothing else.
 
+**How long a W left alone stays up.** Its petter looks at the lease only after its window, 180 s from W's start
+(`device.toml` `[procedures.surya-start-from-memory]` `window`; lab-tools `lease-petter/src/lib.rs`, `beat`): before that it keeps W
+up even with a lapsed lease. So W restarts at the later of the two: 115 s after the last renewal, or 180 s after its start.
+After a short run the window decides. On 2026-12-28 the whole `boot` run took 22 s, and W went off the network 171 s after
+the tool had ended, not within 115 s.
+
 ## The day's commands
 
 The released `image-install` 0.3.0 writes **one partition a run**: each run starts W from memory, writes, reads back and
@@ -257,15 +271,19 @@ Each `write-day.rs --stage NAME` below is run as `THAT-FILE --stage NAME`, start
 6. Wait: W lapses, surya starts D from `boot`, D reaches fastboot by the word. Where it does not, the list above.
 7. `write-day.rs --stage prove`, once, while `userdata` is still the old one: `compare` covers only a start from memory,
    and a partition the bootloader rewrites at a start from `boot` would otherwise first show in `after`, past the point
-   of no return. **It ends as failed, by design.** It counts as passed only with exactly these: `proof boot: equal`;
-   `not equal: none`; `vbmeta flags 3: yes`; `dtbo all zero: yes`; `userdata` the only thing not proven
-   (`not proven: userdata`); and surya in fastboot. Anything else: the day stops here, no step 8.
+   of no return. **It ends with a word and an exit code of its own: "between the two writes, as expected", exit 4.** The program
+   says it only with exactly these: `proof boot: equal`; `proof userdata: NOT equal` (read, not unheard); `not equal: none`;
+   `vbmeta flags 3: yes`; `dtbo all zero: yes`; and surya in fastboot. It cannot tell the old `userdata` from one half written:
+   after a run of 10 the same ending is a failed write. Anything else, "failed" (exit 1) or "all steps passed" (exit 0): the
+   day stops here, no step 8. (On 2026-12-28 the program had no such word yet: it ended as failed, and its line said `NOT equal or not heard`.)
 8. `... --partition userdata --dry-run`, read line by line.
 9. In a second shell, `write-day.rs --stage after`. It waits for D and answers its wait with `bootloader`, however it ends.
 10. The same as 8 without `--dry-run`: **clears `userdata` and writes the root image** (512 MiB). The point of no return.
    `after` then compares the sums with the baseline and proves both partitions from W. Only an all-equal result lets
    surya restart into the system; otherwise it stays in fastboot.
-11. `write-day.rs --stage health`: the written system runs from `userdata`, is the declared set, and its health check passes.
+11. `write-day.rs --stage health`: the written system runs from `userdata`, is the declared set, and its health check passes:
+    status 0, a report, and no test failed but in a gap `device.toml` declares (`[health] gaps`). (On 2026-12-28 the
+    program counted those gaps too and ended as failed; the check itself had ended with status 0.)
 12. `write-day.rs --stage reboot`, once: one reboot asked of the written system, which comes back by itself, and `health`
     again.
 
@@ -280,17 +298,18 @@ Read the report first:
 - it says **clearing its first block failed too**: the partition may hold a header over bytes that are not the image.
   Do not stop the tool: tell the lane coordinator, while W is still there to repair it from. A restart with such a
   `boot` may hang until Volume Down and Power are held; nothing is lost.
-- anything else: stop the tool (Ctrl-C). W's lease is then written no more and W restarts within 115 s. Go on by the
+- anything else: stop the tool (Ctrl-C). W's lease is then written no more and W restarts 115 s later, or at 180 s from its
+  start where that is later. Go on by the
   list below, at once.
 
 **Where a run is cut** (the report says where):
 
-- `boot`, at any point, `userdata` still the old one: `write-day.rs --stage leave` at once, within the 115 s. It refuses
+- `boot`, at any point, `userdata` still the old one: `write-day.rs --stage leave` at once, before W restarts by itself. It refuses
   while a write is running. surya is in fastboot. Then:
   - `boot` never cleared (the tool or W gone before it): moment 0.
   - `boot` cleared or half written: run 5 again.
   - `boot` written, the second read-back cut: `write-day.rs --stage prove`; its line `proof boot:` decides (`userdata`
-    is not proven here, and surya stays in fastboot). Not equal: run 5 again.
+    is not proven here: exit 4, and surya stays in fastboot). Not equal: run 5 again.
 - where the lab machine itself died, nothing can be run: W lapses and restarts plainly, as at moment 0.
 - `userdata`, at any point: `after` is beside it. **Stop the tool and do not run `leave`**: W lapses, D starts, `after`
   answers its wait and proves both. Not equal or not heard: run 10 again, with `after` beside it.

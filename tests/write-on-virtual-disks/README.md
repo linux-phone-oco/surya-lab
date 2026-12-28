@@ -69,7 +69,7 @@ D entering a root. Each case names its own.
 `cargo run --release --bin day-before -- whole|reading-fails|start-fails` runs `procedures/write-day.rs --stage before`
 unchanged against the writer in the virtual machine, `fastboot` and `lpoco` standing in on its PATH (`AGENT_BUILD`
 set; the source says what each case shows). `prove-equal|prove-changed|prove-boot-only` run `--stage before`, lay on
-the disks what the day's writes would leave, and run `--stage prove`. One at a time, a few minutes each, and after
+the disks what the day's writes would leave, and run `--stage prove`: exit 0, 1 and 4 in that order. One at a time, a few minutes each, and after
 `cargo build --release --bin write-day-as-kept`.
 
 ## The stand-in writer

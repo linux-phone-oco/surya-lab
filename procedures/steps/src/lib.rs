@@ -10,6 +10,7 @@ pub mod ending;
 pub mod firmware;
 pub mod from_memory;
 pub mod from_memory_rig;
+pub mod health;
 pub mod hour_notes;
 pub mod keep;
 pub mod kernel_in_root;

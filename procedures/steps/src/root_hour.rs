@@ -6,7 +6,7 @@ use crate::from_memory::Reached;
 use crate::hour_notes::{self, beside, idle_percent, top, PROCS};
 use crate::root_ending::Letter;
 use crate::root_start::{
-    failed_tests, leased, written_last, RootFacts, RootRig, RootTale, HEALTH_EVERY_S, HEALTH_S,
+    leased, written_last, RootFacts, RootRig, RootTale, HEALTH_EVERY_S, HEALTH_S,
 };
 use crate::root_way_out::made_unwell;
 
@@ -164,13 +164,10 @@ pub fn health_at_the_end(
     };
     rig.keep("health-end.txt", &report);
     match status.as_deref() {
-        Some("0") => {}
         Some(status) => {
-            let mut why = vec![format!(
-                "the health check at the hold's end ended with status {status}"
-            )];
-            why.extend(failed_tests(&report));
-            tale.end_on(Letter::N, why.join("\n"));
+            if let Err(why) = crate::health::well(status, &report, &facts.gaps) {
+                tale.end_on(Letter::N, format!("at the hold's end: {why}"));
+            }
         }
         None => {
             tale.end_on(

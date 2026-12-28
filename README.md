@@ -32,15 +32,14 @@ A kernel change is a topic branch of the kernel fork, never a patch file here.
 
 How far Debian is on surya, and what comes next: [docs/composed/stands.md](docs/composed/stands.md).
 
-The old system (Nura v26.06 with the Sxmo shell, changed in place) is what the phone's storage holds; on it speakers,
-both microphones, the earpiece, Wi-Fi, touch, the sensors, calls, SMS and mobile data have been measured working;
+Since 2026-12-28 the phone's storage holds our Debian (research `surya-first-write-done`). Before it was the old system (Nura
+v26.06 with the Sxmo shell, changed in place), which is gone; on it speakers, both microphones, the earpiece, Wi-Fi, touch, the sensors, calls, SMS and mobile data have been measured working;
 cameras, fingerprint and deep sleep do not work, and GPS has not been tried. A result from that system may lean on its
-shell's own services. Each part with its run and date: `tad q phone-stands`, and `data/`'s `parts` and `steps`. Nothing
-more is tried on it (decision `2026-12-23-surya-old-system-gets-no-more-work`): it is replaced by a bare Debian without a
-shell, made by lab-tools' `osfact` from `device.toml` and declared parts, with a kernel assembled from topics. The steps
+shell's own services. Each part with its run and date: `tad q phone-stands`, and `data/`'s `parts` and `steps`. What
+replaced it is a bare Debian without a shell, made by lab-tools' `osfact` from `device.toml` and declared parts, with a kernel assembled from topics. The steps
 in order: research row `surya-on-debian` in [linux-phone-oco/docs](https://github.com/linux-phone-oco/docs).
 
-Kept of the old system until the wipe (item `surya-bare-root-default`): the way back ([procedures/way-back-to-the-kept-image.md](procedures/way-back-to-the-kept-image.md)),
+Still here of the old system, to be cleaned away (item `surya-old-rest-cleaned`): the way back ([procedures/way-back-to-the-kept-image.md](procedures/way-back-to-the-kept-image.md)),
 the read-off (`procedures/read-off-before-the-wipe.rs`), and in `device.toml` `[connection]`, `[images]`,
 `[procedures.surya-read-off]` and the pstore paths the start from memory reads it back by.
 
@@ -50,9 +49,9 @@ Both follow one way of work: facts in `device.toml`, parts for osfact, a kernel 
 
 | surya | because |
 |---|---|
-| no second slot and no `boot-chain.toml`: the way back is a kept image on the lab machine | one `boot`, one `userdata`; nothing is written to the phone before the wipe (`[fastboot]` has no `writes`) |
-| no reference system kept on the phone, no `[connections.*]` | the old system goes with the wipe; Android is not on it |
-| a start from memory that fails lands on the old system | it is still what the storage holds; after the wipe the fall back goes to the bootloader (`procedures/first-start-from-memory.md`) |
+| no second slot and no `boot-chain.toml`: the way back is a kept image on the lab machine | one `boot`, one `userdata`; both written on 2026-12-28 from our own start in memory, not over fastboot (`[fastboot]` has no `writes`) |
+| no reference system kept on the phone, no `[connections.*]` | the old system went with the write; Android is not on it |
+| a start from memory that fails lands on what the storage holds | that is our Debian since 2026-12-28; when it does not come up, its own fall back goes to the bootloader (`procedures/first-write.md`) |
 | the kernel's base is sm7150-mainline's tree, not mainline | mainline does not have this chip's board (`kernel/README.md`) |
 | `debian/` builds the packages here | firmware that may not be passed on and a patched sensor daemon, which Debian lacks |
 

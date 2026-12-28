@@ -5,6 +5,8 @@ its proof and who does it. Every run on this road is from memory: nothing is wri
 restart, and none of them needs a word from the author. The state of each point is its item's, not this page's:
 `tad q row --id ITEM`; what may be taken now: `tad q ready`.
 
+Walked: Debian was written on 2026-12-28 (research `surya-first-write-done`). The page is kept as it stood before that day.
+
 ## Shown
 
 | Point | Shown by |

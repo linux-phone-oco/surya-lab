@@ -20,12 +20,13 @@
 //! `boot`, the set's root on `userdata`, both from the day's folder; no write tool runs), and run `--stage prove`:
 //! `prove-equal`: all equal, W ends by the plain restart. `prove-changed`: one byte of `persist` changed, W ends by
 //! the word. `prove-boot-only`: `userdata` still the old one, the day's step between the two writes: everything
-//! holds but `userdata`, and W ends by the word.
+//! holds but `userdata`, W ends by the word, and the program ends with that state's own word and exit.
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode, Stdio};
 use std::time::{Duration, Instant};
 use surya_steps::from_memory_rig::{image_connection, Image};
+use surya_steps::write_day::{BETWEEN_THE_WRITES, BETWEEN_THE_WRITES_SAYS};
 use write_vm::cases::DiskAs;
 use write_vm::disk::{Disks, Files};
 use write_vm::facts::{sha256_hex, Facts};
@@ -345,7 +346,7 @@ fn run_case(case: &str) -> Result<Vec<String>, String> {
     let fault = if proving { "whole" } else { case };
     let before = world.run(stage("before"), "before", "writer", fault)?;
     let seen = Seen {
-        passed: before.passed,
+        passed: before.exit == Some(0),
         by_word: before.end == starts::End::Word,
         seconds_after_the_program: before.seconds_after_the_program,
         baseline: std::fs::read_dir(&kept)
@@ -394,8 +395,8 @@ fn run_case(case: &str) -> Result<Vec<String>, String> {
     }
     let proof = world.run(stage("prove"), "prove", "writer-prove", "whole")?;
     println!(
-        "seen: passed {}, ended {:?}, {} s after the program, written {}",
-        proof.passed, proof.end, proof.seconds_after_the_program, proof.written
+        "seen: exit {:?}, ended {:?}, {} s after the program, written {}",
+        proof.exit, proof.end, proof.seconds_after_the_program, proof.written
     );
     Ok(judge_proof(case, summed, &proof))
 }
@@ -410,7 +411,7 @@ struct World<'a> {
 
 /// How one stage and its writer ended.
 struct Ran {
-    passed: bool,
+    exit: Option<i32>,
     end: starts::End,
     seconds_after_the_program: u64,
     written: u64,
@@ -500,7 +501,7 @@ impl World<'_> {
         }
         let (end, _) = starts::end_of(&machine.console(), true, &self.word);
         Ok(Ran {
-            passed: status.success(),
+            exit: status.code(),
             end,
             seconds_after_the_program: program_ended.elapsed().as_secs(),
             written: most_written,
@@ -546,8 +547,20 @@ fn judge(case: &str, seen: &Seen) -> Vec<String> {
 fn judge_proof(case: &str, summed: usize, ran: &Ran) -> Vec<String> {
     let mut wrong = Vec::new();
     let equal = case == "prove-equal";
-    if ran.passed != equal {
-        wrong.push(format!("the program passed: {}", ran.passed));
+    let between = case == "prove-boot-only";
+    let exit = match case {
+        "prove-equal" => 0,
+        "prove-boot-only" => BETWEEN_THE_WRITES,
+        _ => 1,
+    };
+    if ran.exit != Some(exit) {
+        wrong.push(format!("the program ended with {:?}, not {exit}", ran.exit));
+    }
+    if ran.said.contains("steps passed") != equal {
+        wrong.push("the program says all steps passed only where all is equal".into());
+    }
+    if ran.said.contains(BETWEEN_THE_WRITES_SAYS) != between {
+        wrong.push("the program says it stands between the two writes only where it does".into());
     }
     let end = if equal {
         starts::End::Plain
@@ -565,14 +578,14 @@ fn judge_proof(case: &str, summed: usize, ran: &Ran) -> Vec<String> {
         wrong.push(format!("the disks were written: {}", ran.written));
     }
     let boot = if case == "prove-changed" {
-        "proof boot: NOT equal or not heard"
+        "proof boot: NOT equal"
     } else {
         "proof boot: equal"
     };
     let userdata = if equal {
         "proof userdata: equal"
     } else {
-        "proof userdata: NOT equal or not heard"
+        "proof userdata: NOT equal"
     };
     // to the line's end: a longer list of names holds the shorter one
     let not_equal = if case == "prove-changed" {
@@ -589,7 +602,7 @@ fn judge_proof(case: &str, summed: usize, ran: &Ran) -> Vec<String> {
         "dtbo all zero: yes",
     ];
     match case {
-        "prove-boot-only" => must.extend(["not proven: userdata.", "surya is in fastboot"]),
+        "prove-boot-only" => must.push("surya is in fastboot; no D was answered"),
         // the program stops at the comparison, ahead of its line on what is not proven
         "prove-changed" => must.push("partitions that must stay are not equal: persist"),
         _ => {}

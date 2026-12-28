@@ -1,0 +1,74 @@
+LastTriggerUSec=Fri 2026-12-18 00:01:07 UTC
+Starting lpoco-health.service - The phone's health, measured on the phone (lpoco)...
+lpoco-health 20261218-000107: healthy: 50 pass, 3 in known gaps, 15 not measured, 0 fail [conditions: no-network]
+lpoco-health.service: Deactivated successfully.
+Finished lpoco-health.service - The phone's health, measured on the phone (lpoco).
+lpoco-health.service: Consumed 2.423s CPU time, 6.6M memory peak.
+{"component":"kernel","test":"root-fills-its-partition","outcome":"skip","detail":"the partition under / (overlay) could not be measured"}
+{"component":"kernel","test":"root-has-room","outcome":"pass","detail":"/ is 1% full"}
+{"component":"kernel","test":"root-writable","outcome":"pass","detail":"writing a file under /var"}
+{"component":"kernel","test":"no-oops","outcome":"pass","detail":"0 oops, BUG or panic lines this boot"}
+{"component":"kernel","test":"boot-warnings","outcome":"pass","detail":"2 warnings, all known"}
+{"component":"kernel","test":"no-processor-crashes","outcome":"pass","detail":"no signal processor crashed this boot"}
+{"component":"kernel","test":"no-failed-units","outcome":"pass","detail":"no unit failed but the known: none"}
+{"component":"kernel","test":"remoteprocs","outcome":"skip","detail":"the manifest names no signal processors"}
+{"component":"audio-speaker","test":"sound-card","outcome":"skip","detail":"the manifest names no sound card"}
+{"component":"wifi","test":"wifi-interface","outcome":"skip","detail":"the manifest says this phone has no Wi-Fi"}
+{"component":"modem-data","test":"modem-seen","outcome":"skip","detail":"the manifest says this phone has no modem"}
+{"component":"bluetooth","test":"bt-controller","outcome":"skip","detail":"the manifest says this phone has no Bluetooth"}
+{"component":"display-panel","test":"panel-connected","outcome":"pass","detail":"panel: connected"}
+{"component":"display-panel","test":"backlight","outcome":"pass","detail":"brightness 2048"}
+{"component":"touchscreen","test":"touch-device","outcome":"pass","detail":"\"Novatek NT36XXX Touchscreen\""}
+{"component":"haptics","test":"vibrator","outcome":"pass","detail":"\"aw8695-haptics\""}
+{"component":"display-panel","test":"console-readable","outcome":"pass","detail":"a row of tty1 is 3.0 mm tall (50 rows on 154 mm of 70x154 mm; at least 2.2 mm wanted)"}
+{"component":"nfc","test":"nfc-device","outcome":"pass","detail":"nfc0"}
+{"component":"usb-otg","test":"usb-role","outcome":"pass","detail":"a600000.usb-role-switch"}
+{"component":"audio-headphone","test":"jack-detector","outcome":"skip","detail":"the manifest says this phone has no jack"}
+{"component":"fingerprint","test":"reader-exposed","outcome":"fail","detail":"fingerprint reader devices: 0"}
+{"component":"camera-rear","test":"image-sensor","outcome":"fail","detail":"image sensors bound: 0"}
+{"component":"camera-front","test":"image-sensor","outcome":"fail","detail":"image sensors bound: 0"}
+{"component":"usb-otg","test":"usb-awake","outcome":"pass","detail":"on USB to a host; wake locks: lpoco-awake"}
+{"component":"sensors","test":"motion-and-light","outcome":"skip","detail":"the manifest says this phone has no sensors"}
+{"component":"deep-sleep","test":"soc-sleeps","outcome":"skip","detail":"not measured: the phone has not suspended this boot; cxsd 0, aosd 0; suspends this boot: 0; processors never asleep: none; wake locks: lpoco-awake"}
+{"component":"deep-sleep","test":"suspend-irq-quiet","outcome":"skip","detail":"not measured: no threshold in the manifest ([health] suspend_irq_max), and none is guessed"}
+{"component":"deep-sleep","test":"awake-wakelock-held","outcome":"pass","detail":"wake lock lpoco-awake in /sys/power/wake_lock: lpoco-awake"}
+{"component":"deep-sleep","test":"awake-service-active","outcome":"pass","detail":"lpoco-awake: active"}
+{"component":"lab-pieces","test":"piece-file:/usr/lib/lpoco-health/device/base/boot-basics.sh","outcome":"pass","detail":"/usr/lib/lpoco-health/device/base/boot-basics.sh e57eff8b824f79513d39444752e88ad7e16f50e3"}
+{"component":"lab-pieces","test":"piece-file:/usr/lib/lpoco-health/device/base/buttons-rtc-sim.sh","outcome":"pass","detail":"/usr/lib/lpoco-health/device/base/buttons-rtc-sim.sh 9763f16642658f6da419bbc9630f495fbdaf7ea1"}
+{"component":"lab-pieces","test":"piece-file:/usr/lib/lpoco-health/device/base/clock-rests-on.sh","outcome":"pass","detail":"/usr/lib/lpoco-health/device/base/clock-rests-on.sh 96ccbc54840ad8706953c2baf1cc223723dfa8a7"}
+{"component":"lab-pieces","test":"piece-file:/usr/lib/lpoco-health/device/base/hung-restart-ends.sh","outcome":"pass","detail":"/usr/lib/lpoco-health/device/base/hung-restart-ends.sh 1d9e40e0a7ae5dcf806e17c3cc9017921763564f"}
+{"component":"lab-pieces","test":"piece-file:/usr/lib/lpoco-health/device/base/no-endless-error.sh","outcome":"pass","detail":"/usr/lib/lpoco-health/device/base/no-endless-error.sh d0109f0a8c6e0b5b97339fd50c21938e1e8370ec"}
+{"component":"lab-pieces","test":"piece-file:/usr/lib/lpoco-health/device/base/pon-reason.sh","outcome":"pass","detail":"/usr/lib/lpoco-health/device/base/pon-reason.sh 767fc4db89df4874ec7d34de554c7d88aa6bd706"}
+{"component":"lab-pieces","test":"piece-file:/usr/lib/lpoco-health/device/base/power-radios-basics.sh","outcome":"pass","detail":"/usr/lib/lpoco-health/device/base/power-radios-basics.sh 3368e305a4fcc029b14a16e7480c67c22ba96091"}
+{"component":"lab-pieces","test":"piece-file:/usr/lib/lpoco-health/device/base/sleep-way-back.sh","outcome":"pass","detail":"/usr/lib/lpoco-health/device/base/sleep-way-back.sh 90856cd7d91449486666c17ce05ec540ff9b2264"}
+{"component":"lab-pieces","test":"piece-file:/usr/lib/lpoco-health/device/base/stays-as-built.sh","outcome":"pass","detail":"/usr/lib/lpoco-health/device/base/stays-as-built.sh 5b1a41067613d6dbfdf5048a8a8d5221db192fd7"}
+{"component":"lab-pieces","test":"piece-file:/usr/lib/lpoco-health/device/base/surya-up.sh","outcome":"pass","detail":"/usr/lib/lpoco-health/device/base/surya-up.sh e913965e664beabacd5c06f29edc7ba3cc01c5ca"}
+{"component":"lab-pieces","test":"piece-file:/usr/lib/lpoco-health/device/base/touch-firmware.sh","outcome":"pass","detail":"/usr/lib/lpoco-health/device/base/touch-firmware.sh 9dcaf46f374008270582756d938fae5ff585357d"}
+{"component":"lab-pieces","test":"piece-package-lpoco-health","outcome":"pass","detail":"lpoco-health 0.65.6"}
+{"component":"test-layer","test":"test-layer-quiet","outcome":"skip","detail":"which layer the phone booted is not known yet (running: no shell seen)"}
+{"component":"kernel","test":"composed-base","outcome":"pass","detail":"kernel int/surya/proven/fd78d17954a8/3; parts: console/readable core health/awake health/suite hung-restart-ends kernel lab/health lab/usb-access lab/words-to-the-kernel-log no-storage stays-as-built touch up way-back; brought up now: up"}
+{"component":"kernel","test":"linux-runs","outcome":"pass","detail":"kernel 7.1.0-sm7150-proven-3, up 123 s (this check runs in it)"}
+{"component":"console","test":"shell-on-console","outcome":"pass","detail":"kernel console 'ttyMSM0', /dev/ttyMSM0 present (a login getty is its own step)"}
+{"component":"usb","test":"gadget-enumerates","outcome":"pass","detail":"UDC a600000.usb state configured (configured or suspended: the host enumerated the gadget; not_attached means no cable)"}
+{"component":"power","test":"pmic-bound","outcome":"pass","detail":"5 SPMI devices, 4 with a driver bound; unbound: spmi-0"}
+{"component":"storage","test":"storage-untouched","outcome":"pass","detail":"mounted from /dev: none; swap: none; 81 block devices: none written, all read-only"}
+{"component":"input","test":"buttons-report","outcome":"pass","detail":"key-capable input devices: pm8941_pwrkey pm8941_resin gpio-keys; missing: none (no key pressed: the report of a press is not proven here)"}
+{"component":"sleep","test":"rtc-alarm-present","outcome":"pass","detail":"rtc-pm8xxx c440000.spmi:pmic@0:rtc@6000: RTC date year 1970 (the time is not taken from this RTC), wakealarm present (no alarm set; power-on by alarm is not proven)"}
+{"component":"modem-sim","test":"sim-ready","outcome":"skip","detail":"no modem on this root"}
+{"component":"kernel","test":"clock-measured","outcome":"skip","detail":"the floor alone: nothing has set this clock since the start, so no stamp is a measured time"}
+{"component":"kernel","test":"hung-restart-ends","outcome":"pass","detail":"systemd gives the watchdog of a restart: 30s (30s: a hung restart is reset)"}
+{"component":"kernel","test":"no-error-without-end","outcome":"pass","detail":"the most repeated kernel error line, 12 times:      12 ntNxxx-spi spiN.N: request fw fail name=qcom/smN/xiaomi/surya/novatek_ts_huaxing_fw.bin"}
+{"component":"power-pon","test":"pon-reason-read","outcome":"pass","detail":"PON_REASON1=0x03 (power on by: HARD_RESET SMPL) POFF_REASON1=0x00 (last power off by: none) WARM_RESET_REASON1=0x00 SOFT_RESET_REASON1=0x00"}
+{"component":"power","test":"battery-gauge","outcome":"pass","detail":"qcom_qg: capacity 100 % (0..100), status Unknown"}
+{"component":"power","test":"charger-online","outcome":"pass","detail":"USB supplies with an online flag (online is 1 when plugged in): pm8150b-charger=1 tcpm-source-psy-c440000.spmi:pmic@0:typec@1500=0"}
+{"component":"power","test":"thermal-zones","outcome":"pass","detail":"28 zones, each -20..100 C; outside or unreadable: none"}
+{"component":"sleep","test":"way-back-panic-on-rcu-stall","outcome":"pass","detail":"kernel.panic_on_rcu_stall=1 (must be 1: a stalled CPU1 ends in a panic, not minutes of silence)"}
+{"component":"sleep","test":"way-back-panic-reboots-soon","outcome":"pass","detail":"kernel.panic=5 s (1..10: the panic reboots by itself; 120 is no way back)"}
+{"component":"sleep","test":"way-back-ramoops-present","outcome":"pass","detail":"ramoops platform device bound (the region shows in /proc/iomem only as 'reserved'): 1; pstore files now: 0"}
+{"component":"sleep","test":"way-back-apss-watchdog-by-identity","outcome":"pass","detail":"qcom_wdt (17c10000.watchdog) is /dev/watchdog0; found by that, never by number (the PMIC watchdog may be watchdog0)"}
+{"component":"kernel","test":"root-stays-as-built","outcome":"pass","detail":"active timers beyond the declared ones (health check, /tmp cleaning, surya-up): none"}
+{"component":"usb","test":"sshd-takes-no-password","outcome":"pass","detail":"sshd offers: passwordauthentication no, kbdinteractiveauthentication no, permitrootlogin without-password"}
+{"component":"power","test":"surya-says-up","outcome":"pass","detail":"surya-up.timer active; the lease says 718, the uptime is 125 s"}
+{"component":"touchscreen","test":"touch-firmware-loaded","outcome":"pass","detail":"the chip runs its firmware, after 12 tries that found no file"}
+{"component":"audio-speaker","test":"default-output","outcome":"skip","detail":"no graphical session: the base alone"}
+{"component":"modem-data","test":"mobile-data","outcome":"skip","detail":"the manifest says this phone has no modem"}

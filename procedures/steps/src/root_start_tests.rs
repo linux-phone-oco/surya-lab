@@ -3,6 +3,7 @@
 
 use super::*;
 use crate::ending::{Ending, Letter as Shared};
+use crate::health::tests::{one_more_fails, WRITTEN_ROOT};
 use crate::keep::sha256_hex;
 use crate::root_hang;
 use crate::root_hour;
@@ -36,6 +37,7 @@ fn facts() -> RootFacts {
         log_port: 9002,
         falls_back: false,
         own_reach: None,
+        gaps: crate::health::declared_gaps().unwrap(),
     }
 }
 
@@ -564,7 +566,11 @@ impl RootRig for Stand {
             return Ok(said(format!("@health={}\n", self.course.health)));
         }
         if script.contains("lpoco-health latest") {
-            return Ok(said(REPORT.into()));
+            return Ok(said(if self.course.health == "0" {
+                WRITTEN_ROOT.into()
+            } else {
+                one_more_fails()
+            }));
         }
         self.asked.borrow_mut().push(script.to_string());
         if script.contains("@hook=ready") {
@@ -1332,16 +1338,8 @@ fn a_phone_that_left_fastboot_about_when_the_fuse_bites_is_said_to_fit_it() {
         .any(|k| k.contains("fits the fuse")));
 }
 
-/// Two lines in the shape lpoco-health writes (lab-tools health/src/main.rs: layer, component, test, outcome, detail):
-/// not captured from a root of surya's, which has none yet.
-const REPORT: &str =
-    "{\"component\":\"kernel\",\"test\":\"linux-runs\",\"outcome\":\"pass\",\"detail\":\"up\"}\n\
-{\"component\":\"usb\",\"test\":\"gadget-enumerates\",\"outcome\":\"fail\",\"detail\":\"no UDC\"}\n\
-{\"component\":\"wifi\",\"test\":\"scan\",\"outcome\":\"skip\",\"detail\":\"not measured\"}\n";
-
 #[test]
 fn a_health_check_that_fails_or_never_ends_is_n_and_the_root_is_still_restarted() {
-    assert_eq!(failed_tests(REPORT), ["usb gadget-enumerates: no UDC"]);
     for status in ["1", ""] {
         let (letter, stand) = run(Course {
             health: status,
