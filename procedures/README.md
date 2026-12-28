@@ -17,6 +17,10 @@ device read-only; `--stage good` on the phone, `cut` and `lapse` on the virtual 
 `write-day.rs`: the write day's checks around image-install's two runs, by a keeper, under the phone's lease:
 `--stage folder`, `before`, `compare`, `after`, `prove`, `leave`, `health`, `reboot`; it writes nothing itself. On the day it is run as one file built with the lock the virtual runs had (first-write.md, the day's commands), not with `rust-script`.
 
+`check-host.rs`: on the lab machine, no phone and no lease, before one is taken: the first steps of the two starts from
+memory, run for real (the declared files, the pinned image-install's plan and dry run of them, the programs and keys):
+`rust-script --force procedures/check-host.rs`. A `--dry-run` of a start checks none of this.
+
 `start-root-from-memory.rs`: by a keeper, under the phone's lease: the root started from memory, read, its health check run,
 restarted by the word and left in fastboot; nothing is written: `rust-script --force procedures/start-root-from-memory.rs`.
 

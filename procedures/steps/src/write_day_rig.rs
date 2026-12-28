@@ -5,7 +5,7 @@
 use crate::from_memory::{conditions, Rig};
 use crate::from_memory_rig::{image_connection, lab_machine_is_ready, Bench, Image};
 use crate::keep::{sha256_hex, Folder};
-use crate::reach::{declared_path, manifest, run, Said};
+use crate::reach::{declared_path, run, Said};
 use crate::root_start::{HEALTH_REPORT, HEALTH_STATUS};
 use crate::speaks;
 use crate::to_fastboot::bring_to_fastboot;
@@ -25,6 +25,23 @@ const AFTER: &str = "sums-after.txt";
 const COMPARED: &str = "sums-compare.txt";
 const RECORD: &str = "record.txt";
 const SET: &str = "image-set.json";
+/// The declaration the day's write was planned from, device.toml and write.toml composed.
+const PLANNED_FROM: &str = "device-write.toml";
+
+/// The declaration as the lab's two files have it now.
+fn declared_now() -> Result<String, String> {
+    toml::to_string(&crate::write_declaration::of_the_lab()?).map_err(|e| e.to_string())
+}
+
+/// The plan of `day` is of what is declared `now`, or the writes it names are not what is declared.
+fn planned_from(day: &Path, now: &str) -> Result<(), String> {
+    let kept = day.join(PLANNED_FROM);
+    let planned = std::fs::read_to_string(&kept).map_err(|e| format!("{}: {e}", kept.display()))?;
+    (planned == now).then_some(()).ok_or_else(|| {
+        "device.toml or write.toml changed since the plan was made: make the day's folder again (`--stage folder`)"
+            .into()
+    })
+}
 
 /// Seconds one question over ssh may take.
 const SSH_S: &str = "90";
@@ -159,9 +176,9 @@ pub struct Day(Rc<Run>);
 
 impl Day {
     pub fn from_device() -> Day {
-        let manifest = manifest();
+        let declared = crate::write_declaration::of_the_lab().unwrap_or_else(|why| panic!("{why}"));
         let values =
-            Values::read(&mut |key| find(&manifest, key)).unwrap_or_else(|why| panic!("{why}"));
+            Values::read(&mut |key| find(&declared, key)).unwrap_or_else(|why| panic!("{why}"));
         Day(Rc::new(Run {
             bench: bench("write-day"),
             day: RefCell::default(),
@@ -343,11 +360,16 @@ impl Run {
         let tool = &self.values.image_install.file;
         declared_bytes(tool, &self.values.image_install.sha256)?;
         let day = self.day()?;
+        // the plan names this copy, so image-install's own refusal of a changed declaration holds it to the copy
+        // alone: what holds it to device.toml and write.toml is `planned_from`, asked by `--stage before`
+        let declaration = day.join(PLANNED_FROM);
+        std::fs::write(&declaration, declared_now()?)
+            .map_err(|e| format!("{}: {e}", declaration.display()))?;
         let mut plan = Command::new("timeout");
         plan.arg("120")
             .arg(tool)
             .args(["plan", "now", "--device"])
-            .arg(crate::reach::base().join("device.toml"))
+            .arg(&declaration)
             .arg("--set")
             .arg(day.join(SET));
         let said = run(plan, "")?;
@@ -463,7 +485,10 @@ impl Run {
     }
 
     fn before(&self) -> Result<(), String> {
-        let done = self.listed().and_then(|listed| {
+        let planned = self
+            .day()
+            .and_then(|day| planned_from(&day, &declared_now()?));
+        let done = planned.and_then(|()| self.listed()).and_then(|listed| {
             self.nothing_is_written_yet(&listed)?;
             let sums = self.sums(&listed)?;
             self.vbmeta_and_dtbo(&listed, &sums)?;
@@ -808,11 +833,23 @@ mod tests {
         std::fs::remove_dir_all(root).unwrap();
     }
 
+    #[test]
+    fn a_declaration_changed_since_the_plan_is_refused() {
+        let day = std::env::temp_dir().join(format!("surya-planned-{}", std::process::id()));
+        std::fs::create_dir_all(&day).unwrap();
+        assert!(planned_from(&day, "wait = 600\n").is_err(), "no plan yet");
+        std::fs::write(day.join(PLANNED_FROM), "wait = 600\n").unwrap();
+        assert!(planned_from(&day, "wait = 600\n").is_ok());
+        let refused = planned_from(&day, "wait = 700\n").unwrap_err();
+        assert!(refused.contains("changed since the plan"), "{refused}");
+        std::fs::remove_dir_all(day).unwrap();
+    }
+
     /// What the declaration of the write names is what the rest of device.toml proves: one value in two places
     /// is held equal here.
     #[test]
     fn the_write_s_declaration_names_the_proven_images() {
-        let d = manifest();
+        let d = crate::write_declaration::of_the_lab().unwrap();
         let write = &d["install"]["partition_write"];
         let s = |v: &toml::Value| v.as_str().unwrap().to_string();
         let way = |partlabel: &str| {

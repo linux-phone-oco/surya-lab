@@ -82,7 +82,7 @@ impl Letter {
             Letter::D => "read boot.txt; nothing is written on this, the lane coordinator decides",
             Letter::E => "read kernel-stream.txt and usb.txt; no words are kept over a restart; no second try",
             Letter::F => "stop, send nothing more, tell the lane coordinator: the author holds volume down and power until the screen says FASTBOOT, with the phone on the cable",
-            Letter::G => "put right what the run says was not met, then the run may be made",
+            Letter::G => "put right what the run says was not met first",
             Letter::H => "the petter's fault; it was told to restart; no other start",
             Letter::I => "read the run's folder; no other start",
             Letter::J => "read install.txt and install.log for the step's words; the image ran and nothing was entered; the cable or the ramdisk's memory is the question",

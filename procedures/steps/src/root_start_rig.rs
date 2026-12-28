@@ -24,7 +24,7 @@ use crate::root_start::{self, Held, Installed, RootFacts, RootRig, RootTale, QUE
 use crate::root_storage;
 use crate::root_way_out;
 use crate::to_fastboot::bring_to_fastboot;
-use lpoco_attended::{dev, proc};
+use lpoco_attended::dev;
 use std::cell::{OnceCell, RefCell};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpStream;
@@ -49,7 +49,7 @@ fn sender(port: u16) -> String {
 struct Files {
     /// the second image's ramdisk, beside `image`: the image the plan boots must hold it
     ramdisk: PathBuf,
-    /// the pack of the root, and the set the plan is made of: the pack itself, or one made beside it
+    /// the pack of the root, and the set the run copies to plan from: the pack itself, or one made beside it
     pack: PathBuf,
     set: PathBuf,
     /// the boot image of a set the run makes itself (default_set.rs); none: the pack's own
@@ -80,7 +80,8 @@ impl Files {
         let own = |key: &str| dev(&format!("procedures.{DEFAULT_BOOT}.{key}")).text();
         let (image, name, boot) = match started {
             Started::Second => (
-                path(&proc("image").text()),
+                // by name: procedures/check-host.rs reads it under its own
+                path(&dev("procedures.surya-start-root-from-memory.image").text()),
                 dev("procedures.surya-pack-small-image.root_name").text(),
                 None,
             ),
@@ -310,8 +311,14 @@ struct Real {
 }
 
 impl Real {
-    fn plan_file(&self) -> PathBuf {
-        self.files.set.join("install.toml")
+    /// The set of this run, the pack's own files under links: image-install writes its plan and its log beside the
+    /// set it is given, and a pack named by its content does not change.
+    fn plan_folder(&self) -> Result<PathBuf, String> {
+        Ok(self.bench.folder()?.path().join("set"))
+    }
+
+    fn plan_file(&self) -> Result<PathBuf, String> {
+        Ok(self.plan_folder()?.join("install.toml"))
     }
 
     /// The pinned image-install, only while it is the pinned one.
@@ -350,12 +357,17 @@ impl Real {
                 ));
             }
         }
+        let own = self.plan_folder()?;
+        std::fs::create_dir_all(&own).map_err(|e| format!("{}: {e}", own.display()))?;
+        let image = self.files.set.join("boot.img");
+        let image = std::fs::read(&image).map_err(|e| format!("{}: {e}", image.display()))?;
+        default_set::put(&self.files.set, &image, &own)?;
         let mut command = self.image_install()?;
         command
             .args(["plan", "now", "--device", "device.toml", "--set"])
-            .arg(self.files.set.join("image-set.json"));
+            .arg(own.join("image-set.json"));
         self.said(command)?;
-        let plan = std::fs::read_to_string(self.plan_file()).map_err(|e| e.to_string())?;
+        let plan = std::fs::read_to_string(self.plan_file()?).map_err(|e| e.to_string())?;
         let env = toml::from_str::<toml::Value>(&plan)
             .ok()
             .and_then(|p| {
@@ -371,7 +383,7 @@ impl Real {
         let mut command = self.image_install()?;
         command
             .args(["run", "now", "--dry-run", "--plan"])
-            .arg(self.plan_file());
+            .arg(self.plan_file()?);
         self.said(command)
     }
 
@@ -541,12 +553,13 @@ impl RootRig for Real {
         let port = self.facts.log_port;
         *self.follower.borrow_mut() = Some(Follower::start(self.bench.facts.clone(), port));
         let done = self.image_install().and_then(|install| {
+            let plan = self.plan_file()?;
             let mut command = Command::new("timeout");
             command
                 .args(["-k", "10", INSTALL_S, "sh", "-c"])
                 .arg("exec \"$0\" run now --plan \"$1\" 2>&1")
                 .arg(install.get_program())
-                .arg(self.plan_file())
+                .arg(plan)
                 .env(
                     self.serial_env.get().ok_or("no plan was made")?,
                     &self.bench.facts.serial,
@@ -735,7 +748,9 @@ impl RootRig for Real {
         if let Some(follower) = self.hook_follower.borrow_mut().as_mut() {
             self.put("hang-stream.txt", &follower.end());
         }
-        if let Ok(log) = std::fs::read_to_string(self.files.set.join("install.log")) {
+        let log = self.plan_folder().map(|own| own.join("install.log"));
+        if let Ok(log) = log.and_then(|log| std::fs::read_to_string(log).map_err(|e| e.to_string()))
+        {
             self.put("install.log", &log);
         }
         self.put("usb.txt", &self.usb_log());
@@ -776,6 +791,28 @@ impl RootStart {
         RootStart::of(declared_root(), Started::Second)
     }
 
+    /// The three starts the stages make, for the check on the lab machine alone (procedures/check-host.rs): the
+    /// declared root, the proven one, and the declared one under D's petter line. Their folder is not one
+    /// compare-starts.rs reads.
+    pub fn for_the_host_check() -> [RootStart; 3] {
+        [
+            (declared_root(), Started::Second),
+            (proven_root(), Started::Second),
+            (declared_root(), Started::UnderD),
+        ]
+        .map(|(root, started)| RootStart::in_folder(root, started, "check-host"))
+    }
+
+    /// The pack this start pushes and the image it starts, as the host check says them.
+    pub fn what(&self) -> String {
+        let pack = self.real.files.pack.file_name().unwrap_or_default();
+        // the image started: the second image, or D: not the small one, whose sum the bench holds
+        let image = self.real.facts.image_sha256.as_deref();
+        let image = image.unwrap_or("none");
+        let image = image.get(..12).unwrap_or(image);
+        format!("set {}, image {image}", pack.to_string_lossy())
+    }
+
     /// The run of the proven root, whatever candidate is declared beside it (`--stage hang-control`).
     pub fn of_the_proven_root() -> RootStart {
         RootStart::of(proven_root(), Started::Second)
@@ -790,10 +827,15 @@ impl RootStart {
 
     fn of(root: Declared, started: Started) -> RootStart {
         // D's proofs keep their own folder: compare-starts.rs takes the latest starts of a root from the other one
-        let mut bench = Bench::from_device(match started {
+        let folder = match started {
             Started::Second => "start-root-from-memory",
             Started::UnderD => "start-default-root-from-memory",
-        });
+        };
+        RootStart::in_folder(root, started, folder)
+    }
+
+    fn in_folder(root: Declared, started: Started, folder: &str) -> RootStart {
+        let mut bench = Bench::from_device(folder);
         // the run waits for the kept Debian as long as the second image may live, not the small one's
         bench.facts.lease.hard_limit = manifest()["install"]["lease"]["surya-root"]["hard_limit"]
             .as_integer()

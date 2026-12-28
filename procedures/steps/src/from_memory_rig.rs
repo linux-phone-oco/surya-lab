@@ -502,8 +502,17 @@ pub struct Start {
 
 impl Start {
     pub fn from_device() -> Start {
+        Start::in_folder("start-from-memory")
+    }
+
+    /// The start as the check on the lab machine alone takes it (procedures/check-host.rs).
+    pub fn for_the_host_check() -> Start {
+        Start::in_folder("check-host")
+    }
+
+    fn in_folder(folder: &str) -> Start {
         Start {
-            bench: Rc::new(Bench::from_device("start-from-memory")),
+            bench: Rc::new(Bench::from_device(folder)),
             tale: Rc::default(),
             ended: Rc::default(),
         }
