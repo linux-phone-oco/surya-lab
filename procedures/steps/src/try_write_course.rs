@@ -173,7 +173,7 @@ struct Course<'a> {
     plan: &'a Plan,
     began: Instant,
     notes: Notes,
-    hottest: u64,
+    hottest: Option<u64>,
     /// lock readings kept so far: each is a file of its own, the run's folder writes none over
     locks: u32,
 }
@@ -186,7 +186,7 @@ pub fn run(rig: &dyn TryRig, plan: &Plan, stage: Stage) -> (Letter, String) {
         plan,
         began: Instant::now(),
         notes: Notes::default(),
-        hottest: 0,
+        hottest: None,
         locks: 0,
     };
     let mut ended = match course.walk(stage) {
@@ -235,7 +235,8 @@ pub fn run(rig: &dyn TryRig, plan: &Plan, stage: Stage) -> (Letter, String) {
     }
     let (hottest, seconds) = (course.hottest, course.began.elapsed().as_secs());
     course.note(format!(
-        "highest temperature {hottest} millidegrees; the run took {seconds} s"
+        "{}; the run took {seconds} s",
+        says_hottest(hottest)
     ));
     let letter = ended.letter;
     let report = format!(
@@ -403,7 +404,7 @@ impl Course<'_> {
         }
         let said = self.ask(TEMPERATURES, 30)?;
         let highest = judge_temperature(&said, self.plan.bounds.hot)?;
-        self.hottest = self.hottest.max(highest);
+        self.hottest = self.hottest.max(Some(highest));
         let seconds = self.began.elapsed().as_secs();
         self.note(format!("{at}: {highest} millidegrees at {seconds} s"));
         Ok(())

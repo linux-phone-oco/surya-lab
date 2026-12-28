@@ -11,7 +11,11 @@ Every program here is one whole run; their steps are in the one crate `steps/`, 
 `first-write.md`: where the phone is left if it restarts at any moment of the first write, and the order that follows from it.
 
 `rehearse-the-write.rs`: by a keeper: the first write rehearsed on the phone, on a disk in its memory, every real block
-device read-only; `--stage good`, `cut`, `lapse`. The same course runs on a virtual machine (tests/write-on-virtual-disks).
+device read-only; `--stage good` on the phone, `cut` and `lapse` on the virtual machine only, where the same course runs
+(tests/write-on-virtual-disks).
+
+`write-day.rs`: the write day's checks around image-install's two runs, by a keeper, under the phone's lease:
+`--stage folder`, `before`, `compare`, `after`, `prove`, `leave`, `health`, `reboot`; it writes nothing itself. On the day it is run as one file built from a landed commit with its lock kept (first-write.md, the day's commands), not with `rust-script`.
 
 `start-root-from-memory.rs`: by a keeper, under the phone's lease: the root started from memory, read, its health check run,
 restarted by the word and left in fastboot; nothing is written: `rust-script --force procedures/start-root-from-memory.rs`.
@@ -50,6 +54,7 @@ writes `boot`, or `userdata` and `boot`.
 
 `read-off-before-the-wipe.rs`: by a keeper with the phone on USB, everything only the phone holds read off it; it only
 reads: `rust-script --force procedures/read-off-before-the-wipe.rs`.
-Entry files are run with `--force`: rust-script does not see a change in `steps/` and would run an older build.
+Entry files are run with `--force`: rust-script does not see a change in `steps/` and would run an older build (the
+write day is the exception: one built file, first-write.md).
 
 `--stage hour` holds the root for an hour and `--stage lapse` lets its lease lapse; `rust-script --force procedures/compare-starts.rs` holds the last three starts of the declared root against each other. `--stage hang` and `--stage hang-control` make the root's restart hang, to see what ends it, with the part `hung-restart-ends` and without it (the proven root). `--stage rebind` binds the touch driver 2000 times under load, and `--stage rebind-control` does it up to 400 times on the old kernel, which must fault for the test to say anything (item surya-touch-fault-fixed; judged in procedures/steps/src/root_rebind.rs).

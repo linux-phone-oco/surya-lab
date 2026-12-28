@@ -5,6 +5,8 @@ edition = "2021"
 description = "surya's write of boot and userdata, tried on a virtual machine laid out as the phone: the cases, what each must show, and the judging"
 license = "0BSD"
 publish = false
+# the cases are what `cargo run` runs; rehearse-vm is named with --bin
+default-run = "surya-write-on-virtual-disks"
 
 [lib]
 name = "write_vm"
@@ -14,10 +16,12 @@ name = "write_vm"
 argenv-resolve = "0.4"
 # D's line, read by the type that says it
 lpoco-root-finder = { git = "https://github.com/linux-phone-oco/lab-tools", tag = "lpoco-root-finder-v0.1.1" }
+# the lease and shell the day's own questions go through (src/day.rs)
+osfact = { git = "https://github.com/linux-phone-oco/lab-tools", tag = "osfact-v0.48.0" }
 # the data of a sparse disk image, found without reading its holes (SEEK_DATA, SEEK_HOLE)
 rustix = { version = "1", features = ["fs"] }
 serde_json = "1"
-# the rehearsal of the write (bin rehearse-vm) walks the phone's own course
+# the rehearsal of the write (bin rehearse-vm) walks the phone's own course; the day's own questions are asked too
 surya-steps = { path = "../../procedures/steps" }
 sha2 = "0.11"
 # device.toml, the one place that says which images and values
@@ -28,3 +32,8 @@ toml = "0.8"
 # the disks are summed and compared over and over while a tool runs: unoptimised, that takes longer than the write
 [profile.dev]
 opt-level = 2
+
+# the day's program as the keeper runs it, built unchanged: bin day-before runs it on the virtual machine
+[[bin]]
+name = "write-day-as-kept"
+path = "../../procedures/write-day.rs"

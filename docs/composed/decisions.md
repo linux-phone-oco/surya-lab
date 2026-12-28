@@ -7,6 +7,8 @@ Every decision still in force - one that a later decision supersedes is left out
 | date | decision | about |
 |---|---|---|
 | 2026-12-27 | `2026-12-26-surya-up-timer-stays-as-built` surya-up.timer is allowed by name in the check 'the root stays as built'; every other timer stays refused | surya-bare-root-default |
+| 2026-12-27 | `2026-12-27-surya-rehearses-good-alone-on-the-phone` surya: only good is rehearsed on the phone; write-day's before and compare have a visit of their own right before the write | debian-on-surya |
+| 2026-12-27 | `2026-12-27-surya-s-write-day-d-is-answered-bootloader` surya's write day: D is answered bootloader beside each userdata write; only a proven write lets D start | debian-on-surya |
 | 2026-12-24 | `2026-12-24-surya-fastboot-writes-by-the-way-back` surya: fastboot writes nothing but boot and userdata, only by the way back's two writing stages, only once our own write has begun, on the lane coordinator's go |  |
 | 2026-12-23 | `2026-12-23-surya-first-start-comes-back` No separate start of the kept image: surya's small image asks whether it starts from memory, comes back as walleye's does, and a refusal writes boot only | surya-bare-root-first-boot |
 | 2026-12-23 | `2026-12-23-surya-old-system-gets-no-more-work` The old Nura system gets no more experiments: its questions are asked again on Debian, one item each; its tools and items go, only its way back stays until the wipe | surya-bare-root-default |

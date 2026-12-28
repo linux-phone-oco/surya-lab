@@ -5,6 +5,7 @@
 //! `machine`, `tool` and `isolation` reach files and processes.
 
 pub mod cases;
+pub mod day;
 pub mod disk;
 pub mod facts;
 pub mod isolation;

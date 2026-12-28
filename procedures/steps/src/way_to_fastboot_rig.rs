@@ -25,6 +25,13 @@ pub struct Port {
     address: String,
 }
 
+impl Port {
+    /// `address` as `HOST:PORT`.
+    pub fn at(address: String) -> Port {
+        Port { address }
+    }
+}
+
 impl Cable for Port {
     fn exchange(&self, word: Option<&str>) -> Result<String, String> {
         let address = self

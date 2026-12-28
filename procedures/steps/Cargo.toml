@@ -12,8 +12,9 @@ lpoco-attended = { git = "https://github.com/linux-phone-oco/lab-tools", tag = "
 osfact = { git = "https://github.com/linux-phone-oco/lab-tools", tag = "osfact-v0.48.0" }
 base64 = "0.22"
 sha2 = "0.11"
-# device.toml's [health] written as the health suite reads it, by the type that owns the format; the release
-# lpoco-attended itself takes, so one build of it
+# device.toml's [health] written as the health suite reads it, by the type that owns the format. rhizoid moves this tag
+# to each release, while lpoco-attended takes the one its own release names: a second build of it is locked beside this
+# one until that release moves (no source differs between 0.71.10 and 0.71.12)
 lpoco-manifest = { git = "https://github.com/linux-phone-oco/lab-tools", tag = "lpoco-manifest-v0.71.12" }
 # what osfact answers as data (procedures/steps/src/root.rs)
 serde = { version = "1", features = ["derive"] }

@@ -146,6 +146,17 @@ impl Case {
     }
 }
 
+/// The cases after which the writer is also asked the day's own questions (procedures/write-day.rs): a cut read-back,
+/// a cut before the write was said done, a finished write, a read-back that differs.
+pub const DAY_CASES: &[&str] = &[
+    "moment-3",
+    "moment-4",
+    DAY_NEIGHBOUR,
+    "read-back-mismatch-boot",
+];
+/// The day case in which a neighbour's byte is then changed, to be named.
+pub const DAY_NEIGHBOUR: &str = "moment-5";
+
 const BOOTLOADER: &str =
     "D is a start from memory: what the bootloader does with what `boot` holds is not shown";
 const REFUSED: &str = "the tool ends with a failure; that run writes and discards no sector; both partitions and every other byte as before it";

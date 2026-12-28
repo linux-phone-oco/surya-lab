@@ -696,6 +696,7 @@ version = "0.1.0"
 dependencies = [
  "argenv-resolve",
  "lpoco-root-finder",
+ "osfact 0.48.0",
  "rustix",
  "serde_json",
  "sha2",
