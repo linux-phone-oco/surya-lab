@@ -60,7 +60,11 @@ it whatever is written. The root's own lease is `[install.lease.surya-root]`: re
 own lease 600 s ahead, which this petter refuses (`lease not taken` in `kernel-stream.txt`): only the run's writes hold
 the root, so a run that stops renewing is followed by the lapse whatever the root does (`procedures/steps/tests/up.rs`).
 The run's write is one ssh question: a root that no longer answers gets none and lapses by itself; one that is unwell
-but answers is held until the run ends it.
+but answers is held until the run ends it. The two share the one file, and the petter takes what stands there when it
+looks, every 2 s: the root's refused write wipes out a run's write that came just before it (2026-12-28, an `hour` run
+ended (m) so). So every stage that waits asks again after the lease's period (10 s, far short of the part's 30 s): no
+wait lets the run's writes stay in step with the part's, and the petter takes one far within the reach. Two writers remain; lab-tools' petter is to say its reach so that `up` asks
+for no more.
 Under D's line, `--lease-ahead` 660, the root's lease is taken: there the run writes none and `default-lapse` makes the
 root unwell.
 
@@ -82,8 +86,8 @@ answers within 83 s of the hand-over keeps the lease, later than that it lapses 
 back). How long surya's Debian takes to its sshd is not known: it is the one tight part. In an emulated machine the
 whole userspace start was 43 s.
 
-The start program writes the same reach before each question (each at most 60 s) and every 20 s while the health check
-runs. The second image's hard limit is 4500 s of uptime (`root_hard_limit`: its root is held for an hour; the small
+The start program writes the same reach before each question (each at most 60 s) and asks again every period (10 s)
+wherever it waits: the health check, the hour, the storage look, and each batch of rebinds. The second image's hard limit is 4500 s of uptime (`root_hard_limit`: its root is held for an hour; the small
 image's stays 900 s). The run without a hold: the root pushed, unpacked and handed over to by about 30 s,
 sshd within 90 s, `is-system-running` within 180 s, the root read within 60 s, the health check waited for 360 s, its
 report within 60 s, the restart asked within 60 s: 840 s with every one of them at its bound, and up

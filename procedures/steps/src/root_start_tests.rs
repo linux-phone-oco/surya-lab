@@ -33,6 +33,7 @@ fn facts() -> RootFacts {
         root_sha256: ROOT.into(),
         lease_path: "/run/surya/lease".into(),
         reach: 90,
+        period: 10,
         set: "3a360b511ba6".into(),
         hold: 3600,
         log_port: 9002,
@@ -482,6 +483,8 @@ struct Stand {
     asked: RefCell<Vec<String>>,
     /// how many questions have come to the address
     questions: std::cell::Cell<usize>,
+    /// the clock at each question that wrote the lease
+    wrote: RefCell<Vec<u64>>,
 }
 
 impl Stand {
@@ -597,6 +600,7 @@ impl RootRig for Stand {
         }
         if (self.course.facts)().own_reach.is_none() {
             assert!(script.contains("/run/surya/lease"), "no lease: {script}");
+            self.wrote.borrow_mut().push(self.seconds());
         } else {
             assert!(
                 !script.contains("> /run/surya/lease"),
@@ -652,9 +656,14 @@ impl RootRig for Stand {
             return Ok(said(String::new()));
         }
         if script.contains("@binds=") {
-            // 100 binds a batch, 20 s
+            // 100 binds a batch, which takes as long as the script says
+            let lasts = script
+                .split_once("stop=$(( $(cut -d. -f1 /proc/uptime) + ")
+                .and_then(|(_, after)| after.split_once(" ))\nwhile"))
+                .and_then(|(seconds, _)| seconds.parse().ok())
+                .expect("a batch that says how long it takes");
             self.binds.set(self.binds.get() + 100);
-            self.pause(20);
+            self.pause(lasts);
             if self.faulted() {
                 return Err("timed out".into());
             }
@@ -1105,6 +1114,7 @@ fn run(course: Course) -> (Letter, Stand) {
         course,
         binds: Default::default(),
         waited: Default::default(),
+        wrote: Default::default(),
         restarted_at: Default::default(),
         calls: RefCell::default(),
         kept: RefCell::default(),
@@ -1143,6 +1153,98 @@ fn run(course: Course) -> (Letter, Stand) {
     root_way_out::renewing_stopped(&stand, &facts, &mut tale);
     let letter = end_of_run(&stand, &mut tale);
     (letter, stand)
+}
+
+/// Every wait of a run that holds a lease asks again within the lease's period, so writes it anew.
+#[test]
+fn every_wait_under_the_lease_writes_it_once_a_period() {
+    let waits = [
+        ("hour", Then::Hour, "0"),
+        ("storage", Then::Storage, "0"),
+        ("rebind", Then::Rebind(false), "0"),
+        ("health that does not end", Then::Restart, ""),
+    ];
+    for (stage, then, health) in waits {
+        let (_, stand) = run(Course {
+            then,
+            health,
+            ..good()
+        });
+        let wrote = stand.wrote.borrow();
+        let longest = wrote.windows(2).map(|w| w[1] - w[0]).max();
+        // 2 s on top: the rebind stage waits so long for the kernel log before its last questions
+        assert!(
+            longest.is_some_and(|gap| gap <= facts().period + 2),
+            "{stage}: {longest:?} s"
+        );
+    }
+}
+
+/// The hour's own writes, against a root that writes its own lease far too far ahead into the same file, as the
+/// part up does every 30 s under the second image, wherever the two beats stand to each other: the petter, looking
+/// every 2 s at what stands there then, takes enough of the run's writes to hold the boot to the last of them.
+#[test]
+fn the_hour_is_held_beside_a_second_writer_at_every_phase() {
+    use lpoco_lease_petter::{beat, Beat, Guard, Held, Limits, Written};
+    let (_, stand) = run(Course {
+        then: Then::Hour,
+        facts: device_lease_facts,
+        ..good()
+    });
+    let wrote = stand.wrote.borrow().clone();
+    assert!(wrote.last().unwrap() - wrote[0] >= 3600, "not the hour");
+    let (reach, limits) = (
+        device_lease_facts().reach,
+        Limits::new(180, Some(4500), 120).unwrap(),
+    );
+    // the run's question takes time of its own, which the stand's clock does not have; the timer is at most a second
+    // late (parts/up.toml AccuracySec)
+    for (ask_ms, up_every_ms, up_first_ms) in [0, 300]
+        .into_iter()
+        .flat_map(|a| [30_000, 30_200, 31_000].map(|p| (a, p)))
+        .flat_map(|(a, p)| (0..30_000).step_by(100).map(move |f| (a, p, f)))
+    {
+        // every write of the file in its order, the run's and the root's: the last one before a look is what it reads
+        let mut writes: Vec<(u64, u64)> = (0..)
+            .zip(&wrote)
+            .map(|(k, at)| (at - wrote[0]) * 1000 + k * ask_ms)
+            .map(|t| (t, t / 1000 + reach))
+            .collect();
+        let end = writes.last().unwrap().0;
+        let theirs = (up_first_ms..end).step_by(up_every_ms);
+        writes.extend(theirs.map(|t| (t, t / 1000 + 600)));
+        writes.sort_unstable();
+        let mut writes = writes.into_iter().peekable();
+        let (mut written, mut held) = (Written::default(), Held::default());
+        let mut file = String::new();
+        for look in (0..end).step_by(2000) {
+            while let Some((_, deadline)) = writes.next_if(|w| w.0 <= look) {
+                file = deadline.to_string();
+            }
+            let now = look / 1000;
+            if let Ok(deadline) = written.read(Some(&file), now, limits) {
+                held = held.extended(deadline);
+            }
+            assert_eq!(
+                beat(Some(now), held, Guard::Held, limits),
+                Beat::Pet,
+                "lapsed at {now} s: a question {ask_ms} ms, the root's beat {up_every_ms} ms from {up_first_ms} ms"
+            );
+        }
+    }
+}
+
+/// The second image's lease as device.toml declares it, the rest as [`facts`].
+fn device_lease_facts() -> RootFacts {
+    let device: toml::Value =
+        toml::from_str(include_str!("../../../device.toml")).expect("device.toml");
+    let lease = &device["install"]["lease"]["surya-root"];
+    let seconds = |key: &str| u64::try_from(lease[key].as_integer().unwrap()).unwrap();
+    RootFacts {
+        reach: seconds("reach"),
+        period: seconds("period"),
+        ..image_facts()
+    }
 }
 
 /// The run's root is lost and the kept Debian, healthy, answers at its address with its key: the run does not take it

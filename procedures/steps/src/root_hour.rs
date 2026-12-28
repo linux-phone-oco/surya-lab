@@ -6,12 +6,10 @@ use crate::from_memory::Reached;
 use crate::hour_notes::{self, beside, idle_percent, top, PROCS};
 use crate::root_ending::Letter;
 use crate::root_start::{
-    ask, back_on_the_kept, written_last, RootFacts, RootRig, RootTale, HEALTH_EVERY_S, HEALTH_S,
+    ask, back_on_the_kept, next_beat, written_last, RootFacts, RootRig, RootTale, HEALTH_S,
 };
 use crate::root_way_out::made_unwell;
 
-/// Seconds between two writes of the lease while the root is held: short of its reach.
-const RENEW_EVERY_S: u64 = 30;
 /// Seconds between two notes of what the phone says of itself.
 const NOTE_EVERY_S: u64 = 60;
 /// Seconds before a question that was not answered is asked the second time.
@@ -128,7 +126,7 @@ pub fn held(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Result
             );
             return Ok(());
         }
-        rig.pause(RENEW_EVERY_S);
+        next_beat(rig, facts);
     }
 }
 
@@ -150,7 +148,7 @@ pub fn health_at_the_end(
     };
     let began = rig.seconds();
     let status = loop {
-        rig.pause(HEALTH_EVERY_S);
+        next_beat(rig, facts);
         let said = match asked(rig, facts, tale, ENDED) {
             Ok(said) => said,
             Err(why) => return gone(tale, why),
