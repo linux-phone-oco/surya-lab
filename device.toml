@@ -22,6 +22,18 @@ serial = "surya-small-image"
 access = []
 usb_id = "1d6b:0104"                # read off the bus with the written Debian running, 2026-12-28
 
+# surya's own system, the one kept on the storage, in the words a health report says of what it was written on: the set
+# written to userdata (24b0ede369cb) and its kernel, proven/3. Our start programs take the two sums to know which system
+# answers (procedures/steps speaks.rs), and the health watcher on the lab machine tells somebody of a sick start only
+# where all five are the report's (lab-tools README, `lpoco lab watch`). A new write changes them in the same change.
+# An image started from memory with the same kernel build that enters the own root on storage reads as own.
+[own_system]
+composition_sha256 = "fbb6430f6b310ed646f49041d035f08667dd537675b4def399ad924f79e4bfd5"
+packages_sha256 = "1ab25d85251a7fc312b1fa9e0bd2ddf5d997963beb3556205b886bc986bb55d6"
+kernel_release = "7.1.0-sm7150-proven-3"
+kernel_version = "#1 SMP PREEMPT 2026-12-25 00:00:00 UTC"
+kernel_build_id = "674cfcaff8d2d390c7c2a691c3c1101f54ab8fd8"
+
 # our own Debian, written to userdata on 2026-12-28 (item surya-bare-root-default): root by the test image's key, at the
 # address of the small image and of a root started from memory, so whichever answers is first asked which it is
 # (procedures/steps speaks.rs)
@@ -331,16 +343,9 @@ restart = "sync; echo b > /proc/sysrq-trigger"   # no driver shutdown, as the pe
 bootloader_wait = 60
 back_wait = 240          # walleye's, until surya's first run; longer than the lease's reach and D's 45 s wait
 
-# The Debian kept on the storage, by the sums of /usr/share/osfact/composition and packages of the set written to
-# userdata (24b0ede369cb, its root.tar.gz): what says which system answers (procedures/steps speaks.rs). A new write
-# changes them in the same change.
-[procedures.surya-kept-base]
-composition_sha256 = "fbb6430f6b310ed646f49041d035f08667dd537675b4def399ad924f79e4bfd5"
-packages_sha256 = "1ab25d85251a7fc312b1fa9e0bd2ddf5d997963beb3556205b886bc986bb55d6"
-
 # What is on userdata now: the set last written there, and the sum of its rootfs.img. The write's way back
 # (write.toml) puts this back, never a root that was not written. A candidate that becomes the proven root leaves it;
-# only a write changes it, with [procedures.surya-kept-base].
+# only a write changes it, with [own_system].
 [procedures.surya-on-userdata]
 set = "~/.local/share/devlab/xiaomi-surya/root/24b0ede369cb"
 rootfs_sha256 = "7ee726543c0648f1579f627f32121bc2c3e0421e5ace037b3bfcf34bc7041a91"

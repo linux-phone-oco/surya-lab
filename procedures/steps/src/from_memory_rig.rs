@@ -8,7 +8,7 @@ use crate::from_memory::{
 };
 
 use crate::keep::Folder;
-use crate::reach::{base, declared_path, home, manifest, run, Lab, Phone, Said};
+use crate::reach::{base, declared, declared_path, home, run, Lab, Phone, Said};
 use crate::speaks::SetSums;
 use crate::to_fastboot::bring_to_fastboot;
 use crate::way_to_fastboot::Cable;
@@ -639,19 +639,18 @@ fn kept_base_can_be_seen() -> Result<(), String> {
     })
 }
 
-/// The set of the Debian kept on the storage (device.toml [procedures.surya-kept-base]).
+/// The set of the Debian kept on the storage, which is the phone's own system (device.toml [own_system]).
 pub(crate) fn kept_sums() -> SetSums {
-    // read from the manifest by name: compare-starts reads the root's facts too, with no procedure of its own
-    let file = manifest();
-    let sum = |key: &str| {
-        file["procedures"]["surya-kept-base"][key]
-            .as_str()
-            .unwrap_or_else(|| panic!("[procedures.surya-kept-base] says no {key}"))
-            .to_string()
-    };
+    // read from the manifest itself: compare-starts reads the root's facts too, with no procedure of its own
+    let own = declared()
+        .and_then(|m| {
+            m.own_system
+                .ok_or_else(|| "device.toml declares no [own_system]".into())
+        })
+        .unwrap_or_else(|why| panic!("{why}"));
     SetSums {
-        composition: sum("composition_sha256"),
-        packages: sum("packages_sha256"),
+        composition: own.composition_sha256.as_str().into(),
+        packages: own.packages_sha256.as_str().into(),
     }
 }
 

@@ -204,7 +204,7 @@ changed package's row (`piece-package-NAME`) passes whatever version it holds: t
 A new kernel warning is a fail of `boot-warnings`. A candidate that passes takes the place of the proven
 root's `set`, `root_sha256` and `rootfs_sha256` (the sum of its `rootfs.img`, what a next write takes), its part gets
 its run, and the keys go. **What is on the phone does not move with it:** `[procedures.surya-on-userdata]`,
-`write.toml`'s way-back file for `userdata` and `[procedures.surya-kept-base]` name the set last written; only the
+`write.toml`'s way-back file for `userdata` and `[own_system]` name the set last written; only the
 change that records a write moves them (tests in `procedures/steps` hold the way back to `surya-on-userdata`).
 **The same change renews what a visitor reads first:** the summary `debian-on-surya` says `The proven root is FOLDER.` and what it shows (`ikb summary
 --about debian-on-surya --says ...`, then `ikb compose`); `procedures/steps/tests/how_it_stands.rs` (CI, `make verify`)

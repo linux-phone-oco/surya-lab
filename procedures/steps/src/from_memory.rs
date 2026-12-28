@@ -68,7 +68,7 @@ impl Lease {
 pub struct Facts {
     pub serial: String,
     pub product: String,
-    /// the set of the Debian kept on the storage (device.toml [procedures.surya-kept-base])
+    /// the set of the Debian kept on the storage (device.toml [own_system])
     pub kept: SetSums,
     pub image: PathBuf,
     /// none: the image is not built yet

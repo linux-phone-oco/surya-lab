@@ -51,11 +51,7 @@ pub fn well(status: &str, report: &str, gaps: &[String]) -> Result<(), String> {
 
 /// The components `[health] gaps` of device.toml declares, read by the type that owns the format.
 pub(crate) fn declared_gaps() -> Result<Vec<String>, String> {
-    let file = crate::reach::base().join("device.toml");
-    let text = std::fs::read_to_string(&file).map_err(|e| format!("{}: {e}", file.display()))?;
-    lpoco_manifest::Manifest::parse(&text)
-        .map(|m| m.health.gaps.components())
-        .map_err(|e| format!("{}: {e}", file.display()))
+    crate::reach::declared().map(|m| m.health.gaps.components())
 }
 
 #[cfg(test)]
