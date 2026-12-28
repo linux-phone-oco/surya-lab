@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/lpoco-lab-v0.66.5/manifest/device.schema.json
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/lpoco-lab-v0.66.7/manifest/device.schema.json
 # ^ the lpoco-lab release this file follows: editors complete and check from its schema.
 # The POCO X3 NFC as facts, read by linux-phone-oco/lab-tools (lpoco lab). Secrets and what is learned at
 # run time stay outside the repository: ~/.config/devlab/xiaomi-surya/ and ~/.local/state/devlab/xiaomi-surya/
