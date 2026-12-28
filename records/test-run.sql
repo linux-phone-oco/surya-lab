@@ -5,6 +5,7 @@
 -- --run     string  the run, as the phone names its report: YYYYMMDD-HHMMSS
 -- --report  string  the report: a file of one JSON object per test
 -- --gaps    list?   the phone's known gaps, comma-separated components
+-- --system  string?  which system wrote the report: own, candidate or not_known
 INSERT INTO
   test_results
 SELECT
@@ -32,6 +33,7 @@ INSERT INTO
     run_at,
     kernel,
     shell,
+    system,
     passed,
     failed,
     gaps,
@@ -43,6 +45,7 @@ SELECT
   min(run_at),
   any_value(kernel),
   any_value(shell),
+  $system,
   count_if(outcome = 'pass'),
   count_if(
     outcome = 'fail'

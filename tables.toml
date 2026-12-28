@@ -959,6 +959,11 @@ name = "shell"
 type = "string"
 
 [[tables.test_runs.fields]]
+name = "system"
+type = "string"
+enum = ["own", "candidate", "not_known"]
+
+[[tables.test_runs.fields]]
 name = "passed"
 type = "integer"
 required = true
