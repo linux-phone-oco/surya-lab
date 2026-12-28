@@ -305,7 +305,7 @@ impl WayBack {
         self.step(move |rig, _| way_back::may_erase(rig, form))
     }
 
-    /// For the read: surya is at its fastboot screen after this, sent there from its old system by `restart2` where it
+    /// For the read: surya is at its fastboot screen after this, sent there from its kept Debian by the word where it
     /// stood on it, as the other programs do it.
     pub fn surya_is_brought_to_fastboot(&self) -> impl FnOnce() -> Result<(), String> {
         let v = self.clone();

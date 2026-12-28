@@ -269,7 +269,7 @@ pub fn restarted(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> R
             let said = tool_said(rig, facts, tale);
             Err(tale.end_on(
                 Letter::P,
-                not_given(facts, format!("the root still answers; restart2 said: {said}")),
+                not_given(facts, format!("something still answers at the root's address; restart2 said: {said}")),
             ))
         }
         Reached::Nothing => {

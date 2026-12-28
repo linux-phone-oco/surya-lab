@@ -9,6 +9,7 @@ use crate::from_memory::{
     kept_reading, lease_is_held, millivolts, nothing_answers, saw, waited, Facts, Rig,
 };
 use crate::keep::sha256_hex;
+use crate::speaks;
 use base64::Engine;
 
 /// Where the tool is put in the root, and what it left where it came back.
@@ -104,7 +105,7 @@ pub fn bring_to_fastboot(rig: &dyn Rig, facts: &Facts, tale: &mut Tale) -> Resul
         &format!("its kept Debian answered (boot id {})", base.boot),
     );
     let said = rig
-        .base(&battery_script(SUPPLIES))
+        .base(&for_start(&base.boot, &battery_script(SUPPLIES)))
         .and_then(|said| {
             said.ok
                 .then_some(said.out)
@@ -114,7 +115,12 @@ pub fn bring_to_fastboot(rig: &dyn Rig, facts: &Facts, tale: &mut Tale) -> Resul
     let battery = kept_battery_allows(&said, facts.battery_floor).map_err(not_met)?;
     rig.say(&format!("  {battery}"));
     tale.notes.push(battery);
-    send(rig, facts, tale)
+    send(rig, facts, tale, &base.boot)
+}
+
+/// `script` for the start `boot` of the kept Debian and no other: a system that answers in its place refuses it.
+fn for_start(boot: &str, script: &str) -> String {
+    format!("{}{script}", speaks::guard(boot))
 }
 
 /// The phone shows in fastboot within `bound` s. While it does not, the word is said on D's port: a kept Debian that
@@ -135,11 +141,11 @@ fn fastboot_shows(rig: &dyn Rig, facts: &Facts, tale: &mut Tale, bound: u64) -> 
     shown
 }
 
-fn send(rig: &dyn Rig, facts: &Facts, tale: &mut Tale) -> Result<(), Ending> {
+fn send(rig: &dyn Rig, facts: &Facts, tale: &mut Tale, boot: &str) -> Result<(), Ending> {
     let not_met = |why: String| Ending::new(Letter::G, why);
     let tool = rig.tool();
     let tool = facts.tool_is_declared(tool.as_deref()).map_err(not_met)?;
-    let said = match rig.base(&word_script(tool, TOOL)) {
+    let said = match rig.base(&for_start(boot, &word_script(tool, TOOL))) {
         Ok(said) => format!("{}{}", said.out, said.err),
         Err(why) => why,
     };
@@ -161,12 +167,22 @@ fn send(rig: &dyn Rig, facts: &Facts, tale: &mut Tale) -> Result<(), Ending> {
     } else {
         format!("restart2 was not started: {}", said.trim())
     };
-    rig.say(&format!(
-        "  {gave}: it is restarted plainly and D is told the word"
-    ));
-    tale.notes.push(format!("{gave}; it was restarted plainly"));
-    // the answer goes with the restart
-    let _ = rig.base(&format!("{}\n", facts.restart));
+    // asked again: a wait has passed, and only the kept Debian that answers now is restarted
+    if let Some(now) = kept_reading(rig, facts) {
+        rig.say(&format!(
+            "  {gave}: it is restarted plainly and D is told the word"
+        ));
+        tale.notes.push(format!("{gave}; it was restarted plainly"));
+        // the answer goes with the restart
+        let _ = rig.base(&for_start(&now.boot, &format!("{}\n", facts.restart)));
+    } else {
+        rig.say(&format!(
+            "  {gave}: the kept Debian does not answer as itself, so nothing is sent to it; D is told the word"
+        ));
+        tale.notes.push(format!(
+            "{gave}; the kept Debian did not answer as itself and was sent nothing"
+        ));
+    }
     if fastboot_shows(rig, facts, tale, facts.back_wait) {
         saw(
             rig,

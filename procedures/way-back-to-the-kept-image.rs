@@ -68,7 +68,7 @@ fn the_phone_is_read_and_left_where_it_was(back: &WayBack) {
             [
                 Step::new(
                     Kind::Do,
-                    "the lease is held; surya is at its fastboot screen, or goes there from its old system by restart2",
+                    "the lease is held; surya is at its fastboot screen, or goes there from its kept Debian by the word",
                     back.surya_is_brought_to_fastboot(),
                 ),
                 Step::new(

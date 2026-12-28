@@ -687,10 +687,13 @@ impl Run {
             let said = self.ssh("cat /proc/sys/kernel/random/boot_id").ok()?;
             write_day::boot_id(&said.out)
         };
-        let before =
-            start().ok_or("the written system did not say its start: nothing was asked")?;
+        // only the system on storage, shown to be the set, is restarted
+        let before = self
+            .written_system()
+            .map_err(|why| format!("nothing was asked: {why}"))?
+            .boot;
         // the link dies with it: what it answers then is nothing
-        let _ = self.ssh("systemctl reboot");
+        let _ = self.ssh(&format!("{}systemctl reboot", speaks::guard(&before)));
         let until = rig.seconds() + self.values.health_wait;
         while !start().is_some_and(|now| now != before) {
             if rig.seconds() >= until {
@@ -730,6 +733,31 @@ impl Run {
             }
         };
         let day_folder = self.day()?;
+        let speaking = self.written_system();
+        self.record(&format!(
+            "runs from userdata and is the set: {}",
+            speaking
+                .as_ref()
+                .map_or_else(Clone::clone, |_| "yes".into())
+        ))?;
+        let boot = speaking?.boot;
+        let report = self
+            .ssh(&format!("{}{HEALTH_REPORT}", speaks::guard(&boot)))?
+            .out;
+        std::fs::write(day_folder.join("health.txt"), &report)
+            .map_err(|e| format!("health.txt: {e}"))?;
+        let judged = crate::health::well(&status.to_string(), &report, &self.gaps)
+            .map_err(|why| why.replace('\n', "; "));
+        self.record(&judged.as_ref().map_or_else(
+            |why| format!("health: NOT passed: {why}"),
+            |()| "health: passed".into(),
+        ))?;
+        judged.map_err(|why| format!("the written system is not well: {why}"))
+    }
+
+    /// The system that answers, where it is the one on storage with the day's set; otherwise why it is not.
+    fn written_system(&self) -> Result<speaks::Speaking, String> {
+        let day_folder = self.day()?;
         let asked = self.ssh(speaks::QUESTION)?.out;
         let own = |file: &str| {
             let mut tar = Command::new("tar");
@@ -739,24 +767,8 @@ impl Run {
             run(tar, "").and_then(|s| s.ok.then_some(s.out).ok_or(s.err))
         };
         let set = speaks::SetSums::of(&own("composition")?, &own("packages")?);
-        let identity = speaks::read(&asked).and_then(|speaking| speaking.kept_base(&set));
-        self.record(&format!(
-            "runs from userdata and is the set: {}",
-            identity
-                .as_ref()
-                .map_or_else(Clone::clone, |()| "yes".into())
-        ))?;
-        let report = self.ssh(HEALTH_REPORT)?.out;
-        std::fs::write(day_folder.join("health.txt"), &report)
-            .map_err(|e| format!("health.txt: {e}"))?;
-        let judged = crate::health::well(&status.to_string(), &report, &self.gaps)
-            .map_err(|why| why.replace('\n', "; "));
-        self.record(&judged.as_ref().map_or_else(
-            |why| format!("health: NOT passed: {why}"),
-            |()| "health: passed".into(),
-        ))?;
-        identity?;
-        judged.map_err(|why| format!("the written system is not well: {why}"))
+        let speaking = speaks::read(&asked)?;
+        speaking.kept_base(&set).map(|()| speaking)
     }
 }
 

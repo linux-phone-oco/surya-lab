@@ -132,10 +132,15 @@ impl Rig for Phone {
     fn say_word(&self) -> Result<String, String> {
         Err("nothing listens".into())
     }
-    fn base(&self, _: &str) -> Result<Said, String> {
+    fn base(&self, script: &str) -> Result<Said, String> {
         if self.at.get() != At::Old {
             return Err("unreachable".into());
         }
+        assert!(
+            script == crate::speaks::QUESTION
+                || script.starts_with("b=$(cat /proc/sys/kernel/random/boot_id)"),
+            "a script without its guard: {script}"
+        );
         let kept = kept_set();
         Ok(Said {
             ok: true,

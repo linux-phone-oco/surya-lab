@@ -136,6 +136,8 @@ struct Course {
     reboot_ignored: bool,
     /// the kept Debian says other sums than the declared ones
     kept_other: bool,
+    /// another system takes the address after the first question was answered as the kept Debian
+    taken_over: bool,
     /// D does not take the word
     d_deaf: bool,
     /// the plain restart is sent and nothing restarts
@@ -186,6 +188,7 @@ fn accepted() -> Course {
         word_sticks: false,
         reboot_ignored: false,
         kept_other: false,
+        taken_over: false,
         d_deaf: false,
         plain_ignored: false,
         battery_unread: false,
@@ -230,6 +233,7 @@ struct State {
     sent: u32,
     plain_restarts: u32,
     old_boots: u32,
+    questions: u32,
 
     kept: Vec<(String, String)>,
 }
@@ -261,6 +265,7 @@ impl Stand {
                 sent: 0,
                 plain_restarts: 0,
                 old_boots: 0,
+                questions: 0,
                 kept: vec![],
             }),
         }
@@ -514,16 +519,39 @@ impl Rig for Stand {
             out: String::new(),
             err: "timed out".into(),
         };
+        let taken = self.course.taken_over && s.questions > 0;
+        let boot = format!(
+            "00000000-0000-4000-8000-{:012}",
+            if taken { 99 } else { s.old_boots }
+        );
+        // every other script is for one start and no other: its guard refuses the rest
+        let script = if script == speaks::QUESTION {
+            script
+        } else {
+            let (guard, rest) = script
+                .split_once('\n')
+                .filter(|(line, _)| line.starts_with("b=$(cat /proc/sys/kernel/random/boot_id)"))
+                .unwrap_or_else(|| panic!("a script without its guard: {script}"));
+            if !guard.contains(&format!("'{boot}'")) {
+                return Ok(Said {
+                    ok: false,
+                    out: String::new(),
+                    err: "another system answers: nothing was run on it".into(),
+                });
+            }
+            rest
+        };
         let out = if script == speaks::QUESTION {
+            s.questions += 1;
             let kept = kept_set();
-            let composition = if self.course.kept_other {
+            let composition = if self.course.kept_other || taken {
                 "00"
             } else {
                 &kept.composition
             };
             format!(
-                "@boot=00000000-0000-4000-8000-{:012}\n@root=overlay\n@ext4=userdata \n@composition={composition}\n@packages={}\n@whole\n",
-                s.old_boots, kept.packages
+                "@boot={boot}\n@root=overlay\n@ext4=userdata \n@composition={composition}\n@packages={}\n@whole\n",
+                kept.packages
             )
         } else if script.contains("base64 -d") {
             s.sent += 1;
@@ -958,6 +986,17 @@ fn from_its_kept_debian_restart2_brings_it_to_fastboot_and_the_lease_is_tried() 
         );
         assert!(names(&stand).iter().any(|n| n == "to-fastboot.txt"));
     }
+}
+
+#[test]
+fn a_system_that_takes_the_kept_debians_place_is_sent_nothing() {
+    let (stand, end) = whole(Course {
+        taken_over: true,
+        ..from_the_kept_debian(Trip::Reaches)
+    });
+    assert_ne!(end.letter, Letter::A, "{}", end.why);
+    assert_eq!(stand.state.borrow().sent, 0);
+    assert_eq!(stand.state.borrow().plain_restarts, 0);
 }
 
 #[test]

@@ -50,6 +50,7 @@ The open work in order: what is in progress first, then what is open by rank, th
 | - | `surya-nice-refusal-untested` | open | surya-bare-root-first-boot | The root start's refusal at a nice value above 0 has no test of its own |
 | - | `surya-off-start-seen` | open | surya-bare-root-default | surya started from switched off: Debian comes up from its storage |
 | - | `surya-old-rest-cleaned` | open | surya-bare-root-default | What was kept of surya's old system until the write leaves this repository |
+| - | `surya-old-ways-retired` | open | surya-bare-root-default | Procedures that need the old system on the storage are retired or given new expectations |
 | - | `surya-power-key` | open | surya-bare-root-default | What surya's power key does on the written Debian: short press nothing, long press off |
 | - | `surya-smmu-splash-faults` | open | surya-bare-root-default | The display's IOMMU reports ten context faults at each start of surya's root |
 | - | `surya-touch-devm-kfree` | open | debian-on-surya | The touch driver calls kfree on devm memory when a firmware upload is refused |

@@ -7,8 +7,8 @@ use crate::cpio;
 use crate::default_set;
 use crate::ending::{self, Tale};
 use crate::from_memory::{
-    await_base, conditions, left, nothing_answers, phone_is_this, AtFastboot, Facts, Reached,
-    Rig as _,
+    await_base, conditions, kept_reading, left, nothing_answers, phone_is_this, AtFastboot, Facts,
+    Reached, Rig as _,
 };
 use crate::from_memory_rig::{image_of, lab_machine_is_ready, Bench};
 use crate::hour_notes::latest_hour;
@@ -666,7 +666,12 @@ impl RootRig for Real {
     }
 
     fn kept_uptime(&self) -> Result<u64, String> {
-        let said = self.bench.base("cut -d. -f1 /proc/uptime")?;
+        let base = kept_reading(self.bench.as_ref(), &self.bench.facts)
+            .ok_or("the kept Debian does not answer as itself")?;
+        let said = self.bench.base(&format!(
+            "{}cut -d. -f1 /proc/uptime",
+            crate::speaks::guard(&base.boot)
+        ))?;
         said.out
             .trim()
             .parse()

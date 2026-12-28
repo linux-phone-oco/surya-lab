@@ -1,7 +1,8 @@
 //! Which system answers over ssh. surya has our Debian on its storage and a candidate is started from memory beside
 //! it: both answer at one address with one key, so every reading says first which one speaks. The one question and its
 //! two judgements are here and nowhere else, so that lpoco-health's typed reading can take their place.
-//! shell-logic: phone-side (the question and the guard run in the system that is asked)
+
+// shell-logic: phone-side
 
 use crate::keep::sha256_hex;
 use crate::write_day::{boot_id, said_as, whole};

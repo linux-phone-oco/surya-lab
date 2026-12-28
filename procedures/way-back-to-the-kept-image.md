@@ -30,7 +30,7 @@ screen (from a root of ours it gets there by the word; by hand, volume down and 
 | Stage | What it does |
 |---|---|
 | `--stage files` (or none) | the two files by their sums and the list beside them; says where the second copy lies, does not read it |
-| `--stage read` | brings surya to its fastboot screen itself (from its old system by `restart2`), asks `product`, `serialno`, `unlocked`, the size of `boot` and `userdata`, `max-download-size`, the battery by `getvar` only, and sends it home again |
+| `--stage read` | brings surya to its fastboot screen itself (from the kept Debian by `restart2` or the word to D), asks `product`, `serialno`, `unlocked`, the size of `boot` and `userdata`, `max-download-size`, the battery by `getvar` only, and sends it home again |
 | `--stage put-back-boot` | writes `boot`, restarts, waits for the old system over ssh: for when `userdata` was never touched |
 | `--stage put-back-boot-and-userdata` | writes `userdata`, then `boot`, restarts, waits for an answer at its address over the cable: leave it powered; its first start may stop at `Press Enter to continue` on its screen |
 
@@ -70,13 +70,12 @@ The image comes back as it was downloaded: Nura v26.06 with Sxmo, its own kernel
 What we added since is in this repository and its history. What only the phone held (calibration partitions, saved
 connections, its own number) is not in the image: reading it off first is item `surya-read-off-before-the-wipe`.
 
-## The old system, while it is still on the phone
+## The old system, once put back
 
-Until the wipe (item `surya-bare-root-default`) the storage holds it, and a start from memory that ends falls back to
-it. Nothing more is tried on it (decision `2026-12-23-surya-old-system-gets-no-more-work`): it is reached to read it off
-(`read-off-before-the-wipe.rs`) and to see it back after a start.
+The storage holds our Debian since 2026-12-28; this is the system the way back restores. It is
+reached only to see it back after a put-back.
 
-- It answers ssh over USB at 172.16.42.1, user `user` (`device.toml` `[connection]`), reached through `lpoco lab phone`;
+- It answers ssh over USB at 172.16.42.1, user `user` (`old-system.device.toml`, `lpoco lab --device old-system.device.toml`);
   its password is in `~/.config/devlab/xiaomi-surya/password` on the lab machine, mode 600.
 - It starts by U-Boot and systemd-boot from its own EFI partition; its kernel is `7.1.0-sm7150-calls+`, changed in place
   from the downloaded image, so a reflash does not bring that back.
