@@ -1,0 +1,4 @@
+step 1: the last three starts of the root agree
+the three starts agree: root.tar.gz aabb243d568c9551f1bc2db4f1ed600a2492d61881a3ea763b5b9e58a99507e2, starts 2026-12-28-014, 2026-12-28-015, 2026-12-28-016: each ended on (a), every test as in 2026-12-28-014
+no worse than root.tar.gz 883e0bd1c1f4c5b856d9e7826c551dc88ef1a743cac08f45fc4c8505498ac966 (start 2026-12-28-008), and the added part's checks pass: power-key
+surya compare starts: all 1 steps passed

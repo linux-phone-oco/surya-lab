@@ -1,0 +1,4 @@
+38,1095,132263122,-;systemd-logind[827]: Power key pressed short.
+38,899,23861873,-;systemd-logind[754]: Watching system buttons on /dev/input/event0 (pm8941_pwrkey)
+37,1094,130563574,-;systemd-logind[754]: The system will reboot now!
+37,1095,130573946,-;systemd-logind[754]: System is rebooting.
