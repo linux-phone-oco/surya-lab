@@ -6,11 +6,11 @@ use crate::from_memory::{conditions, Rig};
 use crate::from_memory_rig::{image_connection, lab_machine_is_ready, Bench, Image};
 use crate::keep::{sha256_hex, Folder};
 use crate::reach::{declared_path, manifest, run, Said};
-use crate::root_start::{failed_tests, HEALTH_REPORT, HEALTH_STATUS};
+use crate::root_start::{HEALTH_REPORT, HEALTH_STATUS};
 use crate::to_fastboot::bring_to_fastboot;
 use crate::way_to_fastboot::Cable;
 use crate::way_to_fastboot_rig::Port;
-use crate::write_day::{self, Partition, Sum};
+use crate::write_day::{self, Partition, Proof, Proven, Sum};
 use crate::write_day_values::{find, Values};
 use lpoco_attended::dev;
 use std::cell::{Cell, RefCell};
@@ -145,6 +145,10 @@ struct Run {
     headed: Cell<bool>,
     /// whether this run has started a writer: one it did not start is never told to restart on a failure
     started: Cell<bool>,
+    /// whether `prove` found surya between the two writes and left it in fastboot
+    between: Cell<bool>,
+    /// `[health] gaps`
+    gaps: Vec<String>,
     values: Values,
 }
 
@@ -162,8 +166,21 @@ impl Day {
             day: RefCell::default(),
             headed: Cell::default(),
             started: Cell::default(),
+            between: Cell::default(),
+            gaps: crate::health::declared_gaps().unwrap_or_else(|why| panic!("{why}")),
             values,
         }))
+    }
+
+    /// The end of a `prove` that found surya between the two writes: its own word and its own exit, ahead of the
+    /// library's "all steps passed". Any other run goes on to that.
+    pub fn a_proof_between_the_two_writes_ends_with_its_own_word(&self) {
+        if self.0.between.get() {
+            let word = write_day::BETWEEN_THE_WRITES_SAYS;
+            lpoco_attended::record("end", "", word);
+            lpoco_attended::say_line(format_args!("surya write day: {word}"));
+            std::process::exit(write_day::BETWEEN_THE_WRITES);
+        }
     }
 
     fn step(
@@ -256,7 +273,14 @@ impl Day {
     pub fn the_partitions_are_compared_and_the_written_ones_proven(
         &self,
     ) -> impl FnOnce() -> Result<(), String> {
-        self.step(Run::after)
+        self.step(|run| run.after(false))
+    }
+
+    /// The same for `prove`, which may also stand between the two writes.
+    pub fn the_partitions_are_compared_and_what_is_written_so_far_proven(
+        &self,
+    ) -> impl FnOnce() -> Result<(), String> {
+        self.step(|run| run.after(true))
     }
 
     pub fn the_system_on_storage_is_asked(&self) -> impl FnOnce() -> Result<(), String> {
@@ -467,18 +491,16 @@ impl Run {
         let kept = &self.values.kept_boot;
         let bytes = declared_bytes(&kept.file, &kept.sha256)?;
         let node = &write_day::named(listed, "boot")?.node;
-        self.equals(node, &bytes)
+        (self.begins_with(node, &bytes) == Proof::Equal)
             .then_some(())
             .ok_or_else(|| "boot no longer begins with the image kept from before any write".into())
     }
 
-    /// Whether the partition begins with `bytes`, read past the cache; a read not heard is no.
-    fn equals(&self, node: &str, bytes: &[u8]) -> bool {
+    /// Whether the partition begins with `bytes`, read past the cache.
+    fn begins_with(&self, node: &str, bytes: &[u8]) -> Proof {
         let question = write_day::proof_question(node, bytes.len() as u64);
-        self.ask(&question, self.values.sum_wait)
-            .ok()
-            .and_then(|said| write_day::sum(&said).ok())
-            .is_some_and(|sum| sum == sha256_hex(bytes))
+        let said = self.ask(&question, self.values.sum_wait).ok();
+        Proof::of(said.as_deref(), &sha256_hex(bytes))
     }
 
     /// D, waiting for the lab's word before it enters a root, is told `bootloader`. Nothing is said that lets D
@@ -514,12 +536,19 @@ impl Run {
         })
     }
 
-    fn after(&self) -> Result<(), String> {
-        let done = self.compare_and_prove();
+    /// `may_be_between`: the stage may run between the two writes, with `boot` alone proven.
+    fn after(&self, may_be_between: bool) -> Result<(), String> {
+        let done = self.compare_and_prove(may_be_between);
+        if done == Ok(Proven::BootAlone) {
+            self.left_for_fastboot(Ok(()))?;
+            self.record(write_day::BETWEEN_THE_WRITES_SAYS)?;
+            self.between.set(true);
+            return Ok(());
+        }
         // only a proven write lets the bootloader start `boot`, so D enters; anything else stays out
         self.leave(done.is_err());
         match done {
-            Ok(()) => Ok(()),
+            Ok(_) => Ok(()),
             // the word for fastboot may not have been heard: then the lapse starts D, which is answered
             Err(why) => Err(
                 match self.keep_out_of_the_root(false, self.values.word_wait) {
@@ -589,23 +618,16 @@ impl Run {
         self.record("after --stage leave surya is in fastboot")
     }
 
-    fn compare_and_prove(&self) -> Result<(), String> {
+    fn compare_and_prove(&self, may_be_between: bool) -> Result<Proven, String> {
         let day_folder = self.day()?;
         let before = baseline_sums(&self.values.write_runs)?;
         let listed = self.listed()?;
-        let mut unproven = Vec::new();
+        let mut proofs = Vec::new();
         for name in &self.values.written {
-            if !self.proof(&listed, &day_folder, name)? {
-                unproven.push(name.clone());
-            }
+            proofs.push((name.clone(), self.proof(&listed, &day_folder, name)?));
         }
         self.compare_with(&before, &listed, AFTER)?;
-        unproven.is_empty().then_some(()).ok_or_else(|| {
-            format!(
-                "not proven: {}. A partition that was to be written is written again",
-                unproven.join(" ")
-            )
-        })
+        write_day::proven(&proofs, may_be_between)
     }
 
     /// Whether the partition begins with the image the day's set names for it.
@@ -614,7 +636,7 @@ impl Run {
         listed: &[Partition],
         day_folder: &Path,
         partition: &str,
-    ) -> Result<bool, String> {
+    ) -> Result<Proof, String> {
         let (file, sum) = if partition == "boot" {
             ("boot.img", &self.values.d_image.sha256)
         } else {
@@ -622,16 +644,9 @@ impl Run {
         };
         let bytes = declared_bytes(&day_folder.join(file), sum)?;
         let node = &write_day::named(listed, partition)?.node;
-        let equal = self.equals(node, &bytes);
-        self.record(&format!(
-            "proof {partition}: {}",
-            if equal {
-                "equal"
-            } else {
-                "NOT equal or not heard"
-            }
-        ))?;
-        Ok(equal)
+        let proof = self.begins_with(node, &bytes);
+        self.record(&format!("proof {partition}: {proof}"))?;
+        Ok(proof)
     }
 
     fn ssh(&self, script: &str) -> Result<Said, String> {
@@ -732,17 +747,14 @@ impl Run {
         let report = self.ssh(HEALTH_REPORT)?.out;
         std::fs::write(day_folder.join("health.txt"), &report)
             .map_err(|e| format!("health.txt: {e}"))?;
-        let failed = failed_tests(&report);
-        let passed = status == 0 && failed.is_empty();
-        self.record(&if passed {
-            "health: passed".to_string()
-        } else {
-            format!("health: NOT passed, status {status}: {}", failed.join(" "))
-        })?;
+        let judged = crate::health::well(&status.to_string(), &report, &self.gaps)
+            .map_err(|why| why.replace('\n', "; "));
+        self.record(&judged.as_ref().map_or_else(
+            |why| format!("health: NOT passed: {why}"),
+            |()| "health: passed".into(),
+        ))?;
         identity?;
-        passed
-            .then_some(())
-            .ok_or_else(|| "the health check did not pass".into())
+        judged.map_err(|why| format!("the written system is not well: {why}"))
     }
 }
 

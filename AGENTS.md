@@ -12,8 +12,8 @@ own sandbox.
 ## Where the lab stands
 
 How it stands now, each claim with its record: [docs/composed/stands.md](docs/composed/stands.md), written from the
-summary `debian-on-surya` (renewed when a candidate becomes the proven root; a test holds it). Nothing more is tried on
-the old system (decision `2026-12-23-surya-old-system-gets-no-more-work`); what is still true of it is at the end of
+summary `debian-on-surya` (renewed when a candidate becomes the proven root; a test holds it). The old system
+is gone from the phone (2026-12-28, research `surya-first-write-done`); what is still true of it is at the end of
 `procedures/way-back-to-the-kept-image.md`. The queue: `tad q next`. Map: README.md.
 
 ## How work is done

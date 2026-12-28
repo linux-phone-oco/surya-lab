@@ -36,9 +36,9 @@ pub fn vbmeta_question(node: &str) -> String {
 }
 
 /// image-install's own proof of a written image: its length read past the cache, and summed
-/// (image-install 0.3.0 partition_run.rs). Reading only.
+/// (image-install 0.3.0 partition_run.rs). Reading only. A read that breaks off says `unread`, not the sum of what came.
 pub fn proof_question(node: &str, length: u64) -> String {
-    format!("fsync /dev/{node} && blockdev --flushbufs /dev/{node} && s=$(head -c {length} /dev/{node} | sha256sum) && echo \"@sum=${{s%% *}}\" || echo @sum=unread")
+    format!("fsync /dev/{node} && blockdev --flushbufs /dev/{node} && s=$(set -o pipefail; head -c {length} /dev/{node} | sha256sum)&& echo \"@sum=${{s%% *}}\" || echo @sum=unread")
 }
 
 /// What the root on storage is asked: that `/` is the overlay D lays over the ext4 of the partition named
@@ -214,6 +214,79 @@ pub fn not_equal(before: &[Sum], after: &[Sum]) -> Vec<String> {
     names.sort();
     names.dedup();
     names
+}
+
+/// How a written partition's read-back stands against the image the day's set names for it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Proof {
+    Equal,
+    Different,
+    /// the read failed, or its answer did not come
+    Unheard,
+}
+
+impl Proof {
+    /// The answer to [`proof_question`], where one came, against the image's sum.
+    pub fn of(answer: Option<&str>, sha256: &str) -> Proof {
+        match answer.and_then(|said| sum(said).ok()) {
+            Some(is) if is == sha256 => Proof::Equal,
+            Some(_) => Proof::Different,
+            None => Proof::Unheard,
+        }
+    }
+}
+
+impl std::fmt::Display for Proof {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            Proof::Equal => "equal",
+            Proof::Different => "NOT equal",
+            Proof::Unheard => "not heard",
+        })
+    }
+}
+
+/// What the proofs come to, where they come to anything the day goes on from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Proven {
+    Whole,
+    /// `boot` holds the day's image and `userdata` was read and does not: how surya stands between the two writes. A
+    /// `userdata` half written reads the same.
+    BootAlone,
+}
+
+/// The exit of a `prove` that finds [`Proven::BootAlone`]: neither passed (0) nor failed (1). The library's own exits
+/// are 0 to 3, and 128 and more for a signal.
+pub const BETWEEN_THE_WRITES: i32 = 4;
+
+/// How that `prove` ends, in its own words.
+pub const BETWEEN_THE_WRITES_SAYS: &str = "between the two writes, as expected: boot is proven, userdata is not yet \
+     the day's root, nothing else differs, surya is in fastboot. After a write of userdata this is a failed write";
+
+/// `boot` alone is enough only where the stage may stand between the two writes; else every partition must be equal.
+pub fn proven(proofs: &[(String, Proof)], may_be_between: bool) -> Result<Proven, String> {
+    let not_equal: Vec<&str> = proofs
+        .iter()
+        .filter(|(_, p)| *p != Proof::Equal)
+        .map(|(name, _)| name.as_str())
+        .collect();
+    let is = |name: &str, proof| proofs.iter().any(|(n, p)| n == name && *p == proof);
+    if proofs.is_empty() {
+        Err("no partition was proven".into())
+    } else if not_equal.is_empty() {
+        Ok(Proven::Whole)
+    } else if may_be_between
+        && not_equal == ["userdata"]
+        && is("boot", Proof::Equal)
+        && is("userdata", Proof::Different)
+    {
+        Ok(Proven::BootAlone)
+    } else {
+        Err(format!(
+            "not proven: {}. A partition that was to be written is written again",
+            not_equal.join(" ")
+        ))
+    }
 }
 
 /// What the root on storage said against the declared set; nothing where it runs from `userdata` and is that set.

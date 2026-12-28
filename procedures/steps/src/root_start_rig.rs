@@ -155,6 +155,7 @@ fn facts_of(root: Declared) -> RootFacts {
         set: root.set.rsplit('/').next().unwrap_or_default().to_string(),
         falls_back: false,
         own_reach: None,
+        gaps: crate::health::declared_gaps().unwrap_or_else(|why| panic!("{why}")),
         hold: start["hold"]
             .as_integer()
             .and_then(|h| u64::try_from(h).ok())

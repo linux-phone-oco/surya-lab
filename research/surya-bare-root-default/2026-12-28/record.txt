@@ -1,0 +1,32 @@
+== before 2026-12-28T02:27:02+01:00
+vbmeta flags 3: yes
+dtbo all zero: yes
+before: 73 partitions read and kept
+surya is in fastboot; no D was answered
+== compare 2026-12-28T02:30:51+01:00
+partitions compared: 73; not equal: none
+vbmeta flags 3: yes
+dtbo all zero: yes
+surya is in fastboot; no D was answered
+== prove 2026-12-28T02:36:47+01:00
+proof boot: equal
+proof userdata: NOT equal or not heard
+partitions compared: 73; not equal: none
+vbmeta flags 3: yes
+dtbo all zero: yes
+surya is in fastboot; no D was answered
+surya is in fastboot; no D was answered
+== after 2026-12-28T02:43:49+01:00
+D was told bootloader at its wait
+proof boot: equal
+proof userdata: equal
+partitions compared: 73; not equal: none
+vbmeta flags 3: yes
+dtbo all zero: yes
+== health 2026-12-28T02:47:44+01:00
+runs from userdata and is the set: yes
+health: NOT passed, status 0: fingerprint reader-exposed: fingerprint reader devices: 0 camera-rear image-sensor: image sensors bound: 0 camera-front image-sensor: image sensors bound: 0
+== reboot 2026-12-28T02:50:46+01:00
+one reboot was asked of the written system: it came back by itself
+runs from userdata and is the set: yes
+health: NOT passed, status 0: fingerprint reader-exposed: fingerprint reader devices: 0 camera-rear image-sensor: image sensors bound: 0 camera-front image-sensor: image sensors bound: 0

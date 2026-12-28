@@ -45,6 +45,8 @@ pub struct RootFacts {
     /// the root writes its own lease (its part [`RENEWER`]), so far ahead: the run then writes none, for a run that
     /// wrote it would prove nothing about the part
     pub own_reach: Option<u64>,
+    /// `[health] gaps`: the components whose failed tests are no ill health
+    pub gaps: Vec<String>,
 }
 
 /// What is read of the lab machine's files before anything is sent.
@@ -585,21 +587,7 @@ pub(crate) const HEALTH_STATUS: &str = "e=$(systemctl show -P ExecMainExitTimest
 /// What the check left: when the timer fired, the service's own words, and the latest report, one JSON line a test.
 pub(crate) const HEALTH_REPORT: &str = "systemctl show -p LastTriggerUSec lpoco-health.timer; journalctl -u lpoco-health.service -o cat --no-pager; lpoco-health latest";
 
-/// The `fail` lines of a report: component, test and detail. A `skip` is a test not measured, and none of these.
-pub fn failed_tests(report: &str) -> Vec<String> {
-    report
-        .lines()
-        .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())
-        .filter(|v| v["outcome"] == "fail")
-        .map(|v| {
-            let word = |key: &str| v[key].as_str().unwrap_or("?").to_string();
-            format!("{} {}: {}", word("component"), word("test"), word("detail"))
-        })
-        .collect()
-}
-
-/// The root's health check, run by its timer, and its report kept. Its verdict is its own exit: a known gap and a test not
-/// measured make it no fail.
+/// The root's health check, run by its timer, and its report kept, judged by [`crate::health::well`].
 pub fn health(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Result<(), String> {
     let gone = |tale: &mut RootTale, why: String| {
         Err(tale.end_on(
@@ -631,11 +619,10 @@ pub fn health(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Resu
     };
     rig.keep("health.txt", &report);
     match status.as_deref() {
-        Some("0") => {}
         Some(status) => {
-            let mut why = vec![format!("the health check ended with status {status}")];
-            why.extend(failed_tests(&report));
-            tale.end_on(Letter::N, why.join("\n"));
+            if let Err(why) = crate::health::well(status, &report, &facts.gaps) {
+                tale.end_on(Letter::N, why);
+            }
         }
         None => {
             tale.end_on(

@@ -6,13 +6,11 @@ The open work in order: what is in progress first, then what is open by rank, th
 
 | rank | item | status | about | what |
 |---|---|---|---|---|
-| 1 | `debian-on-surya` | in-progress |  | surya runs Debian as its only system: where that stands |
 | 1 | `surya-starts-from-boot` | in-progress | surya-bare-root-default | Debian starts by itself from boot, and falls back to the bootloader when it does not come up |
 | 2 | `adsp-handover-loop` | in-progress | surya-part-sensors | A kernel whose smp2p does not replay the DSP's old signals (the repeated handover line) |
 | 11 | `surya-root-clock` | in-progress | surya-bare-root-first-boot | surya's Debian root knows the time, so its health reports carry the right date |
 | 18 | `surya-part-wifi` | in-progress | surya-bare-root-default | Wi-Fi and Bluetooth in the Debian root, with nothing written to storage |
 | 19 | `surya-part-modem` | in-progress | surya-bare-root-default | The modem seen in the Debian root, without a SIM |
-| 2 | `surya-bare-root-default` | open |  | The wipe: Debian written to surya as its only system, the old one gone |
 | 7 | `surya-osfact-parts` | open |  | Surya declared in osfact's new shape: its parts for Debian, its boot image, its first composition |
 | 9 | `surya-cameras-from-public-work` | open |  | The public camera work on surya read file by file: authors, licences, what to carry first |
 | 12 | `surya-health-checks-for-debian` | open | surya-osfact-parts | surya's own health checks are Debian's: each carried, rewritten, handed to the shared suite or dropped |
@@ -50,8 +48,11 @@ The open work in order: what is in progress first, then what is open by rank, th
 | - | `surya-composed-base-candidate` | open |  | lab-tools: composed-base takes a candidate's kernel from [layer.kernel] as declared, so a candidate carries no proven name |
 | - | `surya-leaves-the-lab` | open | surya-bare-root-default | surya leaves the lab: what changes in the root and its fall back |
 | - | `surya-nice-refusal-untested` | open | surya-bare-root-first-boot | The root start's refusal at a nice value above 0 has no test of its own |
+| - | `surya-off-start-seen` | open | surya-bare-root-default | surya started from switched off: Debian comes up from its storage |
+| - | `surya-old-rest-cleaned` | open | surya-bare-root-default | What was kept of surya's old system until the write leaves this repository |
 | - | `surya-power-key` | open | surya-bare-root-default | What surya's power key does on the written Debian: short press nothing, long press off |
 | - | `surya-smmu-splash-faults` | open | surya-bare-root-default | The display's IOMMU reports ten context faults at each start of surya's root |
 | - | `surya-touch-devm-kfree` | open | debian-on-surya | The touch driver calls kfree on devm memory when a firmware upload is refused |
+| - | `surya-usb-names-its-start` | open | surya-bare-root-default | The cable says whether surya started from memory or from its storage |
 | - | `up-facts-typed-again` | open | surya-bare-root-default | The part up's and D's facts asked from where they are held, not typed again |
 

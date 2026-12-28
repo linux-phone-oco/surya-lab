@@ -13,8 +13,8 @@
 //! restarts plainly into U-Boot and the old system, which has hung on this phone before: nothing is lost, but it may
 //! take a hand (Volume Down and Power). On the day that window lasts until image-install has cleared `boot`'s first
 //! block, its first write.
-//! `--stage leave` (W running, image-install gone): W is told to restart to fastboot. A W left alone restarts
-//! within its lease's reach (115 s), so it is run at once.
+//! `--stage leave` (W running, image-install gone): W is told to restart to fastboot. A W left alone restarts when its
+//! lease has lapsed (115 s) and its petter's window of 180 s from the start is over, so it is run at once.
 //! `--stage before` (from fastboot): W from memory sums every partition but `boot` and `userdata`, reads vbmeta's
 //! flags and that dtbo is zero; W leaves by the word for fastboot. Nothing is written.
 //! `--stage compare` (from fastboot; run once right after `before`, ahead of any write): the sums, vbmeta and dtbo are
@@ -27,10 +27,11 @@
 //! D enters the written root; anything else leaves surya in fastboot.
 //! `--stage prove` (surya in fastboot): the same without the wait, for a comparison made again. On the day it is also
 //! run once between the two writes, while `userdata` is still the old one, so that what a start from `boot` changes
-//! shows before the point of no return: there it ends as failed by design, with `userdata` alone not proven
-//! (procedures/first-write.md, step 7).
+//! shows before the point of no return: there it ends with a word and an exit of its own, 4, "between the two writes, as
+//! expected". It does so only where `boot` is proven, `userdata` was read and is not the day's root, nothing else
+//! differs and surya is in fastboot; a `userdata` half written reads the same (procedures/first-write.md, step 7).
 //! `--stage health` (surya in the written system): it runs from `userdata`, is the declared set, and its health check
-//! passes.
+//! passes: status 0, a report, and no test failed but in a gap device.toml declares (`[health] gaps`).
 //! `--stage reboot` (surya in the written system, after `health`): one reboot is asked of it; it comes back by itself
 //! and `health` passes again. That surya starts from its storage is shown by the plain restart after the proof and by
 //! this reboot; a start from switched off is not shown.
@@ -117,16 +118,20 @@ fn main() {
                     day.d_is_waited_for_and_answered_beside_the_write(),
                 )
             });
+            let proof = if stage == "after" {
+                step(
+                    "the sums are compared and boot and userdata proven; only then does surya start D",
+                    day.the_partitions_are_compared_and_the_written_ones_proven(),
+                )
+            } else {
+                step(
+                    "the sums are compared and what is written so far proven; surya starts D only where all is equal",
+                    day.the_partitions_are_compared_and_what_is_written_so_far_proven(),
+                )
+            };
             first
                 .into_iter()
-                .chain([
-                    ready(),
-                    writer(),
-                    step(
-                        "the sums are compared and boot and userdata proven; only then does surya start D",
-                        day.the_partitions_are_compared_and_the_written_ones_proven(),
-                    ),
-                ])
+                .chain([ready(), writer(), proof])
                 .collect()
         }
         Some("leave") => vec![step(
@@ -165,4 +170,5 @@ fn main() {
         )),
         _ => day_group,
     });
+    day.a_proof_between_the_two_writes_ends_with_its_own_word();
 }
