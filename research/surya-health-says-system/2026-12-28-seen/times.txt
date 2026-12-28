@@ -1,0 +1,8 @@
+# 2026-12-28, the lab machine's clock (CET); the programs from main a7bcc4d
+17:06            go opened; check-host.rs: 5 of 5 passed, set 8a5dc210a5b7
+17:07:20         lease taken and seen with `lpoco lab keeper status`, before run 1
+17:07:34-17:10:28  run 1 (017), plain: (a)
+17:11:03-17:13:37  run 2 (018), plain: (a)
+17:13:49-18:16:45  run 3 (019), --stage hour, held 3609 s: (a); lease renewed at 17:48
+about 18:17      compare-starts.rs: status 0 (compare-starts.txt); lpoco lab fastboot reboot now
+18:18            the kept Debian read (home.txt), lease released, watch status read (watch.txt)
