@@ -1,0 +1,12 @@
+# what `lpoco-lab watch status --json` said at 18:18 (lpoco-lab 0.67.2), the fields read, after the lease was given back
+watching: watching
+own_system_declared: false
+since: 2026-12-28T15:23:07Z
+seen_at: 2026-12-28T17:18:10Z
+last_boot: candidate (its root is in memory), seen 2026-12-28T16:16:22Z: 20261228-161559: healthy: 54 pass, 3 in known gaps, 16 not measured, 0 fail [conditions: no-network]
+starts counted: own 0, candidate 1, not_known 1
+not_known.last: written by an lpoco-health that does not say what it was written on, seen 2026-12-28T15:23:10Z
+filed: 20261228-161559
+waiting: unfiled 0, base_cannot_name 0
+held_message: null
+told: null

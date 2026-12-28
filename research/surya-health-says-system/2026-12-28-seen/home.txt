@@ -1,0 +1,9 @@
+# after `lpoco lab fastboot reboot now`, the kept Debian over `lpoco lab phone root`, lpoco-lab 0.67.2
+boot=1beb6f39-cd03-4385-8e06-41a928fa02f2
+composition=fbb6430f6b310ed646f49041d035f08667dd537675b4def399ad924f79e4bfd5
+packages=1ab25d85251a7fc312b1fa9e0bd2ddf5d997963beb3556205b886bc986bb55d6
+root=overlay
+state=running
+failed=0
+uptime=58.62
+kernel=7.1.0-sm7150-proven-3

@@ -1,0 +1,51 @@
+# compared with jq, test by test (name and outcome) and line by line (detail), against run 2026-12-28-016 of the proven root 37a3f5289ced
+017/health: 73 lines;  3 fail 54 pass 16 skip ; words-sets: 1; tests differing from 016: 0
+018/health: 73 lines;  3 fail 54 pass 16 skip ; words-sets: 1; tests differing from 016: 0
+019/health: 73 lines;  3 fail 54 pass 16 skip ; words-sets: 1; tests differing from 016: 0
+019/health-end: 73 lines;  3 fail 54 pass 16 skip ; words-sets: 1; tests differing from 016: 0
+# the one such set of words in all four, each as device.toml candidate_* declares it
+{"kernel":"7.1.0-sm7150-proven-3","kernel_build_id":"674cfcaff8d2d390c7c2a691c3c1101f54ab8fd8","kernel_version":"#1 SMP PREEMPT 2026-12-25 00:00:00 UTC","root":{"kind":"memory"},"set_sums":{"composition_sha256":"90544572638e367ad5441f8a4f067909245a6756b8efee17feea3cd7e12ba7ba","packages_sha256":"ae0e0f2b9c81f9fbcd265ee51d8dcf47679b7ad53aebeaf1284777cb5726606a"}}
+# details that differ, 017 against 016
+10,11c10,11
+< clock-measured | pass | measured: set from the lab machine at 2026-12-28T14:06:29Z
+< composed-base | pass | kernel int/surya/proven/fd78d17954a8/3; parts: boot/restart-word console/readable core health/awake health/suite hung-restart-ends kernel lab/health lab/usb-access lab/words-to-the-kernel-log no-storage power-key stays-as-built touch up way-back; brought up now: power-key
+---
+> clock-measured | pass | measured: set from the lab machine at 2026-12-28T16:08:20Z
+> composed-base | pass | kernel int/surya/proven/fd78d17954a8/3; parts: boot/restart-word console/readable core health/awake health/suite hung-restart-ends kernel lab/health lab/usb-access lab/words-to-the-kernel-log no-storage power-key stays-as-built touch up way-back
+19c19
+< linux-runs | pass | kernel 7.1.0-sm7150-proven-3, up 127 s (this check runs in it)
+---
+> linux-runs | pass | kernel 7.1.0-sm7150-proven-3, up 126 s (this check runs in it)
+41c41
+< piece-package-lpoco-health | pass | lpoco-health 0.66.11
+---
+> piece-package-lpoco-health | pass | lpoco-health 0.67.2
+60c60
+< surya-says-up | pass | surya-up.timer active; the lease says 243, the uptime is 129 s
+---
+> surya-says-up | pass | surya-up.timer active; the lease says 243, the uptime is 128 s
+# keys only in the new reports
+> $schema
+> cmdline_sha256
+> kernel_build_id
+> kernel_version
+> root
+> set_sums
+# the two packs, usr/share/osfact/composition and packages
+composition:
+13c13
+< part power-key unproven
+---
+> part power-key 20261228-140505
+packages:
+5c5
+< file lpoco-health 42f5b7a6fce41a68ed868969e8d211cff8f51f89239d9485426309b5cf798411 may-be-passed-on
+---
+> file lpoco-health 76a1afd68024ac4d6916389ff988007de4a40c30416cd3cccf15d2454cb747e6 may-be-passed-on
+126c126
+< package lpoco-health 0.66.11
+---
+> package lpoco-health 0.67.2
+# the hour, from the program's own line (019), beside 016
+hour, median/highest, beside the proven root's (2026-12-28-016): cpu C 33.9/34.9 (34.3/35.2), ddr C 34.5/34.8 (34.5/35.4), battery C 28.6/28.7 (28.8/29.1), idle % 99.6/99.7 (99.6/99.7), MemAvailable MiB 4985.8/4989.4 (4987.2/4993.1)
+held 3609 s, uptime 3740 s

@@ -1,0 +1,4 @@
+step 1: the last three starts of the root agree
+the three starts agree: root.tar.gz 3f1bdbf90cb3cf36168f75b6facd71a0f636e4a62020fe4997db6bb682413014, starts 2026-12-28-017, 2026-12-28-018, 2026-12-28-019: each ended on (a), every test as in 2026-12-28-017
+no worse than root.tar.gz aabb243d568c9551f1bc2db4f1ed600a2492d61881a3ea763b5b9e58a99507e2 (start 2026-12-28-014), every report says what it was written on as declared, and the added part's checks pass: piece-package-lpoco-health
+surya compare starts: all 1 steps passed
