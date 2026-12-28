@@ -213,9 +213,3 @@ another thing: the packer holds a pack's rootfs.img to it and no run reads it, s
 The boot image is the same: its kernel and ramdisk are laid out from `[procedures.surya-pack-small-image]`, not from the
 root's packages. A rule for every phone belongs in lab-tools' judge (docs item one-flow-to-the-default, piece 4), which is
 not there yet.
-
-**Where the proven root waits for a part before it is written** (`[procedures.surya-start-root-from-memory]
-write_needs_proven`, parts by name), a candidate that takes its place takes that wait with it: the write day's first
-stage refuses until each named part has a `run` in `[[composition.part]]`. The key stays when they have: the write day
-reads it at every stage. While one has none, the virtual cases that run `--stage folder` on this device.toml stop there
-too (tests/write-on-virtual-disks `day-before`).

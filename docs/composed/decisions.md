@@ -6,6 +6,7 @@ Every decision still in force - one that a later decision supersedes is left out
 
 | date | decision | about |
 |---|---|---|
+| 2026-12-28 | `2026-12-28-surya-needs-no-sysrq-part` surya gets no part shutdown-ends/sysrq: the watchdog the petter leaves armed ends a hung poweroff at about 30 s, so the next base may be written without it | surya-reboot-hang-ends |
 | 2026-12-28 | `2026-12-28-surya-write-has-its-own-declaration` A write's words live in write.toml, never in device.toml; check-host.rs runs a start's host-only steps for real before a lease | surya-old-ways-retired |
 | 2026-12-27 | `2026-12-26-surya-up-timer-stays-as-built` surya-up.timer is allowed by name in the check 'the root stays as built'; every other timer stays refused | surya-bare-root-default |
 | 2026-12-27 | `2026-12-27-surya-rehearses-good-alone-on-the-phone` surya: only good is rehearsed on the phone; write-day's before and compare have a visit of their own right before the write | debian-on-surya |
