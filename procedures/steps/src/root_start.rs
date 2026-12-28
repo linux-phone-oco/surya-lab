@@ -39,8 +39,9 @@ pub struct RootFacts {
     pub log_port: u16,
     /// the started image's petter falls back to the bootloader (D's line): a root that ends leaves surya in fastboot
     pub falls_back: bool,
-    /// the root writes its own lease (its part [`RENEWER`]), so far ahead: the run then writes none, for a run that
-    /// wrote it would prove nothing about the part
+    /// the petter takes the lease the root writes itself (its part [`RENEWER`], under D's line alone: the second
+    /// image's petter refuses one so far ahead), so far ahead: the run then writes none, for a run that wrote it would
+    /// prove nothing about the part
     pub own_reach: Option<u64>,
     /// `[health] gaps`: the components whose failed tests are no ill health
     pub gaps: Vec<String>,

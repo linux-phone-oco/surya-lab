@@ -198,6 +198,58 @@ fn a_well_unit_masked_and_stopped_lets_the_lease_lapse_within_its_reach() {
     assert!(at >= deadline && at < deadline + BEAT, "{at} {deadline}");
 }
 
+/// Why `--stage lapse` and a lost candidate need nothing of the root: under the second image's petter line the part's
+/// 600 s lease is further ahead than a lease may reach and is refused, so the run's own writes alone hold the boot and
+/// a run that stops is followed by the lapse, however well the root is. A line that took the root's lease would need
+/// the root made unwell first.
+#[test]
+fn the_second_image_s_petter_takes_no_lease_of_the_root_s_own() {
+    let device: toml::Value = toml::from_str(DEVICE).unwrap();
+    let number = |value: &toml::Value| u64::try_from(value.as_integer().unwrap()).unwrap();
+    let lease = &device["install"]["lease"]["surya-root"];
+    let (reach, period) = (number(&lease["reach"]), number(&lease["period"]));
+    let start = &device["procedures"]["surya-start-from-memory"];
+    let limits = Limits::new(
+        number(&start["window"]),
+        Some(number(&lease["hard_limit"])),
+        number(&start["lease_ahead"]),
+    )
+    .unwrap();
+
+    let phone = Phone::new("second-image");
+    std::fs::create_dir_all(phone.at.join("run")).unwrap();
+    let (mut written, mut held, mut refused) = (Written::default(), Held::default(), 0);
+    let stopped = 1000;
+    let ended = (0..4000u64).find_map(|now| {
+        // between two of the run's writes, so that the petter reads the root's while the run renews too
+        if now >= 45 && (now - 45).is_multiple_of(30) {
+            phone.tick(now, "active");
+        }
+        if now < stopped && now.is_multiple_of(period) {
+            std::fs::write(phone.at.join("run/lease"), format!("{}\n", now + reach)).unwrap();
+        }
+        if !now.is_multiple_of(BEAT) {
+            return None;
+        }
+        let read = written
+            .read(phone.lease().as_deref(), now, limits)
+            .unwrap_or_else(|_| {
+                refused += 1;
+                None
+            });
+        held = held.extended(read);
+        match beat(Some(now), held, Guard::Held, limits) {
+            Beat::FallBack(why) => Some((now, why)),
+            Beat::Pet => None,
+        }
+    });
+    let Some((_, Why::LeaseLapsed { deadline })) = ended else {
+        panic!("not a lapsed lease: {ended:?}");
+    };
+    assert_eq!(deadline, stopped - period + reach);
+    assert!(refused > 0, "the root's writes were never read");
+}
+
 #[test]
 fn a_boot_that_never_comes_up_ends_at_the_window() {
     let phone = Phone::new("never-up");
