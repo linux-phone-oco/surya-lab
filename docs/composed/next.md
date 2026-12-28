@@ -55,4 +55,5 @@ The open work in order: what is in progress first, then what is open by rank, th
 | - | `surya-touch-devm-kfree` | open | debian-on-surya | The touch driver calls kfree on devm memory when a firmware upload is refused |
 | - | `surya-usb-names-its-start` | open | surya-bare-root-default | The cable says whether surya started from memory or from its storage |
 | - | `up-facts-typed-again` | open | surya-bare-root-default | The part up's and D's facts asked from where they are held, not typed again |
+| - | `write-steps-ask-in-shell` | open | surya-bare-root-default | The write steps wait and find partitions in shell beside tools that do it |
 
