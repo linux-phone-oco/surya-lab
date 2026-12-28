@@ -1,0 +1,22 @@
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/osfact-v0.65.6/osfact/schema/part.schema.json
+# Sources, read upstream at systemd v257.13 (the version the root takes) and in Debian's packages of the root's snapshot.
+# logind is in the package `systemd` and sits in the root already; its unit starts only where dbus-daemon or dbus-broker
+# is there (usr/lib/systemd/system/systemd-logind.service.d/dbus.conf). So `dbus` alone wakes it, and its default for
+# the power key is poweroff, the long press ignore (etc/systemd/logind.conf). The package and the setting are one part,
+# so that neither comes without the other. libpam-systemd is not taken: it adds login sessions and user@ units, which
+# the key does not need. A long press is 5 s (src/login/logind-button.c LONG_PRESS_DURATION); surya's key reports press
+# and release (pm8941_pwrkey). Item surya-power-key. Not yet run on the phone.
+for = "a short press of the power key does nothing, a long press switches surya off in good order"
+packages = ["dbus"]
+health = ["power-key"]
+
+[[file]]
+path = "etc/systemd/logind.conf.d/surya-power-key.conf"
+mode = 0o644
+content = '''
+# A phone's power key is pressed many times a day: a short press is left to a screen interface, which is not there yet.
+# The PMIC's own reset by a held key is untouched.
+[Login]
+HandlePowerKey=ignore
+HandlePowerKeyLongPress=poweroff
+'''

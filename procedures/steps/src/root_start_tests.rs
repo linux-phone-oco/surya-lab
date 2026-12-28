@@ -7,6 +7,7 @@ use crate::health::tests::{one_more_fails, WRITTEN_ROOT};
 use crate::keep::sha256_hex;
 use crate::root_hang;
 use crate::root_hour;
+use crate::root_power_key;
 use crate::root_rebind;
 use crate::root_storage;
 use crate::root_way_out;
@@ -408,7 +409,14 @@ struct Course {
     /// the run's root is gone and the kept Debian on the storage answers at the same address with the same key: from
     /// which question on (the first is 1); none: the root started from memory answers
     kept_base_from: Option<usize>,
+    /// what the root answers before the power key is pressed, and after (`Then::PowerKey`)
+    power_key: (&'static str, &'static str),
 }
+
+/// A root whose logind holds the part's two words and has opened the key's node: busctl's words and logind's line.
+const KEY_HELD: &str = "/sys/class/input/event0/device/name:pm8941_pwrkey\n@short=s \"ignore\"\n\
+    @long=s \"poweroff\"\nWatching system buttons on /dev/input/event0 (pm8941_pwrkey)\n";
+const KEY_SEEN: &str = "@pressed\nPower key pressed short.\n@state=running\n";
 
 #[derive(Clone, Copy, PartialEq)]
 enum Then {
@@ -423,6 +431,8 @@ enum Then {
     Hang(bool),
     /// the control, or the repaired kernel
     Rebind(bool),
+    /// the short press of the power key, then the word
+    PowerKey,
 }
 
 const REFUSED: &str = "root@172.16.44.1: Permission denied (publickey).";
@@ -437,6 +447,7 @@ fn good() -> Course {
         install: (true, "the run is done", GUARDED),
         answers: Ok(good_answers()),
         old: None,
+        power_key: (KEY_HELD, KEY_SEEN),
         root_answers: true,
         word: "@sent=restart2 --command bootloader\n",
         product: Ok(()),
@@ -612,6 +623,13 @@ impl RootRig for Stand {
         }
         if script.contains("restart2.said 2>&1") && !script.contains("base64") {
             return Ok(said("restart2: it came back\n".into()));
+        }
+        if script.contains("grep -H . /sys/class/input") {
+            return Ok(said(self.course.power_key.0.into()));
+        }
+        if script.contains("mask --runtime --quiet poweroff.target") {
+            self.call("press");
+            return Ok(said(self.course.power_key.1.into()));
         }
         if script.contains("storage-look.sh <<") {
             self.call("storage look");
@@ -1117,6 +1135,8 @@ fn run(course: Course) -> (Letter, Stand) {
             Then::Lapse => root_hour::lapsed(&stand, &facts, &mut tale),
             Then::Unwell => root_hour::lapsed_into_fastboot(&stand, &facts, &mut tale),
             Then::Rebind(control) => root_rebind::rebound(&stand, &facts, &mut tale, control),
+            Then::PowerKey => root_power_key::short(&stand, &facts, &mut tale)
+                .and_then(|()| root_way_out::restarted(&stand, &facts, &mut tale)),
             Then::Hang(with_part) => root_hang::hook_put(&stand, &facts, &mut tale)
                 .and_then(|()| root_hang::restarted(&stand, &facts, &mut tale, with_part)),
         });
@@ -1276,6 +1296,86 @@ fn the_storage_stage_keeps_what_it_read_says_it_and_leaves_by_the_word() {
         .iter()
         .any(|k| k.starts_with("storage.txt: ")));
     assert!(outcome(&stand).contains("e2fsck-exit=4"));
+}
+
+#[test]
+fn the_power_key_stage_presses_once_keeps_what_logind_said_and_leaves_by_the_word() {
+    let (letter, stand) = run(Course {
+        then: Then::PowerKey,
+        ..good()
+    });
+    assert_eq!(letter, Letter::A, "{}", outcome(&stand));
+    let calls = stand.calls.borrow();
+    let at = |what: &str| calls.iter().position(|c| *c == what).expect("called");
+    assert!(at("press") < at("restart2"), "{calls:?}");
+    assert!(stand
+        .kept
+        .borrow()
+        .iter()
+        .any(|k| k.starts_with("power-key.txt: ") && k.contains("Power key pressed short.")));
+}
+
+/// logind's default powers the phone off on a short press: none is sent where logind does not hold the part's words,
+/// says nothing, or has not opened the key's node.
+#[test]
+fn no_key_is_pressed_unless_logind_holds_that_a_short_press_does_nothing() {
+    for before in [
+        "/sys/class/input/event0/device/name:pm8941_pwrkey\n@short=s \"poweroff\"\n@long=s \"ignore\"\n\
+         Watching system buttons on /dev/input/event0 (pm8941_pwrkey)\n",
+        "/sys/class/input/event0/device/name:pm8941_pwrkey\n@short=\n@long=\n",
+        "/sys/class/input/event0/device/name:pm8941_pwrkey\n@short=s \"ignore\"\n@long=s \"poweroff\"\n",
+        "/sys/class/input/event0/device/name:gpio-keys\n@short=s \"ignore\"\n@long=s \"poweroff\"\n",
+    ] {
+        let (letter, stand) = run(Course {
+            then: Then::PowerKey,
+            power_key: (before, KEY_SEEN),
+            ..good()
+        });
+        assert_eq!(letter, Letter::N, "{before}");
+        assert!(!stand.calls.borrow().contains(&"press"), "{before}");
+    }
+}
+
+#[test]
+fn a_press_logind_did_not_see_or_took_for_more_ends_on_n() {
+    for after in [
+        "@pressed\n@state=running\n",
+        "Power key pressed short.\n@state=running\n",
+        "@pressed\nPower key pressed short.\nPower key pressed long.\n@state=running\n",
+        "@pressed\nPower key pressed short.\nPowering off...\n@state=running\n",
+        "@pressed\nPower key pressed short.\n@state=stopping\n",
+    ] {
+        let (letter, stand) = run(Course {
+            then: Then::PowerKey,
+            power_key: (KEY_HELD, after),
+            ..good()
+        });
+        assert_eq!(letter, Letter::N, "{after}");
+        assert!(stand.calls.borrow().contains(&"restart2"), "{after}");
+    }
+}
+
+/// The bytes written to the node, made by the same `printf` the root's shell runs: four `struct input_event`s.
+#[test]
+fn the_bytes_written_are_a_key_down_and_up_each_with_its_report() {
+    let out = std::process::Command::new("sh")
+        .args(["-c", &format!("printf '{}'", root_power_key::short_press())])
+        .output()
+        .expect("sh");
+    let events: Vec<(u16, u16, i32)> = out
+        .stdout
+        .chunks(24)
+        .map(|e| {
+            assert_eq!(e.len(), 24, "{:?}", out.stdout);
+            assert_eq!(e[..16], [0; 16]);
+            (
+                u16::from_le_bytes([e[16], e[17]]),
+                u16::from_le_bytes([e[18], e[19]]),
+                i32::from_le_bytes([e[20], e[21], e[22], e[23]]),
+            )
+        })
+        .collect();
+    assert_eq!(events, [(1, 116, 1), (0, 0, 0), (1, 116, 0), (0, 0, 0)]);
 }
 
 #[test]

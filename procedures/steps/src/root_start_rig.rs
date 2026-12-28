@@ -19,6 +19,7 @@ use crate::reach::{base, declared_path, manifest, run, Said};
 use crate::root_ending::Letter;
 use crate::root_hang;
 use crate::root_hour;
+use crate::root_power_key;
 use crate::root_rebind;
 use crate::root_start::{self, Held, Installed, RootFacts, RootRig, RootTale, QUESTION_S};
 use crate::root_storage;
@@ -917,6 +918,10 @@ impl RootStart {
 
     pub fn the_storage_is_looked_at(&self) -> impl FnOnce() -> Result<(), String> {
         self.step(root_storage::looked_at)
+    }
+
+    pub fn the_power_key_is_pressed_short(&self) -> impl FnOnce() -> Result<(), String> {
+        self.step(root_power_key::short)
     }
 
     /// `with_part`: the stage is about the root that has the part.
