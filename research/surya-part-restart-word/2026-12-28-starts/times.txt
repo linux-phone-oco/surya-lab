@@ -1,0 +1,22 @@
+# 2026-12-28, the lab machine's clock (CET)
+08:03:29-08:03:56  check-host.rs, no lease: 5 of 5 passed
+08:04:05           lease surya-keeper taken
+08:04:08-08:06:54  run 1 (folder 2026-12-28-003), from the kept Debian: (a); fastboot 14 s after the word
+08:07:06-08:10:01  run 2 (004), from fastboot: (a); 13 s
+08:10:05-08:12:43  run 3 (005), from fastboot: (a); 13 s
+08:12:52-08:12:55  compare-starts.rs: status 1
+08:13:12           lpoco lab fastboot reboot now, once
+08:14:27           the kept Debian found over ssh (at the latest)
+08:15:33           the kept Debian read; 08:15:40 lease released
+
+## walleye's port in the lab machine's kernel log during the same time (walleye's own run times are walleye's)
+ 08:06:02 usb 3-1: USB disconnect, device number 100
+ 08:06:22 usb 3-1: new high-speed USB device number 103 using xhci_hcd
+ 08:06:22 usb 3-1: Product: Pixel 2
+ 08:07:08 usb 3-1: USB disconnect, device number 103
+ 08:07:15 usb 3-1: new high-speed USB device number 105 using xhci_hcd
+ 08:07:15 usb 3-1: Product: Android
+ 08:07:15 usb 3-1: USB disconnect, device number 105
+ 08:07:36 usb 3-1: new high-speed USB device number 107 using xhci_hcd
+ 08:07:36 usb 3-1: Product: Pixel 2
+USB error, reset or over-current lines on the lab machine 08:04:00-08:15:40: none

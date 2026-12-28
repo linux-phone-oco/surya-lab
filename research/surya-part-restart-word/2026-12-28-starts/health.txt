@@ -1,0 +1,15 @@
+# tests by outcome, from the reports' JSON lines (jq); proven = 24b0ede369cb, run 2026-12-28-002; candidate = ec8f3595e5e1, runs 003-005
+c003: 71 tests,       3 fail      52 pass      16 skip fails: camera-front/image-sensor camera-rear/image-sensor fingerprint/reader-exposed 
+c004: 71 tests,       3 fail      52 pass      16 skip fails: camera-front/image-sensor camera-rear/image-sensor fingerprint/reader-exposed 
+c005: 71 tests,       3 fail      52 pass      16 skip fails: camera-front/image-sensor camera-rear/image-sensor fingerprint/reader-exposed 
+proven: 68 tests,       3 fail      51 pass      14 skip fails: camera-front/image-sensor camera-rear/image-sensor fingerprint/reader-exposed 
+the three candidate runs: no test differs in outcome
+== proven -> candidate 003: every test whose outcome differs (test, before, after, detail after)
+fastboot/restart-word	absent	pass	/usr/bin/restart2 is there and executable
+power/boot-slot-mark	absent	skip	this root marks no slot of its own (lpoco-mark.timer is not active)
+power/root-says-up	absent	skip	this root writes no lease of its own (no /etc/lpoco-health/up.env)
+== the tests the go names, run 003
+fastboot/restart-word	pass	/usr/bin/restart2 is there and executable
+kernel/composed-base	pass	kernel int/surya/proven/fd78d17954a8/3; parts: boot/restart-word console/readable core health/awake health/suite hung-restart-ends kernel lab/health lab/usb-access lab/words-to-the-kernel-log no-stora
+power/boot-slot-mark	skip	this root marks no slot of its own (lpoco-mark.timer is not active)
+power/root-says-up	skip	this root writes no lease of its own (no /etc/lpoco-health/up.env)
