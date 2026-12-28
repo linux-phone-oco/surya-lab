@@ -1,0 +1,16 @@
+# tests by outcome from the reports' JSON lines (jq): pass, fail, skip
+012/health       3 fail      52 pass      16 skip 
+013/health       3 fail      54 pass      16 skip 
+014/health       3 fail      54 pass      16 skip 
+015/health       3 fail      54 pass      16 skip 
+016/health       3 fail      54 pass      16 skip 
+016/health-end       3 fail      54 pass      16 skip 
+# tests that differ, 013 against 012 (the proven root), times and uptime apart
+18a19
+> input/power-key	pass
+38a40
+> lab-pieces/piece-file:/usr/lib/lpoco-health/device/base/power-key.sh	pass
+# hour 016, from the program's own line
+hour, median/highest, beside the proven root's (2026-12-28-008): cpu C 34.3/35.2 (34.9/35.6), ddr C 34.5/35.4 (35.1/35.8), battery C 28.8/29.1 (29.4/29.5), idle % 99.6/99.7 (99.6/99.6), MemAvailable MiB 4987.2/4993.1 (4989.1/4994.1)
+held 3609 s, uptime 3748 s
+the cable's address was kept for 3754 s, past the ramdisk's lease of 3600 s

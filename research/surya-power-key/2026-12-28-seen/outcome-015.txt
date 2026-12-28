@@ -1,0 +1,11 @@
+battery, as the kept Debian says it: qcom_qg 4485798 capacity 100; lowest 4485 mV; floor 3700 mV
+battery, as the bootloader says it: battery-voltage 4490 mV, battery-soc-ok yes; floor 3700 mV
+the system that answers is the root this run started from memory: boot id d662481f-fe2f-4d1c-82b1-7b55218eec49, its set, nothing of userdata mounted
+the root's clock was moved by 914601 s, from 1797552007 to 1798466608: the lab machine's time was 1798466608
+power key: logind holds short ignore, long poweroff, and saw a short press on /dev/input/event0; the root stayed up
+the word is given by the root's own /usr/bin/restart2
+the root's own /usr/bin/restart2, by the word: surya in fastboot 13 s after it was asked
+the root was up as it should be and surya is in fastboot by the word
+The phone: at its fastboot screen, left there: brought by the word; nothing is sent to it over fastboot, and nobody has to act
+OUTCOME (a): the Debian root started from memory as it should be and was left as the run says: surya in fastboot by the word, or, in the stages that let the lease lapse or restart plainly, on its kept Debian
+NEXT (a): read root.txt against debian/first-start.md and health.txt into its record; a root's three starts are judged by procedures/compare-starts.rs

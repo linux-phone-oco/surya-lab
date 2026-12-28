@@ -1,0 +1,11 @@
+/sys/class/input/event0/device/name:pm8941_pwrkey
+/sys/class/input/event1/device/name:pm8941_resin
+/sys/class/input/event2/device/name:Novatek NT36XXX Touchscreen
+/sys/class/input/event3/device/name:gpio-keys
+/sys/class/input/event4/device/name:aw8695-haptics
+@short=s "ignore"
+@long=s "poweroff"
+Starting systemd-logind.service - User Login Management...
+New seat seat0.
+Watching system buttons on /dev/input/event0 (pm8941_pwrkey)
+Started systemd-logind.service - User Login Management.

@@ -1,0 +1,3 @@
+@pressed
+Power key pressed short.
+@state=running

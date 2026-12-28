@@ -1,0 +1,8 @@
+# 2026-12-28, the lab machine's clock (CET), main bf611d6
+about 14:50      check-host.rs, no lease: 5 of 5 passed, set 37a3f5289ced; lease taken, held before run 1
+14:51:33-14:54:19  run 1 (013), plain: (a)
+14:58:01-15:02:24  run 2 (014), --stage hang: (a)
+15:02:41-15:05:37  run 3 (015), --stage power-key: (a)
+15:05:53-16:08:58  run 4 (016), --stage hour: (a); lease renewed at about 15:15 and 15:50
+about 16:09      compare-starts.rs: status 0 (compare-starts.txt); fastboot reboot now
+about 16:11      the kept Debian read (home.txt); lease released after it
