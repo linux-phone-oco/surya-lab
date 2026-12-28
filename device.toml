@@ -356,8 +356,9 @@ image_sha256 = "6e4a8d81007e624797d8c6ecb9c4bbbb8c8428483c218002a2f6ee1b082bdad7
 set = "~/.local/share/devlab/xiaomi-surya/root/37a3f5289ced"
 root_sha256 = "aabb243d568c9551f1bc2db4f1ed600a2492d61881a3ea763b5b9e58a99507e2"
 # NOT TO BE WRITTEN to the phone before each of these parts has had its run here. This root has a power key whose long
-# press powers off, and a hung poweroff is bounded by nothing: systemd disarms the watchdog there (item
-# surya-part-sysrq). The write day's first stage refuses while one has none (procedures/steps write_day_values.rs).
+# press powers off, and systemd holds no watchdog at a poweroff (item surya-part-sysrq). By the source the watchdog
+# ends a hung one at about 30 s; not measured. The write day's first stage refuses while one has none
+# (procedures/steps write_day_values.rs).
 write_needs_proven = "shutdown-ends/sysrq"
 # rootfs.img of the same folder, what a next write takes (procedures/steps write_day_values.rs). Not
 # [images.surya-root] root_sha256, which is the last pack's, a candidate's among them; and not what is on the phone
