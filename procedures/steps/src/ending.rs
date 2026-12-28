@@ -55,7 +55,7 @@ impl Letter {
             Letter::D => "only `boot` is written next, on the author's go",
             Letter::E => "read the run's folder; no words are kept over this restart (seen empty on 2026-12-23); no second try",
             Letter::F => "stop, touch nothing, tell the lane coordinator: the author is asked for one key press",
-            Letter::G => "put right what the run says was not met, then the run may be made",
+            Letter::G => "put right what the run says was not met first",
             Letter::H => "the petter's fault; it was told to restart; no other start",
             Letter::I => "read the run's folder (the image's log as taken over the shell; no words are kept over this restart, seen empty on 2026-12-23); no other start",
         }

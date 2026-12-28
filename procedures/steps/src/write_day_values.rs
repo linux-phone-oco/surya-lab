@@ -137,11 +137,10 @@ impl Values {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::reach::manifest;
 
     #[test]
     fn a_declaration_without_any_value_of_the_day_is_refused() {
-        let declared = manifest();
+        let declared = crate::write_declaration::of_the_lab().unwrap();
         let mut asked = Vec::new();
         let read = Values::read(&mut |key| {
             asked.push(key.to_string());

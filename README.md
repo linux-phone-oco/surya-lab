@@ -13,6 +13,7 @@ project map: linux-phone-oco/docs MAP.md
 | folder or file | what it is |
 |---|---|
 | `device.toml` | the phone as facts: transports, partitions, kernel, health, and the values the procedures read |
+| `write.toml` | what a write puts on the phone, and its way back: apart from `device.toml`, so a start from memory holds no words for a write |
 | `procedures/` | what is run for surya, each as one command; their steps in the one crate `procedures/steps` |
 | `kernel/` | what surya's kernel is made of: its topics (`topics.toml`) and its config |
 | `parts/` | osfact's parts of the Debian root (schema: the `#:schema` line of each); `device.toml` `[[composition]]` says which the root takes |

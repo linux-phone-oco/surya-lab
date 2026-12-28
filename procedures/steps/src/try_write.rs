@@ -66,7 +66,7 @@ impl Letter {
             Letter::N => "no other run until the name or target that was refused is explained",
             Letter::M => "read memory.txt: the sizes in device.toml or what W holds in memory",
             Letter::T => "read the run's folder; the phone cools; the lane coordinator decides",
-            Letter::G => "put right what the run says was not met, then the run may be made",
+            Letter::G => "put right what the run says was not met first",
             Letter::U => "read the tool's log in the run's folder; no other run until the step that failed is explained",
             Letter::I => "read the run's folder; no other run until it is explained",
         }

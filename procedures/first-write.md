@@ -317,7 +317,7 @@ Read the report first:
 
 **Not settled before the day:**
 
-- `send_wait` and `wait` in `[install.partition_write]` are generous: the rehearsal measured the read and the send
+- `send_wait` and `wait` in `write.toml` `[install.partition_write]` are generous: the rehearsal measured the read and the send
   (research `surya-rehearsal-speeds`), not the write or the flush.
 - A partition the bootloader rewrites at a start would show as not equal at `compare`: it is then looked at, never
   passed over.

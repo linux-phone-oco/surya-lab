@@ -38,7 +38,7 @@
 //! Every stage appends its verdicts to record.txt in the day's folder. The sums stay in private files, mode 600,
 //! never in git or a message: the baseline beside the days' folders, one for the phone, a comparison's in the day's
 //! folder. `--dry-run` walks the steps and touches nothing.
-//! The values: device.toml [install.partition_write], [procedures.surya-write-day]; the steps: procedures/steps
+//! The values: write.toml [install.partition_write], device.toml [procedures.surya-write-day]; the steps: procedures/steps
 //! (write_day.rs judges, write_day_rig.rs reaches).
 //!
 //! ```cargo

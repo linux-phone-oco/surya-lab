@@ -533,52 +533,8 @@ reach = 115
 period = 10
 hard_limit = 4500
 
-# The write of `boot` and `userdata` by lab-tools' image-install 0.3.0 (procedures/write-day.rs; procedures/first-write.md).
-# Two partitions, found by their PARTLABEL, in this order, and no other.
-[install.partition_write]
-allow = ["boot", "userdata"]
-port = 9001                 # the port W's images are streamed to: [install.root] port, free of the shell's 23 and ssh's 22
-ready_log = "lpoco-lease-petter: GUARDED: "   # W's petter's own line: nothing is sent to an image no watchdog guards
-# The waits are generous on purpose: too long costs minutes when something is broken, too short a cut read-back. The
-# phone rehearsal of 2026-12-27 (research surya-rehearsal-speeds) read the storage and the cable, and not the write.
-send_wait = 900             # the whole rootfs.img (512 MiB) through the cable: 13.6 s into memory; under 1 MiB/s still fits
-stall_wait = 60             # as the rehearsal's harness declares it (tests/write-on-virtual-disks)
-# Shared by the flush, TWO whole read-backs of the written image and the lines between them. The reading alone would ask
-# about 86 s (userdata read at 260 MiB/s, a sum of 4.0-4.4 s, twice over, doubled, and 60 s), but the flush is in it too
-# and the storage's write speed is not measured. Bound: needed() = 7*15 + 2*60 + send_wait + stall_wait + 3*wait, and
-# needed() + W's uptime when the write starts must be within W's hard limit of 4500 s ([install.lease.surya-root]). With
-# the values here needed() is 2985, leaving 1515 s for W's start.
-wait = 600
-
-[install.partition_write.writer]
-file = "/home/mll/.local/share/devlab/xiaomi-surya/small-image/boot-surya-root.img"   # W, [procedures.surya-start-root-from-memory]
-sha256 = "6e4a8d81007e624797d8c6ecb9c4bbbb8c8428483c218002a2f6ee1b082bdad7"
-lease = "surya-root"
-
-[[install.partition_write.partition]]
-write = "boot"              # D, [procedures.surya-default-boot]
-partlabel = "boot"
-size = 134217728            # [boot] partition_size
-
-[[install.partition_write.partition]]
-write = "rootfs"            # set 24b0ede369cb, [images.surya-root]
-partlabel = "userdata"
-size = 112556126208         # [procedures.surya-way-back] userdata_size, read off 2026-12-23
-discard = true              # the whole partition discarded before it is written (first-write.md)
-ext4_label = "debian"       # D enters only a root so labelled ([procedures.surya-way-to-fastboot] label)
-
-# What the write puts there is our own, and the way back is our own images (no old system is brought back).
-[[install.partition_write.way_back_files]]
-partlabel = "boot"
-file = "/home/mll/.local/share/devlab/xiaomi-surya/small-image/boot-surya-default.img"
-sha256 = "679e02ac13c043db059ad52a37cdebea99fb4a0343bb23e7db0f6abe65de2a19"
-
-[[install.partition_write.way_back_files]]
-partlabel = "userdata"
-file = "/home/mll/.local/share/devlab/xiaomi-surya/root/24b0ede369cb/rootfs.img"
-sha256 = "7ee726543c0648f1579f627f32121bc2c3e0421e5ace037b3bfcf34bc7041a91"
-
-# The day of the write (procedures/write-day.rs).
+# The day of the write (procedures/write-day.rs). What it writes is declared in write.toml, never here: image-install
+# plans every write its file declares beside an install, so a start from memory plans from this file alone.
 [procedures.surya-write-day]
 image_install = "~/.local/share/devlab/xiaomi-surya/tools/image-install-0.3.0"   # sum: [procedures.surya-pack-root] image_install_sha256
 # each must be there, exactly once: the two written and those that must stay as they are

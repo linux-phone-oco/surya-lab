@@ -84,7 +84,7 @@ impl Letter {
             Letter::D => "read the words; no other start",
             Letter::E => "whether the image ran is not shown: read boot-N.txt and the lab's USB log, then run again",
             Letter::F => "stop, touch nothing, tell the lane coordinator: the author is asked for one key press",
-            Letter::G => "put right what the run says was not met, then the run may be made",
+            Letter::G => "put right what the run says was not met first",
             Letter::H => "the petter ends the image at its window; read the run's folder; no other start",
             Letter::I => "read the run's folder; the run may be made again when the reason it stopped is known",
             Letter::N => "read line-N.txt: a root found, another reason or a sector written is a finding; nothing is written to the phone until it is explained",
