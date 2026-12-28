@@ -1,0 +1,8 @@
+battery, as the kept Debian says it: qcom_qg 4490470 capacity 100; lowest 4490 mV; floor 3700 mV
+battery, as the bootloader says it: battery-voltage 4491 mV, battery-soc-ok yes; floor 3700 mV
+the system that answers is the root this run started from memory: boot id b5ccbb64-f186-44f2-844a-288b7e7b39e3, its set, nothing of userdata mounted
+the root's clock was moved by 891882 s, from 1797552007 to 1798443889: the lab machine's time was 1798443889
+the root ended 243 s into its hold: ssh: ssh: connect to host 172.16.44.1 port 22: Connection refused
+The phone: on its kept Debian, seen by ssh (boot id 415d031c-4417-4563-954c-f68343fe50b3), at 08:52:01
+OUTCOME (m): Debian answers, but its lease is not renewed: it ended sooner than the run ended it
+NEXT (m): read kernel-stream.txt for the petter's words (a lapse says so) and the lease in root.txt; a renewal that was refused or lost, or a root that restarted

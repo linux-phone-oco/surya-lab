@@ -1,0 +1,12 @@
+# 2026-12-28, the lab machine's clock (CET)
+before 08:43:50    check-host.rs from worktree A (54c3c59), no lease: 5 of 5 passed (folders check-host/2026-12-28-022..024)
+08:43:50           lease surya-keeper taken (within seconds)
+08:43:54-08:52:02  run 1 (folder 2026-12-28-007, --stage hour, candidate), from the kept Debian: (m), program status 1
+08:44:08           surya in fastboot on USB; 08:44:27 the image's gadget
+08:50:50           the root's gadget gone; 08:51:04 the second image's gadget seen again, see below
+08:52:01           the kept Debian found over ssh (boot id 415d031c)
+about 08:52        compare-starts.rs: status 1
+08:53:08           the kept Debian read: overlay root, composition fbb6430f, packages 1ab25d85, running, 0 failed units
+08:53:16           lease released
+
+USB error, reset or over-current lines on the lab machine 08:43:00-08:53:30: none. walleye's port: no events.

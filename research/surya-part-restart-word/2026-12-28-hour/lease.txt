@@ -1,0 +1,34 @@
+# lpoco-lease-petter's lines in kernel-stream.txt of run 2026-12-28-007 (kernel clock, microseconds, third field)
+12,655,4706745,-;surya-small: starting /bin/lpoco-lease-petter
+12,656,4728952,-;lpoco-lease-petter: found the watchdog /dev/watchdog0: watchdog0, driver qcom_wdt, device 17c10000.watchdog, identity not known - opening it
+12,657,4743069,-;lpoco-lease-petter: holding the watchdog /dev/watchdog0
+12,658,4749546,-;lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17c10000.watchdog
+12,665,8759884,-;lpoco-lease-petter: lease taken at 8 s: held until 121 s
+12,669,12768557,-;lpoco-lease-petter: entered the root: the lease's place is there now, and in the ramdisk while it is there
+12,999,56796805,-;lpoco-lease-petter: lease not taken: deadline 655 s is further ahead than a lease may reach (176 s now)
+12,1000,64812215,-;lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17c10000.watchdog
+12,1013,86836480,-;lpoco-lease-petter: lease not taken: deadline 686 s is further ahead than a lease may reach (206 s now)
+12,1037,118862506,-;lpoco-lease-petter: lease not taken: deadline 717 s is further ahead than a lease may reach (238 s now)
+12,1039,124876773,-;lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17c10000.watchdog
+12,1057,148896075,-;lpoco-lease-petter: lease not taken: deadline 747 s is further ahead than a lease may reach (268 s now)
+12,1078,178923009,-;lpoco-lease-petter: lease not taken: deadline 778 s is further ahead than a lease may reach (298 s now)
+12,1084,184937269,-;lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17c10000.watchdog
+12,1097,210958961,-;lpoco-lease-petter: lease not taken: deadline 809 s is further ahead than a lease may reach (330 s now)
+12,1101,240987446,-;lpoco-lease-petter: lease not taken: deadline 840 s is further ahead than a lease may reach (360 s now)
+12,1107,245000537,-;lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17c10000.watchdog
+12,1128,303040113,-;lpoco-lease-petter: lease not taken: deadline 901 s is further ahead than a lease may reach (422 s now)
+12,1129,305052113,-;lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17c10000.watchdog
+12,1145,333074282,-;lpoco-lease-petter: lease not taken: deadline 932 s is further ahead than a lease may reach (452 s now)
+12,1151,363102796,-;lpoco-lease-petter: lease not taken: deadline 962 s is further ahead than a lease may reach (482 s now)
+12,1152,365114807,-;lpoco-lease-petter: GUARDED: /dev/watchdog0 qcom_wdt 17c10000.watchdog
+12,1163,387135114,-;lpoco-lease-petter: falling back at 386 s: the lease lapsed at 386 s with no renewal
+
+# uptime and the lease file as held.txt kept them, a note a minute
+@up=150
+@lease=265
+@up=210
+@lease=325
+@up=271
+@lease=386
+@up=331
+@lease=446
