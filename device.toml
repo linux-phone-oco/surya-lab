@@ -589,7 +589,7 @@ hard_limit = 4500
 # The day of the write (procedures/write-day.rs). What it writes is declared in write.toml, never here: image-install
 # plans every write its file declares beside an install, so a start from memory plans from this file alone.
 [procedures.surya-write-day]
-image_install = "~/.local/share/devlab/xiaomi-surya/tools/image-install-0.3.0"   # sum: [procedures.surya-pack-root] image_install_sha256
+image_install = "~/.local/share/devlab/xiaomi-surya/tools/image-install-0.6.0"   # sum: [procedures.surya-pack-root] image_install_sha256
 # each must be there, exactly once: the two written and those that must stay as they are
 must_be_there = "boot userdata dtbo vbmeta persist modemst1 modemst2 fsg fsc"
 vbmeta_flags = 3            # verification off, as read off 2026-12-23 (read-off vbmeta.img, offset 120)

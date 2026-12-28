@@ -7,7 +7,7 @@
 codename = "xiaomi-surya"
 arch = "aarch64"   # SM7150, a 64-bit ARM SoC
 
-# The write of `boot` and `userdata` by lab-tools' image-install 0.3.0 (procedures/write-day.rs; procedures/first-write.md).
+# The write of `boot` and `userdata` by lab-tools' image-install 0.6.0 (procedures/write-day.rs; procedures/first-write.md).
 # Two partitions, found by their PARTLABEL, in this order, and no other.
 [install.partition_write]
 allow = ["boot", "userdata"]

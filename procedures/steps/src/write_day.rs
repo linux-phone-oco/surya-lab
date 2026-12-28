@@ -35,7 +35,7 @@ pub fn vbmeta_question(node: &str) -> String {
 }
 
 /// image-install's own proof of a written image: its length read past the cache, and summed
-/// (image-install 0.3.0 partition_run.rs). Reading only. A read that breaks off says `unread`, not the sum of what came.
+/// (image-install 0.6.0 partition_run.rs). Reading only. A read that breaks off says `unread`, not the sum of what came.
 pub fn proof_question(node: &str, length: u64) -> String {
     format!("fsync /dev/{node} && blockdev --flushbufs /dev/{node} && s=$(set -o pipefail; head -c {length} /dev/{node} | sha256sum)&& echo \"@sum=${{s%% *}}\" || echo @sum=unread")
 }
