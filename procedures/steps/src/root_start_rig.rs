@@ -19,6 +19,7 @@ use crate::reach::{base, declared_path, manifest, run, Said};
 use crate::root_ending::Letter;
 use crate::root_hang;
 use crate::root_hour;
+use crate::root_hung;
 use crate::root_power_key;
 use crate::root_rebind;
 use crate::root_start::{self, Held, Installed, RootFacts, RootRig, RootTale, QUESTION_S};
@@ -696,6 +697,41 @@ impl RootRig for Real {
             .map_err(|_| format!("no uptime: {} {}", said.out.trim(), said.err.trim()))
     }
 
+    fn hung_module(&self) -> Result<root_hung::Module, String> {
+        let own = |key: &str| dev(&format!("procedures.surya-hung-shutdown.{key}"));
+        let seconds = |key: &str| {
+            u64::try_from(own(key).int()).map_err(|_| format!("{key} is no number of seconds"))
+        };
+        let path = path_of(&own("module").text());
+        let sha256 = own("module_sha256").text();
+        let bytes = std::fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+        let is = sha256_hex(&bytes);
+        if is != sha256 {
+            return Err(format!(
+                "the module at {} is {is}, not the declared {sha256}",
+                path.display()
+            ));
+        }
+        Ok(root_hung::Module {
+            bytes,
+            sha256,
+            backstop_s: seconds("backstop_s")?,
+            alarm_s: seconds("alarm_s")?,
+        })
+    }
+
+    fn kept_runs(&self) -> Result<Vec<root_hung::KeptRun>, String> {
+        let folder = self.bench.folder()?.path().to_path_buf();
+        root_hung::kept_runs_in(folder.parent().ok_or("the run's folder has no parent")?)
+    }
+
+    fn ask_kept(&self, script: &str) -> Result<Said, String> {
+        let base = kept_reading(self.bench.as_ref(), &self.bench.facts)
+            .ok_or("the kept Debian does not answer as itself")?;
+        self.bench
+            .base(&format!("{}{script}", crate::speaks::guard(&base.boot)))
+    }
+
     fn nothing_answers(&self, tale: &Tale) -> ending::Ending {
         let facts = &self.bench.facts;
         nothing_answers(self.bench.as_ref(), facts, tale, facts.back_wait)
@@ -945,6 +981,24 @@ impl RootStart {
         with_part: bool,
     ) -> impl FnOnce() -> Result<(), String> {
         self.step(move |rig, facts, tale| root_hang::restarted(rig, facts, tale, with_part))
+    }
+
+    pub fn the_known_case_is_seen(&self) -> impl FnOnce() -> Result<(), String> {
+        self.step(|rig, _, tale| root_hung::the_known_case_is_seen(rig, tale))
+    }
+
+    pub fn the_module_is_armed_in_the_root(
+        &self,
+        verb: root_hung::Course,
+    ) -> impl FnOnce() -> Result<(), String> {
+        self.step(move |rig, facts, tale| root_hung::armed(rig, facts, tale, verb))
+    }
+
+    pub fn the_shutdown_hangs_and_the_kept_debian_is_back(
+        &self,
+        verb: root_hung::Course,
+    ) -> impl FnOnce() -> Result<(), String> {
+        self.step(move |rig, facts, tale| root_hung::shutdown_hangs(rig, facts, tale, verb))
     }
 
     pub fn the_touch_driver_is_bound_again_and_again(

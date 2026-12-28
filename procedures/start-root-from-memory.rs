@@ -28,6 +28,7 @@
 //! ```
 
 use surya_steps::lpoco_attended::prelude::*;
+use surya_steps::root_hung::Course;
 use surya_steps::root_start_rig::RootStart;
 
 const WHAT_WILL_HAPPEN: &str = "\
@@ -56,7 +57,15 @@ spoken to.
   journal says it saw it and the root stays up. No long press is ever sent.
   --stage lapse and the hang stages end without the word on purpose and go THROUGH THE KEPT DEBIAN: in the hang
   stages the restart is held 60 s by a hook put into the root's memory; with the part the watchdog ends it at about
-  30 s, without it the hook ends by itself. In the rebind stages a fault of the kernel ends the root: nothing is told
+  30 s, without it the hook ends by itself.
+  --stage hung-reboot, hung-poweroff, hung-poweroff-a-person-by: a test module of lab-tools, loaded into the root's
+  memory, makes the kernel's shutdown of its devices never end; then a plain reboot, or a poweroff. The reboot is the
+  known case, ended by the watchdog at about 30 s; the two poweroffs are refused until such a run with the same module
+  ended (a). In hung-poweroff the power key's driver is first unbound from the power key and volume down, so that it
+  cannot tell the PMIC to switch off: the watchdog's end is then a restart. hung-poweroff-a-person-by is the poweroff
+  as in life, the driver bound: surya may switch OFF and stay off, so a person MUST BE AT THE PHONE to hold its power
+  key; give it only when that is so: before the module is loaded it asks that person to say they are there. Every verb is sent only where the root says the module is armed with its own
+  restart after 90 s and takes an RTC alarm 240 s on. All end through the kept Debian. In the rebind stages a fault of the kernel ends the root: nothing is told
   to restart then, the lease lapses and surya starts its kept Debian by itself.
   --stage default-lapse, default-kill, default-hour are D's proofs from memory: the declared root (a candidate
   where one is declared) is pushed to the second image's kind under D's petter line (window 300 s, no hard limit,
@@ -147,6 +156,32 @@ fn hung_restart(run: &RootStart, with_part: bool) -> Vec<Step> {
     ]
 }
 
+/// The hung shutdown's stages: the known case first, which the poweroff one asks to have been seen.
+fn hung_shutdown(run: &RootStart, verb: Course) -> Vec<Step> {
+    let arm = Step::new(
+        Kind::Do,
+        if verb.unbinds() {
+            "load into the running root the test module and its hook, armed with its guards, and unbind the power key's driver"
+        } else {
+            "load into the running root the test module that hangs its shutdown, armed with its guards, and its hook"
+        },
+        run.the_module_is_armed_in_the_root(verb),
+    );
+    let hang = Step::new(
+        Kind::Do,
+        "ask the root the verb, see what ends the hung shutdown and see the kept Debian back (goes through it)",
+        run.the_shutdown_hangs_and_the_kept_debian_is_back(verb),
+    );
+    let mut steps = vec![arm, hang];
+    if verb == Course::PoweroffBound {
+        steps.insert(
+            0,
+            surya_steps::lpoco_attended::steps::ask("be at surya: it may switch OFF and stay off; hold its power key if nothing brings it back in 10 minutes / you are there"),
+        );
+    }
+    steps
+}
+
 fn rebound(run: &RootStart, control: bool) -> Step {
     Step::new(
         Kind::Do,
@@ -171,7 +206,22 @@ fn main() {
     } else {
         RootStart::from_device()
     };
-    let fits = hang_with_part.map(|with_part| the_root_fits(&run, with_part));
+    // the hung poweroff is refused before anything is sent until the known case was seen
+    let fits = hang_with_part
+        .map(|with_part| the_root_fits(&run, with_part))
+        .or_else(|| {
+            matches!(
+                stage.as_deref(),
+                Some("hung-poweroff" | "hung-poweroff-a-person-by")
+            )
+            .then(|| {
+                Step::new(
+                    Kind::Do,
+                    "a run of --stage hung-reboot with this module ended by the watchdog",
+                    run.the_known_case_is_seen(),
+                )
+            })
+        });
     // what stands between the health check and the phone being left, by --stage
     let after_the_check = match stage.as_deref() {
         None => vec![restart(&run)],
@@ -195,6 +245,9 @@ fn main() {
         Some("power-key") => vec![the_key_is_pressed(&run), restart(&run)],
         Some("hang") => hung_restart(&run, true),
         Some("hang-control") => hung_restart(&run, false),
+        Some("hung-reboot") => hung_shutdown(&run, Course::Reboot),
+        Some("hung-poweroff") => hung_shutdown(&run, Course::Poweroff),
+        Some("hung-poweroff-a-person-by") => hung_shutdown(&run, Course::PoweroffBound),
         Some("rebind") => vec![rebound(&run, false)],
         Some("rebind-control") => vec![rebound(&run, true)],
         Some(other) => unknown_stage(
@@ -206,6 +259,9 @@ fn main() {
                 "lapse",
                 "hang",
                 "hang-control",
+                "hung-reboot",
+                "hung-poweroff",
+                "hung-poweroff-a-person-by",
                 "rebind",
                 "rebind-control",
                 "default-lapse",

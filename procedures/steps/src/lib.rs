@@ -24,6 +24,7 @@ pub mod root;
 pub mod root_ending;
 pub mod root_hang;
 pub mod root_hour;
+pub mod root_hung;
 pub mod root_power_key;
 pub mod root_rebind;
 pub mod root_start;

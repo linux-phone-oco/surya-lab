@@ -778,6 +778,16 @@ impl RootRig for Stand {
         }
         Ok((journal, "172.16.44.1".into()))
     }
+    // the hung shutdown's stages are judged by their own tests (root_hung_tests.rs), which need no course here
+    fn hung_module(&self) -> Result<crate::root_hung::Module, String> {
+        Err("this stand-in has no module".into())
+    }
+    fn kept_runs(&self) -> Result<Vec<crate::root_hung::KeptRun>, String> {
+        Ok(Vec::new())
+    }
+    fn ask_kept(&self, _: &str) -> Result<Said, String> {
+        Err("this stand-in's kept Debian is not asked".into())
+    }
     fn hook_log(&self) -> String {
         let hung = &self.course.hung;
         let Some(since) = self.since_the_hook_began() else {

@@ -1,0 +1,1 @@
+for spec in "A reboot 0 0 0 0 60" "B poweroff 0 0 0 0 60" "C poweroff 0 0 1 0 60" "D reboot 1 90 1 1 120" "E poweroff 1 90 1 1 120" "F reboot 1 40 1 0 90" "G poweroff 1 40 1 0 90" "H poweroff 1 0 0 0 90" "I reboot 0 90 1 1 60" "J poweroff 0 90 0 0 60"; do sh run.sh $spec; done
