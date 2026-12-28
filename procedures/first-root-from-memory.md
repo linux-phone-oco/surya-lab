@@ -181,18 +181,27 @@ after the image's gadget left.
 
 ## A candidate beside the proven root
 
-A change to the proven root is one new part, with no run in `[[composition.part]]`. `procedures/pack-root.rs` packs it into
+A change to the proven root is one new part, with no run in `[[composition.part]]`, or one package of ours at a newer
+version (`[package_files.debian.*]`, its release's sum): one change. `procedures/pack-root.rs` packs it into
 a folder of its own; the proven root's folder stays. Then device.toml names it beside the proven one, and the proven
 root's `set` and `root_sha256` stay as they are:
 
     [procedures.surya-start-root-from-memory]
     candidate_set = "~/.local/share/devlab/xiaomi-surya/root/FOLDER"   # the folder the pack printed
     candidate_root_sha256 = "SHA256"                                   # of its root.tar.gz
-    candidate_must_pass = "console-readable"                           # the added part's `health`
+    candidate_must_pass = "console-readable"                           # the added part's `health`, or the row of the changed package
+    candidate_composition_sha256 = "SHA256"                            # of the set's usr/share/osfact/composition
+    candidate_packages_sha256 = "SHA256"                               # of its usr/share/osfact/packages
+    candidate_kernel_release = "RELEASE"                               # uname -r
+    candidate_kernel_version = "VERSION"                               # uname -v
+    candidate_kernel_build_id = "HEX"                                  # of its vmlinux (readelf -n)
 
 While the keys are there, a start starts the candidate. `procedures/compare-starts.rs` wants its three starts to agree
 among themselves, and holds each of their reports against the proven root's first one: no test worse (one that was not measured and is gone is said, not held against), the `must_pass`
-checks pass. A new kernel warning is a fail of `boot-warnings`. A candidate that passes takes the place of the proven
+checks pass. Each line of each of its reports must say what it was written on as the last five keys declare it, with
+`root` `{"kind":"memory"}` (`proof.rs`, `not_said`; lab-tools health/README.md, "What a report was written on"). A
+changed package's row (`piece-package-NAME`) passes whatever version it holds: the version is held by the packages sum.
+A new kernel warning is a fail of `boot-warnings`. A candidate that passes takes the place of the proven
 root's `set`, `root_sha256` and `rootfs_sha256` (the sum of its `rootfs.img`, what a next write takes), its part gets
 its run, and the keys go. **What is on the phone does not move with it:** `[procedures.surya-on-userdata]`,
 `write.toml`'s way-back file for `userdata` and `[procedures.surya-kept-base]` name the set last written; only the
