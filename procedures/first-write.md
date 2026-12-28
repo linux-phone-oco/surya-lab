@@ -244,7 +244,8 @@ cargo build --release --locked --manifest-path tests/write-on-virtual-disks/Carg
 
 `day-before prove-equal` runs that very file (it takes the one beside itself) on the virtual machine; it is then copied to
 `~/.local/share/devlab/xiaomi-surya/write-day-program/SHA12/write-day` (the first 12 of its sha256; never written over).
-Each `write-day.rs --stage NAME` below is run as `THAT-FILE --stage NAME`. (`rust-script --force procedures/write-day.rs
+Each `write-day.rs --stage NAME` below is run as `THAT-FILE --stage NAME`, started from that worktree (the file looks for
+`device.toml` from the current folder and ends with exit 2 elsewhere). (`rust-script --force procedures/write-day.rs
 --stage NAME --dry-run` stays right while developing.)
 
 1. `write-day.rs --stage folder`: nothing on the phone. The day's folder, image-install's plan, and the two write commands printed.
