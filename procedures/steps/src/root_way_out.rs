@@ -1,49 +1,20 @@
 //! The way out of the root by the word: the released `restart2` (device.toml `restart2_sha256`) put into the root's
-//! /run, which is all in memory, its sum checked there, and run with `--command bootloader`. surya is left in
-//! fastboot, so the old system on its storage never starts. Nothing is written and no `fastboot reboot` is sent.
+//! /run, which is all in memory, its sum checked there, and run with `--command bootloader` (to_fastboot.rs has the
+//! script). surya is left in fastboot, so nothing on its storage starts. Nothing is written and no `fastboot reboot`
+//! is sent.
 
 use crate::from_memory::Reached;
-use crate::keep::sha256_hex;
 use crate::ramdisk::PETTER;
 use crate::root_ending::Letter;
-use crate::root_start::{leased, written_last, RootFacts, RootRig, RootTale};
-use base64::Engine;
+use crate::root_start::{ask, identify, written_last, RootFacts, RootRig, RootTale};
+use crate::to_fastboot::{word_script, SENT, TOOL};
 
-/// Where the tool is put in the root, and what it left where it came back.
-const TOOL: &str = "/run/surya/restart2";
-
-/// Seconds the root waits before it runs the tool, so that the answer to the question that put it arrives.
+/// Seconds the root waits before it kills the petter, so that the answer to the question that asked it arrives.
 const APART_S: u64 = 2;
 
-const SENT: &str = "@sent=restart2 --command bootloader";
-
-/// The script that puts the tool at `to`, checks its sum there and runs it apart from the connection. It says
-/// `@stop=` where the word is not given, or [`SENT`].
-fn word_script(tool: &[u8], to: &str) -> String {
-    let packed = base64::engine::general_purpose::STANDARD.encode(tool);
-    let packed = packed
-        .as_bytes()
-        .chunks(76)
-        .map(|c| std::str::from_utf8(c).unwrap_or_default())
-        .collect::<Vec<_>>()
-        .join("\n");
-    let sha256 = sha256_hex(tool);
-    let folder = to.rsplit_once('/').map_or("/run", |(folder, _)| folder);
-    format!(
-        "mkdir -p {folder}\n\
-         base64 -d > {to} <<'SURYA_RESTART2'\n{packed}\nSURYA_RESTART2\n\
-         got=$(sha256sum {to} | cut -d' ' -f1)\n\
-         [ \"$got\" = {sha256} ] || {{ echo \"@stop=the tool in the root has sha256 $got, not the declared {sha256}\"; exit 0; }}\n\
-         chmod 755 {to} || {{ echo '@stop=the tool was not made runnable'; exit 0; }}\n\
-         said=$(systemd-run -q --collect --unit=surya-to-fastboot sh -c 'sleep {APART_S}; exec {to} --command bootloader > {to}.said 2>&1' 2>&1) \
-         || {{ echo \"@stop=systemd-run did not take the restart: $said\" | tr '\\n' ' '; echo; exit 0; }}\n\
-         echo '{SENT}'\n"
-    )
-}
-
 /// What the tool said where it came back and the root is still up.
-fn tool_said(rig: &dyn RootRig, facts: &RootFacts) -> String {
-    match rig.ask(&leased(facts, &format!("cat {TOOL}.said 2>&1"))) {
+fn tool_said(rig: &dyn RootRig, facts: &RootFacts, tale: &RootTale) -> String {
+    match ask(rig, facts, tale, &format!("cat {TOOL}.said 2>&1")) {
         Ok(said) => said.out.trim().to_string(),
         Err(why) => format!("not read: {why}"),
     }
@@ -59,7 +30,7 @@ fn not_given(facts: &RootFacts, why: impl std::fmt::Display) -> String {
     let then = if facts.falls_back {
         "surya then goes to fastboot by the petter's word"
     } else {
-        "surya then starts its old system"
+        "surya then starts its kept Debian"
     };
     format!("the word was not given: {why}. The root is left to its lease, which lapses: {then}")
 }
@@ -71,8 +42,8 @@ const UNWELL: &str = "said=$(systemd-run -q --collect --unit=surya-unwell sh -c 
      echo; exit 0; }\necho '@unwell'\n";
 
 /// The root that writes its own lease is made unwell: an error says why it is not known to be.
-pub fn made_unwell(rig: &dyn RootRig) -> Result<(), String> {
-    let said = rig.ask(UNWELL)?;
+pub fn made_unwell(rig: &dyn RootRig, facts: &RootFacts, tale: &RootTale) -> Result<(), String> {
+    let said = ask(rig, facts, tale, UNWELL)?;
     if said.out.lines().any(|l| l.trim() == "@unwell") {
         return Ok(());
     }
@@ -95,7 +66,11 @@ pub fn renewing_stopped(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTal
         tale.shared.notes.push(line);
         return;
     }
-    let stopped = made_unwell(rig);
+    let known = match tale.boot {
+        Some(_) => Ok(()),
+        None => identify(rig, facts, tale).map_err(|(_, why)| why),
+    };
+    let stopped = known.and_then(|()| made_unwell(rig, facts, tale));
     let line = match &stopped {
         Ok(()) => format!(
             "the root's own lease is written no more: surya goes to fastboot by the petter's word within {own} s"
@@ -108,7 +83,7 @@ pub fn renewing_stopped(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTal
     tale.shared.notes.push(line);
     if stopped.is_ok() {
         // the leaving after this waits no longer than the run's own writes reach: what it finds there it says
-        rig.await_old(&mut tale.shared);
+        rig.await_base(&mut tale.shared);
     }
 }
 
@@ -156,7 +131,7 @@ fn fallen_back(
     tale: &mut RootTale,
     asked_at: u64,
 ) -> Result<(), String> {
-    match rig.await_old(&mut tale.shared) {
+    match rig.await_base(&mut tale.shared) {
         Reached::Fastboot => {
             let seen = rig.seconds().saturating_sub(asked_at);
             if let Err(why) = rig.phone_is_this() {
@@ -182,9 +157,9 @@ fn fallen_back(
             tale.passed = true;
             Ok(())
         }
-        Reached::Old => Err(tale.end_on(
+        Reached::Kept => Err(tale.end_on(
             Letter::O,
-            "the petting child was killed and surya started its old system: the word of the fall-back was lost",
+            "the petting child was killed and surya started its kept Debian: the word of the fall-back was lost",
         )),
         Reached::Nothing => {
             let gone = rig.nothing_answers(&tale.shared);
@@ -201,7 +176,7 @@ pub fn petter_killed(
     tale: &mut RootTale,
 ) -> Result<(), String> {
     written_last(rig, facts, tale);
-    let petters = match rig.ask(&leased(facts, &petters_script())) {
+    let petters = match ask(rig, facts, tale, &petters_script()) {
         Ok(said) => said.out,
         Err(why) => return Err(tale.end_on(Letter::M, format!("the root ended: {why}"))),
     };
@@ -212,7 +187,7 @@ pub fn petter_killed(
         ));
     };
     let asked_at = rig.seconds();
-    let said = rig.ask(&leased(facts, &kill_script(child)));
+    let said = ask(rig, facts, tale, &kill_script(child));
     let line = |mark: &str| {
         said.as_ref().ok().and_then(|s| {
             s.out
@@ -241,10 +216,10 @@ pub fn restarted(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> R
         Ok(tool) => tool,
         Err(why) => return Err(tale.end_on(Letter::P, not_given(facts, why))),
     };
-    let script = leased(facts, &word_script(&tool, TOOL));
+    let script = word_script(&tool, TOOL);
     let asked_at = rig.seconds();
     // the link goes with the restart: an answer that is lost says nothing, what the phone does decides
-    let said = rig.ask(&script);
+    let said = ask(rig, facts, tale, &script);
     let stop = said.as_ref().ok().and_then(|s| {
         s.out
             .lines()
@@ -255,7 +230,7 @@ pub fn restarted(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> R
         return Err(tale.end_on(Letter::P, not_given(facts, stop)));
     }
     let given = said.is_ok_and(|s| s.out.lines().any(|l| l.trim() == SENT));
-    match rig.await_old(&mut tale.shared) {
+    match rig.await_base(&mut tale.shared) {
         Reached::Fastboot => {
             let seen = rig.seconds().saturating_sub(asked_at);
             if let Err(why) = rig.phone_is_this() {
@@ -281,20 +256,20 @@ pub fn restarted(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> R
             tale.passed = true;
             Ok(())
         }
-        Reached::Old if given => Err(tale.end_on(
+        Reached::Kept if given => Err(tale.end_on(
             Letter::O,
-            "restart2 was run with the word bootloader and surya started its old system, not fastboot",
+            "restart2 was run with the word bootloader and surya started its kept Debian, not fastboot",
         )),
-        Reached::Old => Err(tale.end_on(
+        Reached::Kept => Err(tale.end_on(
             Letter::P,
             "the word is not known to have been given (no answer to the question that runs restart2), and surya is on \
-             its old system",
+             its kept Debian",
         )),
         Reached::Nothing if rig.answers() => {
-            let said = tool_said(rig, facts);
+            let said = tool_said(rig, facts, tale);
             Err(tale.end_on(
                 Letter::P,
-                not_given(facts, format!("the root still answers; restart2 said: {said}")),
+                not_given(facts, format!("something still answers at the root's address; restart2 said: {said}")),
             ))
         }
         Reached::Nothing => {
@@ -307,6 +282,7 @@ pub fn restarted(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> R
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::keep::sha256_hex;
     use std::os::unix::fs::PermissionsExt;
 
     /// The script run by `sh`, its `systemd-run` a stand-in that writes what it was given.

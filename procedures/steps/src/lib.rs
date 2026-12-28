@@ -30,6 +30,7 @@ pub mod root_start_rig;
 pub mod root_storage;
 pub mod root_way_out;
 pub mod small_image;
+pub mod speaks;
 pub mod storage;
 pub mod to_fastboot;
 pub mod try_write;

@@ -7,6 +7,7 @@ use crate::from_memory_rig::{image_connection, lab_machine_is_ready, Bench, Imag
 use crate::keep::{sha256_hex, Folder};
 use crate::reach::{declared_path, manifest, run, Said};
 use crate::root_start::{HEALTH_REPORT, HEALTH_STATUS};
+use crate::speaks;
 use crate::to_fastboot::bring_to_fastboot;
 use crate::way_to_fastboot::Cable;
 use crate::way_to_fastboot_rig::Port;
@@ -686,10 +687,13 @@ impl Run {
             let said = self.ssh("cat /proc/sys/kernel/random/boot_id").ok()?;
             write_day::boot_id(&said.out)
         };
-        let before =
-            start().ok_or("the written system did not say its start: nothing was asked")?;
+        // only the system on storage, shown to be the set, is restarted
+        let before = self
+            .written_system()
+            .map_err(|why| format!("nothing was asked: {why}"))?
+            .boot;
         // the link dies with it: what it answers then is nothing
-        let _ = self.ssh("systemctl reboot");
+        let _ = self.ssh(&format!("{}systemctl reboot", speaks::guard(&before)));
         let until = rig.seconds() + self.values.health_wait;
         while !start().is_some_and(|now| now != before) {
             if rig.seconds() >= until {
@@ -729,22 +733,17 @@ impl Run {
             }
         };
         let day_folder = self.day()?;
-        let asked = self.ssh(write_day::ON_STORAGE)?.out;
-        let own = |file: &str| {
-            let mut tar = Command::new("tar");
-            tar.arg("-xzOf")
-                .arg(day_folder.join("root.tar.gz"))
-                .arg(format!("./usr/share/osfact/{file}"));
-            run(tar, "").and_then(|s| s.ok.then_some(s.out).ok_or(s.err))
-        };
-        let identity = write_day::on_storage(&asked, &own("composition")?, &own("packages")?);
+        let speaking = self.written_system();
         self.record(&format!(
             "runs from userdata and is the set: {}",
-            identity
+            speaking
                 .as_ref()
-                .map_or_else(Clone::clone, |()| "yes".into())
+                .map_or_else(Clone::clone, |_| "yes".into())
         ))?;
-        let report = self.ssh(HEALTH_REPORT)?.out;
+        let boot = speaking?.boot;
+        let report = self
+            .ssh(&format!("{}{HEALTH_REPORT}", speaks::guard(&boot)))?
+            .out;
         std::fs::write(day_folder.join("health.txt"), &report)
             .map_err(|e| format!("health.txt: {e}"))?;
         let judged = crate::health::well(&status.to_string(), &report, &self.gaps)
@@ -753,8 +752,23 @@ impl Run {
             |why| format!("health: NOT passed: {why}"),
             |()| "health: passed".into(),
         ))?;
-        identity?;
         judged.map_err(|why| format!("the written system is not well: {why}"))
+    }
+
+    /// The system that answers, where it is the one on storage with the day's set; otherwise why it is not.
+    fn written_system(&self) -> Result<speaks::Speaking, String> {
+        let day_folder = self.day()?;
+        let asked = self.ssh(speaks::QUESTION)?.out;
+        let own = |file: &str| {
+            let mut tar = Command::new("tar");
+            tar.arg("-xzOf")
+                .arg(day_folder.join("root.tar.gz"))
+                .arg(format!("./usr/share/osfact/{file}"));
+            run(tar, "").and_then(|s| s.ok.then_some(s.out).ok_or(s.err))
+        };
+        let set = speaks::SetSums::of(&own("composition")?, &own("packages")?);
+        let speaking = speaks::read(&asked)?;
+        speaking.kept_base(&set).map(|()| speaking)
     }
 }
 

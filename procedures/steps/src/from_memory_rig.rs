@@ -8,8 +8,11 @@ use crate::from_memory::{
 };
 
 use crate::keep::Folder;
-use crate::reach::{base, declared_path, home, run, Lab, Phone, Said};
+use crate::reach::{base, declared_path, home, manifest, run, Lab, Phone, Said};
+use crate::speaks::SetSums;
 use crate::to_fastboot::bring_to_fastboot;
+use crate::way_to_fastboot::Cable;
+use crate::way_to_fastboot_rig::Port;
 use lpoco_attended::dev;
 use osfact::device::Live;
 use osfact::install::{Connection, Device};
@@ -21,8 +24,8 @@ use std::process::Command;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
-/// Seconds one script on the old system may take while it is waited for.
-const OLD_S: &str = "60";
+/// Seconds one script on the kept Debian may take while it is waited for.
+const KEPT_S: &str = "60";
 /// Seconds `lpoco lab fastboot boot` may take: it watches the phone for up to 180 s itself.
 const BOOT_S: &str = "300";
 
@@ -39,7 +42,7 @@ impl Facts {
         Facts {
             serial: dev("fastboot.serial").text(),
             product: proc("product").text(),
-            compatible: dev("procedures.surya-read-off.compatible").text(),
+            kept: kept_sums(),
             image: declared_path(&image).unwrap_or_else(|_| PathBuf::from(&image)),
             image_sha256: (sha256 != "none").then_some(sha256),
             name: dev("procedures.surya-pack-small-image.name").text(),
@@ -63,12 +66,9 @@ impl Facts {
                 &dev("procedures.surya-pack-small-image.restart2").text(),
             ),
             restart2_sha256: dev("procedures.surya-pack-small-image.restart2_sha256").text(),
-            restart2_to: proc("restart2_to").text(),
 
             bootloader_wait: secs("bootloader_wait"),
             back_wait: secs("back_wait"),
-            pstore_now: proc("pstore_now").text(),
-            pstore_kept: proc("pstore_kept").text(),
             battery_floor: u32::try_from(dev("health.battery_floor_mv").int())
                 .unwrap_or_else(|_| panic!("health.battery_floor_mv is no voltage")),
             keeper: proc("keeper").text(),
@@ -451,12 +451,18 @@ impl Rig for Bench {
     fn let_go(&self) -> String {
         self.image.let_go()
     }
-    fn old(&self, script: &str) -> Result<Said, String> {
+    fn base(&self, script: &str) -> Result<Said, String> {
         Lab {
             base: base(),
-            limit: OLD_S,
+            limit: KEPT_S,
         }
         .root(script)
+    }
+    fn say_word(&self) -> Result<String, String> {
+        let net = dev("procedures.surya-pack-small-image.net").int();
+        let port = dev("procedures.surya-way-to-fastboot.port").int();
+        let word = dev("procedures.surya-way-to-fastboot.word").text();
+        Port::at(format!("172.16.{net}.1:{port}")).exchange(Some(&word))
     }
     fn reboot(&self) -> Result<String, String> {
         lab_fastboot("120", &["reboot", "now"])
@@ -475,20 +481,14 @@ impl Rig for Bench {
         date.arg("+%T");
         run(date, "").map_or_else(|why| why, |said| said.out.trim().to_string())
     }
-    fn can_see_old(&self) -> Result<(), String> {
-        old_system_can_be_seen()
+    fn can_see_base(&self) -> Result<(), String> {
+        kept_base_can_be_seen()
     }
     fn image(&self) -> Option<Vec<u8>> {
         std::fs::read(&self.facts.image).ok()
     }
     fn tool(&self) -> Option<Vec<u8>> {
         std::fs::read(&self.facts.restart2).ok()
-    }
-    fn stamp(&self) -> String {
-        std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map_or(0, |d| d.as_nanos())
-            .to_string()
     }
 }
 
@@ -621,28 +621,38 @@ fn on_the_path(programs: &[&str]) -> Result<(), String> {
     })
 }
 
-/// The old system is reached by ssh with the phone user's password.
-fn old_system_can_be_seen() -> Result<(), String> {
-    on_the_path(&["ssh", "sshpass"])?;
-    let password = home()?
-        .join(".config/devlab")
-        .join(dev("device.codename").text())
-        .join("password");
-    password.is_file().then_some(()).ok_or_else(|| {
-        format!(
-            "{} is not there: without the phone user's password the old system cannot be seen coming back",
-            password.display()
-        )
+/// The kept Debian is reached by ssh with the key of device.toml [connection].
+fn kept_base_can_be_seen() -> Result<(), String> {
+    on_the_path(&["ssh"])?;
+    let key = dev("connection.identity").text();
+    declared_path(&key)?.is_file().then_some(()).ok_or_else(|| {
+        format!("{key} is not there: without the key the kept Debian cannot be seen coming back")
     })
 }
 
+/// The set of the Debian kept on the storage (device.toml [procedures.surya-kept-base]).
+pub(crate) fn kept_sums() -> SetSums {
+    // read from the manifest by name: compare-starts reads the root's facts too, with no procedure of its own
+    let file = manifest();
+    let sum = |key: &str| {
+        file["procedures"]["surya-kept-base"][key]
+            .as_str()
+            .unwrap_or_else(|| panic!("[procedures.surya-kept-base] says no {key}"))
+            .to_string()
+    };
+    SetSums {
+        composition: sum("composition_sha256"),
+        packages: sum("packages_sha256"),
+    }
+}
+
 /// The run's folder is made, and everything on the lab machine that would otherwise fail a run half way is there: the
-/// programs, a `lpoco lab` that reads this device.toml, and the old system's password. A run that cannot keep what it
+/// programs, a `lpoco lab` that reads this device.toml, and the kept Debian's key. A run that cannot keep what it
 /// reads asks the phone nothing.
 pub(crate) fn lab_machine_is_ready(folder: Result<&Folder, String>) -> Result<(), String> {
     folder?;
     on_the_path(&["lpoco", "fastboot", "timeout", "date"])?;
-    old_system_can_be_seen()?;
+    kept_base_can_be_seen()?;
     let mut check = Command::new("timeout");
     check
         .args(["60", "lpoco", "lab", "manifest", "check"])

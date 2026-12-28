@@ -23,7 +23,7 @@ pack-root, then `set` and `root_sha256`. Rehearsed whole in a virtual machine wi
    plan is made, its dry run speaks only `fastboot -s` the declared serial, `boot` and `reboot`, has no slot step and
    leaves the root up.
 2. The lab machine has the programs and the key.
-3. The lease is held; surya is at its fastboot screen or goes there from its old system by `restart2`
+3. The lease is held; surya is at its fastboot screen or goes there from its kept Debian, by `restart2` or the word to D
    (first-start-from-memory.md).
 4. In fastboot: surya by its product and serial, the battery enough. Then at once, nothing slow between:
 5. `image-install run now`: `fastboot boot` of the second image, the lease from the first answer of its shell, the
@@ -40,13 +40,13 @@ pack-root, then `set` and `root_sha256`. Rehearsed whole in a virtual machine wi
    report kept as `health.txt`. Its own verdict counts: a `fail` line it holds against the phone is (n), a test not
    measured is not.
 8. `--stage storage` only, before the way out: the storage is read, nothing on it is mounted or written (below).
-9. The way out, without the old system: the released `restart2` (its sum is device.toml's) is put into the root's
+9. The way out: the released `restart2` (its sum is device.toml's) is put into the root's
    `/run`, its sha256 is checked there, and it is run as `restart2 --command bootloader`. The run passes only when
    surya, by its serial and `product`, shows in fastboot sooner than the lease could have lapsed (115 s). It is LEFT
-   there: the run sends no `fastboot reboot`, so the old system on its storage does not start. (A start the bootloader
+   there: the run sends no `fastboot reboot`, so the Debian on its storage does not start. (A start the bootloader
    refuses, d, is still sent home by image-install itself.)
    This ends a plain run, `hour`, `storage` and the rebind stages. `--stage lapse` and the hang stages end without the
-   word, since that is what they show, and go through the old system.
+   word, since that is what they show, and end in the kept Debian, through D.
 10. The last lines and `outcome.txt` give the letter, what was seen and where the phone is.
 
 ## The lease across the hand-over, in numbers
@@ -70,7 +70,7 @@ After the hand-over is asked, the writer goes over ssh on its very next beat, an
 is still open. One failed write is over in 5 s where nothing answers (ssh's `ConnectTimeout`), and in at most 10 s for
 each of its two tries (`WRITE_S`), so the first one after the hand-over can outlast the period; the beat is fixed, so
 the next follows at once. At the very worst the first write in the root lands 21 s after sshd answers: an sshd that
-answers within 83 s of the hand-over keeps the lease, later than that it lapses at or after 104 s (l, the old system
+answers within 83 s of the hand-over keeps the lease, later than that it lapses at or after 104 s (l, the kept Debian
 back). How long surya's Debian takes to its sshd is not known: it is the one tight part. In an emulated machine the
 whole userspace start was 43 s.
 
@@ -80,7 +80,7 @@ image's stays 900 s). The run without a hold: the root pushed, unpacked and hand
 sshd within 90 s, `is-system-running` within 180 s, the root read within 60 s, the health check waited for 360 s, its
 report within 60 s, the restart asked within 60 s: 840 s with every one of them at its bound, and up
 to 80 s more where the health check's last look is slow too: all far short of the limit. A run that outlives it: the
-petter then restarts the phone, and the old system is back (h or m).
+petter then restarts the phone, and the kept Debian is back (h or m).
 
 ## What tells us when Debian dies early
 
@@ -117,7 +117,7 @@ FASTBOOT by the word; nobody has to act, and the next run starts from there. Wha
 `start-default-root-from-memory/DATE/`, apart from the runs `compare-starts.rs` judges.
 
 Under these stages the letters' places differ from the table below: a root left to its lease or window (l, m, p) is
-in fastboot, not on its old system. It is on its old system where the word is lost (o) or the root was never entered
+in fastboot, not on its kept Debian. It is on its kept Debian where the word is lost (o) or the root was never entered
 (j, k).
 
     lpoco lab keeper take surya-keeper && rust-script --force procedures/start-root-from-memory.rs --stage default-lapse; lpoco lab keeper release surya-keeper
@@ -125,10 +125,10 @@ in fastboot, not on its old system. It is on its old system where the word is lo
 | Stage | What is done | Expected, and where the phone is |
 |---|---|---|
 | `default-lapse` | the lease is renewed no more | fastboot by the word, no sooner than the lease reaches (or at the window, where later) |
-| `default-kill` | the petting process of the two is killed | the other one restarts at once by the word: fastboot. A lost word ends on (o), surya on its old system. Killing the waiting parent instead is not a stage: the word may be lost with it |
+| `default-kill` | the petting process of the two is killed | the other one restarts at once by the word: fastboot. A lost word ends on (o), surya on its kept Debian. Killing the waiting parent instead is not a stage: the word may be lost with it |
 | `default-hour` | the `hour` stage held 4600 s, past the old hard limit of 4500 s | the root still up, then restarted by the word into fastboot |
 
-Each is one start. Where one fails before the root ends, the run leaves surya on its old system, as the other stages do.
+Each is one start. Where one fails before the root ends, the run leaves surya on its kept Debian, as the other stages do.
 
 ## How it ends
 
@@ -138,22 +138,22 @@ has means the same here.
 
 | Letter | What was seen | The phone is left |
 |---|---|---|
-| a | the root up as it should be, restarted by the word into fastboot (or let lapse, `--stage lapse`, the old system back) | in fastboot (lapse, hang: on its old system) |
-| b | `restart2` did not bring it to fastboot: no start | on its old system |
-| c | the petter says UNGUARDED: no lease holds the image | on its old system once the window ends |
-| d | refused, with the bootloader's words | on its old system: image-install 0.3.0 sends `fastboot reboot` itself when the boot fails |
-| e | it left fastboot and the image was not seen | on its old system |
+| a | the root up as it should be, restarted by the word into fastboot (or let lapse, `--stage lapse`, the kept Debian back) | in fastboot (lapse, hang: on its kept Debian) |
+| b | `restart2` did not bring it to fastboot: no start | on its kept Debian |
+| c | the petter says UNGUARDED: no lease holds the image | on its kept Debian once the window ends |
+| d | refused, with the bootloader's words | on its kept Debian: image-install 0.3.0 sends `fastboot reboot` itself when the boot fails |
+| e | it left fastboot and the image was not seen | on its kept Debian |
 | f | nothing answers within all bounds | nothing more is sent; by hand: hold volume down and power until the screen says FASTBOOT, on the cable |
 | g | a condition not met: no start | where it was |
 | h | the image or root outlives its window or lapsed lease | told to restart |
 | i | cut short, or an end none of these names | where the outcome says |
-| j | the root was not put into memory: push, sum or unpack | on its old system (the way back) |
-| k | no hand-over to the root's init | on its old system (the way back) |
-| l | handed over, Debian does not answer | on its old system once the lease lapses |
-| m | Debian answers, but ended sooner than the run ended it (lease not renewed) | on its old system |
+| j | the root was not put into memory: push, sum or unpack | on its kept Debian (the way back) |
+| k | no hand-over to the root's init | on its kept Debian (the way back) |
+| l | handed over, Debian does not answer | on its kept Debian once the lease lapses |
+| m | Debian answers, but ended sooner than the run ended it (lease not renewed) | on its kept Debian |
 | n | Debian up but not as it should be | restarted by the word, left in fastboot |
-| o | the word was given and the old system came | on its old system |
-| p | the word was not given: `restart2` not put or not run in the root, or run and nothing restarted | where the outcome says: its old system, or the root until the lease lapses |
+| o | the word was given and the kept Debian came | on its kept Debian |
+| p | the word was not given: `restart2` not put or not run in the root, or run and nothing restarted | where the outcome says: its kept Debian, or the root until the lease lapses |
 
 A phone that leaves fastboot, or is found restarted, about 30 s after `restart2` was sent fits the fuse of the way to
 fastboot (it lights 3 s after the script and bites 30 s on); the run says so under its letter. Whether the fuse stays

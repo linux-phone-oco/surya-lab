@@ -31,9 +31,9 @@ each is byte for byte the one its start declares. The host's `lpoco` must be tha
 declared folders are not written. It asks nothing of the network where the static busybox is in the store:
 `procedures/repack-proven-equal.rs`.
 
-`start-from-memory.rs`: by a keeper, under the phone's lease, with the phone at its fastboot screen or on its old system (from there
-it is sent to fastboot by `restart2`): our small image started from memory once, held past its window by a lease, the lease let go,
-the old system seen back; nothing is written and no person is asked; each ending has a letter: `rust-script --force procedures/start-from-memory.rs`.
+`start-from-memory.rs`: by a keeper, under the phone's lease, with the phone at its fastboot screen or on its kept Debian (from there
+it is sent to fastboot by `restart2` or the word to D): our small image started from memory once, held past its window by a lease, the lease let go,
+the kept Debian seen back, as itself; nothing is written and no person is asked; each ending has a letter: `rust-script --force procedures/start-from-memory.rs`.
 
 `way-to-fastboot.md`, `show-the-way-to-fastboot.rs`: by a keeper, under the phone's lease: our image started from memory
 with the old system in place finds no root of ours and reaches fastboot by the word, three times in a row; nothing is

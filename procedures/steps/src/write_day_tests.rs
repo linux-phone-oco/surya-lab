@@ -1,4 +1,5 @@
 use super::*;
+use crate::keep::sha256_hex;
 
 fn must() -> Vec<String> {
     vec!["boot".into(), "userdata".into(), "vbmeta".into()]
@@ -79,26 +80,6 @@ fn a_partition_that_differs_from_the_baseline_fails_and_is_named() {
     let changed = sums_read("persist 65536 dd\nxbl 7168 bb\nxbl 7168 cc\n").unwrap();
     let why = unchanged(&taken(), &changed).unwrap_err();
     assert!(why.contains("persist") && !why.contains("dd"), "{why}");
-}
-
-#[test]
-fn only_the_set_running_over_userdata_is_the_written_system() {
-    let good = format!(
-        "@root=overlay\n@ext4=userdata \n@composition={}\n@packages={}\n@whole\n",
-        sha256_hex(b"c"),
-        sha256_hex(b"p")
-    );
-    on_storage(&good, "c", "p").unwrap();
-    assert!(on_storage(&good.replace("overlay", "tmpfs"), "c", "p").is_err());
-    assert!(on_storage(&good.replace("=userdata ", "="), "c", "p").is_err());
-    assert!(on_storage(&good.replace("=userdata ", "=userdata super "), "c", "p").is_err());
-    assert!(on_storage(&good, "other", "p")
-        .unwrap_err()
-        .contains("composition"));
-    assert!(on_storage(&good, "c", "other")
-        .unwrap_err()
-        .contains("packages"));
-    assert!(on_storage(&good.replace("@whole\n", ""), "c", "p").is_err());
 }
 
 #[test]
@@ -188,7 +169,7 @@ fn the_questions_only_read() {
         sum_question("sda2"),
         vbmeta_question("sde28"),
         proof_question("sde4", 4096),
-        ON_STORAGE.to_string(),
+        crate::speaks::QUESTION.to_string(),
     ] {
         assert!(
             !q.contains("of=") && !q.contains("> /dev/") && !q.contains("blkdiscard"),

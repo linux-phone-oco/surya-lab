@@ -129,13 +129,25 @@ impl Rig for Phone {
     fn let_go(&self) -> String {
         unreachable!("this run keeps no lease")
     }
-    fn old(&self, _: &str) -> Result<Said, String> {
+    fn say_word(&self) -> Result<String, String> {
+        Err("nothing listens".into())
+    }
+    fn base(&self, script: &str) -> Result<Said, String> {
         if self.at.get() != At::Old {
             return Err("unreachable".into());
         }
+        assert!(
+            script == crate::speaks::QUESTION
+                || script.starts_with("b=$(cat /proc/sys/kernel/random/boot_id)"),
+            "a script without its guard: {script}"
+        );
+        let kept = kept_set();
         Ok(Said {
             ok: true,
-            out: "xiaomi,surya\n".into(),
+            out: format!(
+                "@boot=00000000-0000-4000-8000-000000000001\n@root=overlay\n@ext4=userdata \n@composition={}\n@packages={}\n@whole\n",
+                kept.composition, kept.packages
+            ),
             err: String::new(),
         })
     }
@@ -150,7 +162,7 @@ impl Rig for Phone {
     fn time(&self) -> String {
         "12:00:00".into()
     }
-    fn can_see_old(&self) -> Result<(), String> {
+    fn can_see_base(&self) -> Result<(), String> {
         Ok(())
     }
     fn image(&self) -> Option<Vec<u8>> {
@@ -159,16 +171,12 @@ impl Rig for Phone {
     fn tool(&self) -> Option<Vec<u8>> {
         None
     }
-    fn stamp(&self) -> String {
-        "1".into()
-    }
 }
 
 fn facts() -> Facts {
     Facts {
         serial: "fcbd04b4".into(),
         product: "surya".into(),
-        compatible: "xiaomi,surya".into(),
         image: Default::default(),
         image_sha256: None,
         name: "surya-word".into(),
@@ -189,14 +197,19 @@ fn facts() -> Facts {
         restart: "sync; echo b > /proc/sysrq-trigger".into(),
         restart2: Default::default(),
         restart2_sha256: String::new(),
-        restart2_to: "/run/surya-restart2".into(),
         bootloader_wait: 60,
         back_wait: 240,
-        pstore_now: "/sys/fs/pstore".into(),
-        pstore_kept: "/var/lib/systemd/pstore".into(),
+        kept: kept_set(),
         battery_floor: 3700,
         keeper: "surya-keeper".into(),
     }
+}
+
+fn kept_set() -> crate::speaks::SetSums {
+    crate::speaks::SetSums::of(
+        "composition of the kept set\n",
+        "packages of the kept set\n",
+    )
 }
 
 fn way() -> Way {

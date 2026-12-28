@@ -38,8 +38,17 @@ fn facts() -> RootFacts {
         falls_back: false,
         own_reach: None,
         gaps: crate::health::declared_gaps().unwrap(),
+        kept: SetSums::of(
+            "composition of the kept set\n",
+            "packages of the kept set\n",
+        ),
     }
 }
+
+/// The start ids of the root started from memory and of the kept Debian that answers in its place.
+const CANDIDATE_BOOT: &str = "00000000-0000-4000-8000-000000000001";
+const KEPT_BOOT: &str = "00000000-0000-4000-8000-000000000002";
+const PACKAGES: &str = "packages of the candidate\n";
 
 /// What a root that is as it should be answers to [`questions`].
 fn good_answers() -> String {
@@ -193,6 +202,7 @@ fn held() -> Held {
         init: Ok("mkdir -p /run/handover\npetter --root /mm".into()),
         root_sha256: Ok(ROOT.into()),
         composition: Ok(with_health()),
+        packages: Ok(PACKAGES.into()),
         plan: Ok(PLAN.into()),
         dry_run: Ok(DRY_RUN.into()),
     }
@@ -274,14 +284,6 @@ fn the_lease_outlives_the_longest_question() {
 }
 
 #[test]
-fn the_fuse_fits_only_its_own_time() {
-    assert!(fuse_fits(Some(100), 133).is_some());
-    assert!(fuse_fits(Some(100), 111).is_none());
-    assert!(fuse_fits(Some(100), 200).is_none());
-    assert!(fuse_fits(None, 133).is_none());
-}
-
-#[test]
 fn what_is_not_as_it_should_be_is_said_line_by_line() {
     assert_eq!(judge(&good_answers()), Some(vec![]));
     let bad = good_answers()
@@ -335,6 +337,9 @@ struct Course {
     hung: Hung,
     /// the bind at which the kernel faults, after which the root answers no more (`Then::Rebind`)
     faults_at: Option<u64>,
+    /// the run's root is gone and the kept Debian on the storage answers at the same address with the same key: from
+    /// which question on (the first is 1); none: the root started from memory answers
+    kept_base_from: Option<usize>,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -380,6 +385,7 @@ fn good() -> Course {
         keeper_lost: false,
         hung: BITTEN,
         faults_at: None,
+        kept_base_from: None,
     }
 }
 
@@ -395,6 +401,8 @@ struct Stand {
     kept: RefCell<Vec<String>>,
     /// every script asked of the root, as it was sent
     asked: RefCell<Vec<String>>,
+    /// how many questions have come to the address
+    questions: std::cell::Cell<usize>,
 }
 
 impl Stand {
@@ -441,9 +449,8 @@ impl RootRig for Stand {
     fn held(&self) -> Held {
         (self.course.held)()
     }
-    fn to_fastboot(&self, tale: &mut Tale) -> Result<(), Ending> {
+    fn to_fastboot(&self, _: &mut Tale) -> Result<(), Ending> {
         self.call("to_fastboot");
-        tale.restart2_at = Some(167);
         self.course
             .to_fastboot
             .map_or(Ok(()), |l| Err(Ending::new(l, "no fastboot")))
@@ -473,6 +480,42 @@ impl RootRig for Stand {
         self.course.tool.map(<[u8]>::to_vec).map_err(String::from)
     }
     fn ask(&self, script: &str) -> Result<Said, String> {
+        let nth = self.questions.get() + 1;
+        self.questions.set(nth);
+        let lost = self.course.kept_base_from.is_some_and(|from| nth >= from);
+        let now_answering = if lost { KEPT_BOOT } else { CANDIDATE_BOOT };
+        if script == crate::speaks::QUESTION {
+            let held = (self.course.held)();
+            let (root, ext4, set) = if lost {
+                ("overlay", "userdata ", (self.course.facts)().kept)
+            } else {
+                let set = SetSums::of(
+                    held.composition.as_deref().unwrap_or_default(),
+                    held.packages.as_deref().unwrap_or_default(),
+                );
+                ("tmpfs", "", set)
+            };
+            return Ok(Said {
+                ok: true,
+                out: format!(
+                    "@boot={now_answering}\n@root={root}\n@ext4={ext4}\n@composition={}\n@packages={}\n@whole\n",
+                    set.composition, set.packages
+                ),
+                err: String::new(),
+            });
+        }
+        // every other script is for one start of the phone and no other: its guard refuses the rest
+        let (guard, script) = script
+            .split_once('\n')
+            .filter(|(line, _)| line.starts_with("b=$(cat /proc/sys/kernel/random/boot_id)"))
+            .unwrap_or_else(|| panic!("a script without its guard: {script}"));
+        if !guard.contains(&format!("'{now_answering}'")) {
+            return Ok(Said {
+                ok: false,
+                out: String::new(),
+                err: "another system answers: nothing was run on it".into(),
+            });
+        }
         if (self.course.facts)().own_reach.is_none() {
             assert!(script.contains("/run/surya/lease"), "no lease: {script}");
         } else {
@@ -594,18 +637,18 @@ impl RootRig for Stand {
         let (let_in, said) = self.course.login;
         Ok((let_in, said.replace("root", user)))
     }
-    fn await_old(&self, _: &mut Tale) -> Reached {
-        self.call("await_old");
+    fn await_base(&self, _: &mut Tale) -> Reached {
+        self.call("await_base");
         self.waited.set(self.waited.get() + self.course.back_after);
         self.course
             .old
             .unwrap_or(if self.calls.borrow().contains(&"restart2") {
                 Reached::Fastboot
             } else {
-                Reached::Old
+                Reached::Kept
             })
     }
-    fn old_uptime(&self) -> Result<u64, String> {
+    fn kept_uptime(&self) -> Result<u64, String> {
         self.course.old_uptime.map_err(String::from)
     }
     fn nothing_answers(&self, _: &Tale) -> Ending {
@@ -767,7 +810,7 @@ fn a_run_of_such_a_root_that_ends_without_the_word_stops_its_renewer() {
     let calls = stand.calls.borrow();
     // and fastboot is waited for after the stop, before the phone is left
     let stopped = calls.iter().position(|c| *c == "unwell").expect("stopped");
-    assert!(calls[stopped..].contains(&"await_old"), "{calls:?}");
+    assert!(calls[stopped..].contains(&"await_base"), "{calls:?}");
 }
 
 #[test]
@@ -840,7 +883,7 @@ fn a_root_with_the_part_whose_hung_restart_the_watchdog_ends_at_30_s_ends_on_a()
     let calls = stand.calls.borrow();
     let at = |what: &str| calls.iter().position(|c| *c == what).expect("called");
     assert!(
-        at("hook") < at("reboot") && at("reboot") < at("await_old"),
+        at("hook") < at("reboot") && at("reboot") < at("await_base"),
         "{calls:?}"
     );
 }
@@ -954,7 +997,7 @@ fn a_fault_lets_the_lease_lapse_and_restarts_nothing() {
             "{kept:?}"
         );
         let calls = stand.calls.borrow();
-        assert!(calls.contains(&"await_old") && !calls.contains(&"restart2"));
+        assert!(calls.contains(&"await_base") && !calls.contains(&"restart2"));
     }
 }
 
@@ -975,6 +1018,7 @@ fn run(course: Course) -> (Letter, Stand) {
         calls: RefCell::default(),
         kept: RefCell::default(),
         asked: RefCell::default(),
+        questions: Default::default(),
     };
     let facts = (stand.course.facts)();
     let mut tale = RootTale::default();
@@ -1008,6 +1052,36 @@ fn run(course: Course) -> (Letter, Stand) {
     (letter, stand)
 }
 
+/// The run's root is lost and the kept Debian, healthy, answers at its address with its key: the run does not take it
+/// for the root it started, and sends it nothing but the question which system it is.
+#[test]
+fn a_lost_candidate_is_not_mistaken_for_the_kept_base_that_answers() {
+    let (letter, stand) = run(Course {
+        kept_base_from: Some(1),
+        ..good()
+    });
+    assert_eq!(letter, Letter::M, "{:?}", stand.kept.borrow());
+    let calls = stand.calls.borrow();
+    for sent in ["ask", "restart2", "health", "reboot"] {
+        assert!(!calls.contains(&sent), "{sent} to the kept base: {calls:?}");
+    }
+}
+
+#[test]
+fn a_candidate_lost_after_it_was_known_leaves_the_kept_base_untouched() {
+    // the first question finds the root this run started; everything after comes to the kept Debian
+    let (letter, stand) = run(Course {
+        kept_base_from: Some(2),
+        ..good()
+    });
+    assert_eq!(letter, Letter::M, "{:?}", stand.kept.borrow());
+    assert!(
+        stand.asked.borrow().is_empty(),
+        "run on the kept base: {:?}",
+        stand.asked.borrow()
+    );
+}
+
 #[test]
 fn a_good_run_ends_on_a_with_the_root_read_and_restarted() {
     let (letter, stand) = run(good());
@@ -1021,7 +1095,7 @@ fn a_good_run_ends_on_a_with_the_root_read_and_restarted() {
             "ask",
             "health",
             "restart2",
-            "await_old",
+            "await_base",
             "logs"
         ]
     );
@@ -1042,7 +1116,7 @@ fn outcome(stand: &Stand) -> String {
 #[test]
 fn a_word_that_is_not_heeded_not_given_or_late_has_its_own_letter_and_says_where_the_phone_is() {
     let heeded_not = run(Course {
-        old: Some(Reached::Old),
+        old: Some(Reached::Kept),
         ..good()
     });
     assert_eq!(heeded_not.0, Letter::O, "{}", outcome(&heeded_not.1));
@@ -1058,7 +1132,7 @@ fn a_word_that_is_not_heeded_not_given_or_late_has_its_own_letter_and_says_where
         (
             Course {
                 word: "",
-                old: Some(Reached::Old),
+                old: Some(Reached::Kept),
                 ..good()
             },
             Letter::P,
@@ -1320,22 +1394,6 @@ fn every_ending_is_rehearsed() {
     assert_eq!(letter, L::F);
     assert!(!stand.calls.borrow().contains(&"leave"));
     assert!(stand.calls.borrow().contains(&"logs"));
-}
-
-#[test]
-fn a_phone_that_left_fastboot_about_when_the_fuse_bites_is_said_to_fit_it() {
-    let (letter, stand) = run(Course {
-        conditions: Some(Shared::G),
-        in_fastboot: false,
-        now: 200,
-        ..good()
-    });
-    assert_eq!(letter, Letter::G);
-    assert!(stand
-        .kept
-        .borrow()
-        .iter()
-        .any(|k| k.contains("fits the fuse")));
 }
 
 #[test]

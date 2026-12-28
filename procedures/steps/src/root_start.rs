@@ -9,13 +9,10 @@ use crate::petter::{last_word, Word};
 use crate::proof::DECLARED;
 use crate::reach::Said;
 use crate::root_ending::{of_install, Letter};
+use crate::speaks::{self, SetSums};
 
 /// The part of the root that carries the health check. A root without it is a trial, and no phone is given one.
 pub const HEALTH_PART: &str = "lab/health";
-
-/// Seconds after `restart2` was sent in which a phone that goes from fastboot by itself fits the fuse: it lights 3 s
-/// after the script and bites 30 s on (to_fastboot.rs).
-const FUSE_WINDOW_S: std::ops::RangeInclusive<u64> = 25..=60;
 
 /// Seconds one question to the root may take on the lab machine. Short of the lease's reach, so that the lease
 /// written at its start outlives it.
@@ -47,6 +44,8 @@ pub struct RootFacts {
     pub own_reach: Option<u64>,
     /// `[health] gaps`: the components whose failed tests are no ill health
     pub gaps: Vec<String>,
+    /// the set of the Debian kept on the storage (device.toml [procedures.surya-kept-base])
+    pub kept: SetSums,
 }
 
 /// What is read of the lab machine's files before anything is sent.
@@ -57,6 +56,8 @@ pub struct Held {
     /// the pushed root's sha256 and its `/usr/share/osfact/composition`
     pub root_sha256: Result<String, String>,
     pub composition: Result<String, String>,
+    /// its `/usr/share/osfact/packages`
+    pub packages: Result<String, String>,
     /// image-install's plan as it was just made, and what its dry run lists
     pub plan: Result<String, String>,
     pub dry_run: Result<String, String>,
@@ -79,7 +80,7 @@ pub trait RootRig {
     fn say(&self, line: &str);
     fn keep(&self, name: &str, text: &str);
     fn held(&self) -> Held;
-    /// The shared way from the old system to fastboot, and the shared conditions (from_memory.rs).
+    /// The shared way from the kept Debian to fastboot, and the shared conditions (from_memory.rs).
     fn to_fastboot(&self, tale: &mut Tale) -> Result<(), ending::Ending>;
     fn conditions(&self, tale: &mut Tale) -> Result<(), ending::Ending>;
     /// `image-install run now`, the kernel log followed from the image's first answer.
@@ -97,12 +98,12 @@ pub trait RootRig {
     fn renew_keeper(&self) -> Result<(), String>;
     /// A password login as `user` over ssh, no key offered: whether it was let in, and what ssh said.
     fn password_login(&self, user: &str) -> Result<(bool, String), String>;
-    fn await_old(&self, tale: &mut Tale) -> Reached;
-    /// The old system's uptime in seconds, once it answers.
-    fn old_uptime(&self) -> Result<u64, String>;
+    fn await_base(&self, tale: &mut Tale) -> Reached;
+    /// The kept Debian's uptime in seconds, once it answers.
+    fn kept_uptime(&self) -> Result<u64, String>;
     /// Nothing answers: the start from memory's own ending of that.
     fn nothing_answers(&self, tale: &Tale) -> ending::Ending;
-    /// Leave surya on its old system: where it is left (from_memory.rs).
+    /// Leave surya on its kept Debian: where it is left (from_memory.rs).
     fn leave(&self, tale: &mut Tale) -> String;
     /// The logs of the run into its folder: after every ending, one that sends the phone nothing too.
     fn keep_the_logs(&self);
@@ -129,6 +130,10 @@ pub struct RootTale {
     pub by_the_word: bool,
     /// the declared root's own composition, once it is read
     pub composition: String,
+    /// the sums of the declared root's composition and package list: what the system that answers must be
+    pub sums: SetSums,
+    /// the boot id of the root this run started, once it has been shown to be that: nothing is sent to another
+    pub boot: Option<String>,
 }
 
 impl RootTale {
@@ -261,6 +266,8 @@ pub fn files_may_be_started(facts: &RootFacts, held: Held) -> Result<(), String>
         return Err("root.tar.gz has not the declared sha256".into());
     }
     let composition = held.composition?;
+    // the set the system that answers is held to
+    held.packages?;
     let has_health = composition
         .lines()
         .any(|l| l.split_whitespace().take(2).eq(["part", HEALTH_PART]));
@@ -270,17 +277,6 @@ pub fn files_may_be_started(facts: &RootFacts, held: Held) -> Result<(), String>
         ));
     }
     check_plan(facts, image, &held.plan?, &held.dry_run?)
-}
-
-/// A phone that went from fastboot by itself soon after `restart2`: said, where the time fits the fuse.
-pub fn fuse_fits(restart2_at: Option<u64>, now: u64) -> Option<String> {
-    let after = now.saturating_sub(restart2_at?);
-    FUSE_WINDOW_S.contains(&after).then(|| {
-        format!(
-            "it went {after} s after restart2 was sent: this fits the fuse of the way to fastboot, which may stay \
-             armed in the bootloader"
-        )
-    })
 }
 
 /// The lease written, then `script`: one question to the root, which the lease outlives. A root that writes its own
@@ -414,6 +410,8 @@ pub fn files_are_declared(
     let held = rig.held();
     let composition = held.composition.clone();
     tale.composition = composition.clone().unwrap_or_default();
+    let packages = held.packages.clone();
+    tale.sums = SetSums::of(&tale.composition, packages.as_deref().unwrap_or_default());
     files_may_be_started(facts, held)
         .and_then(|()| renewer_as_said(facts, &tale.composition))
         // the way out of the root: checked before anything is sent, not found out at the end
@@ -440,14 +438,8 @@ pub fn brought_to_fastboot(rig: &dyn RootRig, tale: &mut RootTale) -> Result<(),
 }
 
 pub fn may_be_started(rig: &dyn RootRig, tale: &mut RootTale) -> Result<(), String> {
-    rig.conditions(&mut tale.shared).map_err(|mut e| {
-        if !rig.in_fastboot() {
-            if let Some(fuse) = fuse_fits(tale.shared.restart2_at, rig.seconds()) {
-                e.why = format!("{}\n{fuse}", e.why);
-            }
-        }
-        tale.shared_end(e)
-    })
+    rig.conditions(&mut tale.shared)
+        .map_err(|e| tale.shared_end(e))
 }
 
 /// image-install starts the image, pushes the root and hands over to it.
@@ -472,15 +464,10 @@ pub fn started_and_entered(
         };
     }
     let letter = of_install(&done.output).unwrap_or(Letter::I);
-    let mut why = format!(
+    let why = format!(
         "image-install's run did not go through: {}",
         done.output.trim()
     );
-    if letter == Letter::E {
-        if let Some(fuse) = fuse_fits(tale.shared.restart2_at, started_at) {
-            why = format!("{why}\n{fuse}");
-        }
-    }
     Err(tale.end_on(letter, why))
 }
 
@@ -534,11 +521,80 @@ fn clock_wrong(said: &str, time_of_day: u64) -> Option<String> {
     }
 }
 
+/// Which system answers, asked before anything else is: only the root this run started is read, given the time and
+/// sent anything from here on. It is known by what [`crate::speaks`] says of it, and by its boot id afterwards.
+pub(crate) fn identify(
+    rig: &dyn RootRig,
+    facts: &RootFacts,
+    tale: &mut RootTale,
+) -> Result<(), (Letter, String)> {
+    let said = rig.ask(speaks::QUESTION).map_err(|why| {
+        (
+            Letter::M,
+            format!("Debian answered and then did not: {why}"),
+        )
+    })?;
+    rig.keep("speaks.txt", &said.out);
+    let speaking = speaks::read(&said.out).map_err(|why| {
+        (
+            Letter::M,
+            format!("which system answers is not known: {why}"),
+        )
+    })?;
+    let Err(not_ours) = speaking.from_memory(&tale.sums) else {
+        tale.shared.notes.push(format!(
+            "the system that answers is the root this run started from memory: boot id {}, its set, nothing of \
+             userdata mounted",
+            speaking.boot
+        ));
+        tale.boot = Some(speaking.boot);
+        return Ok(());
+    };
+    match speaking.kept_base(&facts.kept) {
+        Ok(()) => Err((
+            Letter::M,
+            format!(
+                "the root this run started is gone: surya's kept Debian answers (boot id {}), and nothing more is run \
+                 on it",
+                speaking.boot
+            ),
+        )),
+        Err(_) => Err((
+            Letter::I,
+            format!(
+                "another system answers than the root this run started and than the kept Debian (boot id {}): \
+                 {not_ours}",
+                speaking.boot
+            ),
+        )),
+    }
+}
+
+/// One question to the root this run started: the lease written, then `script`, and neither where another system
+/// answers by now.
+pub(crate) fn ask(
+    rig: &dyn RootRig,
+    facts: &RootFacts,
+    tale: &RootTale,
+    script: &str,
+) -> Result<Said, String> {
+    let boot = tale
+        .boot
+        .as_deref()
+        .ok_or("no system has been shown to be the root this run started: nothing is sent to it")?;
+    let said = rig.ask(&format!("{}{}", speaks::guard(boot), leased(facts, script)))?;
+    if !said.ok {
+        return Err(said.err.trim().to_string());
+    }
+    Ok(said)
+}
+
 /// The root is given the time, then asked its lines over ssh, the lease renewed before the question.
 pub fn read(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Result<(), String> {
+    identify(rig, facts, tale).map_err(|(letter, why)| tale.end_on(letter, why))?;
     let time_of_day = rig.time_of_day();
     let asked = format!("{}{}", set_clock(time_of_day), questions());
-    let said = match rig.ask(&leased(facts, &asked)) {
+    let said = match ask(rig, facts, tale, &asked) {
         Ok(said) => said,
         Err(why) => {
             return Err(tale.end_on(
@@ -597,7 +653,7 @@ pub fn health(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Resu
     };
     let began = rig.seconds();
     let status = loop {
-        let said = match rig.ask(&leased(facts, HEALTH_STATUS)) {
+        let said = match ask(rig, facts, tale, HEALTH_STATUS) {
             Ok(said) => said,
             Err(why) => return gone(tale, why),
         };
@@ -613,7 +669,7 @@ pub fn health(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Resu
         }
         rig.pause(HEALTH_EVERY_S);
     };
-    let report = match rig.ask(&leased(facts, HEALTH_REPORT)) {
+    let report = match ask(rig, facts, tale, HEALTH_REPORT) {
         Ok(said) => said.out,
         Err(why) => return gone(tale, why),
     };
@@ -636,7 +692,7 @@ pub fn health(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Resu
 
 /// The last word on the storage, when everything of the run has run; the way out of the root follows whatever it says.
 pub(crate) fn written_last(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) {
-    match rig.ask(&leased(facts, &written_question(BLOCK_CLASS))) {
+    match ask(rig, facts, tale, &written_question(BLOCK_CLASS)) {
         Ok(said) => {
             rig.keep("written.txt", &said.out);
             if let Some(why) = written_wrong(&said.out) {
@@ -652,22 +708,32 @@ pub(crate) fn written_last(rig: &dyn RootRig, facts: &RootFacts, tale: &mut Root
     }
 }
 
-/// After a restart asked for at `asked_at`: the old system, and brought by that restart, so its kernel began sooner
+/// The run is back on the kept Debian: said with its boot id and the one the started root had.
+pub(crate) fn back_on_the_kept(tale: &mut RootTale) {
+    let line = format!(
+        "back on the kept Debian: {}; the root this run started had boot id {}",
+        tale.shared.saw.as_deref().unwrap_or("seen"),
+        tale.boot.as_deref().unwrap_or("not read")
+    );
+    tale.shared.notes.push(line);
+}
+
+/// After a restart asked for at `asked_at`: the kept Debian, and brought by that restart, so its kernel began sooner
 /// than `within` s after it was asked, before anything else could have ended the root.
-pub(crate) fn old_system_back(
+pub(crate) fn kept_base_back(
     rig: &dyn RootRig,
     tale: &mut RootTale,
     asked_at: u64,
     within: u64,
 ) -> Result<(), String> {
-    match rig.await_old(&mut tale.shared) {
-        Reached::Old => {
-            let began = match rig.old_uptime() {
+    match rig.await_base(&mut tale.shared) {
+        Reached::Kept => {
+            let began = match rig.kept_uptime() {
                 Ok(up) => rig.seconds().saturating_sub(up).saturating_sub(asked_at),
                 Err(why) => {
                     return Err(tale.end_on(
                         Letter::I,
-                        format!("the old system is back and its uptime was not read, so it is not known that the restart asked for brought it: {why}"),
+                        format!("the kept Debian is back and its uptime was not read, so it is not known that the restart asked for brought it: {why}"),
                     ))
                 }
             };
@@ -675,17 +741,18 @@ pub(crate) fn old_system_back(
                 return Err(tale.end_on(
                     Letter::I,
                     format!(
-                        "the old system's kernel began {began} s after the restart was asked, not sooner than {within} s: \
+                        "the kept Debian's kernel began {began} s after the restart was asked, not sooner than {within} s: \
                          the lease or the hard limit may have ended the root, and not the restart"
                     ),
                 ));
             }
+            back_on_the_kept(tale);
             tale.passed = true;
             Ok(())
         }
         Reached::Fastboot => Err(tale.end_on(
             Letter::I,
-            "told to restart, the phone is at its fastboot screen, not at its old system",
+            "told to restart, the phone is at its fastboot screen, not on its kept Debian",
         )),
         Reached::Nothing => {
             let gone = rig.nothing_answers(&tale.shared);
@@ -714,7 +781,7 @@ pub fn end_of_run(rig: &dyn RootRig, tale: &mut RootTale) -> Letter {
         } else if tale.passed {
             (
                 Letter::A,
-                "the root was up as it should be and the old system is back",
+                "the root was up as it should be and the kept Debian is back",
             )
         } else if tale.shared.started_at.is_some() {
             (Letter::I, "the run was stopped before its end")

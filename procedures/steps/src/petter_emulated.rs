@@ -9,7 +9,10 @@ use crate::ending::{Letter, Tale};
 use crate::from_memory::{start_and_let_go, Answer, Facts, Lease, Rig};
 use crate::petter::{last_word, Word};
 use crate::reach::{declared_path, Said};
-use crate::to_fastboot::DRY_RUN_SAID;
+
+/// What `restart2 --command bootloader --dry-run` says (lab-tools ffs-acm/src/restart2/main.rs; the released
+/// binary's own words: research surya-to-fastboot-emulated).
+const DRY_RUN_SAID: &str = "restart2: dry run: sync, then reboot(RESTART2, \"bootloader\")";
 
 struct Machine {
     image: Image,
@@ -307,7 +310,6 @@ fn guarded_the_petter_killed_the_watchdog_ends_the_machine() {
 const LEFT: &str = include_str!(
     "../../../research/surya-bare-root-first-boot/2026-12-23-boot-answers/walleye-boot-left-fastboot.txt"
 );
-const KERNEL_BEGINS: &str = "Booting Linux on physical CPU";
 
 /// This base's own values, as the start program reads them.
 fn facts_of_this_base() -> Facts {
@@ -320,7 +322,6 @@ fn facts_of_this_base() -> Facts {
     Facts {
         serial: s(&file["fastboot"]["serial"]),
         product: s(&p["product"]),
-        compatible: s(&file["procedures"]["surya-read-off"]["compatible"]),
         image: declared_path(&s(&p["image"])).unwrap(),
         image_sha256: Some(s(&p["image_sha256"])),
         name: s(&pack["name"]),
@@ -341,12 +342,9 @@ fn facts_of_this_base() -> Facts {
         restart: s(&p["restart"]),
         restart2: Default::default(),
         restart2_sha256: s(&pack["restart2_sha256"]),
-        restart2_to: s(&p["restart2_to"]),
-
         bootloader_wait: secs("bootloader_wait"),
         back_wait: secs("back_wait"),
-        pstore_now: s(&p["pstore_now"]),
-        pstore_kept: s(&p["pstore_kept"]),
+        kept: crate::from_memory_rig::kept_sums(),
         battery_floor: u32::try_from(file["health"]["battery_floor_mv"].as_integer().unwrap())
             .unwrap(),
         keeper: s(&p["keeper"]),
@@ -415,24 +413,26 @@ impl Rig for Emulated {
     fn let_go(&self) -> String {
         self.machine.image.let_go()
     }
-    fn old(&self, script: &str) -> Result<Said, String> {
+    fn say_word(&self) -> Result<String, String> {
+        Err("the emulated machine has no D".into())
+    }
+    fn base(&self, script: &str) -> Result<Said, String> {
         if self.machine.boots() <= self.boots_asked.get() {
             std::thread::sleep(Duration::from_secs(1));
             return Err("not back".into());
         }
-        let out = if script.contains("compatible") {
-            format!("{}\n", self.facts.compatible)
-        } else {
-            let serial = self.machine.serial();
-            let of_that_boot = serial.split(KERNEL_BEGINS).nth(self.boots_asked.get());
-            format!(
-                "\n@now /sys/fs/pstore/console-ramoops-0\n{}\n",
-                of_that_boot.unwrap_or_default()
-            )
-        };
+        if script != crate::speaks::QUESTION {
+            return Err(format!("a script the stand-in does not know: {script}"));
+        }
+        let kept = &self.facts.kept;
         Ok(Said {
             ok: true,
-            out,
+            out: format!(
+                "@boot=00000000-0000-4000-8000-{:012}\n@root=overlay\n@ext4=userdata \n@composition={}\n@packages={}\n@whole\n",
+                self.machine.boots(),
+                kept.composition,
+                kept.packages
+            ),
             err: String::new(),
         })
     }
@@ -445,7 +445,7 @@ impl Rig for Emulated {
     fn time(&self) -> String {
         format!("{} s", self.seconds())
     }
-    fn can_see_old(&self) -> Result<(), String> {
+    fn can_see_base(&self) -> Result<(), String> {
         Ok(())
     }
     fn image(&self) -> Option<Vec<u8>> {
@@ -453,9 +453,6 @@ impl Rig for Emulated {
     }
     fn tool(&self) -> Option<Vec<u8>> {
         None
-    }
-    fn stamp(&self) -> String {
-        format!("emulated-{}", self.boots_asked.get())
     }
 }
 
