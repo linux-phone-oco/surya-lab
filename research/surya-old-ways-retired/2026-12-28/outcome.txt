@@ -1,0 +1,4 @@
+image-install: image-install refuses this install-write.toml: [install.partition_write] writes to "boot" the writer's own image (sha256 6e4a8d81007e624797d8c6ecb9c4bbbb8c8428483c218002a2f6ee1b082bdad7): the writer is started from memory and written nowhere; the image written is another file
+The phone: on its kept Debian, seen by ssh (boot id 96a712af-e8d1-4af3-ac09-dca69d005bdf); nothing was sent to it over fastboot
+OUTCOME (g): a condition not met: the start was not made
+NEXT (g): put right what the run says was not met, then the run may be made

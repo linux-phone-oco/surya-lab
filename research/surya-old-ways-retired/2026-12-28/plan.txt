@@ -1,0 +1,14 @@
+# image-install 0.3.0 plan of set 24b0ede369cb on this machine, no phone touched; device.toml of 20e2d21
+## device.toml as it is
+lease for image surya-root: /run/surya/lease every 10 s, 115 s ahead, never past 4500 s of uptime
+install plan: SCRATCH/set/install.toml
+install: image-install run now --plan SCRATCH/set/install.toml
+declared steps plan: none (the declaration declares no [[install.step]])
+image-install: image-install refuses this install-write.toml: [install.partition_write] writes to "boot" the writer's own image (sha256 6e4a8d81007e624797d8c6ecb9c4bbbb8c8428483c218002a2f6ee1b082bdad7): the writer is started from memory and written nowhere; the image written is another file
+exit 2
+## the same with every [install.partition_write] table removed
+lease for image surya-root: /run/surya/lease every 10 s, 115 s ahead, never past 4500 s of uptime
+install plan: SCRATCH/set/install.toml
+install: image-install run now --plan SCRATCH/set/install.toml
+declared steps plan: none (the declaration declares no [[install.step]])
+exit 0
