@@ -3,7 +3,7 @@
 //! with a stand-in `fastboot` in its reach. Values come from device.toml.
 
 use crate::ending::{self, Ending, Tale};
-use crate::from_memory::{await_old, conditions, Facts, Reached, Rig};
+use crate::from_memory::{await_base, conditions, Facts, Reached, Rig};
 use crate::from_memory_rig::{image_connection, lab_machine_is_ready, Bench, Image};
 use crate::reach::{base, declared_path, manifest, run, Said};
 use crate::to_fastboot::bring_to_fastboot;
@@ -302,8 +302,8 @@ impl TryRig for Phone {
     fn come_home(&self, bound: u64) -> Result<(u64, Where), String> {
         let began = self.bench.seconds();
         let tale = &mut self.tale.borrow_mut();
-        let at = match await_old(&self.bench, &self.facts, tale, bound, true) {
-            Reached::Old => Where::OldSystem,
+        let at = match await_base(&self.bench, &self.facts, tale, bound, true) {
+            Reached::Kept => Where::OldSystem,
             Reached::Fastboot => Where::Fastboot,
             Reached::Nothing if self.image.shell("true", 10).is_err() => Where::Unseen,
             Reached::Nothing => return Err(format!("W still answers after {bound} s")),

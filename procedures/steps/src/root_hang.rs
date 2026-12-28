@@ -7,7 +7,7 @@
 
 use crate::root_ending::Letter;
 use crate::root_start::{
-    has_part, leased, old_system_back, written_last, RootFacts, RootRig, RootTale,
+    ask, has_part, kept_base_back, written_last, RootFacts, RootRig, RootTale,
 };
 use std::ops::RangeInclusive;
 
@@ -84,7 +84,7 @@ pub fn root_fits(tale: &mut RootTale, with_part: bool) -> Result<(), String> {
 
 /// The hook put into the running root, to run at its restart.
 pub fn hook_put(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Result<(), String> {
-    let why = match rig.ask(&leased(facts, &put_script(facts.log_port))) {
+    let why = match ask(rig, facts, tale, &put_script(facts.log_port)) {
         Ok(said) if said.out.lines().any(|l| l.trim() == "@hook=ready") => return Ok(()),
         Ok(said) => format!("{}{}", said.out, said.err),
         Err(why) => why,
@@ -179,8 +179,8 @@ fn evidence(log: &str) -> String {
         .join("\n")
 }
 
-/// The root is told to restart plainly, with its hook in place: how the hung restart ends, then the old system back.
-/// A plain restart is what this stage shows, so it goes through the old system.
+/// The root is told to restart plainly, with its hook in place: how the hung restart ends, then the kept Debian back.
+/// A plain restart is what this stage shows, so it goes through the kept Debian.
 pub fn restarted(
     rig: &dyn RootRig,
     facts: &RootFacts,
@@ -190,10 +190,10 @@ pub fn restarted(
     written_last(rig, facts, tale);
     tale.shared
         .notes
-        .push("a plain restart is what this stage shows: it goes through the old system".into());
+        .push("a plain restart is what this stage shows: it goes through the kept Debian".into());
     let asked_at = rig.seconds();
     // the link goes with the restart: its answer says nothing
-    let _ = rig.ask(&leased(facts, "reboot"));
+    let _ = ask(rig, facts, tale, "reboot");
     let seen = watched(rig, asked_at);
     let log = rig.hook_log();
     let told = match judged(with_part, seen, &log) {
@@ -206,7 +206,7 @@ pub fn restarted(
     rig.say(&format!("  {told}"));
     rig.keep("hang.txt", &format!("{told}\n{}\n", evidence(&log)));
     // the petter is dead by then, and the hook's time comes on top of an ordinary restart's
-    old_system_back(rig, tale, asked_at, facts.reach + HOOK_S)
+    kept_base_back(rig, tale, asked_at, facts.reach + HOOK_S)
 }
 
 #[cfg(test)]

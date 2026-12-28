@@ -54,8 +54,8 @@ impl Letter {
     /// What was seen.
     pub fn words(self) -> &'static str {
         match self {
-            Letter::A => "the Debian root started from memory as it should be and was left as the run says: surya in fastboot by the word, or, in the stages that let the lease lapse or restart plainly, on its old system",
-            Letter::B => "surya's old system did not bring it to its bootloader by restart2: no start was made",
+            Letter::A => "the Debian root started from memory as it should be and was left as the run says: surya in fastboot by the word, or, in the stages that let the lease lapse or restart plainly, on its kept Debian",
+            Letter::B => "surya did not come to its bootloader from its kept Debian, by restart2 or by the word to D: no start was made",
             Letter::C => "started, but the petter says UNGUARDED: no lease holds the image",
             Letter::D => "refused, with the bootloader's words",
             Letter::E => "it left fastboot and the image was not seen",
@@ -68,7 +68,7 @@ impl Letter {
             Letter::L => "handed over, but Debian does not answer over ssh",
             Letter::M => "Debian answers, but its lease is not renewed: it ended sooner than the run ended it",
             Letter::N => "Debian is up but not as it should be: a failed unit, something of the storage mounted or swapped on, or a line of debian/first-start.md not met",
-            Letter::O => "restart2 was run with the word bootloader and surya started its old system: the word was not heeded",
+            Letter::O => "restart2 was run with the word bootloader and surya started its kept Debian: the word was not heeded",
             Letter::P => "the word was not given: the root was not restarted by restart2, and surya is not left in fastboot",
         }
     }
@@ -90,7 +90,7 @@ impl Letter {
             Letter::L => "read kernel-stream.txt: the last words of the kernel and of systemd; then usb.txt: whether the cable's device stayed",
             Letter::M => "read kernel-stream.txt for the petter's words (a lapse says so) and the lease in root.txt; a renewal that was refused or lost, or a root that restarted",
             Letter::N => "read root.txt: the unit, the mount or the line; the part that brought it is changed and the root packed again",
-            Letter::O => "surya is on its old system: the keeper reads the run's folder; no other start until why the word was not heeded is known",
+            Letter::O => "surya is on its kept Debian: the keeper reads the run's folder; no other start until why the word was not heeded is known",
             Letter::P => "the root is left to its lease, which lapses (outcome.txt says where surya goes then, or is): the keeper reads why there and, where it answers, takes it to fastboot again; no other start before that is put right",
         }
     }

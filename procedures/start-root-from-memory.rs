@@ -1,13 +1,13 @@
 #!/usr/bin/env -S rust-script --force
 //! surya's Debian root started from memory (procedures/first-root-from-memory.md), by a keeper with the phone on USB,
-//! at its fastboot screen or on its old system. Nothing is written to the phone and no person is asked anything.
+//! at its fastboot screen or on its kept Debian. Nothing is written to the phone and no person is asked anything.
 //!   lpoco lab keeper take surya-keeper && rust-script --force procedures/start-root-from-memory.rs
 //! `--force` builds it anew: rust-script 0.36 does not see a change in steps/ and would run an older build.
-//! A start that passed ends by the word: restart2 run in the root, surya left in fastboot, its old system not started.
-//! `--stage storage` looks at the UFS health and at the old filesystem, reading only.
+//! A start that passed ends by the word: restart2 run in the root, surya left in fastboot, nothing on its storage
+//! started. `--stage storage` looks at the UFS health and at the second partition inside userdata, reading only.
 //! `--stage hour` holds the root for [procedures.surya-start-root-from-memory] `hold` seconds after its check, runs
 //! the check again at the end and tries a password login before the restart; `--stage lapse` lets the lease lapse
-//! inside Debian instead and goes through the old system, as the hang stages do. `--stage hang` makes the restart of a root with the part hung-restart-ends
+//! inside Debian instead and goes through the kept Debian, as the hang stages do. `--stage hang` makes the restart of a root with the part hung-restart-ends
 //! hang and sees the watchdog end it; `--stage hang-control` does the same to the proven root, without the part, where
 //! only the hook's own 60 s end it. `--stage rebind` binds the touch driver 2000 times under load and wants no fault;
 //! `--stage rebind-control` does it up to 400 times on the old kernel, which must fault: that run needs a declaration
@@ -31,28 +31,31 @@ use surya_steps::root_start_rig::RootStart;
 
 const WHAT_WILL_HAPPEN: &str = "\
 surya, its Debian root started from memory, read, and restarted into fastboot. The phone is on USB at its fastboot
-screen or on its old system. Nothing is written to a partition by us: no flash, erase, format, slot or oem command.
-Another phone may sit in fastboot beside it: only the one with device.toml's serial is spoken to.
+screen or on its kept Debian (the one on its storage). Nothing is written to a partition by us: no flash, erase,
+format, slot or oem command. Another phone may sit in fastboot beside it: only the one with device.toml's serial is
+spoken to.
   Before anything is sent: the second image, the pushed root, image-install's plan and restart2 are the declared
   ones, and the root carries the health check: a trial root is given to no phone.
-  Only where it is not at its fastboot screen already: restart2 and the fuse on its old system, as in the start from
-  memory.
+  Only where it is not at its fastboot screen already: restart2 is put into the kept Debian's memory and run with
+  the word bootloader; where it is not taken, a plain restart and the word to D within its 45 s.
   The start: image-install boots the image from memory, keeps its lease, pushes the root once the petter says
   GUARDED, unpacks it into memory and hands over to it. The kernel log is read over the cable from the first answer.
-  The root is asked over ssh what it shows, and its health check, run by its own timer, is waited for (at most 360 s).
+  Both Debians answer at one address with one key: the root is first asked which of them speaks, and nothing more is
+  run unless it is the one from memory with the declared set's sums. Then it is asked what it shows, and its health
+  check, run by its own timer, is waited for (at most 360 s).
   Then the way out: restart2 is put into the root's memory, its sum checked there, and run with the word bootloader.
-  surya is LEFT in fastboot, no `fastboot reboot` is sent, and its old system does not start. (A start the bootloader
-  refuses is still sent home by image-install itself: then the old system starts.)
-  --stage storage, before the way out: the UFS health and errors, and dumpe2fs -h and e2fsck -n of the old filesystem
-  through a read-only loop device; nothing is mounted or written.
-  --stage lapse and the hang stages end without the word on purpose and go THROUGH THE OLD SYSTEM: in the hang stages
-  the restart is held 60 s by a hook put into the root's memory; with the part the watchdog ends it at about 30 s,
-  without it the hook ends by itself. In the rebind stages a fault of the kernel ends the root: nothing is told to
-  restart then, the lease lapses and surya starts its old system by itself.
+  surya is LEFT in fastboot, no `fastboot reboot` is sent, and nothing on its storage starts. (A start the bootloader
+  refuses is still sent home by image-install itself: then the kept Debian starts.)
+  --stage storage, before the way out: the UFS health and errors, and dumpe2fs -h and e2fsck -n of the second
+  partition inside userdata through a read-only loop device; nothing is mounted or written.
+  --stage lapse and the hang stages end without the word on purpose and go THROUGH THE KEPT DEBIAN: in the hang
+  stages the restart is held 60 s by a hook put into the root's memory; with the part the watchdog ends it at about
+  30 s, without it the hook ends by itself. In the rebind stages a fault of the kernel ends the root: nothing is told
+  to restart then, the lease lapses and surya starts its kept Debian by itself.
   --stage default-lapse, default-kill, default-hour are D's proofs from memory: the declared root (a candidate
   where one is declared) is pushed to the second image's kind under D's petter line (window 300 s, no hard limit,
   --fall-back bootloader), from a set made beside the pack. A root that ends there leaves surya in FASTBOOT by the
-  word, and nobody has to act. It is on its old system only where the word is lost (o) or the root was never entered
+  word, and nobody has to act. It is on its kept Debian only where the word is lost (o) or the root was never entered
   (j, k). default-lapse: the lease is renewed no more. A root with the part `up` writes its own lease: the run
   writes none, makes it unwell instead (stops the unit it calls well), and does the same where such a run ends
   otherwise, so that the lease lapses. default-kill: the petter's petting process is killed; the other one restarts
@@ -100,7 +103,7 @@ fn the_hour(run: &RootStart) -> Vec<Step> {
 fn looked_at(run: &RootStart) -> Step {
     Step::new(
         Kind::Do,
-        "read the UFS health and errors, and dumpe2fs and e2fsck -n of the old filesystem through a read-only loop",
+        "read the UFS health and errors, and dumpe2fs and e2fsck -n of userdata's second partition through a read-only loop",
         run.the_storage_is_looked_at(),
     )
 }
@@ -123,8 +126,8 @@ fn hung_restart(run: &RootStart, with_part: bool) -> Vec<Step> {
         ),
         Step::new(
             Kind::Do,
-            "restart the root plainly, see what ends the hung restart and see the old system back (goes through it)",
-            run.the_restart_hangs_and_the_old_system_is_back(with_part),
+            "restart the root plainly, see what ends the hung restart and see the kept Debian back (goes through it)",
+            run.the_restart_hangs_and_the_kept_debian_is_back(with_part),
         ),
     ]
 }
@@ -132,7 +135,7 @@ fn hung_restart(run: &RootStart, with_part: bool) -> Vec<Step> {
 fn rebound(run: &RootStart, control: bool) -> Step {
     Step::new(
         Kind::Do,
-        "bind the touch driver again and again under load, then restart by the word (a fault: lapse, old system)",
+        "bind the touch driver again and again under load, then restart by the word (a fault: lapse, kept Debian)",
         run.the_touch_driver_is_bound_again_and_again(control),
     )
 }
@@ -170,8 +173,8 @@ fn main() {
         )],
         Some("lapse") => vec![Step::new(
             Kind::Do,
-            "stop renewing the lease inside Debian and see surya start its old system by itself (goes through it)",
-            run.the_lease_lapses_and_the_old_system_is_back(),
+            "stop renewing the lease inside Debian and see surya start its kept Debian by itself (goes through it)",
+            run.the_lease_lapses_and_the_kept_debian_is_back(),
         )],
         Some("storage") => vec![looked_at(&run), restart(&run)],
         Some("hang") => hung_restart(&run, true),
@@ -212,7 +215,7 @@ fn main() {
                 ),
                 Step::new(
                     Kind::Do,
-                    "the lease is held; surya is at its fastboot screen, or goes there from its old system by restart2",
+                    "the lease is held; surya is at its fastboot screen, or goes there from its kept Debian by the word",
                     run.surya_is_brought_to_fastboot(),
                 ),
                 Step::new(

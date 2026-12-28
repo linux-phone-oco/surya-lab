@@ -6,7 +6,7 @@ use crate::from_memory::Reached;
 use crate::hour_notes::{self, beside, idle_percent, top, PROCS};
 use crate::root_ending::Letter;
 use crate::root_start::{
-    leased, written_last, RootFacts, RootRig, RootTale, HEALTH_EVERY_S, HEALTH_S,
+    ask, back_on_the_kept, written_last, RootFacts, RootRig, RootTale, HEALTH_EVERY_S, HEALTH_S,
 };
 use crate::root_way_out::made_unwell;
 
@@ -16,7 +16,7 @@ const RENEW_EVERY_S: u64 = 30;
 const NOTE_EVERY_S: u64 = 60;
 /// Seconds before a question that was not answered is asked the second time.
 const RETRY_AFTER_S: u64 = 5;
-/// An old system that began this much sooner than the lease reaches still began by the lapse: the petter looks in
+/// A kernel that began this much sooner than the lease reaches still began by the lapse: the petter looks in
 /// beats, and both uptimes are whole seconds.
 const LAPSE_SLACK_S: u64 = 10;
 
@@ -33,8 +33,8 @@ pub const RENEWER_BEAT_S: u64 = 30;
 
 /// The processes with the most CPU time, as held.txt keeps them under `word`; a root that does not answer this keeps
 /// none, and the hold is judged by its notes alone.
-fn keep_the_top(rig: &dyn RootRig, facts: &RootFacts, word: &str) {
-    if let Ok(said) = ask(rig, facts, PROCS) {
+fn keep_the_top(rig: &dyn RootRig, facts: &RootFacts, tale: &RootTale, word: &str) {
+    if let Ok(said) = asked(rig, facts, tale, PROCS) {
         let lines = top(&said);
         if !lines.is_empty() {
             rig.add("held.txt", &format!("{word}\n{}\n", lines.join("\n")));
@@ -53,8 +53,13 @@ fn value<'a>(said: &'a str, key: &str) -> Option<&'a str> {
         .map(str::trim)
 }
 
-fn ask(rig: &dyn RootRig, facts: &RootFacts, script: &str) -> Result<String, String> {
-    rig.ask(&leased(facts, script)).map(|said| said.out)
+fn asked(
+    rig: &dyn RootRig,
+    facts: &RootFacts,
+    tale: &RootTale,
+    script: &str,
+) -> Result<String, String> {
+    ask(rig, facts, tale, script).map(|said| said.out)
 }
 
 /// Held for `[procedures.surya-start-root-from-memory] hold` seconds by lease renewals, a note each minute in
@@ -65,7 +70,7 @@ pub fn held(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Result
     let mut up = 0;
     // the notes as they are kept, for the line at the end, and the last reading of the cores' time
     let (mut notes, mut stat) = (String::new(), String::new());
-    keep_the_top(rig, facts, "@top at the hold's start:");
+    keep_the_top(rig, facts, tale, "@top at the hold's start:");
     loop {
         let due = rig.seconds() >= next_note;
         let passed = rig.seconds().saturating_sub(began);
@@ -80,9 +85,9 @@ pub fn held(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Result
         }
         let script = if due { NOTE } else { "" };
         // one dropped link is no dead root: asked once more, still inside the lease's reach
-        let said = ask(rig, facts, script).or_else(|_| {
+        let said = asked(rig, facts, tale, script).or_else(|_| {
             rig.pause(RETRY_AFTER_S);
-            ask(rig, facts, script)
+            asked(rig, facts, tale, script)
         });
         let restarted = said.as_ref().ok().and_then(|said| {
             let is: u64 = value(said, "@up=")?.parse().ok()?;
@@ -111,7 +116,7 @@ pub fn held(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Result
             }
         }
         if passed >= facts.hold {
-            keep_the_top(rig, facts, "@top at the hold's end:");
+            keep_the_top(rig, facts, tale, "@top at the hold's end:");
             let proven = rig
                 .proven_hour()
                 .map(|(name, held)| (name, hour_notes::hour(&held)));
@@ -139,14 +144,14 @@ pub fn health_at_the_end(
             format!("the root ended under the check at the hold's end: {why}"),
         ))
     };
-    let was = match ask(rig, facts, AGAIN) {
+    let was = match asked(rig, facts, tale, AGAIN) {
         Ok(said) => value(&said, "@was=").unwrap_or_default().to_string(),
         Err(why) => return gone(tale, why),
     };
     let began = rig.seconds();
     let status = loop {
         rig.pause(HEALTH_EVERY_S);
-        let said = match ask(rig, facts, ENDED) {
+        let said = match asked(rig, facts, tale, ENDED) {
             Ok(said) => said,
             Err(why) => return gone(tale, why),
         };
@@ -158,7 +163,7 @@ pub fn health_at_the_end(
             break None;
         }
     };
-    let report = match ask(rig, facts, "lpoco-health latest") {
+    let report = match asked(rig, facts, tale, "lpoco-health latest") {
         Ok(said) => said,
         Err(why) => return gone(tale, why),
     };
@@ -231,7 +236,7 @@ pub fn passwords_refused(
 ) -> Result<(), String> {
     let mut kept = String::new();
     for user in ["root", MADE_UP] {
-        if let Err(why) = ask(rig, facts, "") {
+        if let Err(why) = asked(rig, facts, tale, "") {
             return Err(tale.end_on(Letter::M, format!("the root ended: {why}")));
         }
         let (let_in, said) = match rig.password_login(user) {
@@ -248,7 +253,7 @@ pub fn passwords_refused(
 }
 
 /// `--stage default-lapse`: nothing renews the lease after the last question; under D's petter line surya goes to
-/// fastboot by the word, no sooner than the lease reaches, and its old system does not start. A root that writes its
+/// fastboot by the word, no sooner than the lease reaches, and nothing on its storage starts. A root that writes its
 /// own lease is made unwell first: the unit it calls well is stopped.
 pub fn lapsed_into_fastboot(
     rig: &dyn RootRig,
@@ -266,7 +271,7 @@ pub fn lapsed_into_fastboot(
             facts.reach
         }
         Some(own) => {
-            if let Err(why) = made_unwell(rig) {
+            if let Err(why) = made_unwell(rig, facts, tale) {
                 return Err(tale.end_on(Letter::P, format!("the root was not made unwell: {why}")));
             }
             rig.say(&format!(
@@ -276,7 +281,7 @@ pub fn lapsed_into_fastboot(
             own.saturating_sub(RENEWER_BEAT_S)
         }
     };
-    match rig.await_old(&mut tale.shared) {
+    match rig.await_base(&mut tale.shared) {
         Reached::Fastboot => {
             let seen = rig.seconds().saturating_sub(asked_at);
             if let Err(why) = rig.phone_is_this() {
@@ -302,9 +307,9 @@ pub fn lapsed_into_fastboot(
             tale.passed = true;
             Ok(())
         }
-        Reached::Old => Err(tale.end_on(
+        Reached::Kept => Err(tale.end_on(
             Letter::O,
-            "after the lapse surya started its old system, not fastboot",
+            "after the lapse surya started its kept Debian, not fastboot",
         )),
         Reached::Nothing => {
             let gone = rig.nothing_answers(&tale.shared);
@@ -313,7 +318,7 @@ pub fn lapsed_into_fastboot(
     }
 }
 
-/// Nothing renews the lease after the last question: the petter restarts the phone by itself, and the old system must
+/// Nothing renews the lease after the last question: the petter restarts the phone by itself, and the kept Debian must
 /// come back, no sooner than the lease reaches.
 pub fn lapsed(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Result<(), String> {
     let asked_at = rig.seconds();
@@ -322,14 +327,14 @@ pub fn lapsed(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Resu
         "  the lease is not renewed any more: it lapses {} s from here",
         facts.reach
     ));
-    match rig.await_old(&mut tale.shared) {
-        Reached::Old => {
-            let began = match rig.old_uptime() {
+    match rig.await_base(&mut tale.shared) {
+        Reached::Kept => {
+            let began = match rig.kept_uptime() {
                 Ok(up) => rig.seconds().saturating_sub(up).saturating_sub(asked_at),
                 Err(why) => {
                     return Err(tale.end_on(
                         Letter::I,
-                        format!("the old system is back and its uptime was not read: {why}"),
+                        format!("the kept Debian is back and its uptime was not read: {why}"),
                     ))
                 }
             };
@@ -337,23 +342,24 @@ pub fn lapsed(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Resu
                 return Err(tale.end_on(
                     Letter::I,
                     format!(
-                        "the old system's kernel began {began} s after the last write, sooner than the lease reaches \
+                        "the kept Debian's kernel began {began} s after the last write, sooner than the lease reaches \
                          ({} s): something else ended the root",
                         facts.reach
                     ),
                 ));
             }
             tale.shared.notes.push(
-                "nothing was told to restart: the lease was let lapse inside Debian, and the old system came back by \
-                 itself. The lapse is what this stage shows: it goes through the old system"
+                "nothing was told to restart: the lease was let lapse inside Debian, and the kept Debian came back \
+                 by itself"
                     .into(),
             );
+            back_on_the_kept(tale);
             tale.passed = true;
             Ok(())
         }
         Reached::Fastboot => Err(tale.end_on(
             Letter::I,
-            "after the lapse the phone is at its fastboot screen, not at its old system",
+            "after the lapse the phone is at its fastboot screen, not on its kept Debian",
         )),
         Reached::Nothing => {
             let gone = rig.nothing_answers(&tale.shared);

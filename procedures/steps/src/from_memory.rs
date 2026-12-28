@@ -1,5 +1,5 @@
 //! The start of surya's small image from memory (procedures/first-start-from-memory.md): which phone is spoken to,
-//! what its bootloader and its image answered, the lease, the way back to the old system and how the run ends. What
+//! what its bootloader and its image answered, the lease, the way back to the kept Debian and how the run ends. What
 //! is reached is behind [`Rig`], so every course is rehearsed without a phone. Nothing here flashes, erases or writes.
 
 use crate::ending::{Ending, Letter, Tale};
@@ -7,6 +7,7 @@ use crate::keep::sha256_hex;
 use crate::petter::{last_word, Word};
 use crate::ramdisk::cannot_be_started;
 use crate::reach::Said;
+use crate::speaks::{self, SetSums, Speaking};
 use std::path::PathBuf;
 
 /// Seconds one write of the lease may take (osfact's lease keeper).
@@ -67,8 +68,8 @@ impl Lease {
 pub struct Facts {
     pub serial: String,
     pub product: String,
-    /// what the old system's device tree says of the phone
-    pub compatible: String,
+    /// the set of the Debian kept on the storage (device.toml [procedures.surya-kept-base])
+    pub kept: SetSums,
     pub image: PathBuf,
     /// none: the image is not built yet
     pub image_sha256: Option<String>,
@@ -88,16 +89,12 @@ pub struct Facts {
     /// how far past its window an image with no watchdog held may still end
     pub window_slack: u64,
     pub restart: String,
-    /// lab-tools' released restart2, its declared sha256 and where it is put on the old system
+    /// lab-tools' released restart2 and its declared sha256
     pub restart2: PathBuf,
     pub restart2_sha256: String,
-    pub restart2_to: String,
 
     pub bootloader_wait: u64,
     pub back_wait: u64,
-    /// where the old system has the words of the boot before it, and where it archives older ones
-    pub pstore_now: String,
-    pub pstore_kept: String,
     /// `[health] battery_floor_mv`: no start below it
     pub battery_floor: u32,
     /// the name the lease is held under
@@ -118,15 +115,6 @@ impl Facts {
             return Err(
                 "window_slack is more than nothing and ends short of the hard limit".into(),
             );
-        }
-        // the tool is put and run as root on the old system: a file of its tmpfs and nothing else
-        let plain = |c: char| c.is_ascii_alphanumeric() || "/_.-".contains(c);
-        let in_run = self.restart2_to.strip_prefix("/run/").is_some_and(|rest| {
-            rest.split('/')
-                .all(|c| !c.is_empty() && c != "." && c != "..")
-        });
-        if !in_run || !self.restart2_to.chars().all(plain) {
-            return Err("restart2_to is a file under /run/".into());
         }
         Ok(())
     }
@@ -156,7 +144,7 @@ impl Facts {
     }
 }
 
-/// What the start reaches: the lab machine's clock and lease, the bootloader, the started image and the old system.
+/// What the start reaches: the lab machine's clock and lease, the bootloader, the started image and the kept Debian.
 /// No person is asked anything (decision 2026-12-23-surya-runs-its-own-phone-steps).
 pub trait Rig {
     fn seconds(&self) -> u64;
@@ -178,23 +166,22 @@ pub trait Rig {
     fn hold(&self) -> Result<(), String>;
     /// Stop renewing it: what was written.
     fn let_go(&self) -> String;
-    /// A root script on the old system.
-    fn old(&self, script: &str) -> Result<Said, String>;
-    /// `lpoco lab fastboot reboot now`: the phone leaves fastboot for what `boot` holds, its old system.
+    /// A root script on the Debian kept on the storage (`lpoco lab phone root`, device.toml [connection]).
+    fn base(&self, script: &str) -> Result<Said, String>;
+    /// Say D's word on its port: what D answered, or why nothing heard it.
+    fn say_word(&self) -> Result<String, String>;
+    /// `lpoco lab fastboot reboot now`: the phone leaves fastboot for what `boot` holds, its kept Debian.
     fn reboot(&self) -> Result<String, String>;
     /// What `lpoco lab keeper status` says of the phone's lease.
     fn lease_status(&self) -> Result<String, String>;
     /// The time of day, for what was last seen.
     fn time(&self) -> String;
-    /// The lab machine has what it takes to see the old system answer.
-    fn can_see_old(&self) -> Result<(), String>;
+    /// The lab machine has what it takes to see the kept Debian answer.
+    fn can_see_base(&self) -> Result<(), String>;
     /// The image file's bytes.
     fn image(&self) -> Option<Vec<u8>>;
-    /// The released restart2's bytes, the tool sent to the old system.
+    /// The released restart2's bytes, the tool put into the kept Debian's memory.
     fn tool(&self) -> Option<Vec<u8>>;
-
-    /// A word no other start of any run has.
-    fn stamp(&self) -> String;
 }
 
 /// What the bootloader said of one variable. A bootloader that answers nothing of it is not a phone that is gone:
@@ -437,22 +424,28 @@ pub(crate) fn saw(rig: &dyn Rig, tale: &mut Tale, what: &str) {
     tale.saw = Some(format!("{what}, at {}", rig.time()));
 }
 
-/// The old system answers, and it is this phone's: another one on the same address is not taken for it.
-pub(crate) fn old_is_this(rig: &dyn Rig, facts: &Facts) -> bool {
-    rig.old("tr '\\0' '\\n' < /proc/device-tree/compatible\n")
-        .is_ok_and(|s| s.ok && s.out.lines().any(|l| l.trim() == facts.compatible))
+/// The Debian kept on the storage, where it is what answers: a root started from memory answers at the same address
+/// with the same key, and is not taken for it.
+pub(crate) fn kept_reading(rig: &dyn Rig, facts: &Facts) -> Option<Speaking> {
+    let said = rig.base(speaks::QUESTION).ok().filter(|s| s.ok)?;
+    let speaking = speaks::read(&said.out).ok()?;
+    speaking.kept_base(&facts.kept).ok().map(|()| speaking)
+}
+
+pub(crate) fn kept_answers(rig: &dyn Rig, facts: &Facts) -> bool {
+    kept_reading(rig, facts).is_some()
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Reached {
-    Old,
+    Kept,
     Fastboot,
     Nothing,
 }
 
-/// Wait for the old system for at most `bound` seconds; with `or_fastboot` the phone showing in fastboot ends the wait
-/// too, since no old system comes then.
-pub(crate) fn await_old(
+/// Wait for the kept Debian for at most `bound` seconds; with `or_fastboot` the phone showing in fastboot ends the
+/// wait too, since no kept Debian comes then.
+pub(crate) fn await_base(
     rig: &dyn Rig,
     facts: &Facts,
     tale: &mut Tale,
@@ -460,24 +453,30 @@ pub(crate) fn await_old(
     or_fastboot: bool,
 ) -> Reached {
     let mut reached = Reached::Nothing;
+    let mut base = None;
     waited(rig, bound, 5, || {
-        if old_is_this(rig, facts) {
-            reached = Reached::Old;
+        base = kept_reading(rig, facts);
+        if base.is_some() {
+            reached = Reached::Kept;
         } else if or_fastboot && rig.serials().is_ok_and(|s| s.contains(&facts.serial)) {
             reached = Reached::Fastboot;
         }
         reached != Reached::Nothing
     });
     match reached {
-        Reached::Old => saw(rig, tale, "its old system answered"),
+        Reached::Kept => saw(
+            rig,
+            tale,
+            &base.as_ref().map_or_else(String::new, on_the_kept_base),
+        ),
         Reached::Fastboot => saw(rig, tale, "it showed in fastboot"),
         Reached::Nothing => {}
     }
     reached
 }
 
-/// How long the old system is waited for after a start: no image lives past the hard limit, and then the old system
-/// has `back_wait`.
+/// How long the kept Debian is waited for after a start: no image lives past the hard limit, and then D and its root
+/// have `back_wait`.
 fn after_start(rig: &dyn Rig, facts: &Facts, tale: &Tale) -> u64 {
     let limit = tale
         .started_at
@@ -485,20 +484,20 @@ fn after_start(rig: &dyn Rig, facts: &Facts, tale: &Tale) -> u64 {
     limit.saturating_sub(rig.seconds()).max(facts.back_wait)
 }
 
-/// The old system did not come within its bound: an image that still answers has outlived every limit of its own;
-/// otherwise nothing answers at all.
+/// The kept Debian did not come within its bound: an image that still answers has outlived every limit of its own;
+/// otherwise nothing answers as itself at all.
 pub(crate) fn nothing_answers(rig: &dyn Rig, facts: &Facts, tale: &Tale, bound: u64) -> Ending {
     if who(rig).is_ok() {
         restart(rig, facts);
         return Ending::new(
             Letter::H,
-            format!("the image still answers after {bound} s and the old system has not come: it was told to restart"),
+            format!("the image still answers after {bound} s and the kept Debian has not come: it was told to restart"),
         );
     }
     Ending::new(
         Letter::F,
         format!(
-            "neither the old system (by ssh), nor the phone in fastboot, nor the image answered within {bound} s. Last \
+            "neither the kept Debian (by ssh), nor the phone in fastboot, nor the image answered within {bound} s. Last \
              seen: {}",
             tale.saw.as_deref().unwrap_or("nothing")
         ),
@@ -532,119 +531,6 @@ pub fn conditions(rig: &dyn Rig, facts: &Facts, tale: &mut Tale) -> Result<(), E
     Ok(())
 }
 
-/// What the old system's pstore gave of the last boot, or that it gave nothing: said as it is found, never assumed.
-const NO_WORDS: &str =
-    "no words are kept over this restart (seen empty on 2026-12-23): the old system's pstore gave none";
-
-/// The last start's words as the old system kept them, kept here, and what they show. What it has in pstore now is
-/// of the boot before it; what it moved to its archive may be of any earlier start.
-fn last_words(
-    rig: &dyn Rig,
-    facts: &Facts,
-    file: &str,
-    mark: Option<&str>,
-) -> Result<String, String> {
-    let script = pstore_script(&facts.pstore_now, &facts.pstore_kept);
-    let said = match rig.old(&script) {
-        Ok(said) if said.ok => said.out,
-        Ok(said) => {
-            return Ok(format!(
-                "the old system's words were not read: {}",
-                said.err.trim()
-            ))
-        }
-        Err(why) => return Ok(format!("the old system's words were not read: {why}")),
-    };
-    rig.keep(file, &said)?;
-    let files: Vec<Kept> = pstore_files(&said)
-        .into_iter()
-        .filter(|f| !f.text.trim().is_empty())
-        .collect();
-    if files.is_empty() {
-        return Ok(format!("{NO_WORDS} ({file})"));
-    }
-    // the console's record of a boot, the file the petter's lines of that boot are in order in
-    let console = |f: &&Kept| f.name.contains("console-ramoops");
-    let up = format!("{}: up", facts.label);
-    let holds_up = |now: bool| files.iter().any(|f| f.now == now && f.text.contains(&up));
-    let marked = mark.and_then(|m| {
-        let with = || files.iter().filter(|f| f.text.contains(m));
-        with().find(console).or_else(|| with().next())
-    });
-    let kept_words = if marked.is_some() {
-        format!("the old system kept this start's words: they hold its mark ({file})")
-    } else if holds_up(true) {
-        format!("the old system kept the last start's words and they hold `{up}`: its kernel and init ran ({file})")
-    } else if holds_up(false) {
-        format!(
-            "`{up}` is only in the old system's archive, which may be of an earlier start ({file})"
-        )
-    } else {
-        format!("the old system's kept words hold no `{up}` ({file})")
-    };
-    // the petter's word of this start, also of one that never answered: from the file with its mark, else from the
-    // console record of the boot before; never from a file that may be an earlier start's
-    let of_this = marked.or_else(|| files.iter().filter(|f| f.now).find(console));
-    Ok(match of_this.and_then(|f| last_word(&f.text)) {
-        Some(word) => format!(
-            "{kept_words}\nthe petter's last word in them: {}",
-            match word {
-                Ok(Word::Guarded {
-                    device,
-                    driver,
-                    node,
-                }) => format!("GUARDED: {device} {driver} {node}"),
-                Ok(Word::Unguarded { why }) => format!("UNGUARDED: {why}"),
-                Err(why) => why,
-            }
-        ),
-        None if marked.is_none() && files.iter().any(|f| !f.now) => format!(
-            "{kept_words}\nno word of the petter is taken: the archive's files may be of earlier starts"
-        ),
-        None => kept_words,
-    })
-}
-
-/// The script that reads the old system's pstore. It only reads: each file by itself under its name, with a line end
-/// before the next.
-fn pstore_script(now: &str, kept: &str) -> String {
-    format!(
-        "for f in {now}/*; do echo; echo \"@now $f\"; cat \"$f\" 2>/dev/null; done; \
-         for f in $(find {kept} -type f 2>/dev/null); do echo; echo \"@kept $f\"; cat \"$f\"; done; true\n"
-    )
-}
-
-/// One file of the old system's pstore, as [`pstore_script`] gives them.
-struct Kept<'a> {
-    /// of the boot before the old system, not moved to its archive
-    now: bool,
-    name: &'a str,
-    text: String,
-}
-
-fn pstore_files(said: &str) -> Vec<Kept<'_>> {
-    let mut files: Vec<Kept> = Vec::new();
-    for line in said.lines() {
-        let head = line
-            .strip_prefix("@now ")
-            .map(|name| (true, name))
-            .or_else(|| line.strip_prefix("@kept ").map(|name| (false, name)));
-        match (head, files.last_mut()) {
-            (Some((now, name)), _) => files.push(Kept {
-                now,
-                name,
-                text: String::new(),
-            }),
-            (None, Some(file)) => {
-                file.text.push_str(line);
-                file.text.push('\n');
-            }
-            (None, None) => {}
-        }
-    }
-    files
-}
-
 /// The image of this start, started once: it answers as itself, or why not.
 enum Came {
     Refused(String),
@@ -654,8 +540,6 @@ enum Came {
         is: Identity,
         /// the lab machine's clock when the image said its uptime
         read_at: u64,
-        /// the line written into its kernel log, to know this start's words again
-        mark: String,
     },
     NotSeen(String),
 }
@@ -713,17 +597,10 @@ fn come_up(rig: &dyn Rig, facts: &Facts, tale: &mut Tale, file: &str) -> Result<
                 tale,
                 &format!("the image answered, {} s up", is.uptime),
             );
-            let mark = format!("surya-run {}", rig.stamp());
-            if let Err(why) = rig.shell(&format!("echo '{mark}' > /dev/kmsg"), SHELL_S) {
-                rig.say(&format!(
-                    "  this start is not marked in the kernel log: {why}"
-                ));
-            }
             Came::Up {
                 answered_after,
                 is,
                 read_at,
-                mark,
             }
         }
         Ok(is) => Came::NotSeen(format!(
@@ -999,22 +876,17 @@ fn tried(rig: &dyn Rig, facts: &Facts, read: (u64, u64)) -> (Guard, Judged) {
     (guard, tried)
 }
 
-/// The start, with the lease let go on purpose. It passes only when the old system then came back by itself: a hung
+/// The start, with the lease let go on purpose. It passes only when the kept Debian then came back by itself: a hung
 /// image stops answering too. What passed is returned; anything else is how the run ended.
 pub fn start_and_let_go(rig: &dyn Rig, facts: &Facts, tale: &mut Tale) -> Result<String, Ending> {
-    let (outcome, mark) = match come_up(rig, facts, tale, "boot.txt")? {
+    let outcome = match come_up(rig, facts, tale, "boot.txt")? {
         Came::Refused(words) => return Err(Ending::new(Letter::D, refused_text(&words))),
-        // at its fastboot screen: there is no old system to wait for
-        Came::Returned => {
-            tale.unread = Some("last-words.txt");
-            return Err(Ending::new(Letter::E, not_seen_text(CAME_BACK)));
-        }
-        Came::NotSeen(why) => (Judged::Failed(Letter::E, not_seen_text(&why)), None),
+        Came::Returned => return Err(Ending::new(Letter::E, not_seen_text(CAME_BACK))),
+        Came::NotSeen(why) => Judged::Failed(Letter::E, not_seen_text(&why)),
         Came::Up {
             answered_after,
             is,
             read_at,
-            mark,
         } => {
             rig.say(&format!("  the image answers: {} {}", is.name, is.release));
             let (guard, mut outcome) = tried(rig, facts, (is.uptime, read_at));
@@ -1027,7 +899,7 @@ pub fn start_and_let_go(rig: &dyn Rig, facts: &Facts, tale: &mut Tale) -> Result
             let (Judged::Passed(said) | Judged::NotTried(said) | Judged::Failed(_, said)) =
                 &mut outcome;
             *said = format!("{started}\n{said}");
-            (outcome, Some(mark))
+            outcome
         }
     };
     let (Judged::Passed(said) | Judged::NotTried(said) | Judged::Failed(_, said)) = &outcome;
@@ -1037,7 +909,7 @@ pub fn start_and_let_go(rig: &dyn Rig, facts: &Facts, tale: &mut Tale) -> Result
         restart(rig, facts);
     }
     let bound = after_start(rig, facts, tale);
-    let reached = await_old(rig, facts, tale, bound, true);
+    let reached = await_base(rig, facts, tale, bound, true);
     let sent_by_restart2 = tale.sent_by_restart2;
     let outcome = match (outcome, reached) {
         (Judged::Passed(said) | Judged::NotTried(said), Reached::Fastboot) => {
@@ -1049,7 +921,7 @@ pub fn start_and_let_go(rig: &dyn Rig, facts: &Facts, tale: &mut Tale) -> Result
             Judged::Failed(
                 Letter::I,
                 format!(
-                    "{said}\nbut told to restart, it is at its fastboot screen, not at its old system{why}"
+                    "{said}\nbut told to restart, it is at its fastboot screen, not on its kept Debian{why}"
                 ),
             )
         }
@@ -1059,13 +931,8 @@ pub fn start_and_let_go(rig: &dyn Rig, facts: &Facts, tale: &mut Tale) -> Result
     rig.keep("verdict.txt", told)
         .unwrap_or_else(|why| rig.say(&format!("  the verdict was not kept: {why}")));
     let words = match reached {
-        Reached::Old => {
-            last_words(rig, facts, "last-words.txt", mark.as_deref()).unwrap_or_else(|why| why)
-        }
-        Reached::Fastboot => {
-            tale.unread = Some("last-words.txt");
-            "the phone is at its fastboot screen".into()
-        }
+        Reached::Kept => tale.saw.clone().unwrap_or_default(),
+        Reached::Fastboot => "the phone is at its fastboot screen".into(),
         Reached::Nothing => {
             let mut gone = nothing_answers(rig, facts, tale, bound);
             gone.why = format!("{told}\n{}", gone.why);
@@ -1080,24 +947,12 @@ pub fn start_and_let_go(rig: &dyn Rig, facts: &Facts, tale: &mut Tale) -> Result
     }
 }
 
-/// The old system answers: the words of a start that ended at the fastboot screen can be read now.
-fn on_old_system(rig: &dyn Rig, facts: &Facts, tale: &mut Tale, how: &str) -> String {
-    let how = format!("{how}, seen by ssh");
-    match tale.unread.take() {
-        Some(file) => {
-            let words = last_words(rig, facts, file, None).unwrap_or_else(|why| why);
-            format!("{how}\n{words}")
-        }
-        None => how,
-    }
-}
-
 /// What is done with a phone that waits at its fastboot screen when a run ends.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) enum AtFastboot {
-    /// sent to its old system by `fastboot reboot`
+    /// sent to its kept Debian by `fastboot reboot`
     SendHome,
-    /// left there: nothing is sent to it over fastboot, so the old system on its storage does not start
+    /// left there: nothing is sent to it over fastboot, so nothing on its storage starts
     Stay,
 }
 
@@ -1105,6 +960,14 @@ pub(crate) enum AtFastboot {
 /// that is shown to be surya is sent anything.
 pub(crate) fn leave_home(rig: &dyn Rig, facts: &Facts, tale: &mut Tale) -> String {
     left(rig, facts, tale, AtFastboot::SendHome)
+}
+
+/// The kept Debian as it answers, with the boot id that shows which start of it this is.
+fn on_the_kept_base(speaking: &Speaking) -> String {
+    format!(
+        "on its kept Debian, seen by ssh (boot id {})",
+        speaking.boot
+    )
 }
 
 /// Where the phone is left, under the lease, with `at_fastboot` done to one that waits there.
@@ -1120,17 +983,16 @@ pub(crate) fn left(
     let listed = || rig.serials().is_ok_and(|s| s.contains(&facts.serial));
     if !listed() {
         if tale.started_at.is_none() {
-            return if old_is_this(rig, facts) {
-                "on its old system, seen by ssh; nothing was sent to it over fastboot".into()
-            } else {
-                "not in fastboot, and its old system does not answer; nothing was sent to it over fastboot"
-                    .into()
-            };
+            let found = kept_reading(rig, facts).map_or_else(
+                || "not in fastboot, and its kept Debian does not answer as itself".into(),
+                |speaking| on_the_kept_base(&speaking),
+            );
+            return format!("{found}; nothing was sent to it over fastboot");
         }
 
         let bound = after_start(rig, facts, tale);
-        match await_old(rig, facts, tale, bound, true) {
-            Reached::Old => return on_old_system(rig, facts, tale, "on its old system"),
+        match await_base(rig, facts, tale, bound, true) {
+            Reached::Kept => return tale.saw.clone().unwrap_or_default(),
             Reached::Fastboot => {}
             Reached::Nothing => {
                 let gone = nothing_answers(rig, facts, tale, bound);
@@ -1149,10 +1011,10 @@ pub(crate) fn left(
     if let Err(why) = rig.reboot() {
         return format!("at its fastboot screen still: `fastboot reboot` failed: {why}");
     }
-    // without the means to see the old system, its silence says nothing of the phone
-    if let Err(why) = rig.can_see_old() {
+    // without the means to see the kept Debian, its silence says nothing of the phone
+    if let Err(why) = rig.can_see_base() {
         return format!(
-            "sent from its fastboot screen to its old system, which was not looked for: {why}"
+            "sent from its fastboot screen to its kept Debian, which was not looked for: {why}"
         );
     }
     // the serial is listed a moment longer: it leaves first, so that one that is there again has come back
@@ -1161,15 +1023,13 @@ pub(crate) fn left(
             "at its fastboot screen: it was told to restart and is still there after {LEAVE_S} s"
         );
     }
-    match await_old(rig, facts, tale, facts.back_wait, true) {
-        Reached::Old => on_old_system(
-            rig,
-            facts,
-            tale,
-            "sent from its fastboot screen to its old system",
+    match await_base(rig, facts, tale, facts.back_wait, true) {
+        Reached::Kept => format!(
+            "sent from its fastboot screen; {}",
+            tale.saw.clone().unwrap_or_default()
         ),
         Reached::Fastboot => "at its fastboot screen: it was told to restart and came back to fastboot, so it does not \
-                              reach its old system by itself. The reboot word may stick in the PMIC (0x88f): a \
+                              reach its kept Debian by itself. The reboot word may stick in the PMIC (0x88f): a \
                               keeper decides what is done"
             .into(),
         Reached::Nothing => {
@@ -1181,8 +1041,7 @@ pub(crate) fn left(
     }
 }
 
-/// The end of every run, however it came: the phone is left on its old system where that can be done, and the outcome
-/// is kept and said in the last lines. After "nothing answers" nothing more is sent.
+/// The end of every run, however it came: the phone is left on its kept Debian where that can be done, and the outcome
 pub fn end_of_run(rig: &dyn Rig, facts: &Facts, tale: &mut Tale) -> Ending {
     if tale.found.is_empty() {
         let letter = if tale.started_at.is_some() {

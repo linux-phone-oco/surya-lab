@@ -4,7 +4,7 @@
 
 use crate::ending::{self, Tale};
 use crate::from_memory::{
-    await_old, boot_answer, conditions, leave_home, left, old_is_this, phone_is_this, waited,
+    await_base, boot_answer, conditions, kept_answers, leave_home, left, phone_is_this, waited,
     AtFastboot, BootAnswer, Facts, Reached, Rig,
 };
 use crate::to_fastboot::bring_to_fastboot;
@@ -237,11 +237,11 @@ fn without_a_line(rig: &dyn Rig, facts: &Facts, last: &str) -> Stop {
             format!("the image answers its shell and not the finder's port: {last}"),
         );
     }
-    match await_old(rig, facts, &mut Tale::default(), facts.back_wait, true) {
+    match await_base(rig, facts, &mut Tale::default(), facts.back_wait, true) {
         Reached::Fastboot => in_fastboot(),
-        Reached::Old => Stop::new(
+        Reached::Kept => Stop::new(
             Letter::B,
-            format!("the old system is back and no line was read; the port: {last}"),
+            format!("the kept Debian is back and no line was read; the port: {last}"),
         ),
         Reached::Nothing => Stop::new(Letter::F, format!("the port: {last}")),
     }
@@ -272,11 +272,11 @@ fn expected(report: &Report, way: &Way) -> Result<(), Stop> {
 }
 
 fn in_fastboot_again(rig: &dyn Rig, facts: &Facts, way: &Way, tale: &mut Tale) -> Result<(), Stop> {
-    match await_old(rig, facts, tale, way.fastboot_wait, true) {
+    match await_base(rig, facts, tale, way.fastboot_wait, true) {
         Reached::Fastboot => Ok(()),
-        Reached::Old => Err(Stop::new(
+        Reached::Kept => Err(Stop::new(
             Letter::B,
-            "after the finder's line the old system came, not fastboot",
+            "after the finder's line the kept Debian came, not fastboot",
         )),
         Reached::Nothing if rig.shell("true", 4).is_ok() => Err(Stop::new(
             Letter::H,
@@ -321,7 +321,7 @@ pub fn closed(
                 .err()
                 .map(|e| format!("surya is not at its fastboot screen after them: {e}"))
         } else {
-            (!old_is_this(rig, facts))
+            (!kept_answers(rig, facts))
                 .then(|| "surya's old system does not answer after them".into())
         };
         if let Some(missing) = missing {

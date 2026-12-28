@@ -2,9 +2,11 @@
 //! UFS health and errors, and whether the old system's filesystem (the second partition inside userdata) is damaged:
 //! through a read-only loop device, `dumpe2fs -h` and `e2fsck -n -f`. Nothing is mounted and nothing is written; the
 //! node is found by its PARTLABEL. What is found is kept (storage.txt) and said, and ends no run on a letter.
+//! It was written for the old system, whose userdata held partitions of its own; userdata is our ext4 since 2026-12-28,
+//! so the filesystem half no longer reads what it names.
 
 use crate::root_ending::Letter;
-use crate::root_start::{leased, RootFacts, RootRig, RootTale, HEALTH_EVERY_S};
+use crate::root_start::{ask, RootFacts, RootRig, RootTale, HEALTH_EVERY_S};
 
 /// The partition that holds the old system's own partition table.
 const PARTLABEL: &str = "userdata";
@@ -111,7 +113,7 @@ pub fn looked_at(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> R
         ))
     };
     let look = look_script(&Places::root());
-    match rig.ask(&leased(facts, &start_script(&look))) {
+    match ask(rig, facts, tale, &start_script(&look)) {
         Ok(said) if said.out.lines().any(|l| l.trim() == "@look=on") => {}
         Ok(said) => {
             tale.shared.notes.push(format!(
@@ -123,12 +125,11 @@ pub fn looked_at(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> R
         }
         Err(why) => return gone(tale, why),
     }
-    // one dropped link is no dead root, and a root given up on here would start the old system: asked once more
-    let ask = |script: &str| {
-        let script = leased(facts, script);
-        rig.ask(&script).or_else(|_| {
+    // one dropped link is no dead root: asked once more
+    let asked = |tale: &RootTale, script: &str| {
+        ask(rig, facts, tale, script).or_else(|_| {
             rig.pause(RETRY_AFTER_S);
-            rig.ask(&script)
+            ask(rig, facts, tale, script)
         })
     };
     let began = rig.seconds();
@@ -141,7 +142,7 @@ pub fn looked_at(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> R
                 format!("under the look at the storage the phone's lease was not renewed: {why}"),
             ));
         }
-        let ended = match ask(&read) {
+        let ended = match asked(tale, &read) {
             Ok(said) => said.out.lines().any(|l| l.trim() == "@ended"),
             Err(why) => return gone(tale, why),
         };
@@ -154,7 +155,7 @@ pub fn looked_at(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> R
             break;
         }
     }
-    let said = match ask(&format!("cat {FOLDER}/storage.txt")) {
+    let said = match asked(tale, &format!("cat {FOLDER}/storage.txt")) {
         Ok(said) => said.out,
         Err(why) => return gone(tale, why),
     };

@@ -8,7 +8,7 @@
 
 use crate::from_memory::Reached;
 use crate::root_ending::Letter;
-use crate::root_start::{leased, written_last, RootFacts, RootRig, RootTale};
+use crate::root_start::{ask, written_last, RootFacts, RootRig, RootTale};
 
 /// Binds the control gets to fault in, and what the repaired kernel must hold: five times that, at which holding by
 /// luck alone is under 1 in 100 wherever the control faulted.
@@ -109,7 +109,7 @@ pub fn rebound(
     control: bool,
 ) -> Result<(), String> {
     let most = if control { CONTROL } else { REPAIRED };
-    let on = rig.ask(&leased(facts, &load_script()));
+    let on = ask(rig, facts, tale, &load_script());
     if !on.as_ref().is_ok_and(|s| s.out.contains("@load=on")) {
         return Err(tale.end_on(Letter::I, "the load was not started: no bind was made"));
     }
@@ -119,7 +119,7 @@ pub fn rebound(
             stopped = format!("the phone's lease was not renewed: {why}");
             break;
         }
-        match rig.ask(&leased(facts, &batch_script(binds, most))) {
+        match ask(rig, facts, tale, &batch_script(binds, most)) {
             Ok(said) => {
                 rig.add("rebind.txt", &said.out);
                 binds = value(&said.out, "@binds=").parse().unwrap_or(binds);
@@ -147,21 +147,21 @@ pub fn rebound(
     rig.say(&format!("  {told}"));
     rig.add("rebind.txt", &format!("{told}\n"));
     if met.is_none() {
-        let _ = rig.ask(&leased(facts, &format!("systemctl stop {LOAD}")));
+        let _ = ask(rig, facts, tale, &format!("systemctl stop {LOAD}"));
         return crate::root_way_out::restarted(rig, facts, tale);
     }
     written_last(rig, facts, tale);
-    match rig.await_old(&mut tale.shared) {
-        Reached::Old => {
+    match rig.await_base(&mut tale.shared) {
+        Reached::Kept => {
             tale.shared
                 .notes
-                .push("after the fault nothing was told to restart: the lease lapsed, and surya is on its old system".into());
+                .push("after the fault nothing was told to restart: the lease lapsed, and surya is on its kept Debian".into());
             tale.passed = true;
             Ok(())
         }
         Reached::Fastboot => Err(tale.end_on(
             Letter::I,
-            "after the fault the phone is at its fastboot screen, not at its old system",
+            "after the fault the phone is at its fastboot screen, not on its kept Debian",
         )),
         Reached::Nothing => {
             let gone = rig.nothing_answers(&tale.shared);

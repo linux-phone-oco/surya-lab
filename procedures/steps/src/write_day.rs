@@ -3,7 +3,6 @@
 //! touches a phone; write_day_rig.rs does. Nothing said here carries a partition's sum: only the private files do.
 //! shell-logic: phone-side (the questions below run in the writer and in the written system)
 
-use crate::keep::sha256_hex;
 use std::collections::BTreeMap;
 
 /// What W is asked first: every block device set read-only before anything is read, then one line a partition: its
@@ -41,16 +40,8 @@ pub fn proof_question(node: &str, length: u64) -> String {
     format!("fsync /dev/{node} && blockdev --flushbufs /dev/{node} && s=$(set -o pipefail; head -c {length} /dev/{node} | sha256sum)&& echo \"@sum=${{s%% *}}\" || echo @sum=unread")
 }
 
-/// What the root on storage is asked: that `/` is the overlay D lays over the ext4 of the partition named
-/// `userdata`, and which set it is: the sums of its own composition and package list.
-pub const ON_STORAGE: &str = "echo \"@root=$(findmnt -rno FSTYPE /)\"\n\
-echo \"@ext4=$(for d in /sys/fs/ext4/*; do n=${d##*/}; if [ -e /sys/class/block/$n ]; then sed -n 's/^PARTNAME=//p' /sys/class/block/$n/uevent; fi; done | tr '\\n' ' ')\"\n\
-echo \"@composition=$(sha256sum < /usr/share/osfact/composition | cut -d' ' -f1)\"\n\
-echo \"@packages=$(sha256sum < /usr/share/osfact/packages | cut -d' ' -f1)\"\n\
-echo @whole";
-
 /// The value of the line `@key=value`; none where it was not said.
-fn said_as<'a>(said: &'a str, key: &str) -> Option<&'a str> {
+pub(crate) fn said_as<'a>(said: &'a str, key: &str) -> Option<&'a str> {
     said.lines()
         .find_map(|l| {
             l.trim()
@@ -61,7 +52,7 @@ fn said_as<'a>(said: &'a str, key: &str) -> Option<&'a str> {
         .map(str::trim)
 }
 
-fn whole(said: &str) -> Result<(), String> {
+pub(crate) fn whole(said: &str) -> Result<(), String> {
     said.lines()
         .any(|l| l.trim() == "@whole")
         .then_some(())
@@ -287,32 +278,6 @@ pub fn proven(proofs: &[(String, Proof)], may_be_between: bool) -> Result<Proven
             not_equal.join(" ")
         ))
     }
-}
-
-/// What the root on storage said against the declared set; nothing where it runs from `userdata` and is that set.
-pub fn on_storage(said: &str, composition: &str, packages: &str) -> Result<(), String> {
-    whole(said)?;
-    let is = |key: &str| said_as(said, key).unwrap_or_default();
-    let mut wrong = Vec::new();
-    if is("root") != "overlay" {
-        wrong.push(format!("/ is {:?}, not D's overlay", is("root")));
-    }
-    if is("ext4").split_whitespace().collect::<Vec<_>>() != ["userdata"] {
-        wrong.push(format!(
-            "the mounted ext4 is on {:?}, not userdata alone",
-            is("ext4")
-        ));
-    }
-    if is("composition") != sha256_hex(composition.as_bytes()) {
-        wrong.push("its composition is not the set's".into());
-    }
-    if is("packages") != sha256_hex(packages.as_bytes()) {
-        wrong.push("its packages are not the set's".into());
-    }
-    wrong
-        .is_empty()
-        .then_some(())
-        .ok_or_else(|| wrong.join("; "))
 }
 
 #[cfg(test)]

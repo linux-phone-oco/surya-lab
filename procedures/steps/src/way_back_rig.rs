@@ -2,9 +2,9 @@
 //! lab machine, the keeper's lease and the old system through `lpoco lab`. What is decided is in way_back.rs.
 
 use crate::ending::Tale;
-use crate::from_memory::leave_home;
+use crate::from_memory::{kept_answers, leave_home};
 use crate::from_memory_rig::Bench;
-use crate::reach::{base, declared_path, manifest, run, Lab, Phone, Said};
+use crate::reach::{base, declared_path, run, Said};
 use crate::to_fastboot::bring_to_fastboot;
 use crate::way_back::{self, Facts, Form, Kept, Rig, Target};
 use lpoco_attended::dev;
@@ -107,12 +107,13 @@ impl Rig for Real {
     }
 
     fn ssh_answers(&self) -> bool {
-        Lab {
-            base: base(),
-            limit: "30",
-        }
-        .root("true\n")
-        .is_ok_and(|said| said.ok)
+        let mut command = Command::new("timeout");
+        command
+            .args([
+                "30", "lpoco", "lab", "--device", OLD_SYSTEM, "phone", "root",
+            ])
+            .current_dir(base());
+        run(command, "true\n").is_ok_and(|said| said.ok)
     }
 
     /// Only over a USB network interface: the same address routed to the LAN is no phone.
@@ -148,6 +149,19 @@ impl Rig for Real {
         logs_under(&self.write_runs, &mut logs)?;
         Ok((self.write_runs.display().to_string(), logs))
     }
+}
+
+/// The manifest the restored system is asked with: its login and address, not device.toml's, which are our Debian's.
+const OLD_SYSTEM: &str = "old-system.device.toml";
+
+fn old_address() -> Result<String, String> {
+    let path = base().join(OLD_SYSTEM);
+    let text = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let file: toml::Value = toml::from_str(&text).map_err(|e| format!("{OLD_SYSTEM}: {e}"))?;
+    file["connection"]["addresses"][0]
+        .as_str()
+        .map(String::from)
+        .ok_or_else(|| format!("{OLD_SYSTEM} says no address"))
 }
 
 /// The interface `ip -o route get ADDRESS` names (`... dev NAME ...`).
@@ -219,10 +233,7 @@ impl WayBack {
             serial,
             files: PathBuf::from(folder),
             keeper: dev("procedures.surya-start-from-memory.keeper").text(),
-            address: manifest()["connection"]["addresses"][0]
-                .as_str()
-                .unwrap_or_else(|| panic!("connection.addresses is empty"))
-                .to_string(),
+            address: old_address().unwrap_or_else(|why| panic!("{why}")),
             write_runs: declared_path(&own("write_runs").text())
                 .unwrap_or_else(|why| panic!("{why}")),
             began: Instant::now(),
@@ -317,7 +328,9 @@ impl WayBack {
             };
             println!("  surya is left: {left}");
             // a run that sent surya away and does not see it home has not passed
-            if tale.sent_by_restart2 && !v.own.1.ssh_answers() {
+            // home is our Debian where nothing was written, the restored system where it was
+            let home = || kept_answers(v.bench.as_ref(), &v.bench.facts) || v.own.1.ssh_answers();
+            if tale.sent_by_restart2 && !home() {
                 return Err(format!("surya was sent away and is not seen home: {left}"));
             }
             Ok(())

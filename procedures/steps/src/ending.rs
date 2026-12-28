@@ -34,8 +34,8 @@ impl Letter {
     /// What happened, in the go's words.
     pub fn words(self) -> &'static str {
         match self {
-            Letter::A => "started from memory, the lease held past the window and let go, the image restarted itself, the old system back",
-            Letter::B => "surya's old system did not bring it to its bootloader by restart2: no start was made",
+            Letter::A => "started from memory, the lease held past the window and let go, the image restarted itself, the kept Debian back",
+            Letter::B => "surya did not come to its bootloader from its kept Debian, by restart2 or by the word to D: no start was made",
             Letter::C => "started, but the petter says UNGUARDED: the lease was not tried",
             Letter::D => "refused, with the bootloader's words",
             Letter::E => "it left fastboot and the image was not seen",
@@ -50,7 +50,7 @@ impl Letter {
     pub fn next(self) -> &'static str {
         match self {
             Letter::A => "with the first start's earlier pass the proof is met: the way is open for the Debian root from memory",
-            Letter::B => "read what was kept of the way (to-fastboot.txt and after: boot ids, 0x88f, restart2's words, the seconds to the next kernel); where they fit the word not heeded, next is the kernel that also writes the IMEM word (research surya-word-misses-abl); where they fit a freeze the fuse ended, nothing is shown of the word",
+            Letter::B => "read what was kept of the way (to-fastboot.txt and after: restart2's words, whether D heard the word, the boot ids); no second try before why is known",
             Letter::C => "next is the watchdog's name or module, from the driver it saw",
             Letter::D => "only `boot` is written next, on the author's go",
             Letter::E => "read the run's folder; no words are kept over this restart (seen empty on 2026-12-23); no second try",
@@ -102,12 +102,8 @@ pub struct Tale {
     pub found: Vec<Ending>,
     /// the lab machine's clock when the last start was sent: none, nothing was started
     pub started_at: Option<u64>,
-    /// restart2 was sent to the old system in this run
+    /// restart2 was run by the kept Debian in this run
     pub sent_by_restart2: bool,
-    /// the lab machine's clock when it was sent
-    pub restart2_at: Option<u64>,
-    /// the file for a start's kept words that could not be read yet: the phone was at its fastboot screen
-    pub unread: Option<&'static str>,
     /// what was read before a start that the report says again
     pub notes: Vec<String>,
     /// what was last seen of the phone, and when

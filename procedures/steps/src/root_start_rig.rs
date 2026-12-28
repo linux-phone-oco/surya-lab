@@ -1,4 +1,4 @@
-//! The real rig of `procedures/start-root-from-memory.rs` and its steps: the bootloader and the old system through
+//! The real rig of `procedures/start-root-from-memory.rs` and its steps: the bootloader and the kept Debian through
 //! the start from memory's own rig, image-install for the start, the push and the hand-over, the kernel log read
 //! over the cable, the root over ssh. What is decided with what they say is in root_start.rs. Values come from
 //! device.toml.
@@ -7,7 +7,7 @@ use crate::cpio;
 use crate::default_set;
 use crate::ending::{self, Tale};
 use crate::from_memory::{
-    await_old, conditions, left, nothing_answers, phone_is_this, AtFastboot, Facts, Reached,
+    await_base, conditions, left, nothing_answers, phone_is_this, AtFastboot, Facts, Reached,
     Rig as _,
 };
 use crate::from_memory_rig::{image_of, lab_machine_is_ready, Bench};
@@ -153,6 +153,7 @@ fn facts_of(root: Declared) -> RootFacts {
             .and_then(|r| u64::try_from(r).ok())
             .unwrap_or_default(),
         set: root.set.rsplit('/').next().unwrap_or_default().to_string(),
+        kept: crate::from_memory_rig::kept_sums(),
         falls_back: false,
         own_reach: None,
         gaps: crate::health::declared_gaps().unwrap_or_else(|why| panic!("{why}")),
@@ -504,6 +505,11 @@ impl RootRig for Real {
             .arg(&archive)
             .arg("./usr/share/osfact/composition");
         let composition = self.said(tar);
+        let mut tar = Command::new("tar");
+        tar.arg("-xzOf")
+            .arg(&archive)
+            .arg("./usr/share/osfact/packages");
+        let packages = self.said(tar);
         let init = match &image {
             Ok(bytes) => self.init(bytes),
             Err(why) => Err(why.clone()),
@@ -517,6 +523,7 @@ impl RootRig for Real {
             init,
             root_sha256,
             composition,
+            packages,
             plan,
             dry_run,
         }
@@ -651,15 +658,15 @@ impl RootRig for Real {
         Ok((said.ok, said.err))
     }
 
-    fn await_old(&self, tale: &mut Tale) -> Reached {
+    fn await_base(&self, tale: &mut Tale) -> Reached {
         let facts = &self.bench.facts;
         // a root that writes its own lease lapses that far on, not as far as the run's own writes reach
         let bound = facts.back_wait + self.facts.reach.max(self.facts.own_reach.unwrap_or(0));
-        await_old(self.bench.as_ref(), facts, tale, bound, true)
+        await_base(self.bench.as_ref(), facts, tale, bound, true)
     }
 
-    fn old_uptime(&self) -> Result<u64, String> {
-        let said = self.bench.old("cut -d. -f1 /proc/uptime")?;
+    fn kept_uptime(&self) -> Result<u64, String> {
+        let said = self.bench.base("cut -d. -f1 /proc/uptime")?;
         said.out
             .trim()
             .parse()
@@ -672,7 +679,7 @@ impl RootRig for Real {
     }
 
     fn leave(&self, tale: &mut Tale) -> String {
-        // never sent home from fastboot: the old system on the storage is not to start
+        // never sent home from fastboot: nothing on the storage is to start
         left(
             self.bench.as_ref(),
             &self.bench.facts,
@@ -782,7 +789,7 @@ impl RootStart {
             Started::Second => "start-root-from-memory",
             Started::UnderD => "start-default-root-from-memory",
         });
-        // the run waits for the old system as long as the second image may live, not the small one's
+        // the run waits for the kept Debian as long as the second image may live, not the small one's
         bench.facts.lease.hard_limit = manifest()["install"]["lease"]["surya-root"]["hard_limit"]
             .as_integer()
             .and_then(|s| u64::try_from(s).ok())
@@ -877,7 +884,7 @@ impl RootStart {
         self.step(root_hang::hook_put)
     }
 
-    pub fn the_restart_hangs_and_the_old_system_is_back(
+    pub fn the_restart_hangs_and_the_kept_debian_is_back(
         &self,
         with_part: bool,
     ) -> impl FnOnce() -> Result<(), String> {
@@ -917,7 +924,7 @@ impl RootStart {
         self.step(root_way_out::petter_killed)
     }
 
-    pub fn the_lease_lapses_and_the_old_system_is_back(
+    pub fn the_lease_lapses_and_the_kept_debian_is_back(
         &self,
     ) -> impl FnOnce() -> Result<(), String> {
         self.step(root_hour::lapsed)

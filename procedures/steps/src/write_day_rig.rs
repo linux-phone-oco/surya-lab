@@ -7,6 +7,7 @@ use crate::from_memory_rig::{image_connection, lab_machine_is_ready, Bench, Imag
 use crate::keep::{sha256_hex, Folder};
 use crate::reach::{declared_path, manifest, run, Said};
 use crate::root_start::{HEALTH_REPORT, HEALTH_STATUS};
+use crate::speaks;
 use crate::to_fastboot::bring_to_fastboot;
 use crate::way_to_fastboot::Cable;
 use crate::way_to_fastboot_rig::Port;
@@ -729,7 +730,7 @@ impl Run {
             }
         };
         let day_folder = self.day()?;
-        let asked = self.ssh(write_day::ON_STORAGE)?.out;
+        let asked = self.ssh(speaks::QUESTION)?.out;
         let own = |file: &str| {
             let mut tar = Command::new("tar");
             tar.arg("-xzOf")
@@ -737,7 +738,8 @@ impl Run {
                 .arg(format!("./usr/share/osfact/{file}"));
             run(tar, "").and_then(|s| s.ok.then_some(s.out).ok_or(s.err))
         };
-        let identity = write_day::on_storage(&asked, &own("composition")?, &own("packages")?);
+        let set = speaks::SetSums::of(&own("composition")?, &own("packages")?);
+        let identity = speaks::read(&asked).and_then(|speaking| speaking.kept_base(&set));
         self.record(&format!(
             "runs from userdata and is the set: {}",
             identity

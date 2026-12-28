@@ -856,11 +856,12 @@ mod tests {
         }
         assert_ne!(p["name"].as_str(), p["root_name"].as_str());
         Module::list(p["load"].as_str().unwrap()).unwrap();
-        // never the old system's address, so that a phone that fell back cannot answer as the image
+        // the image's address is the kept Debian's too: which system answers is asked of it (speaks.rs), never taken
+        // from the address
         assert_eq!(p["net"].as_integer(), Some(44));
         assert_eq!(
             file["connection"]["addresses"][0].as_str(),
-            Some("172.16.42.1")
+            Some("172.16.44.1")
         );
         // the name the lab machine sees is not the old system's
         let gadget = &file["boot"]["gadget"];

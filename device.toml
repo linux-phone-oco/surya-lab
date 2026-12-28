@@ -2,11 +2,9 @@
 # ^ the lpoco-lab release this file follows: editors complete and check from its schema.
 # The POCO X3 NFC as facts, read by linux-phone-oco/lab-tools (lpoco lab). Secrets and what is learned at
 # run time stay outside the repository: ~/.config/devlab/xiaomi-surya/ and ~/.local/state/devlab/xiaomi-surya/
-# The phone runs the old system (Nura, below in [images]) until a bare Debian replaces it (docs research surya-on-debian);
-# nothing more is tried on it (decision 2026-12-23-surya-old-system-gets-no-more-work). Kept of it for the way back, the
-# read-off and the start from memory, which sees it come back: [connection], [images], [procedures.surya-read-off] and the
-# pstore paths of [procedures.surya-start-from-memory]. The wipe (item surya-bare-root-default) takes them, and puts the
-# new system's [connection] in the old one's place.
+# The phone runs our own Debian from userdata, with D in boot, since 2026-12-28 (item surya-bare-root-default). The
+# old system (Nura, below in [images]) is kept only as the way back: [images], [procedures.surya-way-back] and
+# old-system.device.toml, the manifest that system is asked with.
 # osfact reads [device], [layer] and [[composition]] (below); image-install reads [install] (below).
 [device]
 codename = "xiaomi-surya"
@@ -24,10 +22,14 @@ serial = "surya-small-image"
 access = []
 usb_id = "1d6b:0104"                # read off the bus with the written Debian running, 2026-12-28
 
-# the old system, until the wipe puts the new one here (item surya-bare-root-default)
+# our own Debian, written to userdata on 2026-12-28 (item surya-bare-root-default): root by the test image's key, at the
+# address of the small image and of a root started from memory, so whichever answers is first asked which it is
+# (procedures/steps speaks.rs)
 [connection]
-user = "user"
-addresses = ["172.16.42.1"]   # USB networking; the Wi-Fi address is remembered once learned
+user = "root"
+login = "key"
+identity = "/home/mll/lab-material/surya/surya-test-image-ed25519"
+addresses = ["172.16.44.1"]
 
 # Its serial in the bootloader: `fastboot getvar all` of 2026-11-05 answered product=surya and this serial together, and the lab's USB
 # listing showed it again on 2026-12-23, on the cable the old system had just left. It is NOT the chip's number (soc0 3693150539, dc21014b in hex),
@@ -321,16 +323,18 @@ lapse_wait = 150          # after the last renewal the image restarts within rea
 # unguarded the petter never reads the lease: the image ends at its window, at most this much later
 window_slack = 30
 restart = "sync; echo b > /proc/sysrq-trigger"   # no driver shutdown, as the petter's own restart
-# The way from the old system to fastboot: the released restart2 (its name and sum: [procedures.surya-pack-small-image])
-# put here, in the old system's tmpfs, then `restart2 --command bootloader` after its root is read-only. NOT KNOWN YET on
-# surya: `systemctl reboot --reboot-argument=bootloader` restarted into the old system (research surya-word-misses-abl);
-# where this one misses too, the run ends on (b).
-restart2_to = "/run/surya-restart2"
+# The way from the kept Debian to fastboot: the released restart2 (its name and sum: [procedures.surya-pack-small-image])
+# put into its memory and run with the word; where that brings no fastboot, `restart` and the word to D within its 45 s
+# ([procedures.surya-way-to-fastboot]).
 bootloader_wait = 60
-# where the old system has the words of the boot before it, and where its systemd-pstore archives older ones
-pstore_now = "/sys/fs/pstore"
-pstore_kept = "/var/lib/systemd/pstore"
-back_wait = 240          # walleye's, until surya's first run
+back_wait = 240          # walleye's, until surya's first run; longer than the lease's reach and D's 45 s wait
+
+# The Debian kept on the storage, by the sums of /usr/share/osfact/composition and packages of the set written to
+# userdata (24b0ede369cb, its root.tar.gz): what says which system answers (procedures/steps speaks.rs). A new write
+# changes them in the same change.
+[procedures.surya-kept-base]
+composition_sha256 = "fbb6430f6b310ed646f49041d035f08667dd537675b4def399ad924f79e4bfd5"
+packages_sha256 = "1ab25d85251a7fc312b1fa9e0bd2ddf5d997963beb3556205b886bc986bb55d6"
 
 # surya's Debian root started from memory (procedures/start-root-from-memory.rs; procedures/first-root-from-memory.md):
 # the second small image, then the packed root pushed into its memory by image-install. The phone, the lease and the
@@ -515,8 +519,8 @@ wait = 90
 
 [install.way_back]
 command = "sync; echo b > /proc/sysrq-trigger"   # the image's own restart, as [procedures.surya-start-from-memory] restart
-root_command = "reboot"   # the root's systemd; the storage still holds the old system, so that is what starts
-back_on = ["lpoco", "lab", "--device", "/home/mll/Projects/linux-phone-oco/surya-lab/device.toml", "phone", "find"]   # the old system answers at [connection]; the path, so that no other phone's lab is asked
+root_command = "reboot"   # the root's systemd; boot holds D, so our Debian on userdata is what starts
+back_on = ["lpoco", "lab", "--device", "/home/mll/Projects/linux-phone-oco/surya-lab/device.toml", "phone", "find"]   # our Debian answers at [connection]; the path, so that no other phone's lab is asked
 
 # the lease the host keeps while the steps run, and the start program after them: the new root's own, not the kept small
 # image's (procedures/first-root-from-memory.md, "The lease across the hand-over, in numbers"). The path
