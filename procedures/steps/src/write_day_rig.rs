@@ -343,6 +343,7 @@ impl Run {
 
     fn make_folder(&self) -> Result<(), String> {
         let v = &self.values;
+        crate::write_day_values::may_be_written(&v.unproven)?;
         declared_bytes(&v.pack_set.join("rootfs.img"), &v.rootfs_sha256)?;
         declared_bytes(&v.pack_set.join("root.tar.gz"), &v.root_tar_sha256)?;
         let d = declared_bytes(&v.d_image.file, &v.d_image.sha256)?;
