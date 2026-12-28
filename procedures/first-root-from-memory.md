@@ -162,7 +162,7 @@ has means the same here.
 | j | the root was not put into memory: push, sum or unpack | on its kept Debian (the way back) |
 | k | no hand-over to the root's init | on its kept Debian (the way back) |
 | l | handed over, Debian does not answer | on its kept Debian once the lease lapses |
-| m | Debian answers, but ended sooner than the run ended it (lease not renewed) | on its kept Debian |
+| m | the root from memory answered, then ended sooner than the run ended it (lease lapsed, or restarted) | on its kept Debian |
 | n | Debian up but not as it should be | restarted by the word, left in fastboot |
 | o | the word was given and the kept Debian came | on its kept Debian |
 | p | the word was not given: `restart2` not put or not run in the root, or run and nothing restarted | where the outcome says: its kept Debian, or the root until the lease lapses |

@@ -1,0 +1,4 @@
+step 1: the last three starts of the root agree
+surya compare starts: stopped at step 1 "the last three starts of the root agree": the starts do not agree: root.tar.gz 883e0bd1c1f4c5b856d9e7826c551dc88ef1a743cac08f45fc4c8505498ac966
+2026-12-28-007: ended on (m), not on (a)
+2026-12-28-007: health-end.txt: no health report
