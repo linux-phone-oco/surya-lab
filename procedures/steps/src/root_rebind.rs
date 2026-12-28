@@ -15,8 +15,6 @@ use crate::root_start::{ask, written_last, RootFacts, RootRig, RootTale};
 pub const CONTROL: u64 = 400;
 pub const REPAIRED: u64 = 5 * CONTROL;
 
-/// Seconds of binds in one question, well short of what a question may take.
-const BATCH_S: u64 = 20;
 /// The root's uptime after which no batch begins: the image's hard limit is 4500 s, and the end needs its time.
 const LAST_UPTIME_S: u64 = 3900;
 /// Tenths of a second a bind may take to have its firmware loaded.
@@ -33,12 +31,13 @@ fn load_script() -> String {
     )
 }
 
-/// Binds from `done` on, for [`BATCH_S`] s or up to `most`. Each is marked in the kernel log, so the log alone says
-/// how many there were, whatever becomes of the root.
-fn batch_script(done: u64, most: u64) -> String {
+/// Binds from `done` on, for `lasts` s (the lease's period, so the next question writes the lease as soon as any
+/// wait does) or up to `most`. Each is marked in the kernel log, so the log alone says how many there were, whatever
+/// becomes of the root.
+fn batch_script(done: u64, most: u64, lasts: u64) -> String {
     format!(
         "d=/sys/bus/spi/drivers/nt36xxx-spi; n={done}; end=\n\
-         stop=$(( $(cut -d. -f1 /proc/uptime) + {BATCH_S} ))\n\
+         stop=$(( $(cut -d. -f1 /proc/uptime) + {lasts} ))\n\
          while [ -z \"$end\" ] && [ $n -lt {most} ] && [ $(cut -d. -f1 /proc/uptime) -lt $stop ]; do\n\
          n=$((n + 1)); echo \"{MARK} $n.\" > /dev/kmsg\n\
          echo spi0.0 > $d/unbind && echo spi0.0 > $d/bind || {{ end=refused; break; }}\n\
@@ -119,7 +118,7 @@ pub fn rebound(
             stopped = format!("the phone's lease was not renewed: {why}");
             break;
         }
-        match ask(rig, facts, tale, &batch_script(binds, most)) {
+        match ask(rig, facts, tale, &batch_script(binds, most, facts.period)) {
             Ok(said) => {
                 rig.add("rebind.txt", &said.out);
                 binds = value(&said.out, "@binds=").parse().unwrap_or(binds);
@@ -219,7 +218,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let log = dir.join("kmsg");
-        let script = batch_script(3, most)
+        let script = batch_script(3, most, 10)
             .replace("/sys/bus/spi/drivers/nt36xxx-spi", dir.to_str().unwrap())
             .replace("> /dev/kmsg", &format!(">> {}", log.display()))
             .replace(

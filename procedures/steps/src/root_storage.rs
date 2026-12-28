@@ -6,7 +6,7 @@
 //! so the filesystem half no longer reads what it names.
 
 use crate::root_ending::Letter;
-use crate::root_start::{ask, RootFacts, RootRig, RootTale, HEALTH_EVERY_S};
+use crate::root_start::{ask, next_beat, RootFacts, RootRig, RootTale};
 
 /// The partition that holds the old system's own partition table.
 const PARTLABEL: &str = "userdata";
@@ -135,7 +135,7 @@ pub fn looked_at(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> R
     let began = rig.seconds();
     let read = format!("grep -qx @done {FOLDER}/storage.txt && echo @ended; true");
     loop {
-        rig.pause(HEALTH_EVERY_S);
+        next_beat(rig, facts);
         if let Err(why) = rig.renew_keeper() {
             return Err(tale.end_on(
                 Letter::I,

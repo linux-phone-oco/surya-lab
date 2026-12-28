@@ -154,6 +154,10 @@ fn facts_of(root: Declared) -> RootFacts {
             .as_integer()
             .and_then(|r| u64::try_from(r).ok())
             .unwrap_or_default(),
+        period: lease["period"]
+            .as_integer()
+            .and_then(|p| u64::try_from(p).ok())
+            .unwrap_or_else(|| panic!("[install.lease.surya-root] says no period")),
         set: root.set.rsplit('/').next().unwrap_or_default().to_string(),
         kept: crate::from_memory_rig::kept_sums(),
         falls_back: false,

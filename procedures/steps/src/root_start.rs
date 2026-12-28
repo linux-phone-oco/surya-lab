@@ -28,9 +28,10 @@ pub struct RootFacts {
     pub image_sha256: Option<String>,
     /// the sha256 of the pushed root.tar.gz
     pub root_sha256: String,
-    /// `[install.lease.surya-root]`: the file and how far ahead a write reaches
+    /// `[install.lease.surya-root]`: the file, how far ahead a write reaches and how long a wait goes without one
     pub lease_path: String,
     pub reach: u64,
+    pub period: u64,
     /// the name of the pushed set's folder
     pub set: String,
     /// seconds the root is held in `--stage hour`
@@ -633,8 +634,14 @@ pub fn read(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Result
 /// Seconds the health check is waited for, from when the root was read: it starts only at 120 s of uptime.
 pub(crate) const HEALTH_S: u64 = 360;
 
-/// Seconds between two looks at the health check: each renews the lease, so well short of its reach.
-pub(crate) const HEALTH_EVERY_S: u64 = 20;
+/// The wait between two questions, the one beat of every stage that waits under the lease: each question writes it
+/// anew, after the lease's `period`. TWO WRITERS of the one file remain: a root with the part [`RENEWER`] writes it
+/// every 30 s too, and under the second image its write, refused by the petter, wipes out the run's where it comes
+/// before the petter's next look (2 s). The period is far short of 30 s, so no wait lets the run's writes stay in step
+/// with the root's, and the petter takes one far within the reach (research surya-lease-beat). The root fix is lab-tools': the petter says its reach and `up` asks for no more.
+pub(crate) fn next_beat(rig: &dyn RootRig, facts: &RootFacts) {
+    rig.pause(facts.period);
+}
 
 /// The root runs the check by itself: its timer starts lpoco-health.service once, 120 s after the kernel began
 /// (part health/suite). The run starts none of its own beside it, and waits for that one: a check the timer never
@@ -668,7 +675,7 @@ pub fn health(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Resu
         if status.is_some() || rig.seconds().saturating_sub(began) >= HEALTH_S {
             break status;
         }
-        rig.pause(HEALTH_EVERY_S);
+        next_beat(rig, facts);
     };
     let report = match ask(rig, facts, tale, HEALTH_REPORT) {
         Ok(said) => said.out,
