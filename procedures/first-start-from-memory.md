@@ -58,7 +58,7 @@ Since 2026-12-28 the storage holds our own Debian, and D in `boot`. The run does
 **Which system answers is asked first.** A root started from memory and the kept Debian both answer at 172.16.44.1 as root
 by the same key. One question reads the boot id, `/`'s filesystem, the mounted ext4 partitions and the sha256 of
 `/usr/share/osfact/composition` and `packages` (procedures/steps/src/speaks.rs). The kept Debian is an overlay on
-`userdata` with device.toml's `[procedures.surya-kept-base]` sums; a root from memory is `tmpfs`, mounts nothing of
+`userdata` with the sums of device.toml's `[own_system]`; a root from memory is `tmpfs`, mounts nothing of
 `userdata` and has the sums of the set that was pushed. Everything sent afterwards is guarded by that boot id: a system
 that started since refuses it.
 

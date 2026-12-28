@@ -19,6 +19,13 @@ pub(crate) fn manifest() -> toml::Value {
         .unwrap_or_else(|| toml::Value::Table(Default::default()))
 }
 
+/// device.toml read and checked by the type that owns the format, for the tables that type reads itself.
+pub(crate) fn declared() -> Result<lpoco_manifest::Manifest, String> {
+    let file = base().join("device.toml");
+    let text = std::fs::read_to_string(&file).map_err(|e| format!("{}: {e}", file.display()))?;
+    lpoco_manifest::Manifest::parse(&text).map_err(|e| format!("{}: {e}", file.display()))
+}
+
 /// The lab user's home.
 pub(crate) fn home() -> Result<PathBuf, String> {
     std::env::var_os("HOME")

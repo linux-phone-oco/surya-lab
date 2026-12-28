@@ -46,7 +46,7 @@ pub struct RootFacts {
     pub own_reach: Option<u64>,
     /// `[health] gaps`: the components whose failed tests are no ill health
     pub gaps: Vec<String>,
-    /// the set of the Debian kept on the storage (device.toml [procedures.surya-kept-base])
+    /// the set of the Debian kept on the storage (device.toml [own_system])
     pub kept: SetSums,
 }
 

@@ -1605,3 +1605,18 @@ fn this_bases_device_toml_holds_a_set_that_holds() {
     assert_eq!(p["watchdog_driver"].as_str(), Some("qcom_wdt"));
     assert_eq!(file["fastboot"]["serial"].as_str(), Some(SURYA));
 }
+
+/// One table says which system is surya's own: what the start programs compare with is read from it, and the
+/// health watcher on the lab machine reads the same one.
+#[test]
+fn the_own_system_is_declared_once_and_the_start_programs_read_it() {
+    let text = std::fs::read_to_string(crate::reach::base().join("device.toml")).unwrap();
+    let own = lpoco_manifest::Manifest::parse(&text)
+        .unwrap()
+        .own_system
+        .expect("[own_system]");
+    let kept = crate::from_memory_rig::kept_sums();
+    assert_eq!(kept.composition, own.composition_sha256.as_str());
+    assert_eq!(kept.packages, own.packages_sha256.as_str());
+    assert!(!text.contains("surya-kept-base"));
+}
