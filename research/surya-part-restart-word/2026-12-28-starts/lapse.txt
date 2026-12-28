@@ -1,0 +1,10 @@
+# the lapse run (2026-12-28-006): kernel-stream.txt, the petter's lines on the lease
+lpoco-lease-petter: lease not taken: deadline 653 s is further ahead than a lease may reach (174 s now)
+lpoco-lease-petter: lease not taken: deadline 683 s is further ahead than a lease may reach (204 s now)
+lpoco-lease-petter: lease not taken: deadline 714 s is further ahead than a lease may reach (236 s now)
+lpoco-lease-petter: lease not taken: deadline 776 s is further ahead than a lease may reach (298 s now)
+lpoco-lease-petter: lease not taken: deadline 807 s is further ahead than a lease may reach (328 s now)
+lpoco-lease-petter: lease not taken: deadline 838 s is further ahead than a lease may reach (360 s now)
+lpoco-lease-petter: falling back at 262 s: the lease lapsed at 261 s with no renewal
+health in that root: lpoco-health 20261228-072914: healthy: 52 pass, 3 in known gaps, 16 not measured, 0 fail [conditions: no-network]
+kept Debian after it: lpoco-health 20261218-000111: healthy: 50 pass, 3 in known gaps, 15 not measured, 0 fail; uptime 133.62 s at about 08:33:50

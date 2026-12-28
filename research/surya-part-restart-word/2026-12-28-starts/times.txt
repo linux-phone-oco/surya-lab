@@ -20,3 +20,11 @@
  08:07:36 usb 3-1: new high-speed USB device number 107 using xhci_hcd
  08:07:36 usb 3-1: Product: Pixel 2
 USB error, reset or over-current lines on the lab machine 08:04:00-08:15:40: none
+
+## The lapse run (go "Added 08:24"), main ffcc7cb, a fresh worktree
+08:26:45  lease taken; 08:26:47 run 4 (folder 2026-12-28-006, --stage lapse), from the kept Debian
+08:29:37  last renewal (step 8 starts)
+08:31:34  the root's USB gadget gone, 117 s after it
+08:31:48  the kept Debian's gadget seen
+08:32:48  the kept Debian answered over ssh; 08:32:50 run end, outcome (a), lease released
+USB error, reset or over-current lines 08:26:40-08:34:00: none; walleye's port had no events then

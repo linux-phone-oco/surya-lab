@@ -76,7 +76,7 @@ impl Letter {
     /// What to read, and what follows.
     pub fn next(self) -> &'static str {
         match self {
-            Letter::A => "read root.txt against debian/first-start.md into its record; the next run may carry the health check",
+            Letter::A => "read root.txt against debian/first-start.md and health.txt into its record; a root's three starts are judged by procedures/compare-starts.rs",
             Letter::B => "read to-fastboot*.txt as after the start from memory; no second try",
             Letter::C => "read kernel-stream.txt for the petter's why; no root is started again until it says GUARDED",
             Letter::D => "read boot.txt; nothing is written on this, the lane coordinator decides",

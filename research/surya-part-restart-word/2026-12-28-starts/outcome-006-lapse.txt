@@ -1,0 +1,10 @@
+battery, as the kept Debian says it: qcom_qg 4482684 capacity 100; lowest 4482 mV; floor 3700 mV
+battery, as the bootloader says it: battery-voltage 4492 mV, battery-soc-ok yes; floor 3700 mV
+the system that answers is the root this run started from memory: boot id 3307ad95-8e28-4cb5-9232-89e2f6628f1e, its set, nothing of userdata mounted
+the root's clock was moved by 890849 s, from 1797552005 to 1798442854: the lab machine's time was 1798442854
+nothing was told to restart: the lease was let lapse inside Debian, and the kept Debian came back by itself
+back on the kept Debian: on its kept Debian, seen by ssh (boot id 29110e94-3d10-4d14-92c6-6bbc26869478), at 08:32:48; the root this run started had boot id 3307ad95-8e28-4cb5-9232-89e2f6628f1e
+the root was up as it should be and the kept Debian is back
+The phone: on its kept Debian, seen by ssh (boot id 29110e94-3d10-4d14-92c6-6bbc26869478), at 08:32:49
+OUTCOME (a): the Debian root started from memory as it should be and was left as the run says: surya in fastboot by the word, or, in the stages that let the lease lapse or restart plainly, on its kept Debian
+NEXT (a): read root.txt against debian/first-start.md and health.txt into its record; a root's three starts are judged by procedures/compare-starts.rs
