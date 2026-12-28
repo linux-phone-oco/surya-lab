@@ -40,8 +40,10 @@ pack-root, then `set` and `root_sha256`. Rehearsed whole in a virtual machine wi
    report kept as `health.txt`. Its own verdict counts: a `fail` line it holds against the phone is (n), a test not
    measured is not.
 8. `--stage storage` only, before the way out: the storage is read, nothing on it is mounted or written (below).
-9. The way out: the released `restart2` (its sum is device.toml's) is put into the root's
-   `/run`, its sha256 is checked there, and it is run as `restart2 --command bootloader`. The run passes only when
+9. The way out: `restart2 --command bootloader`, by the root's own `/usr/bin/restart2` where its composition has
+   `boot/restart-word` (its dry run asked first; where it fails the run says so and sends no other). Into a root without
+   the part the released `restart2` (its sum is device.toml's) is put, in `/run`, its sha256 checked there. The run says
+   which of the two it used. The run passes only when
    surya, by its serial and `product`, shows in fastboot sooner than the lease could have lapsed (115 s). It is LEFT
    there: the run sends no `fastboot reboot`, so the Debian on its storage does not start. (A start the bootloader
    refuses, d, is still sent home by image-install itself.)
@@ -181,7 +183,8 @@ root's `set` and `root_sha256` stay as they are:
 While the keys are there, a start starts the candidate. `procedures/compare-starts.rs` wants its three starts to agree
 among themselves, and holds each of their reports against the proven root's first one: no test worse (one that was not measured and is gone is said, not held against), the `must_pass`
 checks pass. A new kernel warning is a fail of `boot-warnings`. A candidate that passes takes the place of the proven
-root's `set` and `root_sha256`, its part gets its run, and the keys go. **The same change renews what a visitor reads
+root's `set`, `root_sha256` and `rootfs_sha256` (the sum of its `rootfs.img`, what a write takes, so `write.toml`
+moves with it), its part gets its run, and the keys go. **The same change renews what a visitor reads
 first:** the summary `debian-on-surya` says `The proven root is FOLDER.` and what it shows (`ikb summary
 --about debian-on-surya --says ...`, then `ikb compose`); `procedures/steps/tests/how_it_stands.rs` (CI, `make verify`)
 fails while it does not. `[images.surya-root]` `root_sha256` is

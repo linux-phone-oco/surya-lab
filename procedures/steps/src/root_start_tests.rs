@@ -208,6 +208,74 @@ fn held() -> Held {
     }
 }
 
+/// The same files of a root that composes the restart word.
+fn held_with_the_word() -> Held {
+    Held {
+        composition: Ok(format!(
+            "{}part boot/restart-word unproven\n",
+            with_health()
+        )),
+        ..held_for_the_stand_in()
+    }
+}
+
+/// The root that carries restart2 goes out by its own: ours is not put into it, and the run says which it was.
+#[test]
+fn a_root_with_the_word_goes_out_by_its_own_restart2_and_the_run_says_so() {
+    let (letter, stand) = run(Course {
+        held: held_with_the_word,
+        ..good()
+    });
+    assert_eq!(letter, Letter::A, "{}", outcome(&stand));
+    let calls = stand.calls.borrow();
+    assert!(calls.contains(&"own restart2") && !calls.contains(&"restart2"));
+    let said = outcome(&stand);
+    assert!(said.contains("the root's own /usr/bin/restart2"), "{said}");
+    let (_, stand) = run(good());
+    let said = outcome(&stand);
+    assert!(
+        said.contains("the released restart2 put into /run"),
+        "{said}"
+    );
+}
+
+/// A root whose own restart2 does not run, or leaves it up, is said to have failed: ours is not sent after it.
+#[test]
+fn a_roots_own_restart2_that_fails_is_said_and_not_hidden_behind_ours() {
+    for (word, old, letter) in [
+        (
+            "@stop=the root's own /usr/bin/restart2 is missing or does not run: \n",
+            None,
+            Letter::P,
+        ),
+        (SENT_SAID, Some(Reached::Kept), Letter::O),
+        (SENT_SAID, Some(Reached::Nothing), Letter::P),
+    ] {
+        let (is, stand) = run(Course {
+            held: held_with_the_word,
+            word,
+            old,
+            ..good()
+        });
+        let said = outcome(&stand);
+        assert_eq!(is, letter, "{said}");
+        assert!(said.contains("the root's own /usr/bin/restart2"), "{said}");
+        assert!(!stand.calls.borrow().contains(&"restart2"), "{said}");
+    }
+    // a phone that goes silent after the word: the outcome names the tool it was given by
+    let (_, stand) = run(Course {
+        held: held_with_the_word,
+        word: SENT_SAID,
+        old: Some(Reached::Nothing),
+        root_answers: false,
+        ..good()
+    });
+    let said = outcome(&stand);
+    assert!(said.contains("the root's own /usr/bin/restart2"), "{said}");
+}
+
+const SENT_SAID: &str = "@sent=restart2 --command bootloader\n";
+
 fn image_facts() -> RootFacts {
     RootFacts {
         image_sha256: Some(sha256_hex(IMAGE)),
@@ -532,6 +600,11 @@ impl RootRig for Stand {
         if self.faulted() {
             return Err("timed out".into());
         }
+        if script.contains("exec /usr/bin/restart2 --command bootloader") {
+            self.call("own restart2");
+            self.asked.borrow_mut().push(script.to_string());
+            return Ok(said(self.course.word.into()));
+        }
         if script.contains("> /run/surya/restart2 <<") {
             self.call("restart2");
             self.asked.borrow_mut().push(script.to_string());
@@ -640,13 +713,13 @@ impl RootRig for Stand {
     fn await_base(&self, _: &mut Tale) -> Reached {
         self.call("await_base");
         self.waited.set(self.waited.get() + self.course.back_after);
-        self.course
-            .old
-            .unwrap_or(if self.calls.borrow().contains(&"restart2") {
+        self.course.old.unwrap_or(
+            if self.calls.borrow().iter().any(|c| c.ends_with("restart2")) {
                 Reached::Fastboot
             } else {
                 Reached::Kept
-            })
+            },
+        )
     }
     fn kept_uptime(&self) -> Result<u64, String> {
         self.course.old_uptime.map_err(String::from)

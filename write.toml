@@ -35,7 +35,7 @@ partlabel = "boot"
 size = 134217728            # [boot] partition_size
 
 [[install.partition_write.partition]]
-write = "rootfs"            # set 24b0ede369cb, [images.surya-root]
+write = "rootfs"            # set 24b0ede369cb, [procedures.surya-start-root-from-memory] set
 partlabel = "userdata"
 size = 112556126208         # [procedures.surya-way-back] userdata_size, read off 2026-12-23
 discard = true              # the whole partition discarded before it is written (first-write.md)

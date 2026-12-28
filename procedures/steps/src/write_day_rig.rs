@@ -865,7 +865,7 @@ mod tests {
         );
         assert_eq!(
             way("userdata"),
-            s(&d["images"]["surya-root"]["root_sha256"])
+            s(&d["procedures"]["surya-start-root-from-memory"]["rootfs_sha256"])
         );
         assert_eq!(
             s(&write["writer"]["sha256"]),

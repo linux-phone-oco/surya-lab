@@ -1,13 +1,14 @@
-//! The way out of the root by the word: the released `restart2` (device.toml `restart2_sha256`) put into the root's
-//! /run, which is all in memory, its sum checked there, and run with `--command bootloader` (to_fastboot.rs has the
-//! script). surya is left in fastboot, so nothing on its storage starts. Nothing is written and no `fastboot reboot`
-//! is sent.
+//! The way out of the root by the word: its own /usr/bin/restart2 where it composes `boot/restart-word`; for a root
+//! without it the released `restart2` (device.toml `restart2_sha256`) put into the root's /run, which is all in memory,
+//! its sum checked there. Either is run with `--command bootloader` (to_fastboot.rs has the scripts), and the run says
+//! which. surya is left in fastboot, so nothing on its storage starts. Nothing is written and no `fastboot reboot` is
+//! sent.
 
 use crate::from_memory::Reached;
 use crate::ramdisk::PETTER;
 use crate::root_ending::Letter;
-use crate::root_start::{ask, identify, written_last, RootFacts, RootRig, RootTale};
-use crate::to_fastboot::{word_script, SENT, TOOL};
+use crate::root_start::{ask, has_part, identify, written_last, RootFacts, RootRig, RootTale};
+use crate::to_fastboot::{own_word_script, word_script, SENT, TOOL};
 
 /// Seconds the root waits before it kills the petter, so that the answer to the question that asked it arrives.
 const APART_S: u64 = 2;
@@ -208,15 +209,38 @@ pub fn petter_killed(
     fallen_back(rig, facts, tale, asked_at)
 }
 
+/// The part that gives a root its own restart2 (lab-tools parts/boot/restart-word.toml), and where its package puts it.
+const WORD_PART: &str = "boot/restart-word";
+const OWN: &str = "/usr/bin/restart2";
+
+/// The restart2 the word is given by, as the run says it, and the script that runs it: the root's own where its
+/// composition has the part, ours put into its memory only for a root without one.
+fn way_out(rig: &dyn RootRig, tale: &RootTale) -> Result<(&'static str, String), String> {
+    if has_part(&tale.composition, WORD_PART) {
+        return Ok((
+            "the root's own /usr/bin/restart2",
+            own_word_script(OWN, TOOL),
+        ));
+    }
+    let tool = rig.restart2()?;
+    Ok((
+        "the released restart2 put into /run (the root has none of its own)",
+        word_script(&tool, TOOL),
+    ))
+}
+
 /// The last counters read, then the root restarts by the word: it passes only when surya shows in fastboot, by its
 /// serial and product, sooner than the lease could have lapsed.
 pub fn restarted(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Result<(), String> {
     written_last(rig, facts, tale);
-    let tool = match rig.restart2() {
-        Ok(tool) => tool,
+    let (tool, script) = match way_out(rig, tale) {
+        Ok(way) => way,
         Err(why) => return Err(tale.end_on(Letter::P, not_given(facts, why))),
     };
-    let script = word_script(&tool, TOOL);
+    // said before it is asked: an end that no message of this step words, a silent phone, still names the tool
+    tale.shared
+        .notes
+        .push(format!("the word is given by {tool}"));
     let asked_at = rig.seconds();
     // the link goes with the restart: an answer that is lost says nothing, what the phone does decides
     let said = ask(rig, facts, tale, &script);
@@ -236,21 +260,21 @@ pub fn restarted(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> R
             if let Err(why) = rig.phone_is_this() {
                 return Err(tale.end_on(
                     Letter::I,
-                    format!("after restart2 a phone is in fastboot and it is not shown to be surya: {why}"),
+                    format!("after {tool} a phone is in fastboot and it is not shown to be surya: {why}"),
                 ));
             }
             if seen >= facts.reach {
                 return Err(tale.end_on(
                     Letter::I,
                     format!(
-                        "surya showed in fastboot {seen} s after restart2 was asked, not sooner than the lease could \
+                        "surya showed in fastboot {seen} s after {tool} was asked, not sooner than the lease could \
                          lapse ({} s): it is not shown to be that restart",
                         facts.reach
                     ),
                 ));
             }
             tale.shared.notes.push(format!(
-                "restart2 by the word: surya in fastboot {seen} s after it was asked"
+                "{tool}, by the word: surya in fastboot {seen} s after it was asked"
             ));
             tale.by_the_word = true;
             tale.passed = true;
@@ -258,18 +282,20 @@ pub fn restarted(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> R
         }
         Reached::Kept if given => Err(tale.end_on(
             Letter::O,
-            "restart2 was run with the word bootloader and surya started its kept Debian, not fastboot",
+            format!("{tool} was run with the word bootloader and surya started its kept Debian, not fastboot"),
         )),
         Reached::Kept => Err(tale.end_on(
             Letter::P,
-            "the word is not known to have been given (no answer to the question that runs restart2), and surya is on \
-             its kept Debian",
+            format!(
+                "the word is not known to have been given (no answer to the question that runs {tool}), and surya is \
+                 on its kept Debian"
+            ),
         )),
         Reached::Nothing if rig.answers() => {
             let said = tool_said(rig, facts, tale);
             Err(tale.end_on(
                 Letter::P,
-                not_given(facts, format!("something still answers at the root's address; restart2 said: {said}")),
+                not_given(facts, format!("something still answers at the root's address; {tool} said: {said}")),
             ))
         }
         Reached::Nothing => {
@@ -352,6 +378,48 @@ mod tests {
         let said = String::from_utf8(out.stdout).unwrap();
         assert_eq!(petting_child(&said), child.trim().parse().ok(), "{said:?}");
         assert_eq!(petting_child("Pid:\t7\nPPid:\t1\n"), None);
+    }
+
+    /// The root's own tool is asked its dry run first; missing or broken it is said, and nothing is started.
+    #[test]
+    fn the_roots_own_restart2_is_run_only_where_it_runs() {
+        let dir = std::env::temp_dir().join(format!("surya-own-word-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let program = |name: &str, body: &str| {
+            let at = dir.join(name);
+            std::fs::write(&at, format!("#!/bin/sh\n{body}\n")).unwrap();
+            std::fs::set_permissions(&at, std::fs::Permissions::from_mode(0o755)).unwrap();
+            at.display().to_string()
+        };
+        let ran = dir.join("ran");
+        program("systemd-run", &format!("echo \"$@\" >> {}", ran.display()));
+        let good = program("good", "exit 0");
+        let broken = program("broken", "echo 'restart2: no kernel' >&2; exit 1");
+        let missing = dir.join("none").display().to_string();
+        let asked = |own: &str| {
+            let script = own_word_script(own, dir.join("run/restart2").to_str().unwrap());
+            let path = format!("{}:{}", dir.display(), std::env::var("PATH").unwrap());
+            let out = std::process::Command::new("sh")
+                .args(["-c", &script])
+                .env("PATH", path)
+                .output()
+                .unwrap();
+            String::from_utf8(out.stdout).unwrap()
+        };
+        for (own, why) in [(&broken, "no kernel"), (&missing, "none")] {
+            let said = asked(own);
+            assert!(said.starts_with("@stop=the root's own "), "{said}");
+            assert!(said.contains(why), "{said}");
+        }
+        assert!(!ran.exists(), "nothing is started for a tool that fails");
+        assert_eq!(asked(&good).trim(), SENT);
+        let started = std::fs::read_to_string(&ran).unwrap();
+        assert!(
+            started.contains(&format!("exec {good} --command bootloader")),
+            "{started}"
+        );
+        std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]

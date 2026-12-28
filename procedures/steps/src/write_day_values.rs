@@ -102,7 +102,7 @@ impl Values {
                 sha256: a.text("images.u-boot-huaxing.sha256")?,
             },
             pack_set: a.path("procedures.surya-start-root-from-memory.set")?,
-            rootfs_sha256: a.text("images.surya-root.root_sha256")?,
+            rootfs_sha256: a.text("procedures.surya-start-root-from-memory.rootfs_sha256")?,
             root_tar_sha256: a.text("procedures.surya-start-root-from-memory.root_sha256")?,
             d_image: Declared {
                 file: a.path("procedures.surya-default-boot.image")?,
@@ -137,6 +137,22 @@ impl Values {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The packer holds the last pack, a candidate among them, to `[images.surya-root] root_sha256`: what the write
+    /// and its way back take is the written set's own sum, the one the write's declaration names.
+    #[test]
+    fn a_pack_of_a_candidate_moves_nothing_of_what_is_written() {
+        let mut declared = crate::write_declaration::of_the_lab().unwrap();
+        declared["images"]["surya-root"]["root_sha256"] = "a candidate's".into();
+        let read = Values::read(&mut |key| find(&declared, key)).unwrap();
+        let written = declared["install"]["partition_write"]["way_back_files"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|f| f["partlabel"].as_str() == Some("userdata"))
+            .unwrap();
+        assert_eq!(written["sha256"].as_str(), Some(&*read.rootfs_sha256));
+    }
 
     #[test]
     fn a_declaration_without_any_value_of_the_day_is_refused() {

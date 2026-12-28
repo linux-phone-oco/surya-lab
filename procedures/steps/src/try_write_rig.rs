@@ -85,7 +85,7 @@ pub fn plan_from_device() -> Plan {
         d_image: path(of("surya-default-boot", "image")),
         d_sha256: of("surya-default-boot", "image_sha256"),
         rootfs: path(of("surya-start-root-from-memory", "set")).join("rootfs.img"),
-        rootfs_sha256: text(&value("images.surya-root.root_sha256")),
+        rootfs_sha256: of("surya-start-root-from-memory", "rootfs_sha256"),
         tool: path(of("surya-pack-small-image", "tools_dir"))
             .join(format!("image-install-{}", of(PINNED, "image_install"))),
         tool_sha256: of(PINNED, "image_install_sha256"),

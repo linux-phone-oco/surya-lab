@@ -156,7 +156,7 @@ fn says(log: &str) -> String {
         .arg(base.join("../../tests/health/base/adsp-mapper-first.sh"))
         .env(
             "LPOCO_HEALTH_LIB",
-            base.join("tests/fixtures/lpoco-health-0.65.6-lib.sh.cap"),
+            base.join("tests/fixtures/lpoco-health-0.66.11-lib.sh.cap"),
         )
         .env(
             "PATH",

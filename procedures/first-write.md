@@ -41,7 +41,7 @@ partition stay untouched, and are checked; `dtbo` and `vbmeta` stay as they are.
 - **D**, the default's boot image (`[procedures.surya-default-boot]` `image`, `image_sha256`): finds our root on
   `userdata` by label, enters it, and when there is none, or it does not say in time that it is up, restarts by the word
   `bootloader`. It goes to `boot`.
-- **The root**: set `24b0ede369cb` (`[images.surya-root]` `root_sha256` is its `rootfs.img`'s), with the part `up`: the
+- **The root**: set `24b0ede369cb` (`[procedures.surya-start-root-from-memory]` `rootfs_sha256` is its `rootfs.img`'s), with the part `up`: the
   root itself writes the petter's lease while it is well, so D on storage is not thrown to fastboot at its window.
 
 **Why `boot` first.** `userdata` first would leave U-Boot in `boot` standing on a cleared or half-written system: its

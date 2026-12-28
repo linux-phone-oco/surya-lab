@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 /// The library of the lpoco-health release the root takes (health_checks.rs holds its name to the package).
-const LIBRARY: &str = "tests/fixtures/lpoco-health-0.65.6-lib.sh.cap";
+const LIBRARY: &str = "tests/fixtures/lpoco-health-0.66.11-lib.sh.cap";
 const PART: &str = include_str!("../../../parts/sound.toml");
 
 /// What `speakers-heard.sh` said, and every mixer call, with `cards` as /proc/asound/cards and `finder` as the body of
