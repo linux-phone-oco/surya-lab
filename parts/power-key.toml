@@ -5,7 +5,7 @@
 # the power key is poweroff, the long press ignore (etc/systemd/logind.conf). The package and the setting are one part,
 # so that neither comes without the other. libpam-systemd is not taken: it adds login sessions and user@ units, which
 # the key does not need. A long press is 5 s (src/login/logind-button.c LONG_PRESS_DURATION); surya's key reports press
-# and release (pm8941_pwrkey). Item surya-power-key. Not yet run on the phone.
+# and release (pm8941_pwrkey). Item surya-power-key.
 for = "a short press of the power key does nothing, a long press switches surya off in good order"
 packages = ["dbus"]
 health = ["power-key"]
