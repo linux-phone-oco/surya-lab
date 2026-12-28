@@ -130,9 +130,9 @@ sha256 = "452d55e3008b571c332589c7537a14a9ed31b4c9a156181f7b1d33e5d4b45545"
 # The image the root is entered from, named for [install.lease.surya-root] (lpoco-lab reads a lease only of an image declared here).
 # The small image of kernel proven/3 with its petter given `--root /mm` (procedures/pack-small-image.rs).
 [images.surya-root]
-# rootfs.img of the last pack, ec8f3595e5e1: the root with the restart word (the packer holds a pack to it). Not
+# rootfs.img of the last pack, 37a3f5289ced: the candidate with the power key (the packer holds a pack to it). Not
 # what is written: that is [procedures.surya-start-root-from-memory] rootfs_sha256.
-root_sha256 = "9806be8ff47f4be1138332d64ed13628dcc6ea5c90cb669eb34662a718329e9a"
+root_sha256 = "32aec343bc8f9bc31476af9ceae482d335002e771118379801097855d0068fb9"
 path = "boot-surya-root.img"   # in the small image packer.s out folder
 kernel_tag = "int/surya/proven/fd78d17954a8/3"   # proven 2026-12-25 and published: item surya-touch-fault-fixed
 sha256 = "6e4a8d81007e624797d8c6ecb9c4bbbb8c8428483c218002a2f6ee1b082bdad7"
@@ -359,6 +359,11 @@ root_sha256 = "883e0bd1c1f4c5b856d9e7826c551dc88ef1a743cac08f45fc4c8505498ac966"
 # [images.surya-root] root_sha256, which is the last pack's, a candidate's among them; and not what is on the phone
 # now, which is [procedures.surya-on-userdata].
 rootfs_sha256 = "9806be8ff47f4be1138332d64ed13628dcc6ea5c90cb669eb34662a718329e9a"
+# A candidate beside the proven root (procedures/first-root-from-memory.md): the same plus power-key (dbus, so logind,
+# with the key's setting); its boot.img is the proven set's.
+candidate_set = "~/.local/share/devlab/xiaomi-surya/root/37a3f5289ced"
+candidate_root_sha256 = "aabb243d568c9551f1bc2db4f1ed600a2492d61881a3ea763b5b9e58a99507e2"
+candidate_must_pass = "power-key"
 # the start image above is of its kernel, proven/3; the image of the root before it (8a19cad53e08, image d6096c40) is kept in
 # ~/.local/share/devlab/xiaomi-surya/small-image-kept-d6096c40
 log_port = 9002          # the port the image's shell sends its kernel log on
@@ -505,6 +510,11 @@ run = "20261226-062235"
 name = "boot/restart-word"
 run = "20261228-070631"
 
+# What the power key does (item surya-power-key): dbus, which wakes logind, with the setting that goes with it. The one
+# change of the candidate after the restart word; no run yet.
+[[composition.part]]
+name = "power-key"
+
 # How the root packed above is put in the started image's RAM and entered, nothing written to the phone (linux-phone-oco/lab-tools
 # image-install; research surya-way-into-root). image-install reads this, [device] and [boot] back_wait. The key is the lab's test-image
 # key of surya (parts/lab/usb-access.toml lets it in), a mode-600 file outside git. NOT YET A RUN: the generated init has no
@@ -599,10 +609,10 @@ out = "~/.local/share/devlab/xiaomi-surya/root"
 # a processor starts where its file is found, so each part names what it brings (touch: the panel's two files).
 root_firmware = "novatek_ts_huaxing_fw.bin novatek_ts_tianma_fw.bin"
 # written into each kept folder as NOTE
-note = "For the phone, by the lane coordinator's go only: core, way-back, lab/usb-access, kernel, no-storage, lab/words-to-the-kernel-log, lab/health (lpoco-health 0.66.11 with surya's checks and health.env, run once after every boot by its timer), health/awake, stays-as-built, console/readable (lpoco-console-scale 0.65.3), touch, hung-restart-ends, up and boot/restart-word (unproven: lpoco-restart2 0.66.11); boot.img is the second small image, whose init hands over."
+note = "For the phone, by the lane coordinator's go only: core, way-back, lab/usb-access, kernel, no-storage, lab/words-to-the-kernel-log, lab/health (lpoco-health 0.66.11 with surya's checks and health.env, run once after every boot by its timer), health/awake, stays-as-built, console/readable (lpoco-console-scale 0.65.3), touch, hung-restart-ends, up, boot/restart-word (lpoco-restart2 0.66.11) and power-key (unproven); boot.img is the second small image, whose init hands over."
 # the checks of [health] `checks` that the part lab/health puts in this root: those that are true of it as it is composed.
 # The others wait for their parts and for a sound server (item surya-health-checks-for-debian). Words apart.
-root_checks = "base/boot-basics.sh base/clock-rests-on.sh base/buttons-rtc-sim.sh base/pon-reason.sh base/power-radios-basics.sh base/sleep-way-back.sh base/stays-as-built.sh base/touch-firmware.sh base/no-endless-error.sh base/hung-restart-ends.sh base/surya-up.sh"
+root_checks = "base/boot-basics.sh base/clock-rests-on.sh base/buttons-rtc-sim.sh base/pon-reason.sh base/power-radios-basics.sh base/sleep-way-back.sh base/stays-as-built.sh base/touch-firmware.sh base/no-endless-error.sh base/hung-restart-ends.sh base/surya-up.sh base/power-key.sh"
 
 # procedures/way-back-to-the-kept-image.rs: [images.u-boot-huaxing] back into boot, [images.nura-stock] into userdata.
 [procedures.surya-way-back]
