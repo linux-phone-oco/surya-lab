@@ -10,6 +10,7 @@
 //! inside Debian instead and goes through the kept Debian, as the hang stages do. `--stage hang` makes the restart of a root with the part hung-restart-ends
 //! hang and sees the watchdog end it; `--stage hang-control` does the same to the proven root, without the part, where
 //! only the hook's own 60 s end it. `--stage rebind` binds the touch driver 2000 times under load and wants no fault;
+//! `--stage power-key` writes one short press of the power key to its node and wants logind to see it and the root up.
 //! `--stage rebind-control` does it up to 400 times on the old kernel, which must fault: that run needs a declaration
 //! naming the old image and root (item surya-touch-fault-fixed). `procedures/compare-starts.rs` judges three starts.
 //! `--stage default-lapse`, `default-kill` and `default-hour` are D's proofs from memory: the declared root (a
@@ -50,6 +51,9 @@ spoken to.
   refuses is still sent home by image-install itself: then the kept Debian starts.)
   --stage storage, before the way out: the UFS health and errors, and dumpe2fs -h and e2fsck -n of the second
   partition inside userdata through a read-only loop device; nothing is mounted or written.
+  --stage power-key, before the way out: one short press of the power key, written to its event node with no finger,
+  and only where logind holds that a short press does nothing (poweroff.target masked in memory around it): logind's
+  journal says it saw it and the root stays up. No long press is ever sent.
   --stage lapse and the hang stages end without the word on purpose and go THROUGH THE KEPT DEBIAN: in the hang
   stages the restart is held 60 s by a hook put into the root's memory; with the part the watchdog ends it at about
   30 s, without it the hook ends by itself. In the rebind stages a fault of the kernel ends the root: nothing is told
@@ -107,6 +111,15 @@ fn looked_at(run: &RootStart) -> Step {
         Kind::Do,
         "read the UFS health and errors, and dumpe2fs and e2fsck -n of userdata's second partition through a read-only loop",
         run.the_storage_is_looked_at(),
+    )
+}
+
+/// The power key's stage: one short press without a finger, before the way out.
+fn the_key_is_pressed(run: &RootStart) -> Step {
+    Step::new(
+        Kind::Do,
+        "where logind holds that a short press does nothing, write one to the power key's node; the root stays up",
+        run.the_power_key_is_pressed_short(),
     )
 }
 
@@ -179,6 +192,7 @@ fn main() {
             run.the_lease_lapses_and_the_kept_debian_is_back(),
         )],
         Some("storage") => vec![looked_at(&run), restart(&run)],
+        Some("power-key") => vec![the_key_is_pressed(&run), restart(&run)],
         Some("hang") => hung_restart(&run, true),
         Some("hang-control") => hung_restart(&run, false),
         Some("rebind") => vec![rebound(&run, false)],
@@ -188,6 +202,7 @@ fn main() {
             &[
                 "hour",
                 "storage",
+                "power-key",
                 "lapse",
                 "hang",
                 "hang-control",
