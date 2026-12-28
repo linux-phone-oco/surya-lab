@@ -1,0 +1,14 @@
+# 2026-12-28, the lab machine's clock (CET)
+07:01:35-07:02:14  procedures/check-host.rs, no lease: 5 of 5 passed (no build/packages link in the worktree)
+07:04:07           lease surya-keeper taken
+07:04:09           run start
+07:04:13-07:04:24  kept Debian read, restart2 by the word, surya in fastboot
+07:04:24-07:04:58  image from memory (USB gadget 07:04:38), root pushed, handed over, sshd
+07:04:58-07:07:00  root read, its own health timer waited for, report kept
+07:07:00-07:07:15  restart2 by the word, surya in fastboot 14 s after it was asked
+07:07:16           run end, outcome (a)
+07:07:20           lpoco lab fastboot reboot now, once (lease renewed just before)
+07:07:34           the kept Debian's USB gadget seen; found over ssh by 07:08:35
+07:09:36           the kept Debian's own health report read; lease released by 07:09:43
+USB, lab machine's kernel log 07:03:50-07:09:40: only surya's port had events; a second Google device (walleye's port)
+stayed enumerated, so no overlap of re-enumerations was seen.

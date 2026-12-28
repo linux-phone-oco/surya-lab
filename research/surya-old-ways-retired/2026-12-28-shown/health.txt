@@ -1,0 +1,9 @@
+# health: summaries, and every test whose outcome differs (jq over the reports' JSON lines; ref is the proven root 85369a0387bc from memory, run 2026-12-26-025)
+ref: 66 tests,       3 fail      49 pass      14 skip fails: camera-front/image-sensor camera-rear/image-sensor fingerprint/reader-exposed 
+mem: 68 tests,       3 fail      51 pass      14 skip fails: camera-front/image-sensor camera-rear/image-sensor fingerprint/reader-exposed 
+kept: 68 tests,       3 fail      50 pass      15 skip fails: camera-front/image-sensor camera-rear/image-sensor fingerprint/reader-exposed 
+== ref -> mem (test, outcome before, after, detail after)
+lab-pieces/piece-file:/usr/lib/lpoco-health/device/base/surya-up.sh	absent	pass	/usr/lib/lpoco-health/device/base/surya-up.sh e913965e664beabacd5c06f29edc7ba3cc01c5ca
+power/surya-says-up	absent	pass	surya-up.timer active; the lease says 241, the uptime is 128 s
+== mem -> kept (test, outcome before, after, detail after)
+kernel/clock-measured	pass	skip	the floor alone: nothing has set this clock since the start, so no stamp is a measured time
