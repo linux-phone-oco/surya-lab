@@ -1,0 +1,15 @@
+# worktree B of 54c3c59, made for runs 2 and 3, which were not run; its check-host.rs passed, 5 of 5, set 24b0ede369cb
+diff --git a/device.toml b/device.toml
+index 0fc9891..b800a75 100644
+--- a/device.toml
++++ b/device.toml
+@@ -353,9 +353,6 @@ root_sha256 = "dd6fda827e292be53fef655134f068b3f065b651dce149410253c97a5b07d2ed"
+ rootfs_sha256 = "7ee726543c0648f1579f627f32121bc2c3e0421e5ace037b3bfcf34bc7041a91"
+ # A candidate beside the proven root (procedures/first-root-from-memory.md): the same plus boot/restart-word, lpoco-health
+ # 0.66.11; its boot.img is the proven set's.
+-candidate_set = "~/.local/share/devlab/xiaomi-surya/root/ec8f3595e5e1"
+-candidate_root_sha256 = "883e0bd1c1f4c5b856d9e7826c551dc88ef1a743cac08f45fc4c8505498ac966"
+-candidate_must_pass = "restart-word"
+ # the start image above is of its kernel, proven/3; the image of the root before it (8a19cad53e08, image d6096c40) is kept in
+ # ~/.local/share/devlab/xiaomi-surya/small-image-kept-d6096c40
+ log_port = 9002          # the port the image's shell sends its kernel log on
