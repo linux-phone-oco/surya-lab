@@ -1,0 +1,15 @@
+# tests by outcome from the reports' JSON lines (jq): pass, fail, skip; start (health.txt) and end of the hour (health-end.txt)
+002/health  3 fail 51 pass 14 skip 
+008/health  3 fail 52 pass 16 skip 
+008/health-end  3 fail 52 pass 16 skip 
+009/health  3 fail 51 pass 14 skip 
+010/health  3 fail 51 pass 14 skip 
+010/health-end  3 fail 51 pass 14 skip 
+011/health  3 fail 52 pass 16 skip 
+012/health  3 fail 52 pass 16 skip 
+# hour 008
+hour, median/highest, beside the proven root's (none kept): cpu C 34.9/35.6 (not noted), ddr C 35.1/35.8 (not noted), battery C 29.4/29.5 (not noted), idle % 99.6/99.6 (not noted), MemAvailable MiB 4989.1/4994.1 (not noted)
+held 3604 s, uptime 3744 s
+# hour 010
+hour, median/highest, beside the proven root's (none kept): cpu C 34.3/35.6 (not noted), ddr C 34.5/35.8 (not noted), battery C 28.7/29.2 (not noted), idle % 99.6/99.7 (not noted), MemAvailable MiB 4985.9/4992.9 (not noted)
+held 3604 s, uptime 3741 s

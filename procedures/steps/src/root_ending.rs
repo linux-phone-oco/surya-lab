@@ -66,7 +66,7 @@ impl Letter {
             Letter::J => "the root was not put into the phone's memory: the push failed, its sum was wrong or it was not unpacked",
             Letter::K => "no hand-over: the ramdisk did not give its place to the root's init",
             Letter::L => "handed over, but Debian does not answer over ssh",
-            Letter::M => "Debian answers, but its lease is not renewed: it ended sooner than the run ended it",
+            Letter::M => "the root from memory answered, then ended sooner than the run ended it: its lease lapsed, or it restarted",
             Letter::N => "Debian is up but not as it should be: a failed unit, something of the storage mounted or swapped on, or a line of debian/first-start.md not met",
             Letter::O => "restart2 was run with the word bootloader and surya started its kept Debian: the word was not heeded",
             Letter::P => "the word was not given: the root was not restarted by restart2, and surya is not left in fastboot",

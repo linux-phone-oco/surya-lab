@@ -1,0 +1,18 @@
+# 2026-12-28, the lab machine's clock (CET), main 7434aa3
+about 09:38     check-host.rs from worktrees A and B, no lease: 5 of 5 passed each
+09:39:50        run 1 (008) started, --stage hour, candidate, from the kept Debian; the lease was taken at 09:40:02,
+                seconds after: the first take was run from the wrong folder and refused. Held before the hold.
+09:57:57        devlab-watch@surya-lab: gathering refused (tad has no render); nothing filed. 008's idle share stayed 99.5 % or above
+10:43:20        run 1 ended (a)
+10:44:15-10:46:24  run 2 (009), proven, plain: (a)
+10:47:10-11:49:34  run 3 (010), proven, --stage hour: (a)
+11:49:42        compare-starts.rs: status 1 (compare-starts-no.txt)
+11:50:08        fastboot reboot now; 11:51:19 the kept Debian read; 11:51:26 lease released
+11:51:45        lease taken for two more plain starts of the candidate
+11:51:49-11:54:45  run 4 (011): (a)
+11:54:49-11:57:28  run 5 (012): (a)
+11:57:33        compare-starts.rs: status 0 (compare-starts-yes.txt); fastboot reboot now
+11:58:45        the kept Debian read: overlay root, composition fbb6430f, packages 1ab25d85, running, 0 failed units,
+                boot id 7b7de4a2; 11:58:46 lease released
+
+USB over-current or device error lines on the lab machine 09:39-11:52: none. walleye's port re-enumerated in that time (its own runs).
