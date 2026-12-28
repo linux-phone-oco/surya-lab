@@ -1,0 +1,19 @@
+module sha256: d1f33b5733940f1c73627d3445b8ed7535670663cd9efa3b154e7dc7dde57793
+verb: reboot
+keys: bound
+end: watchdog
+why: the module said it was hung for 28 s, surya went 29 s after the hook began, and the watchdog said its pretimeout
+pmic PS_HOLD control while hung: 085a: 07 085b: 80
+came back: it restarted: its kernel began 63 s after the verb
+androidboot.mode: none
+pon: 0808: 03 080a: 00 080c: 00 080e: 00
+12,657,4676620,-;lpoco-lease-petter: holding the watchdog /dev/watchdog0
+6,1045,139707107,-;lpoco_hang_shutdown: loaded, armed=1 backstop_s=90 poweroff_restarts=1
+12,1209,142467021,-;surya-hung: the hook begins: reboot
+0,1213,142511957,-;lpoco_hang_shutdown: shutdown entered, never returning
+0,1214,143555177,-;lpoco_hang_shutdown: still in shutdown after 1 s
+12,1218,147502535,-;surya-hung: pmic: 085a: 07 085b: 80 
+0,1224,152770535,-;lpoco_hang_shutdown: still in shutdown after 10 s
+0,1234,163009825,-;lpoco_hang_shutdown: still in shutdown after 20 s
+1,1242,170786225,-;watchdog0: pretimeout event
+0,1243,171202650,-;lpoco_hang_shutdown: still in shutdown after 28 s
