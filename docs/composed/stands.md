@@ -6,7 +6,7 @@
 
 surya is a Xiaomi POCO X3 NFC phone. Since 2026-12-28 a bare Debian is its only system, on its storage (surya-first-write-done).
 
-The proven root is 8a5dc210a5b7. It is 37a3f5289ced, which added logind for the power key (short press nothing, long press off), with lpoco-health 0.67.2, whose reports say which system wrote them. From memory, runs 017, 018, 019 (an hour): each (a), compare-starts status 0 (surya-health-says-seen). No finger, long press or poweroff is shown. Not to be written before shutdown-ends/sysrq has had its run (surya-part-sysrq); by the source the watchdog ends a hung poweroff at about 30 s, not measured (surya-poweroff-source). The phone holds 24b0ede369cb, also the write's way back.
+The proven root is 8a5dc210a5b7. It is 37a3f5289ced, which added logind for the power key (short press nothing, long press off), with lpoco-health 0.67.2, whose reports say which system wrote them. From memory, runs 017, 018, 019 (an hour): each (a), compare-starts status 0 (surya-health-says-seen). No finger, long press or real poweroff is shown. A hung poweroff ends by the watchdog at about 30 s (surya-hung-poweroff-seen; key driver unbound, memory petter), so no sysrq part is waited for (2026-12-28-surya-needs-no-sysrq-part). The phone holds 24b0ede369cb, also the write's way back.
 
 On the phone that root runs under our default boot image D: both read back equal, 73 other partitions unchanged. It starts by itself and came back from one restart; health 50 pass, 0 fail, 15 not measured, 3 known gaps (fingerprint reader, two cameras). Read-only: changes are gone at the next start.
 

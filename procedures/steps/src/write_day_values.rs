@@ -18,8 +18,6 @@ pub struct Values {
     pub pack_set: PathBuf,
     pub rootfs_sha256: String,
     pub root_tar_sha256: String,
-    /// the parts the proven root waits for before it is written that have no run on this phone yet
-    pub unproven: Vec<String>,
     pub d_image: Declared,
     pub image_install: Declared,
     pub serial: String,
@@ -93,33 +91,6 @@ pub fn find(root: &Value, dotted: &str) -> Option<Value> {
         .cloned()
 }
 
-/// The parts named in `needs` that no `[[composition.part]]` with a `run` is.
-fn without_a_run(needs: Vec<String>, composition: &Value) -> Vec<String> {
-    let has_run = |name: &str| {
-        composition
-            .as_array()
-            .into_iter()
-            .flatten()
-            .filter_map(|c| c.get("part")?.as_array())
-            .flatten()
-            .any(|part| {
-                part.get("name").and_then(Value::as_str) == Some(name) && part.get("run").is_some()
-            })
-    };
-    needs.into_iter().filter(|name| !has_run(name)).collect()
-}
-
-/// Refuses a write of the proven root while it waits for a part.
-pub fn may_be_written(unproven: &[String]) -> Result<(), String> {
-    unproven.is_empty().then_some(()).ok_or_else(|| {
-        format!(
-            "the proven root is not to be written yet: {} has no run on this phone (device.toml \
-             [procedures.surya-start-root-from-memory] write_needs_proven)",
-            unproven.join(", ")
-        )
-    })
-}
-
 impl Values {
     pub fn read(get: &mut dyn FnMut(&str) -> Option<Value>) -> Result<Values, String> {
         let mut a = Asked(get);
@@ -133,10 +104,6 @@ impl Values {
             pack_set: a.path("procedures.surya-start-root-from-memory.set")?,
             rootfs_sha256: a.text("procedures.surya-start-root-from-memory.rootfs_sha256")?,
             root_tar_sha256: a.text("procedures.surya-start-root-from-memory.root_sha256")?,
-            unproven: without_a_run(
-                a.words("procedures.surya-start-root-from-memory.write_needs_proven")?,
-                &a.value("composition")?,
-            ),
             d_image: Declared {
                 file: a.path("procedures.surya-default-boot.image")?,
                 sha256: a.text("procedures.surya-default-boot.image_sha256")?,
@@ -192,21 +159,6 @@ mod tests {
         let folder = there["set"].as_str().unwrap().rsplit('/').next().unwrap();
         let file = way_back["file"].as_str().unwrap();
         assert!(file.ends_with(&format!("/{folder}/rootfs.img")), "{file}");
-    }
-
-    /// A root is written only where each part the declaration says it waits for has had its run on this phone.
-    #[test]
-    fn a_root_is_not_written_before_the_parts_it_waits_for_have_their_run() {
-        let mut declared = crate::write_declaration::of_the_lab().unwrap();
-        declared["procedures"]["surya-start-root-from-memory"]["write_needs_proven"] =
-            "boot/restart-word a/part".into();
-        let read = Values::read(&mut |key| find(&declared, key)).unwrap();
-        let why = may_be_written(&read.unproven).unwrap_err();
-        assert!(
-            why.contains("a/part") && !why.contains("restart-word"),
-            "{why}"
-        );
-        assert_eq!(may_be_written(&[]), Ok(()));
     }
 
     #[test]

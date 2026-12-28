@@ -15,7 +15,6 @@ The open work in order: what is in progress first, then what is open by rank, th
 | 18 | `surya-part-wifi` | in-progress | surya-bare-root-default | Wi-Fi and Bluetooth in the Debian root, with nothing written to storage |
 | 19 | `surya-part-modem` | in-progress | surya-bare-root-default | The modem seen in the Debian root, without a SIM |
 | 4 | `surya-part-shutdown-wd` | open | surya-bare-root-default | Our part hung-restart-ends swapped for the shared shutdown-ends/watchdog |
-| 5 | `surya-part-sysrq` | open | surya-bare-root-default | A hung poweroff ends: the part shutdown-ends/sysrq |
 | 7 | `surya-osfact-parts` | open |  | Surya declared in osfact's new shape: its parts for Debian, its boot image, its first composition |
 | 9 | `surya-cameras-from-public-work` | open |  | The public camera work on surya read file by file: authors, licences, what to carry first |
 | 12 | `surya-health-checks-for-debian` | open | surya-osfact-parts | surya's own health checks are Debian's: each carried, rewritten, handed to the shared suite or dropped |
@@ -56,6 +55,7 @@ The open work in order: what is in progress first, then what is open by rank, th
 | - | `surya-off-start-seen` | open | surya-bare-root-default | surya started from switched off: Debian comes up from its storage |
 | - | `surya-old-rest-cleaned` | open | surya-bare-root-default | What was kept of surya's old system until the write leaves this repository |
 | - | `surya-old-ways-retired` | open | surya-bare-root-default | Procedures that need the old system on the storage are retired or given new expectations |
+| - | `surya-package-has-no-run` | open | surya-bare-root-default | A changed package has nowhere to carry the run that proved it |
 | - | `surya-smmu-splash-faults` | open | surya-bare-root-default | The display's IOMMU reports ten context faults at each start of surya's root |
 | - | `surya-touch-devm-kfree` | open | debian-on-surya | The touch driver calls kfree on devm memory when a firmware upload is refused |
 | - | `surya-usb-names-its-start` | open | surya-bare-root-default | The cable says whether surya started from memory or from its storage |
