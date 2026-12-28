@@ -15,6 +15,14 @@ arch = "aarch64"   # SM7150, a 64-bit ARM SoC
 [host]
 watch = true   # devlab-watch@surya-lab: opt-in since lpoco 0.7
 
+# surya on the cable while a system of ours runs, from memory or from storage: the small image makes the gadget and
+# [boot.gadget] names this serial, so all of them say the same one. It has a serial port and a network interface
+# (read on the lab machine 2026-12-28); a network interface has no device node, so the port alone needs access.
+[[host.gadget]]
+serial = "surya-small-image"
+access = ["tty"]                    # /dev/ttyACM*
+usb_id = "1d6b:0104"                # read off the bus with the written Debian running, 2026-12-28
+
 # the old system, until the wipe puts the new one here (item surya-bare-root-default)
 [connection]
 user = "user"
