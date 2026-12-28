@@ -119,6 +119,12 @@ pub trait RootRig {
     fn proven_hour(&self) -> Option<(String, String)>;
     /// The lab machine's journal of NetworkManager since the run began, and the started phone's address on the cable.
     fn cable(&self) -> Result<(String, String), String>;
+    /// `--stage hung-...`: the test module, only where its sha256 is the declared one, and the times of its guards.
+    fn hung_module(&self) -> Result<crate::root_hung::Module, String>;
+    /// The kept runs of this stage's folder: what each said of a hang, and its outcome.
+    fn kept_runs(&self) -> Result<Vec<crate::root_hung::KeptRun>, String>;
+    /// A script on the kept Debian, run only where it is the one that answers.
+    fn ask_kept(&self, script: &str) -> Result<Said, String>;
 }
 
 /// What the run has found so far.

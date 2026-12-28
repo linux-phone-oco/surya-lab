@@ -1,0 +1,60 @@
+== reboot, no petter
+[   70.812588] lpoco_hang_shutdown: loaded, armed=1 backstop_s=90 poweroff_restarts=1
+vm: arm ended 0
+vm: send ended 0
+[   78.598722] systemd[1]: Watchdog running with a hardware timeout of 30s.
+[   78.599497] watchdog: watchdog0: watchdog did not stop!
+[   78.762345] systemd-shutdown[1]: Watchdog running with a hardware timeout of 30s.
+[   79.638879] watchdog: watchdog0: watchdog did not stop!
+[   79.716284] surya-hung: the hook begins: reboot
+[   79.796170] systemd-shutdown[1]: Rebooting.
+[   79.798125] lpoco_hang_shutdown: backstop set: 90 s
+[   79.801046] lpoco_hang_shutdown: shutdown entered, never returning
+[   84.942798] lpoco_hang_shutdown: still in shutdown after 5 s
+[   85.013248] surya-hung: pmic: 
+[  109.516982] lpoco_hang_shutdown: still in shutdown after 29 s
+"event": "WATCHDOG", "data": {"action": "reset"}
+"event": "SHUTDOWN", "data": {"guest": true, "reason": "guest-reset"}
+== reboot, petter
+[   49.271526] lpoco_hang_shutdown: loaded, armed=1 backstop_s=90 poweroff_restarts=1
+vm: arm ended 0
+vm: send ended 0
+[   54.897277] watchdog: watchdog0: watchdog did not stop!
+[   55.036632] systemd-shutdown[1]: Watchdog running with a hardware timeout of 30s.
+[   55.134390] watchdog: watchdog0: watchdog did not stop!
+[   55.171597] surya-hung: the hook begins: reboot
+[   55.200504] systemd-shutdown[1]: Rebooting.
+[   55.201614] lpoco_hang_shutdown: backstop set: 90 s
+[   55.203269] lpoco_hang_shutdown: shutdown entered, never returning
+[   59.289520] lpoco_hang_shutdown: still in shutdown after 4 s
+[   60.298335] surya-hung: pmic: 
+[   84.889616] lpoco_hang_shutdown: still in shutdown after 29 s
+"event": "WATCHDOG", "data": {"action": "reset"}
+"event": "SHUTDOWN", "data": {"guest": true, "reason": "guest-reset"}
+== poweroff, no petter
+[   69.166770] lpoco_hang_shutdown: loaded, armed=1 backstop_s=90 poweroff_restarts=1
+vm: arm ended 0
+vm: send ended 0
+[   78.472172] surya-hung: the hook begins: poweroff
+[   78.528816] systemd-shutdown[1]: Powering off.
+[   78.530464] lpoco_hang_shutdown: backstop set: 90 s
+[   78.532505] lpoco_hang_shutdown: shutdown entered, never returning
+[   83.669852] lpoco_hang_shutdown: still in shutdown after 5 s
+[   83.765454] surya-hung: pmic: 
+[  169.682920] lpoco_hang_shutdown: still in shutdown after 89 s
+[  169.747028] lpoco_hang_shutdown: backstop: nothing ended the shutdown within 90 s, restarting
+"event": "SHUTDOWN", "data": {"guest": true, "reason": "guest-reset"}
+== poweroff, petter
+[   37.596006] lpoco_hang_shutdown: loaded, armed=1 backstop_s=90 poweroff_restarts=1
+vm: arm ended 0
+vm: send ended 0
+[   42.897353] watchdog: watchdog0: watchdog did not stop!
+[   43.166561] surya-hung: the hook begins: poweroff
+[   43.194017] systemd-shutdown[1]: Powering off.
+[   43.194822] lpoco_hang_shutdown: backstop set: 90 s
+[   43.196449] lpoco_hang_shutdown: shutdown entered, never returning
+[   47.298629] lpoco_hang_shutdown: still in shutdown after 4 s
+[   48.296967] surya-hung: pmic: 
+[   72.900037] lpoco_hang_shutdown: still in shutdown after 29 s
+"event": "WATCHDOG", "data": {"action": "reset"}
+"event": "SHUTDOWN", "data": {"guest": true, "reason": "guest-reset"}

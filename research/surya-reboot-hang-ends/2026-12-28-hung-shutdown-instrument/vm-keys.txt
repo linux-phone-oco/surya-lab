@@ -1,0 +1,23 @@
+[   12.704571] platform gpio-keys: deferred probe pending: gpio-keys: failed to get gpio
+[   16.162117] input: gpio-keys as /devices/platform/gpio-keys/input/input4
+[   55.084000] systemd-logind[193]: Watching system buttons on /dev/input/event0 (gpio-keys)
+localhost login: vm: before: bind gpio-keys module uevent unbind 
+vm: logind: New seat seat0.
+vm: logind: Watching system buttons on /dev/input/event0 (gpio-keys)
+[   62.748937] lpoco_hang_shutdown: loaded, armed=1 backstop_s=90 poweroff_restarts=1
+[   62.748937] lpoco_hang_shutdown: loaded, armed=1 backstop_s=90 poweroff_restarts=1
+vm: arm ended 0
+vm: after: bind module uevent unbind 
+vm: inputs: 
+vm: state: running logind: active jobs: 
+vm: failed: 
+[   85.946345] systemd-logind[193]: System is powering down.
+vm: send ended 0
+[   91.344851] surya-hung: the hook begins: poweroff
+[   91.405538] systemd-shutdown[1]: Powering off.
+[   91.410329] lpoco_hang_shutdown: backstop set: 90 s
+[   91.414652] lpoco_hang_shutdown: shutdown entered, never returning
+[   92.468303] lpoco_hang_shutdown: still in shutdown after 1 s
+[   96.600348] surya-hung: pmic: 085a: 07 085b: 80 
+[  120.116896] lpoco_hang_shutdown: still in shutdown after 28 s
+qemu ended 0 (-action watchdog=reset,reboot=shutdown: the watchdog's bite stopped the VM)

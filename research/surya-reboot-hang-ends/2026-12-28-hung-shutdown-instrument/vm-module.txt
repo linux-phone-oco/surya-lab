@@ -1,0 +1,73 @@
+== A
+[    1.156914] lpoco_hang_shutdown: loaded, armed=0 backstop_s=0 poweroff_restarts=0
+[    1.164043] vm: reboot asked
+[    1.171939] lpoco_hang_shutdown: shutdown entered, not armed, returning
+[    1.173629] reboot: Restarting system
+"event": "SHUTDOWN", "data": {"guest": true, "reason": "guest-reset"}
+== B
+[    1.174988] lpoco_hang_shutdown: loaded, armed=0 backstop_s=0 poweroff_restarts=0
+[    1.181569] vm: poweroff asked
+[    1.189884] lpoco_hang_shutdown: shutdown entered, not armed, returning
+[    1.191887] reboot: Power down
+"event": "SHUTDOWN", "data": {"guest": true, "reason": "guest-shutdown"}
+== C
+[    1.212839] lpoco_hang_shutdown: loaded, armed=0 backstop_s=0 poweroff_restarts=1
+[    1.220375] vm: poweroff asked
+[    1.228357] lpoco_hang_shutdown: shutdown entered, not armed, returning
+[    1.232174] reboot: Power down
+[    1.233956] lpoco_hang_shutdown: backstop: power-off reached, restarting instead
+"event": "SHUTDOWN", "data": {"guest": true, "reason": "guest-reset"}
+== D
+[    1.224163] lpoco_hang_shutdown: loaded, armed=1 backstop_s=90 poweroff_restarts=1
+[    7.242985] vm: petter killed, watchdog left armed
+[    7.244420] vm: reboot asked
+[    7.251275] lpoco_hang_shutdown: backstop set: 90 s
+[    7.252193] lpoco_hang_shutdown: shutdown entered, never returning
+[    7.260317] watchdog: watchdog0: watchdog did not stop!
+[   36.980169] lpoco_hang_shutdown: still in shutdown after 29 s
+"event": "WATCHDOG", "data": {"action": "reset"}
+"event": "SHUTDOWN", "data": {"guest": true, "reason": "guest-reset"}
+== E
+[    2.511757] lpoco_hang_shutdown: loaded, armed=1 backstop_s=90 poweroff_restarts=1
+[    8.561658] vm: petter killed, watchdog left armed
+[    8.564024] vm: poweroff asked
+[    8.572822] lpoco_hang_shutdown: backstop set: 90 s
+[    8.574416] lpoco_hang_shutdown: shutdown entered, never returning
+[    8.610417] watchdog: watchdog0: watchdog did not stop!
+[   38.302249] lpoco_hang_shutdown: still in shutdown after 29 s
+"event": "WATCHDOG", "data": {"action": "reset"}
+"event": "SHUTDOWN", "data": {"guest": true, "reason": "guest-reset"}
+== F
+[    1.230531] lpoco_hang_shutdown: loaded, armed=1 backstop_s=40 poweroff_restarts=1
+[    1.236655] vm: reboot asked
+[    1.244932] lpoco_hang_shutdown: backstop set: 40 s
+[    1.246448] lpoco_hang_shutdown: shutdown entered, never returning
+[   41.214483] lpoco_hang_shutdown: still in shutdown after 39 s
+[   42.047767] lpoco_hang_shutdown: backstop: nothing ended the shutdown within 40 s, restarting
+"event": "SHUTDOWN", "data": {"guest": true, "reason": "guest-reset"}
+== G
+[    1.247233] lpoco_hang_shutdown: loaded, armed=1 backstop_s=40 poweroff_restarts=1
+[    1.253640] vm: poweroff asked
+[    1.262225] lpoco_hang_shutdown: backstop set: 40 s
+[    1.263675] lpoco_hang_shutdown: shutdown entered, never returning
+[   41.204505] lpoco_hang_shutdown: still in shutdown after 39 s
+"event": "SHUTDOWN", "data": {"guest": true, "reason": "guest-reset"}
+== H
+[    1.141121] lpoco_hang_shutdown: loaded, armed=1 backstop_s=0 poweroff_restarts=0
+[    1.147950] vm: poweroff asked
+[    1.156572] lpoco_hang_shutdown: shutdown entered, never returning
+[   88.229442] lpoco_hang_shutdown: still in shutdown after 85 s
+"event": "SHUTDOWN", "data": {"guest": false, "reason": "host-signal"}
+== I
+[    1.524452] lpoco_hang_shutdown: loaded, armed=0 backstop_s=90 poweroff_restarts=1
+[    7.553520] vm: petter killed, watchdog left armed
+[    7.559921] vm: reboot asked
+[    7.569069] lpoco_hang_shutdown: shutdown entered, not armed, returning
+[    7.573532] reboot: Restarting system
+"event": "SHUTDOWN", "data": {"guest": true, "reason": "guest-reset"}
+== J
+[    1.328775] lpoco_hang_shutdown: loaded, armed=0 backstop_s=90 poweroff_restarts=0
+[    1.334955] vm: poweroff asked
+[    1.343531] lpoco_hang_shutdown: shutdown entered, not armed, returning
+[    1.345319] reboot: Power down
+"event": "SHUTDOWN", "data": {"guest": true, "reason": "guest-shutdown"}
