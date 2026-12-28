@@ -19,6 +19,10 @@ from it), the kept kernel, small images and way-back files `device.toml` declare
 store. A case takes two to five minutes on an idle machine (the writer alone waits 60 s for a USB controller the
 virtual machine has not).
 
+A few cases (`cases.rs` `DAY_CASES`) also ask the writer the day's own questions (procedures/write-day.rs; `src/day.rs`)
+before the runs and after them: what it says of `boot` and `userdata` must be what the disk's file holds, and no other
+partition may be said to differ.
+
 ## A case
 
 1. In a user, network and mount namespace of its own: no way to a phone by address, `fastboot` or `adb`.
@@ -59,6 +63,14 @@ the copy: the way back is not judged.
 The bootloader (D is started from memory, never from `boot`), UFS (the disks are USB, 4096-byte sectors, a killed
 machine keeps what it was given), the USB gadget and the real watchdog (a network card and a serial port stand in),
 D entering a root. Each case names its own.
+
+## The day's program itself
+
+`cargo run --release --bin day-before -- whole|reading-fails|start-fails` runs `procedures/write-day.rs --stage before`
+unchanged against the writer in the virtual machine, `fastboot` and `lpoco` standing in on its PATH (`AGENT_BUILD`
+set; the source says what each case shows). `prove-equal|prove-changed|prove-boot-only` run `--stage before`, lay on
+the disks what the day's writes would leave, and run `--stage prove`. One at a time, a few minutes each, and after
+`cargo build --release --bin write-day-as-kept`.
 
 ## The stand-in writer
 

@@ -123,6 +123,18 @@ fn a_temperature_at_the_bound_or_none_ends_the_run() {
         letter(judge_temperature("cat $z/temp\n", 90_000)),
         Letter::T
     );
+    // nought is a sensor not read; a warm zone beside one is read
+    assert_eq!(letter(judge_temperature("0\n0\n", 90_000)), Letter::T);
+    assert_eq!(judge_temperature("0\n40000\n", 90_000), Ok(40_000));
+}
+
+#[test]
+fn a_run_that_read_no_temperature_says_so_and_no_number() {
+    assert_eq!(says_hottest(None), "temperature not measured");
+    assert_eq!(
+        says_hottest(Some(40_000)),
+        "highest temperature 40000 millidegrees"
+    );
 }
 
 #[test]

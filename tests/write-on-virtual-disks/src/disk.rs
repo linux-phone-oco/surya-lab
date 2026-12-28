@@ -135,9 +135,13 @@ pub struct Disks {
     /// the two targets where the phone has them, whatever the case made of their names
     pub boot: Slot,
     pub userdata: Slot,
+    /// the partition the table puts just before `boot`; the bytes between the two belong to neither
+    pub before_boot: Slot,
     /// what the two held before anything, as far as the files to write reach
     old_boot: Vec<u8>,
     old_userdata: Vec<u8>,
+    /// every partition by the name it has on the phone
+    named: std::collections::BTreeMap<String, Slot>,
 }
 
 /// The layout as the case changes it.
@@ -267,6 +271,8 @@ impl Disks {
     pub fn make(dir: &Path, layout: &[Lun], as_: DiskAs, files: &Files) -> Result<Disks, String> {
         let layout_as = changed(layout, as_);
         let (mut luns, mut boot, mut userdata) = (Vec::new(), None, None);
+        let mut before_boot = None;
+        let mut named = std::collections::BTreeMap::new();
         for (number, (lun, was)) in layout_as.iter().zip(layout).enumerate() {
             let file = dir.join(format!("lun{number}.img"));
             let places = table(&file, lun)?;
@@ -275,14 +281,19 @@ impl Disks {
                 .open(&file)
                 .map_err(said(&file))?;
             let put = |bytes: &[u8], at: u64| open.write_all_at(bytes, at).map_err(said(&file));
+            let mut previous = None;
             for (index, (part, (offset, bytes))) in lun.parts.iter().zip(places).enumerate() {
                 let slot = Slot {
                     lun: number,
                     offset,
                     bytes,
                 };
+                let before = previous.replace(slot.clone());
                 // the name it has on the phone, whatever the case renamed it to
                 let name = was.parts.get(index).map(|p| p.name.as_str());
+                if let Some(name) = name {
+                    named.insert(name.to_string(), slot.clone());
+                }
                 if !matches!(name, Some("boot" | "userdata")) {
                     fill(&open, offset, bytes, &part.name).map_err(said(&file))?;
                 }
@@ -292,6 +303,7 @@ impl Disks {
                         old[..8].copy_from_slice(b"ANDROID!");
                         put(&old, offset)?;
                         boot = Some(slot);
+                        before_boot = before;
                     }
                     Some("userdata") => {
                         if as_.userdata_holds_a_root() {
@@ -317,15 +329,35 @@ impl Disks {
             luns,
             boot: boot.ok_or("the layout holds no boot")?,
             userdata: userdata.ok_or("the layout holds no userdata")?,
+            before_boot: before_boot.ok_or("no partition lies before boot")?,
             old_boot: Vec::new(),
             old_userdata: Vec::new(),
+            named,
         };
         disks.old_boot = disks.head(&disks.boot, files.boot_bytes.len())?;
         disks.old_userdata = disks.head(&disks.userdata, files.root_bytes.len())?;
         Ok(disks)
     }
 
-    fn head(&self, slot: &Slot, len: usize) -> Result<Vec<u8>, String> {
+    /// Where the partition of that name on the phone lies.
+    pub fn slot(&self, name: &str) -> Result<Slot, String> {
+        self.named
+            .get(name)
+            .cloned()
+            .ok_or_else(|| format!("the layout holds no {name}"))
+    }
+
+    /// The partition's first bytes are these.
+    pub fn lay(&self, slot: &Slot, bytes: &[u8]) -> Result<(), String> {
+        let path = &self.luns[slot.lun];
+        OpenOptions::new()
+            .write(true)
+            .open(path)
+            .and_then(|f| f.write_all_at(bytes, slot.offset))
+            .map_err(said(path))
+    }
+
+    pub(crate) fn head(&self, slot: &Slot, len: usize) -> Result<Vec<u8>, String> {
         let path = &self.luns[slot.lun];
         let mut bytes = vec![0; len.min(slot.bytes as usize)];
         File::open(path)

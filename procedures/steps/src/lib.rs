@@ -39,6 +39,9 @@ pub mod way_back;
 pub mod way_back_rig;
 pub mod way_to_fastboot;
 pub mod way_to_fastboot_rig;
+pub mod write_day;
+pub mod write_day_rig;
+pub mod write_day_values;
 
 /// The text a part places at `path`, read from the part itself: there is no copy of it elsewhere.
 pub(crate) fn placed(part: &str, path: &str) -> String {

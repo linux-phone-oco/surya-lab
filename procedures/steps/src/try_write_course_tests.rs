@@ -192,7 +192,7 @@ fn a_w_that_stays_is_h_and_the_lock_read_twice_is_kept_twice() {
         plan: &plan,
         began: Instant::now(),
         notes: Notes::default(),
-        hottest: 0,
+        hottest: None,
         locks: 0,
     };
     assert!(course.the_real_storage_is_locked(true).is_ok());

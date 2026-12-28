@@ -10,7 +10,7 @@ use crate::layout::{layout, Lun};
 use crate::machine::{ramdisk, Counters, Drive, Machine, Others};
 use crate::relay::{self, Meddling};
 use crate::states::{moment, Holds, Moment, State};
-use crate::{isolation, tool};
+use crate::{day, isolation, tool};
 use lpoco_root_finder::Report;
 use std::io::{Read, Write};
 use std::net::{SocketAddr, TcpStream};
@@ -86,6 +86,10 @@ pub fn run(asked: &Asked, facts: &Facts) -> Result<Outcome, String> {
     }
     isolation::prepare(&facts.address)?;
     let table = lay_the_disk(asked, facts)?;
+    let day = crate::cases::DAY_CASES.contains(&case.name);
+    let before = day
+        .then(|| with_the_writer(asked, facts, &table, |writer| writer.take()))
+        .transpose()?;
     let written = match &asked.tool {
         Some(program) if case.needs_the_tool() => the_runs(asked, facts, &table, program)?,
         _ => Written {
@@ -112,6 +116,11 @@ pub fn run(asked: &Asked, facts: &Facts) -> Result<Outcome, String> {
         .iter()
         .map(|what| format!("the case was not made: {what}"))
         .collect();
+    if let Some(before) = before {
+        failed.extend(with_the_writer(asked, facts, &table, |writer| {
+            day::after_the_runs(case, writer, &table.disks, &table.files, &before)
+        })?);
+    }
     let mut seen = look_at_the_disk(asked, facts, &table, written)?;
     if case.starts_d() {
         let held = table.disks.userdata_sum()?;
@@ -217,8 +226,28 @@ fn answers(address: &str, port: u16) -> bool {
         .is_ok_and(|at| TcpStream::connect_timeout(&at, Duration::from_secs(1)).is_ok())
 }
 
+/// A writer of its own, started on the disk as it is, asked and ended: nothing is written through it.
+fn with_the_writer<T>(
+    asked: &Asked,
+    facts: &Facts,
+    table: &Table,
+    ask: impl FnOnce(&day::Writer) -> Result<T, String>,
+) -> Result<T, String> {
+    isolation::cable(true)?;
+    let _machine = start_the_writer(asked, facts, table, false)?;
+    let writer = day::Writer::on(facts)?;
+    let said = ask(&writer);
+    writer.done();
+    said
+}
+
 /// The writer started from memory: what `fastboot boot` does on the phone, before each run.
-fn start_the_writer(asked: &Asked, facts: &Facts, table: &Table) -> Result<Machine, String> {
+fn start_the_writer(
+    asked: &Asked,
+    facts: &Facts,
+    table: &Table,
+    throttled: bool,
+) -> Result<Machine, String> {
     let others = Others {
         petter: asked.petter.as_deref(),
         ..Others::default()
@@ -230,7 +259,12 @@ fn start_the_writer(asked: &Asked, facts: &Facts, table: &Table) -> Result<Machi
         &facts.modules,
         others,
     )?;
-    let mut machine = Machine::start(facts, "writer", &ramdisk, &drives(asked.case, table, true))?;
+    let mut machine = Machine::start(
+        facts,
+        "writer",
+        &ramdisk,
+        &drives(asked.case, table, throttled),
+    )?;
     // its init waits 60 s for a USB controller the virtual machine has not, before it opens its shell
     let until = Instant::now() + Duration::from_secs(240);
     while !answers(&facts.address, facts.shell_port) {
@@ -315,7 +349,7 @@ fn the_runs(
     let partitions = case.runs.partitions();
     for (number, partition) in partitions.iter().enumerate() {
         let last = number + 1 == partitions.len();
-        let mut machine = start_the_writer(asked, facts, table)?;
+        let mut machine = start_the_writer(asked, facts, table, true)?;
         let before = targets(&table.disks)?;
         let child = tool::start(program, &asked.itself, &asked.dir, &given, partition)?;
         let watched = Watch {

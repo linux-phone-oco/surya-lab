@@ -58,7 +58,7 @@ impl Letter {
 
     pub fn next(self) -> &'static str {
         match self {
-            Letter::A => "the next stage may run: good, then cut, then lapse",
+            Letter::A => "the stage is done. On the phone only good is run: write-day's before and compare come next, in a visit of their own right before the write",
             Letter::F => "stop, touch nothing, tell the lane coordinator: the author is asked for one key press",
             Letter::H => "STOP AND LEAVE THE PHONE: the petter's fault; no other start, nothing more is sent; the lane coordinator is told at once",
             Letter::W => "STOP AND LEAVE THE PHONE: no other run, no write, nothing more is sent; the lane coordinator is told with the run's folder",
@@ -361,6 +361,8 @@ pub fn judge_temperature(said: &str, hot: u64) -> Result<u64, Stop> {
         // a zone with no sensor answers with a number no chip has
         .filter(|t| *t < 200_000)
         .max()
+        // nothing over nought is a sensor that was not read, not a cold phone
+        .filter(|t| *t > 0)
         .ok_or_else(|| stop(Letter::T, "no temperature was read"))?;
     if highest >= hot {
         return Err(stop(
@@ -369,6 +371,14 @@ pub fn judge_temperature(said: &str, hot: u64) -> Result<u64, Stop> {
         ));
     }
     Ok(highest)
+}
+
+/// The closing line's part for the temperature: what was read, or that nothing was.
+pub fn says_hottest(hottest: Option<u64>) -> String {
+    hottest.map_or_else(
+        || "temperature not measured".into(),
+        |t| format!("highest temperature {t} millidegrees"),
+    )
 }
 
 /// Whether a line of a shell's answer, which holds the command echoed too, is `sha256sum`'s with this sum.

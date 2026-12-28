@@ -4,7 +4,8 @@
 //! released write tool writes to that disk. By a keeper, with the phone on USB at its fastboot screen (from an old
 //! system that answers it is first sent there by the word).
 //!   lpoco lab keeper take surya-keeper && rust-script --force procedures/rehearse-the-write.rs --stage good
-//! Then `--stage cut` and `--stage lapse`, each on a start of its own. `--dry-run` walks every step and touches
+//! Only `good` is run on the phone. `cut` and `lapse` end in W's plain restart, which leads into the old system, and
+//! that has hung there with the phone needing a hand: they are run on the virtual machine. `--dry-run` walks every step and touches
 //! nothing. What is read goes to ~/.local/share/devlab/xiaomi-surya/rehearse-the-write-STAGE/DATE/, never into a
 //! repository. The values: device.toml [procedures.surya-rehearse-the-write]; the steps: procedures/steps
 //! (try_write_course.rs, try_write.rs, try_write_rig.rs). The same course runs on a virtual machine:
@@ -26,12 +27,10 @@ surya's write rehearsed on a disk in its memory. Nothing is flashed, erased or s
 written: every real block device is set read-only and read back before anything is put on the phone, again before
 each write, and the sectors written on them must be none at the start and at the end.
   --stage good: both try partitions written by the released tool as on the day, read back, and the real userdata's
-  reading speed measured (read only). --stage cut: the tool killed in the middle of the data partition. --stage
-  lapse: the tool stopped there, its lease no longer renewed. In the last two the phone restarts by itself.
-  Each stage takes some minutes. It begins at the fastboot screen and ends there by the word wherever the phone
-  answers (files not as declared end a run at g with nothing sent: the phone is as it was). W's own lease is W's petter line, which restarts plainly: in cut and lapse, and after w, the phone can
-  come to its old system, and a hung old system leaves it unseen. However it ends the last lines and
-  outcome-STAGE.txt give its letter. At w (a real sector written), f and h nothing more is sent: leave the phone.
+  reading speed measured (read only). The cut and lapsed runs are virtual only: here they are refused.
+  The stage takes some minutes. It begins at the fastboot screen and ends there by the word wherever the phone
+  answers (files not as declared end a run at g with nothing sent: the phone is as it was). W's own lease is W's petter line, which restarts plainly: after w, the phone can come to its old system, and
+  a hung old system leaves it unseen. However it ends the last lines and outcome-good.txt give its letter. At w (a real sector written), f and h nothing more is sent: leave the phone.
 ";
 
 fn the_programs_only(run: &Rehearsal) {
@@ -65,8 +64,9 @@ fn main() -> ExitCode {
         the_programs_only(&Rehearsal::from_device(Stage::Good));
         return ExitCode::SUCCESS;
     };
-    let Some(stage) = Stage::of(&name) else {
-        unknown_stage(&name, &["good", "cut", "lapse"])
+    // `cut` and `lapse` run on the virtual machine only (bin rehearse-vm): never here, on the phone
+    let Some(stage) = Stage::of(&name).filter(|s| *s == Stage::Good) else {
+        unknown_stage(&name, &["good"])
     };
     let run = Rehearsal::from_device(stage);
     run_group(
