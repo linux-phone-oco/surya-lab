@@ -177,6 +177,63 @@ pub struct Before {
     pub root_sha256: String,
     /// the checks of the added part (its file's `health`): each must pass
     pub must_pass: Vec<String>,
+    /// what each of the candidate's reports must say it was written on
+    pub says: Says,
+}
+
+/// What a report says it was written on (lab-tools health/README.md, "What a report was written on"), for a root
+/// started from memory: the two sums of its set and the kernel.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Says {
+    pub composition_sha256: String,
+    pub packages_sha256: String,
+    pub kernel_release: String,
+    pub kernel_version: String,
+    pub kernel_build_id: String,
+}
+
+impl Says {
+    fn declared(table: &toml::Value) -> Result<Says, String> {
+        let word = |name: &str| said(table, &format!("candidate_{name}"));
+        Ok(Says {
+            composition_sha256: word("composition_sha256")?,
+            packages_sha256: word("packages_sha256")?,
+            kernel_release: word("kernel_release")?,
+            kernel_version: word("kernel_version")?,
+            kernel_build_id: word("kernel_build_id")?,
+        })
+    }
+
+    /// Each field of a report line and what it must hold.
+    fn fields(&self) -> [(&'static str, serde_json::Value); 5] {
+        [
+            (
+                "set_sums",
+                serde_json::json!({"composition_sha256": self.composition_sha256, "packages_sha256": self.packages_sha256}),
+            ),
+            ("root", serde_json::json!({"kind": "memory"})),
+            ("kernel", self.kernel_release.as_str().into()),
+            ("kernel_version", self.kernel_version.as_str().into()),
+            ("kernel_build_id", self.kernel_build_id.as_str().into()),
+        ]
+    }
+}
+
+/// What stands against the words of a report about what it was written on, a line a field: each is as declared in every
+/// line of the report that is a test.
+pub fn not_said(report: &str, says: &Says) -> Vec<String> {
+    let rows: Vec<serde_json::Value> = report
+        .lines()
+        .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())
+        .filter(|v| v["test"].is_string())
+        .collect();
+    says.fields()
+        .into_iter()
+        .filter_map(|(field, want)| {
+            let row = rows.iter().find(|row| row[field] != want)?;
+            Some(format!("{field}: {}, declared is {want}", row[field]))
+        })
+        .collect()
 }
 
 pub fn declared(table: &toml::Value) -> Result<Declared, String> {
@@ -184,7 +241,7 @@ pub fn declared(table: &toml::Value) -> Result<Declared, String> {
     if !CANDIDATE.iter().any(|key| table.get(key).is_some()) {
         return Ok(proven);
     }
-    let [set, root_sha256, must_pass] = CANDIDATE;
+    let [set, root_sha256, must_pass, ..] = CANDIDATE;
     Ok(Declared {
         set: said(table, set)?,
         root_sha256: said(table, root_sha256)?,
@@ -194,6 +251,7 @@ pub fn declared(table: &toml::Value) -> Result<Declared, String> {
                 .split_whitespace()
                 .map(String::from)
                 .collect(),
+            says: Says::declared(table)?,
         }),
     })
 }
@@ -215,11 +273,17 @@ fn said(table: &toml::Value, key: &str) -> Result<String, String> {
         .ok_or_else(|| format!("[procedures.surya-start-root-from-memory] says no {key}"))
 }
 
-/// The keys that name a candidate: its pack's folder, its root.tar.gz and the added part's checks.
-const CANDIDATE: [&str; 3] = [
+/// The keys that name a candidate: its pack's folder, its root.tar.gz, the added part's checks and what its reports say
+/// ([`Says`]).
+const CANDIDATE: [&str; 8] = [
     "candidate_set",
     "candidate_root_sha256",
     "candidate_must_pass",
+    "candidate_composition_sha256",
+    "candidate_packages_sha256",
+    "candidate_kernel_release",
+    "candidate_kernel_version",
+    "candidate_kernel_build_id",
 ];
 
 /// What stands against a report of the next root, held against one of the proven root's, a line each: no test is worse
@@ -357,6 +421,7 @@ pub fn the_last_three_starts_agree() -> Result<(), String> {
             against.extend(
                 against_the_root_before(&base.health, after, &before.must_pass)
                     .into_iter()
+                    .chain(not_said(after, &before.says))
                     .map(|why| format!("{}: {file}: {why}", run.name)),
             );
         }
@@ -366,7 +431,8 @@ pub fn the_last_three_starts_agree() -> Result<(), String> {
     }
     if against.is_empty() {
         println!(
-            "no worse than root.tar.gz {} (start {}), and the added part's checks pass: {}",
+            "no worse than root.tar.gz {} (start {}), every report says what it was written on as declared, and the \
+             added part's checks pass: {}",
             before.root_sha256,
             base.name,
             before.must_pass.join(" ")
@@ -603,7 +669,7 @@ mod tests {
         );
         assert!(only.before.is_none());
         let both = format!(
-            "{proven}candidate_set = \"~/root/bbb\"\ncandidate_root_sha256 = \"m\"\ncandidate_must_pass = \"console-readable\"\n"
+            "{proven}candidate_set = \"~/root/bbb\"\ncandidate_root_sha256 = \"m\"\ncandidate_must_pass = \"console-readable\"\n{SAYS}"
         );
         let next = declared(&table(&both)).unwrap();
         assert_eq!(
@@ -613,9 +679,54 @@ mod tests {
         let before = next.before.unwrap();
         assert_eq!(before.root_sha256, "n");
         assert_eq!(before.must_pass, ["console-readable"]);
+        assert_eq!(before.says.kernel_build_id, "b");
+        // one of the words its reports must say is missing: refused, never a check passed over
+        let mute = both.replace("candidate_kernel_build_id = \"b\"\n", "");
+        assert!(declared(&table(&mute))
+            .unwrap_err()
+            .contains("candidate_kernel_build_id"));
         // a candidate half said is refused, never taken for the proven root
         let half = format!("{proven}candidate_set = \"~/root/bbb\"\n");
         assert!(declared(&table(&half)).is_err());
+    }
+
+    const SAYS: &str = "candidate_composition_sha256 = \"c\"\ncandidate_packages_sha256 = \"p\"\n\
+        candidate_kernel_release = \"r\"\ncandidate_kernel_version = \"v\"\ncandidate_kernel_build_id = \"b\"\n";
+
+    // The report lpoco-health 0.67.2 itself wrote (the release's x86_64 runner, sum checked) of a made-up phone put
+    // together from lab-tools' captured surya files (health/tests/fixtures/system): one made-up check, root in memory.
+    const SAYS_ITS_SYSTEM: &str =
+        include_str!("../tests/fixtures/proof/report-lpoco-health-0.67.2.jsonl");
+
+    fn surya() -> Says {
+        Says {
+            composition_sha256: "fbb6430f6b310ed646f49041d035f08667dd537675b4def399ad924f79e4bfd5"
+                .into(),
+            packages_sha256: "1ab25d85251a7fc312b1fa9e0bd2ddf5d997963beb3556205b886bc986bb55d6"
+                .into(),
+            kernel_release: "7.1.0-sm7150-proven-3".into(),
+            kernel_version: "#1 SMP PREEMPT 2026-12-25 00:00:00 UTC".into(),
+            kernel_build_id: "674cfcaff8d2d390c7c2a691c3c1101f54ab8fd8".into(),
+        }
+    }
+
+    #[test]
+    fn a_report_says_the_set_the_kernel_and_a_root_in_memory_as_declared() {
+        assert_eq!(not_said(SAYS_ITS_SYSTEM, &surya()), Vec::<String>::new());
+        let other = Says {
+            packages_sha256: "0".into(),
+            ..surya()
+        };
+        assert!(not_said(SAYS_ITS_SYSTEM, &other)[0].starts_with("set_sums: "));
+        let on_storage = SAYS_ITS_SYSTEM.replace(
+            "{\"kind\":\"memory\"}",
+            "{\"kind\":\"storage\",\"partition\":\"userdata\"}",
+        );
+        assert!(not_said(&on_storage, &surya())[0].starts_with("root: "));
+        // a report of a root before lpoco-health said any of it
+        let mute = not_said(WITH_TIMER, &surya());
+        // four fields are not there and its kernel is another
+        assert_eq!(mute.len(), 5, "{mute:?}");
     }
 
     /// The runner reads device.toml through lpoco-manifest before any step: a candidate it cannot read stops every
@@ -629,7 +740,7 @@ mod tests {
         } else {
             device.replace(
                 header,
-                &format!("{header}candidate_set = \"a\"\ncandidate_root_sha256 = \"b\"\ncandidate_must_pass = \"c\"\n"),
+                &format!("{header}candidate_set = \"a\"\ncandidate_root_sha256 = \"b\"\ncandidate_must_pass = \"c\"\n{SAYS}"),
             )
         };
         lpoco_manifest::Manifest::parse(&with).expect("the manifest");

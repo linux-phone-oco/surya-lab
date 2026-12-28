@@ -53,7 +53,7 @@ fn check(name: &str, bus: Option<&str>, short: &str, long: &str) -> String {
         .env("LPOCO_HEALTH_ROOT", &dir)
         .env(
             "LPOCO_HEALTH_LIB",
-            base.join("tests/fixtures/lpoco-health-0.66.11-lib.sh.cap"),
+            base.join("tests/fixtures/lpoco-health-0.67.2-lib.sh.cap"),
         )
         .env(
             "PATH",

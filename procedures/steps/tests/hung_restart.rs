@@ -43,7 +43,7 @@ fn check(said: &str) -> String {
         .arg(base.join("../../tests/health/base/hung-restart-ends.sh"))
         .env(
             "LPOCO_HEALTH_LIB",
-            base.join("tests/fixtures/lpoco-health-0.66.11-lib.sh.cap"),
+            base.join("tests/fixtures/lpoco-health-0.67.2-lib.sh.cap"),
         )
         .env(
             "PATH",

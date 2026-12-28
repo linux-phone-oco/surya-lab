@@ -130,9 +130,9 @@ sha256 = "452d55e3008b571c332589c7537a14a9ed31b4c9a156181f7b1d33e5d4b45545"
 # The image the root is entered from, named for [install.lease.surya-root] (lpoco-lab reads a lease only of an image declared here).
 # The small image of kernel proven/3 with its petter given `--root /mm` (procedures/pack-small-image.rs).
 [images.surya-root]
-# rootfs.img of the last pack, 37a3f5289ced: the root with the power key (the packer holds a pack to it). Not
+# rootfs.img of the last pack, the candidate with lpoco-health 0.67.2 (the packer holds a pack to it). Not
 # what is written: that is [procedures.surya-start-root-from-memory] rootfs_sha256.
-root_sha256 = "32aec343bc8f9bc31476af9ceae482d335002e771118379801097855d0068fb9"
+root_sha256 = "66a7be564732a7a483d2f73f3e39b8250b5c01ae06186489bbe685b98f338cce"
 path = "boot-surya-root.img"   # in the small image packer.s out folder
 kernel_tag = "int/surya/proven/fd78d17954a8/3"   # proven 2026-12-25 and published: item surya-touch-fault-fixed
 sha256 = "6e4a8d81007e624797d8c6ecb9c4bbbb8c8428483c218002a2f6ee1b082bdad7"
@@ -363,6 +363,18 @@ write_needs_proven = "shutdown-ends/sysrq"
 # [images.surya-root] root_sha256, which is the last pack's, a candidate's among them; and not what is on the phone
 # now, which is [procedures.surya-on-userdata].
 rootfs_sha256 = "32aec343bc8f9bc31476af9ceae482d335002e771118379801097855d0068fb9"
+# Candidate 3 (procedures/first-root-from-memory.md, "A candidate beside the proven root"): the proven root with
+# lpoco-health 0.67.2 in place of 0.66.11, so that each report says which system wrote it. Not proven: no start yet.
+candidate_set = "~/.local/share/devlab/xiaomi-surya/root/8a5dc210a5b7"
+candidate_root_sha256 = "3f1bdbf90cb3cf36168f75b6facd71a0f636e4a62020fe4997db6bb682413014"
+candidate_must_pass = "piece-package-lpoco-health"
+# what every line of its reports must say (proof.rs not_said): the two files of the set itself, and the proven kernel
+# (its Image's release and version strings; the build id is `readelf -n` of kernel/proven-fd78d17954a8-3/vmlinux)
+candidate_composition_sha256 = "90544572638e367ad5441f8a4f067909245a6756b8efee17feea3cd7e12ba7ba"
+candidate_packages_sha256 = "ae0e0f2b9c81f9fbcd265ee51d8dcf47679b7ad53aebeaf1284777cb5726606a"
+candidate_kernel_release = "7.1.0-sm7150-proven-3"
+candidate_kernel_version = "#1 SMP PREEMPT 2026-12-25 00:00:00 UTC"
+candidate_kernel_build_id = "674cfcaff8d2d390c7c2a691c3c1101f54ab8fd8"
 # the start image above is of its kernel, proven/3; the image of the root before it (8a19cad53e08, image d6096c40) is kept in
 # ~/.local/share/devlab/xiaomi-surya/small-image-kept-d6096c40
 log_port = 9002          # the port the image's shell sends its kernel log on
@@ -405,11 +417,11 @@ may_be_passed_on = false
 file = "hexagonrpcd-sns_0.5.0+24.g40e5041-1_arm64.deb"
 sha256 = "69b1770aceec59e819c1f268e6b2a0f119451b0c5780d3a84ab1c69122fe14ee"
 
-# lpoco-health 0.66.11, the arm64 .deb of lab-tools release lpoco-health-v0.66.11 (health/README.md, "The arm64 .debs on a
+# lpoco-health 0.67.2, the arm64 .deb of lab-tools release lpoco-health-v0.67.2 (health/README.md, "The arm64 .debs on a
 # release"), fetched into build/packages beside the others; its sum is the release's own .deb.sha256. Ours, 0BSD.
 [package_files.debian.lpoco-health]
-file = "lpoco-health_0.66.11_arm64.deb"
-sha256 = "42f5b7a6fce41a68ed868969e8d211cff8f51f89239d9485426309b5cf798411"
+file = "lpoco-health_0.67.2_arm64.deb"
+sha256 = "76a1afd68024ac4d6916389ff988007de4a40c30416cd3cccf15d2454cb747e6"
 may_be_passed_on = true
 
 # lpoco-restart2 0.66.11, the arm64 .deb of lab-tools release lpoco-health-v0.66.11, for the part boot/restart-word:
@@ -609,7 +621,7 @@ out = "~/.local/share/devlab/xiaomi-surya/root"
 # a processor starts where its file is found, so each part names what it brings (touch: the panel's two files).
 root_firmware = "novatek_ts_huaxing_fw.bin novatek_ts_tianma_fw.bin"
 # written into each kept folder as NOTE
-note = "For the phone, by the lane coordinator's go only: core, way-back, lab/usb-access, kernel, no-storage, lab/words-to-the-kernel-log, lab/health (lpoco-health 0.66.11 with surya's checks and health.env, run once after every boot by its timer), health/awake, stays-as-built, console/readable (lpoco-console-scale 0.65.3), touch, hung-restart-ends, up, boot/restart-word (lpoco-restart2 0.66.11) and power-key (unproven); boot.img is the second small image, whose init hands over."
+note = "For the phone, by the lane coordinator's go only: core, way-back, lab/usb-access, kernel, no-storage, lab/words-to-the-kernel-log, lab/health (lpoco-health 0.67.2 with surya's checks and health.env, run once after every boot by its timer), health/awake, stays-as-built, console/readable (lpoco-console-scale 0.65.3), touch, hung-restart-ends, up, boot/restart-word (lpoco-restart2 0.66.11) and power-key; boot.img is the second small image, whose init hands over."
 # the checks of [health] `checks` that the part lab/health puts in this root: those that are true of it as it is composed.
 # The others wait for their parts and for a sound server (item surya-health-checks-for-debian). Words apart.
 root_checks = "base/boot-basics.sh base/clock-rests-on.sh base/buttons-rtc-sim.sh base/pon-reason.sh base/power-radios-basics.sh base/sleep-way-back.sh base/stays-as-built.sh base/touch-firmware.sh base/no-endless-error.sh base/hung-restart-ends.sh base/surya-up.sh base/power-key.sh"
