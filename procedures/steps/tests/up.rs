@@ -12,7 +12,7 @@ const DEVICE: &str = include_str!("../../../device.toml");
 const WELL: &str = "etc/surya-up/well.env";
 const SERVICE: &str = "etc/systemd/system/surya-up.service";
 const TIMER: &str = "etc/systemd/system/surya-up.timer";
-const LIBRARY: &str = "lpoco-health-0.65.6-lib.sh.cap";
+const LIBRARY: &str = "lpoco-health-0.66.11-lib.sh.cap";
 
 /// The default boot's petter line, as research surya-default-boot-design has it: --window 300 --hard-limit none
 /// --lease-ahead 660.

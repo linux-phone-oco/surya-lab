@@ -265,6 +265,8 @@ struct Facts {
     suite_sha256: String,
     /// and `parts/console/readable.toml`
     console_sha256: String,
+    /// and `parts/boot/restart-word.toml`
+    restart_word_sha256: String,
     image_install: String,
     image_install_sha256: String,
     /// the image's name in the set, the one whose lease `[install.lease]` declares
@@ -289,6 +291,7 @@ impl Root {
             awake_sha256: proc("awake_sha256").text(),
             suite_sha256: proc("suite_sha256").text(),
             console_sha256: proc("console_sha256").text(),
+            restart_word_sha256: proc("restart_word_sha256").text(),
             image_install: proc("image_install").text(),
             image_install_sha256: proc("image_install_sha256").text(),
             image: proc("image").text(),
@@ -375,6 +378,7 @@ impl Root {
                 ("health/awake", &f.awake_sha256),
                 ("health/suite", &f.suite_sha256),
                 ("console/readable", &f.console_sha256),
+                ("boot/restart-word", &f.restart_word_sha256),
             ] {
                 let part = format!("parts/{part}.toml");
                 let file = commons.join(&part);

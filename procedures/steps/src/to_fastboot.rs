@@ -42,7 +42,28 @@ pub(crate) fn word_script(tool: &[u8], to: &str) -> String {
          got=$(sha256sum {to} | cut -d' ' -f1)\n\
          [ \"$got\" = {sha256} ] || {{ echo \"@stop=the tool in the root has sha256 $got, not the declared {sha256}\"; exit 0; }}\n\
          chmod 755 {to} || {{ echo '@stop=the tool was not made runnable'; exit 0; }}\n\
-         said=$(systemd-run -q --collect --unit=surya-to-fastboot sh -c 'sleep {APART_S}; exec {to} --command bootloader > {to}.said 2>&1' 2>&1) \
+         {run}",
+        run = run_apart(to, to)
+    )
+}
+
+/// The script that runs the root's own restart2 at `own`, what it says kept beside `to`. Its dry run is asked first: one
+/// that is missing or does not run is said, and no other is put in its place.
+pub(crate) fn own_word_script(own: &str, to: &str) -> String {
+    let folder = to.rsplit_once('/').map_or("/run", |(folder, _)| folder);
+    format!(
+        "mkdir -p {folder}\n\
+         {own} --command bootloader --dry-run > {to}.said 2>&1 \
+         || {{ echo \"@stop=the root's own {own} is missing or does not run: $(cat {to}.said 2>/dev/null)\" | tr '\\n' ' '; echo; exit 0; }}\n\
+         {run}",
+        run = run_apart(own, to)
+    )
+}
+
+/// `tool` run with the word, apart from the connection: `@stop=` or [`SENT`].
+fn run_apart(tool: &str, to: &str) -> String {
+    format!(
+        "said=$(systemd-run -q --collect --unit=surya-to-fastboot sh -c 'sleep {APART_S}; exec {tool} --command bootloader > {to}.said 2>&1' 2>&1) \
          || {{ echo \"@stop=systemd-run did not take the restart: $said\" | tr '\\n' ' '; echo; exit 0; }}\n\
          echo '{SENT}'\n"
     )

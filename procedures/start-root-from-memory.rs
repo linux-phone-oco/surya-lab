@@ -43,7 +43,9 @@ spoken to.
   Both Debians answer at one address with one key: the root is first asked which of them speaks, and nothing more is
   run unless it is the one from memory with the declared set's sums. Then it is asked what it shows, and its health
   check, run by its own timer, is waited for (at most 360 s).
-  Then the way out: restart2 is put into the root's memory, its sum checked there, and run with the word bootloader.
+  Then the way out: the word bootloader, given by the root's own /usr/bin/restart2 where it composes
+  boot/restart-word; into a root without it the released restart2 is put, in memory, its sum checked there. The run
+  says which of the two it used, and a root whose own fails is said to have failed: ours is not sent after it.
   surya is LEFT in fastboot, no `fastboot reboot` is sent, and nothing on its storage starts. (A start the bootloader
   refuses is still sent home by image-install itself: then the kept Debian starts.)
   --stage storage, before the way out: the UFS health and errors, and dumpe2fs -h and e2fsck -n of the second
@@ -67,7 +69,7 @@ spoken to.
 fn restart(run: &RootStart) -> Step {
     Step::new(
         Kind::Do,
-        "restart the root by the word, its restart2 put into its memory, and see surya in fastboot",
+        "restart the root by the word, by its own restart2 where it has one, and see surya in fastboot",
         run.the_root_restarts_by_the_word_into_fastboot(),
     )
 }
