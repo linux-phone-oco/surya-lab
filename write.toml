@@ -35,13 +35,14 @@ partlabel = "boot"
 size = 134217728            # [boot] partition_size
 
 [[install.partition_write.partition]]
-write = "rootfs"            # set 24b0ede369cb, [procedures.surya-start-root-from-memory] set
+write = "rootfs"            # rootfs.img of [procedures.surya-start-root-from-memory] set, the proven root
 partlabel = "userdata"
 size = 112556126208         # [procedures.surya-way-back] userdata_size, read off 2026-12-23
 discard = true              # the whole partition discarded before it is written (first-write.md)
 ext4_label = "debian"       # D enters only a root so labelled ([procedures.surya-way-to-fastboot] label)
 
 # What the write puts there is our own, and the way back is our own images (no old system is brought back).
+# For userdata it is what was on it before this write ([procedures.surya-on-userdata]), not the root being written.
 [[install.partition_write.way_back_files]]
 partlabel = "boot"
 file = "/home/mll/.local/share/devlab/xiaomi-surya/small-image/boot-surya-default.img"

@@ -193,9 +193,11 @@ root's `set` and `root_sha256` stay as they are:
 While the keys are there, a start starts the candidate. `procedures/compare-starts.rs` wants its three starts to agree
 among themselves, and holds each of their reports against the proven root's first one: no test worse (one that was not measured and is gone is said, not held against), the `must_pass`
 checks pass. A new kernel warning is a fail of `boot-warnings`. A candidate that passes takes the place of the proven
-root's `set`, `root_sha256` and `rootfs_sha256` (the sum of its `rootfs.img`, what a write takes, so `write.toml`
-moves with it), its part gets its run, and the keys go. **The same change renews what a visitor reads
-first:** the summary `debian-on-surya` says `The proven root is FOLDER.` and what it shows (`ikb summary
+root's `set`, `root_sha256` and `rootfs_sha256` (the sum of its `rootfs.img`, what a next write takes), its part gets
+its run, and the keys go. **What is on the phone does not move with it:** `[procedures.surya-on-userdata]`,
+`write.toml`'s way-back file for `userdata` and `[procedures.surya-kept-base]` name the set last written; only the
+change that records a write moves them (tests in `procedures/steps` hold the way back to `surya-on-userdata`).
+**The same change renews what a visitor reads first:** the summary `debian-on-surya` says `The proven root is FOLDER.` and what it shows (`ikb summary
 --about debian-on-surya --says ...`, then `ikb compose`); `procedures/steps/tests/how_it_stands.rs` (CI, `make verify`)
 fails while it does not. `[images.surya-root]` `root_sha256` is
 another thing: the packer holds a pack's rootfs.img to it and no run reads it, so it is the candidate's from the pack on.
