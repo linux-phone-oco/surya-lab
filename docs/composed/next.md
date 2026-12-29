@@ -59,6 +59,7 @@ The open work in order: what is in progress first, then what is open by rank, th
 | - | `surya-old-rest-cleaned` | open | surya-bare-root-default | What was kept of surya's old system until the write leaves this repository |
 | - | `surya-old-ways-retired` | open | surya-bare-root-default | Procedures that need the old system on the storage are retired or given new expectations |
 | - | `surya-package-has-no-run` | open | surya-bare-root-default | A changed package has nowhere to carry the run that proved it |
+| - | `surya-root-only-write` | open | surya-bare-root-default | The next system written to surya: userdata alone, boot image D unchanged |
 | - | `surya-smmu-splash-faults` | open | surya-bare-root-default | The display's IOMMU reports ten context faults at each start of surya's root |
 | - | `surya-touch-devm-kfree` | open | debian-on-surya | The touch driver calls kfree on devm memory when a firmware upload is refused |
 | - | `surya-usb-names-its-start` | open | surya-bare-root-default | The cable says whether surya started from memory or from its storage |

@@ -68,7 +68,7 @@ fn plan(
     name: &str,
     declaration: &toml::Value,
     boot: &[u8],
-) -> (bool, String, bool) {
+) -> (bool, String, Option<String>) {
     let dir = std::env::temp_dir().join(format!("surya-plan-{name}-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let files: Vec<String> = [
@@ -110,7 +110,7 @@ fn plan(
         String::from_utf8_lossy(&done.stdout),
         String::from_utf8_lossy(&done.stderr)
     );
-    let writes = dir.join("install-write.toml").is_file();
+    let writes = std::fs::read_to_string(dir.join("install-write.toml")).ok();
     std::fs::remove_dir_all(&dir).unwrap();
     (done.status.success(), said, writes)
 }
@@ -121,11 +121,12 @@ fn a_start_plans_a_pack_whose_boot_image_is_the_writers() {
     let device = with_the_writer(toml::from_str(&lab("device.toml")).unwrap(), BOOT);
     let (made, said, writes) = plan(&program, "start", &device, BOOT);
     assert!(made, "{said}");
-    assert!(!writes, "a start's plan carries a write: {said}");
+    assert_eq!(writes, None, "a start's plan carries a write: {said}");
 }
 
+/// `boot` keeps D: the write's plan names `userdata` and no other partition, whatever boot image the pack holds.
 #[test]
-fn a_write_is_planned_from_its_own_declaration_and_never_puts_the_writer_into_boot() {
+fn a_write_is_planned_from_its_own_declaration_and_writes_userdata_alone() {
     let Some(program) = pinned() else { return };
     let composed =
         surya_steps::write_declaration::composed(&lab("device.toml"), &lab("write.toml")).unwrap();
@@ -133,11 +134,16 @@ fn a_write_is_planned_from_its_own_declaration_and_never_puts_the_writer_into_bo
     let (made, said, writes) = plan(
         &program,
         "write",
-        &with_the_writer(composed.clone(), BOOT),
+        &with_the_writer(composed, BOOT),
         OTHER_BOOT,
     );
-    assert!(made && writes, "{said}");
-
-    let (made, said, _) = plan(&program, "writer", &with_the_writer(composed, BOOT), BOOT);
-    assert!(!made && said.contains("the writer's own image"), "{said}");
+    let writes: toml::Value = toml::from_str(&writes.unwrap_or_else(|| panic!("{said}"))).unwrap();
+    assert!(made, "{said}");
+    let parts: Vec<&str> = writes["install"]["partition_write"]["partition"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|p| p["partlabel"].as_str())
+        .collect();
+    assert_eq!(parts, ["userdata"], "{writes}");
 }

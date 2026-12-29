@@ -8,14 +8,18 @@ Every program here is one whole run; their steps are in the one crate `steps/`, 
 
 `road-to-the-wipe.md`: what must be shown before Debian is written to the phone, each point with its item, its proof and who does it.
 
-`first-write.md`: where the phone is left if it restarts at any moment of the first write, and the order that follows from it.
+`root-write.md`: a write of the root, what surya is left with at each moment of it, the day's commands and the way back.
+
+`first-write.md`: the same for the first write, which also put D on `boot`, kept as that day's page.
 
 `rehearse-the-write.rs`: by a keeper: the first write rehearsed on the phone, on a disk in its memory, every real block
 device read-only; `--stage good` on the phone, `cut` and `lapse` on the virtual machine only, where the same course runs
 (tests/write-on-virtual-disks).
 
-`write-day.rs`: the write day's checks around image-install's two runs, by a keeper, under the phone's lease:
-`--stage folder`, `before`, `compare`, `after`, `prove`, `leave`, `health`, `reboot`; it writes nothing itself. On the day it is run as one file built with the lock the virtual runs had (first-write.md, the day's commands), not with `rust-script`.
+`write-day.rs`: the write day's checks around image-install's run, by a keeper, under the phone's lease:
+`--stage folder`, `folder-back`, `back`, `home`, `before`, `compare`, `after`, `prove`, `leave`, `health`, `reboot`; it
+writes nothing itself. On the day it is run as one file built with the lock the virtual runs had (root-write.md, the
+day's commands), not with `rust-script`.
 
 `check-host.rs`: on the lab machine, no phone and no lease, before one is taken: the first steps of the two starts from
 memory, run for real (the declared files, the pinned image-install's plan and dry run of them, the programs and keys):
@@ -59,6 +63,6 @@ writes `boot`, or `userdata` and `boot`.
 `read-off-before-the-wipe.rs`: by a keeper with the phone on USB, everything only the phone holds read off it; it only
 reads: `rust-script --force procedures/read-off-before-the-wipe.rs`.
 Entry files are run with `--force`: rust-script does not see a change in `steps/` and would run an older build (the
-write day is the exception: one built file, first-write.md).
+write day is the exception: one built file, root-write.md).
 
 `--stage hour` holds the root for an hour and `--stage lapse` lets its lease lapse; `rust-script --force procedures/compare-starts.rs` holds the last three starts of the declared root against each other. `--stage hang` and `--stage hang-control` make the root's restart hang, to see what ends it, with the part `hung-restart-ends` and without it (the proven root). `--stage rebind` binds the touch driver 2000 times under load, and `--stage rebind-control` does it up to 400 times on the old kernel, which must fault for the test to say anything (item surya-touch-fault-fixed; judged in procedures/steps/src/root_rebind.rs).

@@ -51,8 +51,8 @@ point never came says `the case was not made`.
 ## What the harness knows of the tool
 
 `src/tool.rs` alone: `plan now --device --set`, then `run now --plan set/install-write.toml --partition NAME`, the
-declaration's shape as in the release image-install 0.3.0, on which every case holds (2026-12-25, research
-`surya-write-holds-on-virtual-disks`). A result with an unreleased build counts for no gate point.
+declaration's shape as in the release image-install 0.3.0, on which every case held (2026-12-25, research
+`surya-write-holds-on-virtual-disks`; 0.6.0 is pinned since). A result with an unreleased build counts for no gate point.
 A way-back file's `partlabel` is written only where the
 tool's own `schema --kind install` has it. A stand-in `fastboot` on the tool's PATH takes a start from memory as done
 and refuses the rest; the harness checks that the file asked for is the writer's. `back_on` is replaced by `true` in
@@ -66,11 +66,14 @@ D entering a root. Each case names its own.
 
 ## The day's program itself
 
-`cargo run --release --bin day-before -- whole|reading-fails|start-fails` runs `procedures/write-day.rs --stage before`
-unchanged against the writer in the virtual machine, `fastboot` and `lpoco` standing in on its PATH (`AGENT_BUILD`
-set; the source says what each case shows). `prove-equal|prove-changed|prove-boot-only` run `--stage before`, lay on
-the disks what the day's writes would leave, and run `--stage prove`: exit 0, 1 and 4 in that order. One at a time, a few minutes each, and after
-`cargo build --release --bin write-day-as-kept`.
+`cargo run --release --bin day-before -- CASE` runs `procedures/write-day.rs` unchanged against the writer in the
+virtual machine, over disks laid out as the phone (D on `boot`, the root on `userdata`), `fastboot` and `lpoco` standing
+in on its PATH (`AGENT_BUILD` set). Cases: `whole`, `reading-fails`, `start-fails` (`--stage before`); `prove-equal`,
+`prove-changed` (`before`, then `prove`); `same-written`, `same-left-out` (the root written over itself by the pinned
+`image-install`, and the same with the write left out, which must fail); `cut-then-again`, `tool-killed-then-again` (cut,
+run again on the same baseline); `way-back`; `check-fails`; `app-dies` (the write and `--stage after` over the bridge, the app killed mid-write) and its
+control `app-dies-no-bridge`. The source says what each shows. One at a time, a few minutes
+each, and after `cargo build --release --bin write-day-as-kept`.
 
 ## The stand-in writer
 

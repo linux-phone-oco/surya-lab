@@ -11,13 +11,19 @@ pub struct Declared {
     pub sha256: String,
 }
 
-pub struct Values {
-    pub write_runs: PathBuf,
-    /// the image `boot` held before any write
-    pub kept_boot: Declared,
-    pub pack_set: PathBuf,
+/// A root of ours a write of `userdata` may take: its pack's folder and the sums of its two files.
+pub struct Root {
+    pub set: PathBuf,
     pub rootfs_sha256: String,
     pub root_tar_sha256: String,
+}
+
+pub struct Values {
+    pub write_runs: PathBuf,
+    /// the proven root ([procedures.surya-start-root-from-memory]), what a write puts on `userdata`
+    pub proven: Root,
+    /// what `userdata` holds now ([procedures.surya-on-userdata]), what the way back writes
+    pub on_userdata: Root,
     pub d_image: Declared,
     pub image_install: Declared,
     pub serial: String,
@@ -26,9 +32,6 @@ pub struct Values {
     pub word: String,
     pub fastboot_wait: u64,
     pub lease_reach: u64,
-    pub root_key: String,
-    pub root_user: String,
-    pub root_address: String,
     /// the partitions image-install may write, from its own declaration: all others must be as they were
     pub written: Vec<String>,
     pub must_be_there: Vec<String>,
@@ -67,6 +70,15 @@ impl Asked<'_> {
         declared_path(&self.text(key)?)
     }
 
+    /// The root the table `at` names.
+    fn root(&mut self, at: &str) -> Result<Root, String> {
+        Ok(Root {
+            set: self.path(&format!("{at}.set"))?,
+            rootfs_sha256: self.text(&format!("{at}.rootfs_sha256"))?,
+            root_tar_sha256: self.text(&format!("{at}.root_sha256"))?,
+        })
+    }
+
     /// Words apart, in one string or in an array; none at all is refused, for it would ask for nothing.
     fn words(&mut self, key: &str) -> Result<Vec<String>, String> {
         let words: Vec<String> = match self.value(key)? {
@@ -94,16 +106,10 @@ pub fn find(root: &Value, dotted: &str) -> Option<Value> {
 impl Values {
     pub fn read(get: &mut dyn FnMut(&str) -> Option<Value>) -> Result<Values, String> {
         let mut a = Asked(get);
-        let way_back = a.path("procedures.surya-way-back.files")?;
         Ok(Values {
             write_runs: a.path("procedures.surya-way-back.write_runs")?,
-            kept_boot: Declared {
-                file: way_back.join(a.text("images.u-boot-huaxing.path")?),
-                sha256: a.text("images.u-boot-huaxing.sha256")?,
-            },
-            pack_set: a.path("procedures.surya-start-root-from-memory.set")?,
-            rootfs_sha256: a.text("procedures.surya-start-root-from-memory.rootfs_sha256")?,
-            root_tar_sha256: a.text("procedures.surya-start-root-from-memory.root_sha256")?,
+            proven: a.root("procedures.surya-start-root-from-memory")?,
+            on_userdata: a.root("procedures.surya-on-userdata")?,
             d_image: Declared {
                 file: a.path("procedures.surya-default-boot.image")?,
                 sha256: a.text("procedures.surya-default-boot.image_sha256")?,
@@ -118,9 +124,6 @@ impl Values {
             word: a.text("procedures.surya-way-to-fastboot.word")?,
             fastboot_wait: a.number("procedures.surya-way-to-fastboot.fastboot_wait")?,
             lease_reach: a.number("install.lease.surya-root.reach")?,
-            root_key: a.text("install.root_connection.key")?,
-            root_user: a.text("install.root_connection.user")?,
-            root_address: a.text("install.root_connection.address")?,
             written: a.words("install.partition_write.allow")?,
             must_be_there: a.words("procedures.surya-write-day.must_be_there")?,
             vbmeta_flags: u32::try_from(a.number("procedures.surya-write-day.vbmeta_flags")?)
@@ -154,8 +157,13 @@ mod tests {
             .find(|f| f["partlabel"].as_str() == Some("userdata"))
             .unwrap();
         let there = &declared["procedures"]["surya-on-userdata"];
-        assert_eq!(read.rootfs_sha256, "the next proven root's");
+        assert_eq!(read.proven.rootfs_sha256, "the next proven root's");
         assert_eq!(way_back["sha256"], there["rootfs_sha256"]);
+        assert_eq!(
+            read.on_userdata.rootfs_sha256,
+            there["rootfs_sha256"].as_str().unwrap()
+        );
+
         let folder = there["set"].as_str().unwrap().rsplit('/').next().unwrap();
         let file = way_back["file"].as_str().unwrap();
         assert!(file.ends_with(&format!("/{folder}/rootfs.img")), "{file}");
@@ -170,7 +178,8 @@ mod tests {
             find(&declared, key)
         })
         .unwrap();
-        assert_eq!(read.written, ["boot", "userdata"]);
+        assert_eq!(read.written, ["userdata"]);
+
         for name in [
             "persist", "modemst1", "modemst2", "fsg", "fsc", "dtbo", "vbmeta", "boot", "userdata",
         ] {

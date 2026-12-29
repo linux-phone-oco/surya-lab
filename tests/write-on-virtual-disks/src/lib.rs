@@ -4,6 +4,7 @@
 //! What decides is apart from what runs: `layout`, `states`, `cases` and `judge` are pure; `facts`, `disk`,
 //! `machine`, `tool` and `isolation` reach files and processes.
 
+pub mod app;
 pub mod cases;
 pub mod day;
 pub mod disk;
