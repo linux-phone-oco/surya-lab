@@ -25,7 +25,7 @@ usb_id = "1d6b:0104"                # read off the bus with the written Debian r
 # to outlive a start. They hold there once its lpoco-lab-host package is built from this and installed.
 net_name = "lpoco-surya"
 net_address = "172.16.44.2/24"
-net_label = "POCO X3 NFC (surya)"
+net_label = "Phone: POCO X3 (surya)"
 
 # surya's own system, the one kept on the storage, in the words a health report says of what it was written on: the set
 # written to userdata (8a5dc210a5b7) and its kernel, proven/3. Our start programs take the two sums to know which system
