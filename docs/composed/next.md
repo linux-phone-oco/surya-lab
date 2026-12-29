@@ -54,6 +54,7 @@ The open work in order: what is in progress first, then what is open by rank, th
 | - | `reserved-ranges-shared` | open | debian-on-surya | walleye's reserved-ranges tool to lab-tools, both phones using its release |
 | - | `surya-composed-base-candidate` | open |  | lab-tools: composed-base takes a candidate's kernel from [layer.kernel] as declared, so a candidate carries no proven name |
 | - | `surya-leaves-the-lab` | open | surya-bare-root-default | surya leaves the lab: what changes in the root and its fall back |
+| - | `surya-next-root-write` | open |  | surya's next root is written to userdata by the day program |
 | - | `surya-nice-refusal-untested` | open | surya-bare-root-first-boot | The root start's refusal at a nice value above 0 has no test of its own |
 | - | `surya-off-start-seen` | open | surya-bare-root-default | surya started from switched off: Debian comes up from its storage |
 | - | `surya-old-rest-cleaned` | open | surya-bare-root-default | What was kept of surya's old system until the write leaves this repository |
@@ -63,6 +64,7 @@ The open work in order: what is in progress first, then what is open by rank, th
 | - | `surya-smmu-splash-faults` | open | surya-bare-root-default | The display's IOMMU reports ten context faults at each start of surya's root |
 | - | `surya-touch-devm-kfree` | open | debian-on-surya | The touch driver calls kfree on devm memory when a firmware upload is refused |
 | - | `surya-usb-names-its-start` | open | surya-bare-root-default | The cable says whether surya started from memory or from its storage |
+| - | `surya-wait-after-stop` | open |  | A stopped day keeps the phone out of an unproven root, and ends when it sees fastboot |
 | - | `surya-xbl-aop-rest` | open | debian-on-surya | Keep the rest of Android's XBL/AOP range (0x85f40000+0xbf000) from Linux |
 | - | `up-facts-typed-again` | open | surya-bare-root-default | The part up's and D's facts asked from where they are held, not typed again |
 | - | `write-steps-ask-in-shell` | open | surya-bare-root-default | The write steps wait and find partitions in shell beside tools that do it |
