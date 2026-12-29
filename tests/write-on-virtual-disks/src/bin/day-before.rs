@@ -28,8 +28,9 @@
 //!
 //! `app-dies`: image-install's write of the proven root and `--stage after` beside it, each started over the bridge
 //! (`write_vm::app`); the app dies once `userdata` is partly written. The write must end whole, and `after`, D
-//! answered, compare, prove and restart, and say so in their files. `app-dies-no-bridge`, its control: the same
-//! with pipes, where `after` must fall at its first word.
+//! answered, compare, prove and restart, and say so in their files. `app-dies-no-bridge`: the same, the runs read
+//! through pipes. `after` does not fall when its reader dies and goes on to its own end, seen in its log and the day's
+//! record. (That end is not yet seen: this expectation has not run.)
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
@@ -922,28 +923,48 @@ impl World<'_> {
         if d_end != starts::End::Word || entered {
             wrong.push("D was not kept out of the root by the word".into());
         }
-        match stdio {
-            app::Stdio::Files => {
-                wrong.extend(went_through(&wrote));
-                wrong.extend(self.after_went_on(&mut after, summed)?);
-            }
-            app::Stdio::Pipes => wrong.extend(self.after_fell(&mut after)?),
-        }
+        wrong.extend(went_through(&wrote));
+        wrong.extend(self.after_went_on(&mut after, stdio, summed)?);
         Ok(wrong)
     }
 
-    /// Over the bridge: `after` sums, proves, reads the log and restarts, and its files say so.
-    fn after_went_on(&self, after: &mut Session, summed: usize) -> Result<Vec<String>, String> {
+    /// `after` sums, proves, reads the log and restarts, and says so. Over the bridge its own words are in its file.
+    /// With pipes what it prints dies with the app's reader: what it did is read from lpoco-attended's log and from the
+    /// day's record.
+    fn after_went_on(
+        &self,
+        after: &mut Session,
+        stdio: app::Stdio,
+        summed: usize,
+    ) -> Result<Vec<String>, String> {
         let dir = self.dir;
-        let output = dir.join("after.out");
-        let proof = self.beside_the_writer(&output, "writer-after", "whole", || {
+        let output = dir.join(match stdio {
+            app::Stdio::Files => "after.out",
+            app::Stdio::Pipes => "after.log",
+        });
+        let mut proof = self.beside_the_writer(&output, "writer-after", "whole", || {
             Ok(after.status()?.map(Some))
         })?;
         println!(
             "seen: exit {:?}, ended {:?}, {} s after the program, written {}",
             proof.exit, proof.end, proof.seconds_after_the_program, proof.written
         );
-        let mut wrong = judge_proof(&EQUAL, summed, &proof);
+        let mut wrong = Vec::new();
+        if stdio == app::Stdio::Pipes {
+            // lpoco-attended's line (captured in this case's after.log): without it the case was not made
+            if !proof
+                .said
+                .contains("not read any more (its caller: it is closed")
+            {
+                wrong.push("`after` did not find its words unread".into());
+            }
+            let record =
+                std::fs::read_to_string(self.current()?.join("record.txt")).map_err(said(dir))?;
+            print!("{record}");
+            let last = record.rfind("== after ").map_or("", |at| &record[at..]);
+            proof.said.push_str(last);
+        }
+        wrong.extend(judge_proof(&EQUAL, summed, &proof));
         if !proof.said.contains("D was told bootloader at its wait") {
             wrong.push("`after` does not say that it answered D".into());
         }
@@ -952,36 +973,6 @@ impl World<'_> {
             if text.contains("panicked") {
                 wrong.push(format!("{name}: something panicked"));
             }
-        }
-        Ok(wrong)
-    }
-
-    /// Without the bridge the fault must show, or the case with it proves nothing: `after`, D answered, falls at the
-    /// line it would say next, and proves nothing.
-    fn after_fell(&self, after: &mut Session) -> Result<Vec<String>, String> {
-        let dir = self.dir;
-        let mut status = None;
-        wait_for(D_S, "after to end without the bridge", || {
-            status = after.status()?;
-            Ok(status.is_some() || dir.join("boot.asked").exists())
-        })?;
-        let log = std::fs::read_to_string(dir.join("after.log")).map_err(said(dir))?;
-        let record =
-            std::fs::read_to_string(self.current()?.join("record.txt")).map_err(said(dir))?;
-        println!("after: status {status:?}\n{record}{log}");
-        let mut wrong = Vec::new();
-        if status.is_none_or(|status| status == 0) {
-            wrong.push("the fault did not show: `after` did not fail".into());
-        }
-        if !log.contains("panicked") {
-            wrong.push("the fault did not show: nothing panicked".into());
-        }
-        // lpoco-attended's line (captured in this case's after.log): the fall is the dead app's, not another
-        if !log.contains("not read any more (Broken pipe") {
-            wrong.push("the fault did not show: the run did not find its words unread".into());
-        }
-        if record.contains("proof userdata") {
-            wrong.push("the fault did not show: `after` proved the write".into());
         }
         Ok(wrong)
     }
