@@ -102,7 +102,7 @@ fn the_hour(run: &RootStart) -> Vec<Step> {
         ),
         Step::new(
             Kind::Do,
-            "read the lab machine's journal: the cable's address was never lost",
+            "judge the cable: link and address stayed (the lab machine's journal), and the phone answers over it",
             run.the_cable_kept_its_address(),
         ),
         Step::new(

@@ -1,0 +1,26 @@
+Dec 29 16:09:27.660332 lab-machine NetworkManager[871]: <info>  [1798556967.6603] device (enp10s0f3u2i2): state change: activated -> unmanaged (reason 'unmanaged-link-not-init', managed-type: 'removed')
+Dec 29 16:09:27.660391 lab-machine NetworkManager[871]: <info>  [1798556967.6603] dhcp4 (enp10s0f3u2i2): canceled DHCP transaction
+Dec 29 16:09:27.660397 lab-machine NetworkManager[871]: <info>  [1798556967.6603] dhcp4 (enp10s0f3u2i2): activation: beginning transaction (timeout in 45 seconds)
+Dec 29 16:09:27.660405 lab-machine NetworkManager[871]: <info>  [1798556967.6604] dhcp4 (enp10s0f3u2i2): state changed no lease
+Dec 29 16:09:41.417159 lab-machine NetworkManager[871]: <info>  [1798556981.4171] device (enp10s0f3u2i2): state change: unmanaged -> unavailable (reason 'managed', managed-type: 'external')
+Dec 29 16:09:41.418627 lab-machine NetworkManager[871]: <info>  [1798556981.4186] settings: (enp10s0f3u2i2): created default wired connection 'Wired connection 3'
+Dec 29 16:09:41.418780 lab-machine NetworkManager[871]: <info>  [1798556981.4187] device (enp10s0f3u2i2): carrier: link connected
+Dec 29 16:09:41.418911 lab-machine NetworkManager[871]: <info>  [1798556981.4189] device (enp10s0f3u2i2): state change: unavailable -> disconnected (reason 'carrier-changed', managed-type: 'full')
+Dec 29 16:09:41.419503 lab-machine NetworkManager[871]: <info>  [1798556981.4194] device (enp10s0f3u2i2): Activation: starting connection 'Wired connection 3' (151be4ab-f5bd-35e9-b324-6795def1cbf0)
+Dec 29 16:09:41.419553 lab-machine NetworkManager[871]: <info>  [1798556981.4195] device (enp10s0f3u2i2): state change: disconnected -> prepare (reason 'none', managed-type: 'full')
+Dec 29 16:09:41.419743 lab-machine NetworkManager[871]: <info>  [1798556981.4197] device (enp10s0f3u2i2): state change: prepare -> config (reason 'none', managed-type: 'full')
+Dec 29 16:09:41.419983 lab-machine NetworkManager[871]: <info>  [1798556981.4199] device (enp10s0f3u2i2): state change: config -> ip-config (reason 'none', managed-type: 'full')
+Dec 29 16:09:41.420245 lab-machine NetworkManager[871]: <info>  [1798556981.4202] dhcp4 (enp10s0f3u2i2): activation: beginning transaction (timeout in 45 seconds)
+Dec 29 16:09:41.424997 lab-machine NetworkManager[871]: <info>  [1798556981.4249] dhcp4 (enp10s0f3u2i2): state changed no lease
+Dec 29 16:09:41.479080 lab-machine NetworkManager[871]: <info>  [1798556981.4790] device (enp10s0f3u2i2): carrier: link connected
+Dec 29 16:09:41.479178 lab-machine NetworkManager[871]: <info>  [1798556981.4791] device (enp10s0f3u2i2): ip:dhcp4: restarting
+Dec 29 16:09:41.490182 lab-machine NetworkManager[871]: <info>  [1798556981.4901] dhcp4 (enp10s0f3u2i2): canceled DHCP transaction
+Dec 29 16:09:41.490195 lab-machine NetworkManager[871]: <info>  [1798556981.4901] dhcp4 (enp10s0f3u2i2): state changed no lease
+Dec 29 16:09:41.490225 lab-machine NetworkManager[871]: <info>  [1798556981.4902] dhcp4 (enp10s0f3u2i2): activation: beginning transaction (timeout in 45 seconds)
+Dec 29 16:09:41.495966 lab-machine NetworkManager[871]: <info>  [1798556981.4959] dhcp4 (enp10s0f3u2i2): state changed new lease, address=172.16.44.2, acd pending
+Dec 29 16:09:41.633203 lab-machine NetworkManager[871]: <info>  [1798556981.6331] dhcp4 (enp10s0f3u2i2): state changed new lease, address=172.16.44.2
+Dec 29 16:09:41.635977 lab-machine NetworkManager[871]: <info>  [1798556981.6359] device (enp10s0f3u2i2): state change: ip-config -> ip-check (reason 'none', managed-type: 'full')
+Dec 29 16:09:41.658837 lab-machine NetworkManager[871]: <info>  [1798556981.6588] device (enp10s0f3u2i2): state change: ip-check -> secondaries (reason 'none', managed-type: 'full')
+Dec 29 16:09:41.658937 lab-machine NetworkManager[871]: <info>  [1798556981.6589] device (enp10s0f3u2i2): state change: secondaries -> activated (reason 'none', managed-type: 'full')
+Dec 29 16:09:41.659238 lab-machine NetworkManager[871]: <info>  [1798556981.6592] device (enp10s0f3u2i2): Activation: successful, device activated.
+Dec 29 16:39:41.494407 lab-machine NetworkManager[871]: <info>  [1798558781.4943] dhcp4 (enp10s0f3u2i2): state changed new lease, address=172.16.44.2

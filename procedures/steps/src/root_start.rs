@@ -117,8 +117,9 @@ pub trait RootRig {
     fn answers(&self) -> bool;
     /// The notes of the proven root's latest hour held to its end: its folder's name and held.txt.
     fn proven_hour(&self) -> Option<(String, String)>;
-    /// The lab machine's journal of NetworkManager since the run began, and the started phone's address on the cable.
-    fn cable(&self) -> Result<(String, String), String>;
+    /// The cable to the started phone as it is now, with the lab machine's journal of NetworkManager since the run
+    /// began; an error where there is no way to the phone over USB, or no journal.
+    fn cable(&self) -> Result<crate::cable::Cable, String>;
     /// `--stage hung-...`: the test module, only where its sha256 is the declared one, and the times of its guards.
     fn hung_module(&self) -> Result<crate::root_hung::Module, String>;
     /// The kept runs of this stage's folder: what each said of a hang, and its outcome.
@@ -140,6 +141,8 @@ pub struct RootTale {
     pub composition: String,
     /// the sums of the declared root's composition and package list: what the system that answers must be
     pub sums: SetSums,
+    /// the cable as it was when the hold began
+    pub cable_at_hold: Option<crate::cable::Start>,
     /// the boot id of the root this run started, once it has been shown to be that: nothing is sent to another
     pub boot: Option<String>,
 }
