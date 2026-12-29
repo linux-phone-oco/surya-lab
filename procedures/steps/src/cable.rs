@@ -252,7 +252,7 @@ mod tests {
 
     #[test]
     fn the_route_says_the_interface_and_the_lab_machines_own_address() {
-        // grig's own answer of 2026-12-29 with surya on the cable
+        // the lab machine's own answer of 2026-12-29 with surya on the cable
         let said = route("172.16.44.1 dev enp10s0f3u2i2 src 172.16.44.2 uid 1000 \\    cache ");
         let said = said.unwrap();
         assert_eq!(
