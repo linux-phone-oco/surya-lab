@@ -64,7 +64,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: make tidy
   reserved-ranges:
-    name: our two dtbs reserve what Android's tree reserves, but for the named gaps
+    name: our dtbs reserve what Android's tree reserves, but for the named gaps
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

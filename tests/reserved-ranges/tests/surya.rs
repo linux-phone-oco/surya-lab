@@ -47,11 +47,13 @@ fn surya_dtbs_reserve_what_android_reserves_but_for_the_named_gaps() {
         &Path::new(env!("CARGO_MANIFEST_DIR")).join("android-reserved.dts"),
         &out.join("android.dtb"),
     ));
-    let (tree, tag) = named_kernel();
-    let sources = fetch(&tree, &tag, &out);
-    for board in ["sm7150-xiaomi-surya-huaxing", "sm7150-xiaomi-surya-tianma"] {
+    let kernel = named_kernel();
+    let sources = fetch(&kernel.tree, &kernel.tag, &out);
+    for dtb in &kernel.dtbs {
+        let board = Path::new(dtb).file_stem().expect("a dtb's name");
+        let board = board.to_str().expect("a dtb's name is text");
         let ours = read(&build(&sources, board, &out));
-        hold(&ours, &android, &format!("{board} of {tag}"));
+        hold(&ours, &android, &format!("{board} of {}", kernel.tag));
     }
 }
 
@@ -67,6 +69,11 @@ fn hold(ours: &Ram, android: &Ram, what: &str) {
         "{what}: free RAM in ours that Android reserves"
     );
     assert_eq!(verdict.faults, KNOWN_FAULTS, "{what}: faults of ours");
+    assert_eq!(
+        verdict.mapped,
+        Vec::<String>::new(),
+        "{what}: ours mapped where Android says no-map"
+    );
     assert_eq!(
         verdict.unused,
         Vec::<String>::new(),
@@ -94,27 +101,43 @@ fn exceptions() -> Vec<Row> {
         .collect()
 }
 
-/// `[layer.kernel]` of device.toml: the tree (or `KERNEL_SOURCE`) and the tag.
-fn named_kernel() -> (String, String) {
+/// `[layer.kernel]` of device.toml.
+struct Kernel {
+    /// Its tree, or `KERNEL_SOURCE`.
+    tree: String,
+    tag: String,
+    dtbs: Vec<String>,
+}
+
+fn named_kernel() -> Kernel {
     let manifest = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../device.toml");
     let manifest: toml::Table = std::fs::read_to_string(manifest)
         .expect("device.toml")
         .parse()
         .expect("device.toml is toml");
-    let text = |key: &str| {
-        manifest["layer"]["kernel"][key]
-            .as_str()
-            .unwrap_or_else(|| panic!("no [layer.kernel] {key}"))
-            .to_string()
-    };
-    let tree = std::env::var("KERNEL_SOURCE").unwrap_or_else(|_| text("tree"));
-    (tree, text("tag"))
+    let kernel = &manifest["layer"]["kernel"];
+    let text = |value: &toml::Value| value.as_str().expect("[layer.kernel]: text").to_string();
+    Kernel {
+        tree: std::env::var("KERNEL_SOURCE").unwrap_or_else(|_| text(&kernel["tree"])),
+        tag: text(&kernel["tag"]),
+        dtbs: kernel["dtbs"]
+            .as_array()
+            .filter(|dtbs| !dtbs.is_empty())
+            .expect("[layer.kernel] dtbs")
+            .iter()
+            .map(text)
+            .collect(),
+    }
 }
 
 /// The dts and binding headers of `tag`, unpacked under `out`.
 fn fetch(tree: &str, tag: &str, out: &Path) -> PathBuf {
     let repository = out.join("kernel.git");
     let sources = out.join("kernel");
+    // nothing of an earlier tag stays behind
+    if sources.exists() {
+        std::fs::remove_dir_all(&sources).expect("the earlier sources");
+    }
     std::fs::create_dir_all(&sources).expect("a folder for the sources");
     run(Command::new("git")
         .args(["init", "-q", "--bare"])
