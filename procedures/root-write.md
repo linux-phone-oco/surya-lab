@@ -62,19 +62,28 @@ rebuilt between the steps. `cargo run` resolves nothing anew with `--locked`; `r
 A run of the day outlives the app that started it, in a scope of its own, and keeps the pipes of a session that is
 gone. The day's program then falls at its next printed line (a panic), so `after` would compare and prove nothing.
 `image-install` 0.6.0 goes on through its write, its words lost, but its lines before it touches the phone can end it
-the same way. So **every command of the day**, both alike, is run over a bridge, its words into a file, and read from a
-second call. `RUN` is a folder of the day on disk, one name a command:
+the same way. So **every command of the day**, both alike, is started in a scope of its own with its time limit inside
+it, and run over a bridge: its words into a file, read from a second call. `RUN` is a folder of the day on disk, one
+name a command:
 
 ```sh
-CMD > "$RUN/NAME.out" 2>&1 < /dev/null      # the first call
-tail -f "$RUN/NAME.out"                      # the second
+systemd-run --user --scope --quiet -- timeout 9000 CMD > "$RUN/NAME.out" 2>&1 < /dev/null   # the first call
+tail -f "$RUN/NAME.out"                                                                     # the second
 ```
 
+- **The limit goes inside the scope.** A `timeout` in front of the programs' own step stays in the app's scope, and it
+  passes a TERM on to its child: a stop of the app's scope would cut the write after all. It is there against a hang
+  only, 9000 s being longer than any command of the day: a limit that runs out in a write is a cut write.
 - **It holds** where `ls -l /proc/PID/fd/0 /proc/PID/fd/1 /proc/PID/fd/2` shows `/dev/null` and the file, no `pipe:`
   or `socket:`, for the day's program and for `image-install`, seen while each runs.
-- **It has left the app** where `cat /proc/PID/cgroup` shows a scope that is not the app's. A run that the lab machine
-  does not hold to the agents' CPUs stays where it was started, and what the app's death does to it is not shown: start
-  it as `systemd-run --user --scope --quiet -- CMD`, with the same redirections.
+- **It has left the app** where `cat /proc/PID/cgroup` shows a scope that is not the app's, for `timeout` and for both
+  programs. A program held to the agents' CPUs also steps on into a scope named for it, seen before block 0 matters:
+  `systemctl --user list-units 'image-install-run-*' 'lpoco-attended-run-*'`.
+- **Tried with a harmless command** (`sh -c "echo began; sleep 40; echo ended"` for `CMD`, 2026-12-29), the calling shell
+  in a scope standing in for the app's: `timeout` and its child were in a `run-*.scope` of their own with `/dev/null`
+  and the file on 0, 1 and 2; a TERM to the calling shell ended the shell and the child ran to its end; so it did when
+  the stand-in's whole scope was killed. A TERM to `timeout` itself ended the child (status 143). Not tried: the day's
+  programs started this way; on write 1, with `timeout` in front, each was seen in a scope of its own.
 - **The lab machine is held awake by the keeper for the whole write, `after` included.** The day's program holds it only
   while a stage runs, and in `after` only once D has been answered; `image-install` takes no hold of its own. So while
   `userdata` is written nothing else holds it. Taken before step 5 (`--stage after`), in a unit that outlives the app:
@@ -100,7 +109,7 @@ tail -f "$RUN/NAME.out"                      # the second
   right by `--stage prove`.
 
 `day-before app-dies` shows this with the writer virtual, and `app-dies-no-bridge` that without the bridge `after`
-falls. Not shown: that the stepping out succeeds on the day, and what the app's death does to a real session.
+falls. Not shown: what the app's death does to a real session.
 
 **D never answered** (nothing alive says `bootloader` at its wait of 45 s): with a whole root on `userdata`, proven or
 not, D enters it, and falls back to fastboot at 300 s only where that root writes no lease. With no root of ours
@@ -127,8 +136,13 @@ folder is made and planned before the write, so that nothing is built while the 
   costs a second write.
 - A phone that shows neither fastboot nor a system: hold Volume Down and Power until the screen says FASTBOOT.
 
-## What no run here shows
+## What the phone has shown, and what not
 
-The phone's storage itself: the write's speed, the discard and the flush, D finding no filesystem on a discarded
-partition, a lost write cache. The virtual cases (`tests/write-on-virtual-disks`, `day-before`) run the day's program and
-the pinned `image-install` over a machine laid out as the phone.
+Write 1 by this page, the root on `userdata` over itself (2026-12-29): discarded UFS blocks read as zeroes (six places of
+16 MiB between 600 MiB and 107 GiB, never written since); `after` beside the write told D the word, found `userdata`
+and 74 partitions equal and the write in `install.log`, and restarted into the root; two more restarts came back by
+themselves, healthy.
+
+Not shown on the phone: a new root found on storage and started, D's fall back from it, a cut, a lost write cache. The
+virtual cases (`tests/write-on-virtual-disks`, `day-before`) run the day's program and the pinned `image-install` over a
+machine laid out as the phone.
