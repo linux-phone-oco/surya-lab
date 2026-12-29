@@ -1,0 +1,17 @@
+[package]
+name = "surya-reserved-ranges"
+version = "0.1.0"
+edition = "2021"
+description = "surya's kernel dtbs held to the RAM ranges Android's device tree reserves for this phone, with the known gaps named"
+license = "0BSD"
+publish = false
+
+[dependencies]
+
+[dev-dependencies]
+# the reading of a dtb and the judgement in both directions: walleye's tool, used where it is (item reserved-ranges-shared)
+reserved-ranges = { git = "https://github.com/linux-phone-oco/google-walleye-lab", rev = "1ad9107389a8b03edc0ad2b40e9366699aa048b4" }
+# device.toml says which kernel tag is ours
+toml = "0.8"
+
+[workspace]

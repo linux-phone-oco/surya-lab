@@ -1,0 +1,47 @@
+/dts-v1/;
+/*
+ * The RAM ranges Android's device tree for surya reserves at a fixed address (research surya-reserved-ranges).
+ * Source: arch/arm64/boot/dts/qcom/sdmmagpie.dtsi, node /reserved-memory, lines 505-690, of
+ * https://github.com/MiCode/Xiaomi_Kernel_OpenSource branch surya-q-oss, commit 5e0a8dada006832d3c0511fdc7903c68474cad87;
+ * the same addresses in https://github.com/LineageOS/android_kernel_xiaomi_surya commit 21aca2e848f6697311ad801176e4c4aa4ddc52c7.
+ * Only node names, addresses and no-map are written here. Not here: its pools without an address (the research row
+ * names them) and what an overlay or a bootloader adds only for Android: not known yet.
+ * cont_splash_region and dfps_data_region lie inside disp_rdump_region, so only that one is written.
+ */
+/ {
+	#address-cells = <2>;
+	#size-cells = <2>;
+
+	/* not Android's and not judged: a frame, so that a range of ours can be said to lie in RAM at all
+	 * (the bootloader writes /memory) */
+	memory {
+		device_type = "memory";
+		reg = <0x0 0x80000000 0x1 0x80000000>;
+	};
+
+	reserved-memory {
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges;
+
+		hyp_region@85700000 { no-map; reg = <0x0 0x85700000 0x0 0x600000>; };
+		xbl_aop_mem@85e00000 { no-map; reg = <0x0 0x85e00000 0x0 0x1ff000>; };
+		sec_apps_region@85fff000 { no-map; reg = <0x0 0x85fff000 0x0 0x1000>; };
+		smem@86000000 { no-map; reg = <0x0 0x86000000 0x0 0x200000>; };
+		removed_region@86200000 { no-map; reg = <0x0 0x86200000 0x0 0x2d00000>; };
+		camera_region@8ab00000 { no-map; reg = <0x0 0x8ab00000 0x0 0x500000>; };
+		modem_region@8b000000 { no-map; reg = <0x0 0x8b000000 0x0 0x8400000>; };
+		pil_video_region@93400000 { no-map; reg = <0x0 0x93400000 0x0 0x500000>; };
+		cdsp_regions@93900000 { no-map; reg = <0x0 0x93900000 0x0 0x1e00000>; };
+		pil_adsp_region@95700000 { no-map; reg = <0x0 0x95700000 0x0 0x1e00000>; };
+		wlan_msa_region@97500000 { no-map; reg = <0x0 0x97500000 0x0 0x180000>; };
+		npu_region@97680000 { no-map; reg = <0x0 0x97680000 0x0 0x80000>; };
+		ips_fw_region@97700000 { no-map; reg = <0x0 0x97700000 0x0 0x10000>; };
+		ipa_gsi_region@97710000 { no-map; reg = <0x0 0x97710000 0x0 0x5000>; };
+		gpu_region@97715000 { no-map; reg = <0x0 0x97715000 0x0 0x2000>; };
+		disp_rdump_region@9c000000 { reg = <0x0 0x9c000000 0x0 0x1800000>; };
+		ramoops@9d800000 { reg = <0x0 0x9d800000 0x0 0x400000>; };
+		qseecom_region@9e400000 { no-map; reg = <0x0 0x9e400000 0x0 0x1400000>; };
+		cdsp_sec_regions@9f800000 { no-map; reg = <0x0 0x9f800000 0x0 0x1e00000>; };
+	};
+};

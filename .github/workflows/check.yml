@@ -63,3 +63,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: make tidy
+  reserved-ranges:
+    name: our two dtbs reserve what Android's tree reserves, but for the named gaps
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq device-tree-compiler
+      # the test fetches the kernel [layer.kernel] names (dts and headers only) and builds the dtbs itself
+      - name: tests, fmt and clippy
+        run: |
+          cd tests/reserved-ranges
+          cargo test --locked
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings

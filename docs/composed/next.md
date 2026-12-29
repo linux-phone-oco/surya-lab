@@ -51,6 +51,7 @@ The open work in order: what is in progress first, then what is open by rank, th
 | - | `hung-module-built-from-a-branch` | open | surya-bare-root-default | The hung-shutdown module in device.toml is built from a branch commit, not a release |
 | - | `hung-module-lines-typed-again` | open | surya-bare-root-default | The hung-shutdown step types the test module's log lines again |
 | - | `radio-vm-run-reads-decl` | open | surya-part-wifi | The radio-storage VM try reads its root, tools version and services from what declares them |
+| - | `reserved-ranges-shared` | open | debian-on-surya | walleye's reserved-ranges tool to lab-tools, both phones using its release |
 | - | `surya-composed-base-candidate` | open |  | lab-tools: composed-base takes a candidate's kernel from [layer.kernel] as declared, so a candidate carries no proven name |
 | - | `surya-leaves-the-lab` | open | surya-bare-root-default | surya leaves the lab: what changes in the root and its fall back |
 | - | `surya-nice-refusal-untested` | open | surya-bare-root-first-boot | The root start's refusal at a nice value above 0 has no test of its own |
@@ -61,6 +62,7 @@ The open work in order: what is in progress first, then what is open by rank, th
 | - | `surya-smmu-splash-faults` | open | surya-bare-root-default | The display's IOMMU reports ten context faults at each start of surya's root |
 | - | `surya-touch-devm-kfree` | open | debian-on-surya | The touch driver calls kfree on devm memory when a firmware upload is refused |
 | - | `surya-usb-names-its-start` | open | surya-bare-root-default | The cable says whether surya started from memory or from its storage |
+| - | `surya-xbl-aop-rest` | open | debian-on-surya | Keep the rest of Android's XBL/AOP range (0x85f40000+0xbf000) from Linux |
 | - | `up-facts-typed-again` | open | surya-bare-root-default | The part up's and D's facts asked from where they are held, not typed again |
 | - | `write-steps-ask-in-shell` | open | surya-bare-root-default | The write steps wait and find partitions in shell beside tools that do it |
 
