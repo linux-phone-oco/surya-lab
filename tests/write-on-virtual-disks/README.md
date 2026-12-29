@@ -72,7 +72,7 @@ in on its PATH (`AGENT_BUILD` set). Cases: `whole`, `reading-fails`, `start-fail
 `prove-changed` (`before`, then `prove`); `same-written`, `same-left-out` (the root written over itself by the pinned
 `image-install`, and the same with the write left out, which must fail); `cut-then-again`, `tool-killed-then-again` (cut,
 run again on the same baseline); `way-back`; `check-fails`; `app-dies` (the write and `--stage after` over the bridge, the app killed mid-write) and its
-control `app-dies-no-bridge`. The source says what each shows. One at a time, a few minutes
+`app-dies-no-bridge` beside it (the same with pipes; its expectation has not run yet). The source says what each shows. One at a time, a few minutes
 each, and after `cargo build --release --bin write-day-as-kept`.
 
 ## The stand-in writer

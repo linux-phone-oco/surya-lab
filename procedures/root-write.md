@@ -111,10 +111,10 @@ tail -f "$RUN/NAME.out"                                                         
   printed line: it says nothing of the write. Whether `userdata` was written is read in `install.log`, and whether it is
   right by `--stage prove`.
 
-`day-before app-dies` shows this with the writer virtual. Its control `app-dies-no-bridge` expected `after` to fall
-without the bridge. With lpoco-attended 0.48.0 it fell (2026-12-29); with 0.48.2 it went on past its printed lines and
-asked for the writer's start, where the case ends it, so that it came to its end is not shown, and the case fails
-until its expectation is changed. Not shown either: what the app's death does to a real session.
+`day-before app-dies` shows this with the writer virtual. `app-dies-no-bridge` is the same without the
+bridge. With lpoco-attended 0.48.0 `after` fell there at its next printed line (2026-12-29); with 0.48.2 it went on past
+its printed lines. The case now expects it to go to its own end, read in its `--log` and `record.txt`; that expectation
+has not run yet. Keep to the bridge. Not shown either: what the app's death does to a real session.
 
 **D never answered** (nothing alive says `bootloader` at its wait of 45 s): with a whole root on `userdata`, proven or
 not, D enters it, and falls back to fastboot at 300 s only where that root writes no lease. With no root of ours
