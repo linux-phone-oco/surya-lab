@@ -3,6 +3,7 @@
 //! over the cable, the root over ssh. What is decided with what they say is in root_start.rs. Values come from
 //! device.toml.
 
+use crate::cable;
 use crate::cpio;
 use crate::default_set;
 use crate::ending::{self, Tale};
@@ -435,7 +436,11 @@ impl Real {
 }
 
 impl RootRig for Real {
-    fn cable(&self) -> Result<(String, String), String> {
+    fn cable(&self) -> Result<cable::Cable, String> {
+        let phone = self.files.address.clone();
+        let route = cable::over_usb(&phone).ok_or_else(|| {
+            format!("the cable is gone: no way to {phone} over a USB interface at the hold's end")
+        })?;
         let mut command = Command::new("journalctl");
         command.args([
             "-u",
@@ -447,10 +452,15 @@ impl RootRig for Real {
         ]);
         let said = run(command, "")?;
         said.ok
-            .then(|| (said.out, self.files.address.clone()))
+            .then_some(cable::Cable {
+                journal: said.out,
+                phone,
+                interface: route.interface,
+                own: route.own,
+            })
             .ok_or_else(|| {
                 format!(
-                    "the lab machine's journal was not read: {}",
+                    "it cannot be told whether the cable was kept: the lab machine's journal was not read: {}",
                     said.err.trim()
                 )
             })

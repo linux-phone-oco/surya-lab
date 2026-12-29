@@ -1,6 +1,7 @@
 //! The real rig of `procedures/way-back-to-the-kept-image.rs`: `fastboot` by the declared serial, the files on the
 //! lab machine, the keeper's lease and the old system through `lpoco lab`. What is decided is in way_back.rs.
 
+use crate::cable;
 use crate::ending::Tale;
 use crate::from_memory::{kept_answers, leave_home};
 use crate::from_memory_rig::Bench;
@@ -118,17 +119,11 @@ impl Rig for Real {
 
     /// Only over a USB network interface: the same address routed to the LAN is no phone.
     fn pings(&self) -> bool {
-        let mut route = Command::new("ip");
-        route.args(["-o", "route", "get", &self.address]);
-        let Some(interface) = run(route, "").ok().and_then(|said| interface_of(&said.out)) else {
+        let Some(route) = cable::over_usb(&self.address) else {
             return false;
         };
-        let device = std::fs::canonicalize(format!("/sys/class/net/{interface}/device"));
-        if !device.is_ok_and(|d| d.to_string_lossy().contains("/usb")) {
-            return false;
-        }
         let mut command = Command::new("ping");
-        command.args(["-c", "1", "-W", "2", "-I", &interface, &self.address]);
+        command.args(["-c", "1", "-W", "2", "-I", &route.interface, &self.address]);
         run(command, "").is_ok_and(|said| said.ok)
     }
 
@@ -162,29 +157,6 @@ fn old_address() -> Result<String, String> {
         .as_str()
         .map(String::from)
         .ok_or_else(|| format!("{OLD_SYSTEM} says no address"))
-}
-
-/// The interface `ip -o route get ADDRESS` names (`... dev NAME ...`).
-fn interface_of(route: &str) -> Option<String> {
-    let mut words = route.split_whitespace();
-    words.find(|w| *w == "dev")?;
-    words.next().map(String::from)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn the_routes_interface_is_read_from_its_line() {
-        // `ip -o route get` as iproute2 prints it
-        let line = "192.0.2.1 dev enp10s0f3u2 src 192.0.2.2 uid 1000 \\    cache ";
-        assert_eq!(interface_of(line).as_deref(), Some("enp10s0f3u2"));
-        assert_eq!(
-            interface_of("RTNETLINK answers: Network is unreachable"),
-            None
-        );
-    }
 }
 
 /// The declared file of `[images.NAME]` in the way back's folder.

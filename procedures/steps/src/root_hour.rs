@@ -64,6 +64,7 @@ fn asked(
 /// held.txt. A root that stops answering, or that shows a younger uptime, ends the run on (m).
 pub fn held(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Result<(), String> {
     let began = rig.seconds();
+    tale.held_since = Some(rig.time_of_day());
     let mut next_note = began;
     let mut up = 0;
     // the notes as they are kept, for the line at the end, and the last reading of the cores' time
@@ -182,12 +183,22 @@ pub fn health_at_the_end(
     Ok(())
 }
 
-/// The lab machine's journal at the hold's end: did the phone's address on the cable stay (cable.rs)? A loss, or a
-/// journal that cannot say, is (n) and the run goes on.
-pub fn cable_kept(rig: &dyn RootRig, _: &RootFacts, tale: &mut RootTale) -> Result<(), String> {
-    let said = rig
-        .cable()
-        .and_then(|(journal, server)| cable::kept(&journal, &server, rig.time_of_day()));
+/// The cable at the hold's end: did the link and the address on it stay (cable.rs), and does the phone answer over
+/// it? A loss, or a journal that cannot say, is (n) and the run goes on.
+pub fn cable_kept(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Result<(), String> {
+    let said = rig.cable().and_then(|cable| {
+        let since = tale
+            .held_since
+            .ok_or("it cannot be told whether the cable was kept: the root was not held")?;
+        let kept = cable::kept(&cable, since, rig.time_of_day())?;
+        asked(rig, facts, tale, "true").map_err(|why| {
+            format!(
+                "the phone did not answer over the cable at {} at the hold's end: {why}",
+                cable.phone
+            )
+        })?;
+        Ok(format!("{kept}; the phone answered at {}", cable.phone))
+    });
     let line = match said {
         Ok(line) => line,
         Err(why) => {

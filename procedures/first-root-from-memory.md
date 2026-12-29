@@ -106,9 +106,13 @@ machine; on surya's USB gadget that is not known. `netconsole` is not in surya's
 
 `usb.txt`: the lab machine's kernel log of the run (the gadget seen, gone, back).
 
-`--stage hour` also reads the lab machine's NetworkManager journal at the hour's end (`cable.txt`): the lab machine's
-address on the cable came from the image's `udhcpd` for 3600 s, and the root's `dnsmasq` grants its renewal only with
-`dhcp-authoritative` (part `lab/usb-access`). A `no lease` on the cable's interface after that first lease is (n).
+`--stage hour` also judges the cable at the hour's end (`cable.txt`): the link stayed up, the lab machine's address on
+it stayed, and the phone answers over it. Read from the lab machine's NetworkManager journal from the moment the link
+was last up before the hold began: the link leaving `activated`, a `no lease` or another address is (n), and so is a
+journal that does not show the link coming up ("cannot be told", never "kept"). Today the lab machine's address comes
+from the image's `udhcpd` for 3600 s, and the root's `dnsmasq` grants its renewal only with `dhcp-authoritative`
+(part `lab/usb-access`); with an address fixed on the lab machine the journal has no lease line, and the link alone is
+judged.
 
 ## The storage, a stage of its own
 

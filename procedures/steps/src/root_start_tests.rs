@@ -766,7 +766,7 @@ impl RootRig for Stand {
         Some(("2026-12-24-18".into(), held.into()))
     }
 
-    fn cable(&self) -> Result<(String, String), String> {
+    fn cable(&self) -> Result<crate::cable::Cable, String> {
         // NetworkManager's own lines: the lease given an hour and a minute ago, and the loss where the course says so
         let first = NOW - 3660;
         let line = |at: u64, state: &str| {
@@ -774,9 +774,15 @@ impl RootRig for Stand {
         };
         let mut journal = line(first, "new lease, address=172.16.44.2");
         if self.course.cable_lost {
-            journal += &line(first + 3600, "no lease");
+            // after the hold began, which this stand-in's one time of day puts at NOW
+            journal += &line(NOW + 1, "no lease");
         }
-        Ok((journal, "172.16.44.1".into()))
+        Ok(crate::cable::Cable {
+            journal,
+            phone: "172.16.44.1".into(),
+            interface: "usb".into(),
+            own: "172.16.44.2".into(),
+        })
     }
     // the hung shutdown's stages are judged by their own tests (root_hung_tests.rs), which need no course here
     fn hung_module(&self) -> Result<crate::root_hung::Module, String> {
