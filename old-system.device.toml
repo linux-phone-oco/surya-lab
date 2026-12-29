@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/lpoco-lab-v0.67.9/manifest/device.schema.json
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/lpoco-lab-v0.68.0/manifest/device.schema.json
 # The system the way back restores (Nura, device.toml [images]), for `lpoco lab --device old-system.device.toml`:
 # device.toml's own [connection] is our Debian's since 2026-12-28. Read by procedures/way-back-to-the-kept-image.rs
 # alone (procedures/steps way_back_rig.rs); the password is the lab's, by the codename, in ~/.config/devlab/.
