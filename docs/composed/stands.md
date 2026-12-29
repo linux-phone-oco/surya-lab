@@ -2,17 +2,17 @@
 
 # How it stands
 
-## debian-on-surya (2026-12-28)
+## debian-on-surya (2026-12-29)
 
 surya is a Xiaomi POCO X3 NFC phone. Since 2026-12-28 a bare Debian is its only system, on its storage (surya-first-write-done).
 
-The proven root is 8a5dc210a5b7. It is 37a3f5289ced, which added logind for the power key (short press nothing, long press off), with lpoco-health 0.67.2, whose reports say which system wrote them. From memory, runs 017, 018, 019 (an hour): each (a), compare-starts status 0 (surya-health-says-seen). No finger, long press or real poweroff is shown. A hung poweroff ends by the watchdog at about 30 s (surya-hung-poweroff-seen; key driver unbound, memory petter), so no sysrq part is waited for (2026-12-28-surya-needs-no-sysrq-part). The phone holds 24b0ede369cb, also the write's way back.
+The proven root is 8a5dc210a5b7. It is 37a3f5289ced, which added logind for the power key (short press nothing, long press off), with lpoco-health 0.67.2. From memory, runs 017, 018, 019 (an hour): each (a), compare-starts status 0 (surya-health-says-seen). A hung poweroff ends by the watchdog at about 30 s (surya-hung-poweroff-seen; key driver unbound, memory petter), so no sysrq part is waited for (2026-12-28-surya-needs-no-sysrq-part). The phone holds 8a5dc210a5b7, also the write's way back.
 
-On the phone that root runs under our default boot image D: both read back equal, 73 other partitions unchanged. It starts by itself and came back from one restart; health 50 pass, 0 fail, 15 not measured, 3 known gaps (fingerprint reader, two cameras). Read-only: changes are gone at the next start.
+It was written over 24b0ede369cb on 2026-12-29 (15:58:57 to 15:59:46): userdata and 74 partitions equal. From storage under our boot image D: health 53 pass, 3 known gaps, 17 not measured, four times (after the write, two reboots, an hour), 0 sectors written, the same 13 kinds of kernel errors as 24b0ede369cb. Read-only: changes are gone at the next start.
 
 Shown before, from memory: D's way to fastboot (surya-default-on-phone), kernel proven/3 (surya-touch-fault-held), console, touch, hung restart, cable, restart word (surya-console-proven, surya-touch-proven, surya-hung-restart-proven, surya-cable-lease-holds, surya-restart-word-judged).
 
-Not seen on the written system: a start from switched off or without the cable, sleep, screen, poweroff. Not shown: sensors at every start, sound, Wi-Fi, Bluetooth, modem.
+Not seen on the written system: a start from switched off or without the cable, sleep, screen, finger, long press, a real poweroff. Not shown: sensors at every start, sound, Wi-Fi, Bluetooth, modem.
 
 ## deep-sleep (2026-12-23)
 

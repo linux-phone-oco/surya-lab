@@ -46,5 +46,5 @@ ext4_label = "debian"       # D enters only a root so labelled ([procedures.sury
 # being written.
 [[install.partition_write.way_back_files]]
 partlabel = "userdata"
-file = "/home/mll/.local/share/devlab/xiaomi-surya/root/24b0ede369cb/rootfs.img"
-sha256 = "7ee726543c0648f1579f627f32121bc2c3e0421e5ace037b3bfcf34bc7041a91"
+file = "/home/mll/.local/share/devlab/xiaomi-surya/root/8a5dc210a5b7/rootfs.img"
+sha256 = "66a7be564732a7a483d2f73f3e39b8250b5c01ae06186489bbe685b98f338cce"
