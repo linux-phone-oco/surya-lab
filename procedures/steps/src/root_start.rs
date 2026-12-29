@@ -141,8 +141,8 @@ pub struct RootTale {
     pub composition: String,
     /// the sums of the declared root's composition and package list: what the system that answers must be
     pub sums: SetSums,
-    /// the lab machine's time of day when the hold began
-    pub held_since: Option<u64>,
+    /// the cable as it was when the hold began
+    pub cable_at_hold: Option<crate::cable::Start>,
     /// the boot id of the root this run started, once it has been shown to be that: nothing is sent to another
     pub boot: Option<String>,
 }

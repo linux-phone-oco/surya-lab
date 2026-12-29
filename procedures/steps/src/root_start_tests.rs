@@ -401,6 +401,8 @@ struct Course {
     restarts_under_the_hold: bool,
     /// the lab machine's journal shows the cable's address lost
     cable_lost: bool,
+    /// the phone does not answer the cable's judge at the hold's end
+    cable_silent: bool,
     /// the phone's lease is no longer the run's, under the hold
     keeper_lost: bool,
     /// how a hung restart goes (`Then::Hang`)
@@ -462,6 +464,7 @@ fn good() -> Course {
         login: (false, REFUSED),
         restarts_under_the_hold: false,
         cable_lost: false,
+        cable_silent: false,
         keeper_lost: false,
         hung: BITTEN,
         faults_at: None,
@@ -596,6 +599,14 @@ impl RootRig for Stand {
                 ok: false,
                 out: String::new(),
                 err: "another system answers: nothing was run on it".into(),
+            });
+        }
+        // the cable's judge asks its bare question: only whether the phone answers
+        if script.ends_with(crate::root_hour::ANSWERS) && self.course.cable_silent {
+            return Ok(Said {
+                ok: false,
+                out: String::new(),
+                err: "ssh: connect to host: No route to host".into(),
             });
         }
         if (self.course.facts)().own_reach.is_none() {
@@ -1556,6 +1567,13 @@ fn the_hour_holds_checks_again_tries_the_passwords_and_restarts() {
     assert_eq!(
         ends(Course {
             cable_lost: true,
+            ..hour()
+        }),
+        Letter::N
+    );
+    assert_eq!(
+        ends(Course {
+            cable_silent: true,
             ..hour()
         }),
         Letter::N

@@ -60,11 +60,28 @@ fn asked(
     ask(rig, facts, tale, script).map(|said| said.out)
 }
 
+/// One dropped link is no dead root: asked once more, still inside the lease's reach.
+fn asked_twice(
+    rig: &dyn RootRig,
+    facts: &RootFacts,
+    tale: &RootTale,
+    script: &str,
+) -> Result<String, String> {
+    asked(rig, facts, tale, script).or_else(|_| {
+        rig.pause(RETRY_AFTER_S);
+        asked(rig, facts, tale, script)
+    })
+}
+
 /// Held for `[procedures.surya-start-root-from-memory] hold` seconds by lease renewals, a note each minute in
 /// held.txt. A root that stops answering, or that shows a younger uptime, ends the run on (m).
 pub fn held(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Result<(), String> {
     let began = rig.seconds();
-    tale.held_since = Some(rig.time_of_day());
+    // judged at the end against this (cable_kept); a cable that cannot be read now is one that cannot be told then
+    tale.cable_at_hold = rig.cable().ok().map(|cable| cable::Start {
+        at: rig.time_of_day(),
+        own: cable.own,
+    });
     let mut next_note = began;
     let mut up = 0;
     // the notes as they are kept, for the line at the end, and the last reading of the cores' time
@@ -83,11 +100,7 @@ pub fn held(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Result
             }
         }
         let script = if due { NOTE } else { "" };
-        // one dropped link is no dead root: asked once more, still inside the lease's reach
-        let said = asked(rig, facts, tale, script).or_else(|_| {
-            rig.pause(RETRY_AFTER_S);
-            asked(rig, facts, tale, script)
-        });
+        let said = asked_twice(rig, facts, tale, script);
         let restarted = said.as_ref().ok().and_then(|said| {
             let is: u64 = value(said, "@up=")?.parse().ok()?;
             let was = std::mem::replace(&mut up, is);
@@ -183,15 +196,18 @@ pub fn health_at_the_end(
     Ok(())
 }
 
+/// What the cable's judge asks the phone: only whether it answers.
+pub const ANSWERS: &str = "true # does the phone answer over the cable";
+
 /// The cable at the hold's end: did the link and the address on it stay (cable.rs), and does the phone answer over
 /// it? A loss, or a journal that cannot say, is (n) and the run goes on.
 pub fn cable_kept(rig: &dyn RootRig, facts: &RootFacts, tale: &mut RootTale) -> Result<(), String> {
     let said = rig.cable().and_then(|cable| {
-        let since = tale
-            .held_since
-            .ok_or("it cannot be told whether the cable was kept: the root was not held")?;
-        let kept = cable::kept(&cable, since, rig.time_of_day())?;
-        asked(rig, facts, tale, "true").map_err(|why| {
+        let start = tale.cable_at_hold.as_ref().ok_or(
+            "it cannot be told whether the cable was kept: it was not read when the hold began",
+        )?;
+        let kept = cable::kept(&cable, start, rig.time_of_day())?;
+        asked_twice(rig, facts, tale, ANSWERS).map_err(|why| {
             format!(
                 "the phone did not answer over the cable at {} at the hold's end: {why}",
                 cable.phone

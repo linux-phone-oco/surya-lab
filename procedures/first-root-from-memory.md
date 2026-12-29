@@ -108,8 +108,10 @@ machine; on surya's USB gadget that is not known. `netconsole` is not in surya's
 
 `--stage hour` also judges the cable at the hour's end (`cable.txt`): the link stayed up, the lab machine's address on
 it stayed, and the phone answers over it. Read from the lab machine's NetworkManager journal from the moment the link
-was last up before the hold began: the link leaving `activated`, a `no lease` or another address is (n), and so is a
-journal that does not show the link coming up ("cannot be told", never "kept"). Today the lab machine's address comes
+that was up when the hold began, from its first moment up: the link leaving `activated`, its carrier coming back, a
+`no lease` or another address (the lab machine's own, compared with what it was when the hold began) is (n), and so is a
+journal that does not show the link coming up, or a new connection with no end of the old one ("cannot be told", never
+"kept"). Today the lab machine's address comes
 from the image's `udhcpd` for 3600 s, and the root's `dnsmasq` grants its renewal only with `dhcp-authoritative`
 (part `lab/usb-access`); with an address fixed on the lab machine the journal has no lease line, and the link alone is
 judged.
