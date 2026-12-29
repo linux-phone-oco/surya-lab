@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/lpoco-lab-v0.67.5/manifest/device.schema.json
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/lpoco-lab-v0.67.6/manifest/device.schema.json
 # The write's own declaration: image-install reads one file and plans every write it declares beside an install, so
 # device.toml holds no words for a write and a start from memory cannot carry one. The write day puts this table into
 # device.toml's [install] and plans from the two (procedures/steps/src/write_declaration.rs).
