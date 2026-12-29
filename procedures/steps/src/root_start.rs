@@ -216,16 +216,21 @@ pub fn check_plan(facts: &RootFacts, image: &str, plan: &str, dry_run: &str) -> 
                 "the dry run lists a write: {line}: nothing is started"
             ));
         }
-        if let Some((_, rest)) = line.split_once("fastboot -s ") {
-            let call = format!("fastboot -s {rest}");
-            let allowed = call.strip_prefix(&mine).is_some_and(|c| {
-                c.starts_with("boot ") || c == "reboot" || c.starts_with("reboot ")
-            });
-            if !allowed {
-                return Err(format!(
-                    "the dry run lists a fastboot call that is not ours: {line}"
-                ));
-            }
+        // every call a line names, not its first alone: image-install names the battery's two in one line. `getvar`
+        // reads; nothing else but the start and the restart is allowed
+        let ours = format!("${env} ");
+        let allowed = line.split("fastboot -s ").skip(1).all(|call| {
+            call.strip_prefix(&ours).is_some_and(|c| {
+                ["boot ", "getvar ", "reboot "]
+                    .iter()
+                    .any(|w| c.starts_with(w))
+                    || c == "reboot"
+            })
+        });
+        if !allowed {
+            return Err(format!(
+                "the dry run lists a fastboot call that is not ours: {line}"
+            ));
         }
     }
     if !dry_run.contains(&format!("{mine}boot ")) {

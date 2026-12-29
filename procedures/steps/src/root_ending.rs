@@ -235,6 +235,12 @@ mod tests {
             "fastboot boot did not end within 60 s",
         );
         assert_eq!(of_install(&cut), Some(Letter::G));
+        // a battery floor not passed: image-install 0.9.0 install.rs BATTERY_HELD, the start was not made
+        let held = failed(
+            "before step 1 (the battery floor)",
+            "the battery is under the floor: the bootloader says 3600 mV",
+        );
+        assert_eq!(of_install(&held), Some(Letter::G));
         assert_eq!(of_install("step 1 (boot boot)\nthe run is done"), None);
     }
 }

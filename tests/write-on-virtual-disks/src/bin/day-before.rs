@@ -434,7 +434,13 @@ fn run_case(case: &str) -> Result<Vec<String>, String> {
 
 /// image-install's words for the keeper's run of `partition` on the plan in `day`.
 fn tool_args(day: &Path, partition: &str) -> Vec<OsString> {
-    let plan = day.join("install-write.toml").into_os_string();
+    // a way back's folder (the program's `way-back` mark) is planned with `--put-back`, as the page has its run
+    let plan = if day.join("way-back").is_file() {
+        "install-write-put-back.toml"
+    } else {
+        "install-write.toml"
+    };
+    let plan = day.join(plan).into_os_string();
     ["run".into(), "now".into(), "--plan".into(), plan]
         .into_iter()
         .chain(["--partition".into(), partition.into()])

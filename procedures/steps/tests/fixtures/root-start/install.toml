@@ -1,6 +1,11 @@
+#:schema https://raw.githubusercontent.com/linux-phone-oco/lab-tools/image-install-v0.9.0/image-install/schema/install.schema.json
 [install]
 device = "xiaomi-surya"
 serial_env = "XIAOMI_SURYA_SERIAL"
+
+[install.declaration]
+path = "/home/mll/Projects/linux-phone-oco/surya-lab/device.toml"
+values_sha256 = "46e6436e06bc7fd5c242dba2b305864f17cb6fc397523dd8335d806f62312ac9"
 
 [install.connection]
 address = "172.16.44.1"
@@ -14,11 +19,19 @@ user = "root"
 key = "/home/mll/lab-material/surya/surya-test-image-ed25519"
 wait = 90
 
+[install.battery]
+variable = "battery-voltage"
+floor_mv = 3700
+
+[install.battery.ok]
+variable = "battery-soc-ok"
+word = "yes"
+
 [install.lease]
 path = "/run/surya/lease"
-reach = 90
-period = 30
-hard_limit = 900
+reach = 115
+period = 10
+hard_limit = 4500
 
 [[install.image]]
 name = "boot"
@@ -41,7 +54,7 @@ do = "push"
 write = "root"
 via = "network"
 port = 9001
-receive = """sh -c 'n=0; until dmesg | grep -q "lpoco-lease-petter: GUARDED: "; do n=$((n+1)); [ $n -lt 60 ] || exit 3; sleep 1; done; exec nc -l -p 9001'"""
+receive = """sh -c 'n=0; until dmesg | grep -q "lpoco-lease-petter: GUARDED: "; do n=$((n+1)); [ $n -lt 60 ] || exit 3; sleep 1; done; until netstat -tn | grep -q ":9002 .*ESTABLISHED"; do n=$((n+1)); [ $n -lt 60 ] || exit 4; sleep 1; done; exec nc -l -p 9001'"""
 to = "/tmp/root.tar.gz"
 wait = 180
 

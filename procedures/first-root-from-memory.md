@@ -20,7 +20,7 @@ pack-root, then `set` and `root_sha256`. Rehearsed whole in a virtual machine wi
 
 1. On the lab machine, all of it before anything is sent (the fuse of the way to fastboot may stay armed in the
    bootloader): the second image, its init, the pushed root and its composition are the declared ones; image-install's
-   plan is made, its dry run speaks only `fastboot -s` the declared serial, `boot` and `reboot`, has no slot step and
+   plan is made, its dry run speaks only `fastboot -s` the declared serial, `boot`, `reboot` and the reading `getvar`, has no slot step and
    leaves the root up.
 2. The lab machine has the programs and the key.
 3. The lease is held; surya is at its fastboot screen or goes there from its kept Debian, by `restart2` or the word to D
@@ -162,7 +162,7 @@ has means the same here.
 | d | refused, with the bootloader's words | on its kept Debian: image-install 0.3.0 sends `fastboot reboot` itself when the boot fails |
 | e | it left fastboot and the image was not seen | on its kept Debian |
 | f | nothing answers within all bounds | nothing more is sent; by hand: hold volume down and power until the screen says FASTBOOT, on the cable |
-| g | a condition not met: no start | where it was |
+| g | a condition not met: no start | where it was. Where it is image-install's own battery floor that refuses (ours is asked just before), its way back sends `fastboot reboot` and D starts, told nothing by it |
 | h | the image or root outlives its window or lapsed lease | told to restart |
 | i | cut short, or an end none of these names | where the outcome says |
 | j | the root was not put into memory: push, sum or unpack | on its kept Debian (the way back) |

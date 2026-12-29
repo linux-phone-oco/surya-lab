@@ -2,7 +2,7 @@
 
 surya runs our Debian from its storage. A write of the root puts another root of ours, or the same one again, on
 `userdata`, and nothing else. `boot` keeps D (`[procedures.surya-default-boot]`), which is never written by it.
-`write-day.rs` holds the checks, `image-install` (0.6.0) writes, `write.toml` declares the one partition. A keeper runs it
+`write-day.rs` holds the checks, `image-install` (0.9.0) writes, `write.toml` declares the one partition. A keeper runs it
 with surya's lease held and the phone on USB. The first write, which also put D into `boot`, is `first-write.md`.
 
 `persist`, `modemst1`, `modemst2`, `fsg`, `fsc` and every partition but `userdata` stay as they are, `boot` among them,
@@ -44,10 +44,12 @@ One built file (`cargo build --release --locked --manifest-path tests/write-on-v
 write-day-as-kept --bin day-before`), run from the worktree it was built in (it finds `device.toml` there), never
 rebuilt between the steps. `cargo run` resolves nothing anew with `--locked`; `rust-script` would.
 
-1. `--stage folder-back`: the folder of the root on `userdata`, planned. Run its command with `--dry-run`.
+1. `--stage folder-back`: the folder of the root on `userdata`, planned with `--put-back`. Run its command with `--dry-run`.
 2. `--stage folder`: the folder of the proven root, made current, planned.
 3. `--stage before`, then `--stage compare` once (surya in fastboot).
 4. `image-install run now --plan DAY/install-write.toml --partition userdata --dry-run`, read line by line.
+   For the way back's folder the plan is `install-write-put-back.toml`: it asks the battery like the other, and goes on
+   where the floor is not passed (a half-written `userdata` is worse off refused).
 5. Hold the lab machine awake and see the hold (below, "The app must be able to die"). Then, in a second shell, `--stage after`.
 6. The command of 4 without `--dry-run`. `after` compares, proves `userdata`, reads in `install.log` that it was written
    since it started (the discard, the zeroes over it and the new first block, each ended with status 0), and only then
@@ -61,9 +63,10 @@ rebuilt between the steps. `cargo run` resolves nothing anew with `--locked`; `r
 
 A run of the day outlives the app that started it, in a scope of its own, and keeps the pipes of a session that is
 gone. The day's program then falls at its next printed line (a panic), so `after` would compare and prove nothing.
-`image-install` 0.6.0 goes on through its write, its words lost, but its lines before it touches the phone can end it
-the same way. So **every command of the day**, both alike, is started in a scope of its own with its time limit inside
-it, and run over a bridge: its words into a file, read from a second call. `RUN` is a folder of the day on disk, one
+`image-install` (from 0.7.1) and the day's program (lpoco-attended from 0.48.1) each hold their own output and are
+made to go on when their caller dies. No real write has run without the bridge, so it stays: **every command of the
+day**, both alike, is started in a scope of its own with its time limit inside it, and run over a bridge: its words
+into a file, read from a second call. `RUN` is a folder of the day on disk, one
 name a command:
 
 ```sh
@@ -108,8 +111,10 @@ tail -f "$RUN/NAME.out"                                                         
   printed line: it says nothing of the write. Whether `userdata` was written is read in `install.log`, and whether it is
   right by `--stage prove`.
 
-`day-before app-dies` shows this with the writer virtual, and `app-dies-no-bridge` that without the bridge `after`
-falls. Not shown: what the app's death does to a real session.
+`day-before app-dies` shows this with the writer virtual. Its control `app-dies-no-bridge` expected `after` to fall
+without the bridge. With lpoco-attended 0.48.0 it fell (2026-12-29); with 0.48.2 it went on past its printed lines and
+asked for the writer's start, where the case ends it, so that it came to its end is not shown, and the case fails
+until its expectation is changed. Not shown either: what the app's death does to a real session.
 
 **D never answered** (nothing alive says `bootloader` at its wait of 45 s): with a whole root on `userdata`, proven or
 not, D enters it, and falls back to fastboot at 300 s only where that root writes no lease. With no root of ours
@@ -134,6 +139,13 @@ folder is made and planned before the write, so that nothing is built while the 
 - `after` itself ended once image-install's run has written: go on with `--stage prove`, never `after` again. A new
   `after` marks the log at its end, and then neither it nor `prove` can show the write; it fails to the safe side, and
   costs a second write.
+- **The battery under the floor** (`[health] battery_floor_mv`). The plan of a write refuses in fastboot with nothing
+  written; `after` beside it waits for a D that will not come (`word_wait`), so it is stopped, and a half-written
+  `userdata` is not written again on that plan. The way back's plan goes on whatever the battery answers, but `after`
+  and `prove` start W only above the floor: what it wrote is unproven until the battery is up again (D is told the word
+  first, so surya stays in fastboot). Whether surya charges there is not known.
+- **The way back's plan is for a `userdata` that is not whole.** Where it is whole (the same root over itself, or a root
+  that is only unwell) the keeper reads `getvar battery-voltage` first and charges where it is under the floor.
 - A phone that shows neither fastboot nor a system: hold Volume Down and Power until the screen says FASTBOOT.
 
 ## What the phone has shown, and what not

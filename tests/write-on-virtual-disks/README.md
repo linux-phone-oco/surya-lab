@@ -52,7 +52,7 @@ point never came says `the case was not made`.
 
 `src/tool.rs` alone: `plan now --device --set`, then `run now --plan set/install-write.toml --partition NAME`, the
 declaration's shape as in the release image-install 0.3.0, on which every case held (2026-12-25, research
-`surya-write-holds-on-virtual-disks`; 0.6.0 is pinned since). A result with an unreleased build counts for no gate point.
+`surya-write-holds-on-virtual-disks`; 0.9.0 is pinned since). A result with an unreleased build counts for no gate point.
 A way-back file's `partlabel` is written only where the
 tool's own `schema --kind install` has it. A stand-in `fastboot` on the tool's PATH takes a start from memory as done
 and refuses the rest; the harness checks that the file asked for is the writer's. `back_on` is replaced by `true` in

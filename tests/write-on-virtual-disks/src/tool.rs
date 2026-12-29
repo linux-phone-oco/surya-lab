@@ -407,6 +407,10 @@ pub fn stand_in_fastboot() -> ExitCode {
     match words[..] {
         ["getvar", "product"] => eprintln!("product: surya\nFinished."),
         ["getvar", "serialno"] => eprintln!("serialno: {SERIAL}\nFinished."),
+        // image-install asks these two before a run of a plan ([install.battery]); surya's bootloader said `yes` and
+        // 4300 mV in a start run's log, the voltage day-before.rs answers too
+        ["getvar", "battery-soc-ok"] => eprintln!("battery-soc-ok: yes\nFinished."),
+        ["getvar", "battery-voltage"] => eprintln!("battery-voltage: 4300\nFinished."),
         ["devices"] => println!("{SERIAL}\tfastboot"),
         ["boot", file] => {
             note(BOOTED, file);
