@@ -21,6 +21,11 @@ watch = true   # devlab-watch@surya-lab: opt-in since lpoco 0.7
 serial = "surya-small-image"
 access = []
 usb_id = "1d6b:0104"                # read off the bus with the written Debian running, 2026-12-28
+# The cable's network link on the lab machine: its own name and a fixed address of the lab's end, so that no DHCP lease has
+# to outlive a start. They hold there once its lpoco-lab-host package is built from this and installed.
+net_name = "lpoco-surya"
+net_address = "172.16.44.2/24"
+net_label = "POCO X3 NFC (surya)"
 
 # surya's own system, the one kept on the storage, in the words a health report says of what it was written on: the set
 # written to userdata (8a5dc210a5b7) and its kernel, proven/3. Our start programs take the two sums to know which system
