@@ -567,6 +567,16 @@ user = "root"
 key = "/home/mll/lab-material/surya/surya-test-image-ed25519"
 wait = 90
 
+# image-install holds surya's floor at its bootloader, before anything is read from it or sent to it (lab-tools image-install
+# README, "The battery's floor"): the floor is [health] battery_floor_mv. surya's bootloader answers `battery-voltage: 4451`
+# and `battery-soc-ok: yes` (the start runs' logs, 2026-12-29). A way back planned with --put-back asks and goes on.
+[install.battery]
+variable = "battery-voltage"
+
+[install.battery.ok]
+variable = "battery-soc-ok"
+word = "yes"
+
 [install.way_back]
 command = "sync; echo b > /proc/sysrq-trigger"   # the image's own restart, as [procedures.surya-start-from-memory] restart
 root_command = "reboot"   # the root's systemd; boot holds D, so our Debian on userdata is what starts
@@ -586,7 +596,7 @@ hard_limit = 4500
 # The day of the write (procedures/write-day.rs). What it writes is declared in write.toml, never here: image-install
 # plans every write its file declares beside an install, so a start from memory plans from this file alone.
 [procedures.surya-write-day]
-image_install = "~/.local/share/devlab/xiaomi-surya/tools/image-install-0.6.0"   # sum: [procedures.surya-pack-root] image_install_sha256
+image_install = "~/.local/share/devlab/xiaomi-surya/tools/image-install-0.9.0"   # sum: [procedures.surya-pack-root] image_install_sha256
 # each must be there, exactly once: the one written and those that must stay as they are
 must_be_there = "boot userdata dtbo vbmeta persist modemst1 modemst2 fsg fsc"
 vbmeta_flags = 3            # verification off, as read off 2026-12-23 (read-off vbmeta.img, offset 120)
@@ -613,8 +623,8 @@ suite_sha256 = "14f3706240cd07e1a516e78a150f6c1f4cce6d8b718589b6b820b9600593081b
 console_sha256 = "199aa026accc381d165417ca62cefe6969970378babd3134b35a6dbfb2cbc8a2"   # parts/console/readable.toml there: the console font chosen at boot from the panel's own size
 restart_word_sha256 = "690909cd0c1d5b2ec11ad6373a8783618fb9cd6c8f057984aa17b10590aadd4c"   # parts/boot/restart-word.toml there: the root's own restart2, for a phone without A/B slots
 # lab-tools' image-install, which reads [install] and makes its plan: a first declaration, its moves are rhizoid's as osfact's are
-image_install = "0.6.0"
-image_install_sha256 = "56187f21a8ea23442aeba4f7a68ff4a3fefce5571a41fcc750461da6251536a3"
+image_install = "0.9.0"
+image_install_sha256 = "11ffc60090c7ca8428278527ab072bdabab640734cecf845675a7b0684b3be85"
 # the image's name in the set: the one whose lease [install.lease] declares
 image = "surya-root"
 out = "~/.local/share/devlab/xiaomi-surya/root"

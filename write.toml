@@ -7,7 +7,7 @@
 codename = "xiaomi-surya"
 arch = "aarch64"   # SM7150, a 64-bit ARM SoC
 
-# The write of `userdata`, the root alone, by lab-tools' image-install 0.6.0 (procedures/write-day.rs;
+# The write of `userdata`, the root alone, by lab-tools' image-install 0.9.0 (procedures/write-day.rs;
 # procedures/root-write.md). One partition, found by its PARTLABEL, and no other: `boot` keeps D and is summed with every
 # partition that is not written.
 [install.partition_write]

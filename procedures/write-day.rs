@@ -10,7 +10,8 @@
 //! `--stage folder`: the declared sums of the proven root are checked, its folder is made under
 //! [procedures.surya-way-back] write_runs and made the current one, and image-install makes its plan in it.
 //! `--stage folder-back`: the same for the root `userdata` holds now ([procedures.surya-on-userdata]), marked as the way
-//! back's. It is made, planned and dry-run before the write and is not the current folder.
+//! back's and planned with `--put-back` (install-write-put-back.toml, which asks the bootloader of the battery and goes
+//! on where the floor is not passed). It is made, planned and dry-run before the write and is not the current folder.
 //! `--stage back`: the latest way back's folder becomes the current one; image-install is then run on its plan.
 //! On the phone:
 //! `--stage before` (from fastboot, right before the write): `boot` begins with D and `userdata` with the declared root,

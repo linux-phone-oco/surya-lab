@@ -1,5 +1,6 @@
 //! The root's run rehearsed without a phone: a stand-in [`RootRig`] and the plan, dry run and composition captured
-//! from the pack of 2026-12-23 (image-install 0.1.0, root 3a360b511ba6).
+//! from the pack of 2026-12-23 (root 3a360b511ba6). The plan and dry run are image-install 0.9.0's, made 2026-12-29 of a
+//! copy of that pack's folder (the copy's and the worktree's paths written as the pack's folder and the repository).
 
 use super::*;
 use crate::ending::{Ending, Letter as Shared};
@@ -32,7 +33,7 @@ fn facts() -> RootFacts {
         image_sha256: Some(BOOT.into()),
         root_sha256: ROOT.into(),
         lease_path: "/run/surya/lease".into(),
-        reach: 90,
+        reach: 115,
         period: 10,
         set: "3a360b511ba6".into(),
         hold: 3600,
@@ -306,6 +307,13 @@ fn a_plan_that_writes_takes_the_root_away_or_names_other_images_is_refused() {
     assert!(refused(PLAN, &wrote).contains("write"));
     let other = format!("{DRY_RUN}fastboot -s FA81N1A00790 boot x.img\n");
     assert!(refused(PLAN, &other).contains("not ours"));
+    // a second call in a line is held to the same: another phone's, or a call that changes something
+    for second in ["FA81N1A00790 getvar x", "$XIAOMI_SURYA_SERIAL set_x y"] {
+        let line = format!(
+            "{DRY_RUN}`fastboot -s $XIAOMI_SURYA_SERIAL getvar x`, then `fastboot -s {second}`\n"
+        );
+        assert!(refused(PLAN, &line).contains("not ours"), "{second}");
+    }
     let away = PLAN.replace("[install]\n", "[install]\nafter = \"way-back\"\n");
     assert!(refused(&away, DRY_RUN).contains("stay"));
     assert!(refused(&PLAN.replace(BOOT, "0"), DRY_RUN).contains("second image"));
@@ -350,7 +358,7 @@ fn the_lease_outlives_the_longest_question() {
     // the root's own wait is the shorter
     const { assert!(SETTLE_S < QUESTION_S) };
     let asked = leased(&facts(), "true");
-    assert!(asked.contains("+ 90 )) > /run/surya/lease"), "{asked}");
+    assert!(asked.contains("+ 115 )) > /run/surya/lease"), "{asked}");
 }
 
 #[test]

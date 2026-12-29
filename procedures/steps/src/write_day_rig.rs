@@ -32,10 +32,22 @@ const RECORD: &str = "record.txt";
 const SET: &str = "image-set.json";
 /// The declaration the day's write was planned from, device.toml and write.toml composed.
 const PLANNED_FROM: &str = "device-write.toml";
-/// image-install's plan of a write, in the folder, and the log it appends beside it.
+/// image-install's plan of a write, in the folder, and the log it appends beside it. A way back's folder is planned
+/// with `--put-back`, whose plan goes on where the battery's floor is not passed.
 const PLAN_WRITE: &str = "install-write.toml";
+const PLAN_PUT_BACK: &str = "install-write-put-back.toml";
 const INSTALL_LOG: &str = "install.log";
 const LOG_FROM: &str = "install-log-from";
+
+/// The plan `--stage folder` or `folder-back` made in `day`.
+fn plan_of(day: &Path) -> PathBuf {
+    let name = if day.join(WAY_BACK).is_file() {
+        PLAN_PUT_BACK
+    } else {
+        PLAN_WRITE
+    };
+    day.join(name)
+}
 
 /// The declaration as the lab's two files have it now.
 fn declared_now() -> Result<String, String> {
@@ -491,10 +503,10 @@ impl Run {
         declared_bytes(&day.join("rootfs.img"), &v.on_userdata.rootfs_sha256)
             .and_then(|_| planned_from(&day, &declared_now()?))
             .and_then(|()| {
-                day.join(PLAN_WRITE)
+                plan_of(&day)
                     .is_file()
                     .then_some(())
-                    .ok_or_else(|| "it has no plan of a write".into())
+                    .ok_or_else(|| "it has no plan of a write that puts back".into())
             })
             .map_err(|e| {
                 format!(
@@ -528,6 +540,9 @@ impl Run {
             .arg(&declaration)
             .arg("--set")
             .arg(day.join(SET));
+        if day.join(WAY_BACK).is_file() {
+            plan.arg("--put-back");
+        }
         let said = run(plan, "")?;
         print!("{}{}", said.out, said.err);
         said.ok.then_some(()).ok_or("image-install made no plan")?;
@@ -539,9 +554,9 @@ impl Run {
         );
         for partition in &self.values.written {
             println!(
-                "    XIAOMI_SURYA_SERIAL={serial} {} run now --plan {}/install-write.toml --partition {partition}",
+                "    XIAOMI_SURYA_SERIAL={serial} {} run now --plan {} --partition {partition}",
                 tool.display(),
-                day.display()
+                plan_of(&day).display()
             );
         }
         Ok(())
@@ -1048,6 +1063,13 @@ mod tests {
         make_current(&root, &root.join("2026-12-29-002")).unwrap();
         assert_eq!(current_day(&root).unwrap(), root.join("2026-12-29-002"));
         assert_eq!(latest_way_back(&root).unwrap(), root.join("2026-12-29"));
+        // only the way back's folder is run by the plan that puts back
+        for (day, plan) in [
+            ("2026-12-29", "install-write-put-back.toml"),
+            ("2026-12-29-002", "install-write.toml"),
+        ] {
+            assert_eq!(plan_of(&root.join(day)), root.join(day).join(plan));
+        }
         make_current(&root, &root.join("2026-12-30")).unwrap();
         assert!(current_day(&root).is_err(), "a folder with no set");
         std::fs::remove_dir_all(root).unwrap();
