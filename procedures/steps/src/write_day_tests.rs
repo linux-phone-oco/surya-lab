@@ -114,32 +114,44 @@ fn a_read_that_breaks_off_is_no_sum() {
     assert_eq!(asked(1), Proof::Unheard);
 }
 
-/// The state of 2026-12-28 after `boot` was written: only `prove` may end on it, and only on exactly it.
 #[test]
-fn boot_alone_proven_is_its_own_ending_only_between_the_writes() {
-    use Proof::{Different, Equal, Unheard};
-    let judged = |boot, userdata, between| {
-        proven(
-            &[("boot".into(), boot), ("userdata".into(), userdata)],
-            between,
-        )
+fn a_written_partition_that_is_not_equal_or_not_read_is_not_proven() {
+    let judged = |proof| proven(&[("userdata".into(), proof)]);
+    assert_eq!(judged(Proof::Equal), Ok(()));
+    assert!(judged(Proof::Different).is_err());
+    assert!(judged(Proof::Unheard).is_err());
+    assert!(proven(&[]).is_err());
+}
+
+/// image-install's own log of a write of `userdata`, written by its code against its stand-in device (lab-tools
+/// 3ae7416b, `tests/partition_write.rs`, `run_partition_logged`): it clears by 1 MiB where 0.6.0 clears the first block
+/// alone, and discards, zeroes and writes the head last as 0.6.0 does.
+const WRITE_LOG: &str = include_str!("../tests/fixtures/write-userdata.cap");
+
+#[test]
+fn a_log_of_a_write_shows_it_and_one_without_it_does_not() {
+    assert_eq!(shows_a_write(WRITE_LOG), Ok(()));
+    let without = |what: &str| {
+        let lines: Vec<&str> = WRITE_LOG.lines().filter(|l| !l.contains(what)).collect();
+        shows_a_write(&lines.join("\n"))
     };
-    assert_eq!(judged(Equal, Different, true), Ok(Proven::BootAlone));
-    assert!(judged(Equal, Different, false).is_err());
-    for between in [true, false] {
-        assert_eq!(judged(Equal, Equal, between), Ok(Proven::Whole));
-        for (boot, userdata) in [
-            (Equal, Unheard),
-            (Different, Different),
-            (Different, Equal),
-            (Unheard, Different),
-            (Unheard, Equal),
-        ] {
-            assert!(judged(boot, userdata, between).is_err());
-        }
-    }
-    assert!(proven(&[], true).is_err());
-    assert!(proven(&[("userdata".into(), Different)], true).is_err());
+    assert!(without("blkdiscard").unwrap_err().contains("discard"));
+    assert!(without("bs=4096 count=1 ")
+        .unwrap_err()
+        .contains("first block"));
+    assert!(without("PARTITION /dev/sda16").is_err());
+    // a discard the writer did not end with status 0 is none
+    let failed = WRITE_LOG.replacen(
+        "> blkdiscard /dev/sda16\n[    0.2 s] < (up to 299 s) shell status 0",
+        "> blkdiscard /dev/sda16\n[    0.2 s] < (up to 299 s) shell status 1",
+        1,
+    );
+    assert_ne!(failed, WRITE_LOG);
+    assert!(shows_a_write(&failed).is_err());
+    assert!(shows_a_write("").is_err());
+    // a run again that stopped before it wrote leaves the last run without a write
+    let again = format!("{WRITE_LOG}[    0.1 s] > open a second connection\n");
+    assert!(shows_a_write(&again).is_err());
 }
 
 /// The restart after a proof that held, which lets surya start from its storage, carries no word: with one surya would

@@ -1,5 +1,8 @@
 # The first write, moment by moment
 
+Kept as the first write's page. The stages and the program it names are those of that day; a write now writes the root
+alone: `root-write.md`.
+
 Where surya is left if it restarts without our word at any moment of the first write (points 3 and 4 of the gate in
 `road-to-the-wipe.md`), and why `boot` is written before `userdata`. Asked by the Top on 2026-12-24; read against what is
 true on 2026-12-27, before the write. A key pressed by a person is the last resort, never a step.

@@ -1,5 +1,4 @@
-//! The day surya's `boot` and `userdata` are written: what the writer W is asked before the first write and after the
-//! last, what the system on storage is asked, and how each answer is judged (procedures/write-day.rs). Nothing here
+//! A day surya's root (`userdata`) is written: what the writer W is asked before the write and after it, what the system on storage is asked, and how each answer is judged (procedures/write-day.rs). Nothing here
 //! touches a phone; write_day_rig.rs does. Nothing said here carries a partition's sum: only the private files do.
 //! shell-logic: phone-side (the questions below run in the writer and in the written system)
 
@@ -237,47 +236,75 @@ impl std::fmt::Display for Proof {
     }
 }
 
-/// What the proofs come to, where they come to anything the day goes on from.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Proven {
-    Whole,
-    /// `boot` holds the day's image and `userdata` was read and does not: how surya stands between the two writes. A
-    /// `userdata` half written reads the same.
-    BootAlone,
-}
-
-/// The exit of a `prove` that finds [`Proven::BootAlone`]: neither passed (0) nor failed (1). The library's own exits
-/// are 0 to 3, and 128 and more for a signal.
-pub const BETWEEN_THE_WRITES: i32 = 4;
-
-/// How that `prove` ends, in its own words.
-pub const BETWEEN_THE_WRITES_SAYS: &str = "between the two writes, as expected: boot is proven, userdata is not yet \
-     the day's root, nothing else differs, surya is in fastboot. After a write of userdata this is a failed write";
-
-/// `boot` alone is enough only where the stage may stand between the two writes; else every partition must be equal.
-pub fn proven(proofs: &[(String, Proof)], may_be_between: bool) -> Result<Proven, String> {
+/// Every written partition must read back as the image the day's folder holds for it.
+pub fn proven(proofs: &[(String, Proof)]) -> Result<(), String> {
     let not_equal: Vec<&str> = proofs
         .iter()
         .filter(|(_, p)| *p != Proof::Equal)
         .map(|(name, _)| name.as_str())
         .collect();
-    let is = |name: &str, proof| proofs.iter().any(|(n, p)| n == name && *p == proof);
     if proofs.is_empty() {
         Err("no partition was proven".into())
     } else if not_equal.is_empty() {
-        Ok(Proven::Whole)
-    } else if may_be_between
-        && not_equal == ["userdata"]
-        && is("boot", Proof::Equal)
-        && is("userdata", Proof::Different)
-    {
-        Ok(Proven::BootAlone)
+        Ok(())
     } else {
         Err(format!(
             "not proven: {}. A partition that was to be written is written again",
             not_equal.join(" ")
         ))
     }
+}
+
+/// Whether image-install's log of the day's folder (`install.log`, appended to by each run) shows, from the
+/// writer's own shell, that its last run wrote `userdata`: the partition discarded, zeroes written over it after that,
+/// and last the new first block put in its place, each ended with status 0. A read-back alone cannot tell a write from
+/// none where the image is the one that was there already.
+pub fn shows_a_write(log: &str) -> Result<(), String> {
+    let lines: Vec<&str> = log
+        .lines()
+        .filter_map(|l| l.split_once("] ").map(|(_, said)| said))
+        .filter(|said| !said.starts_with("second:"))
+        .collect();
+    let last_run = lines
+        .iter()
+        .rposition(|said| *said == "> open a second connection")
+        .map_or(&lines[..], |start| &lines[start..]);
+    let mut node = None;
+    let mut looked_for_userdata = false;
+    let mut sent = "";
+    let mut done = Vec::new();
+    for said in last_run {
+        if let Some(line) = said.strip_prefix("> ") {
+            looked_for_userdata |= line.contains("PARTNAME=userdata ");
+            sent = line;
+        } else if let Some(answer) = said.strip_prefix("< ") {
+            if let Some(found) = answer.strip_prefix("PARTITION ") {
+                if looked_for_userdata && node.is_none() {
+                    node = found.split_whitespace().next();
+                }
+            } else if answer.starts_with("(up to") && answer.ends_with("shell status 0") {
+                done.push(sent);
+            }
+        }
+    }
+    let node = node.ok_or("the log names no node of userdata: no write is shown")?;
+    let steps = [
+        (format!("blkdiscard {node}"), "the discard"),
+        (
+            format!("dd if=/dev/zero of={node} "),
+            "zeroes written after the discard",
+        ),
+        (
+            format!("dd if=/tmp/image-install.write.head of={node} bs=4096 count=1 "),
+            "the new first block",
+        ),
+    ];
+    let mut rest = done.iter();
+    for (start, what) in steps {
+        rest.find(|line| line.starts_with(&start))
+            .ok_or_else(|| format!("the log does not show {what} on userdata"))?;
+    }
+    Ok(())
 }
 
 #[cfg(test)]

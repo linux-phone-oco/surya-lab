@@ -349,6 +349,8 @@ back_wait = 240          # walleye's, until surya's first run; longer than the l
 [procedures.surya-on-userdata]
 set = "~/.local/share/devlab/xiaomi-surya/root/24b0ede369cb"
 rootfs_sha256 = "7ee726543c0648f1579f627f32121bc2c3e0421e5ace037b3bfcf34bc7041a91"
+# root.tar.gz of the same pack: its composition and packages say which system a start from it is
+root_sha256 = "dd6fda827e292be53fef655134f068b3f065b651dce149410253c97a5b07d2ed"
 
 # surya's Debian root started from memory (procedures/start-root-from-memory.rs; procedures/first-root-from-memory.md):
 # the second small image, then the packed root pushed into its memory by image-install. The phone, the lease and the
@@ -585,7 +587,7 @@ hard_limit = 4500
 # plans every write its file declares beside an install, so a start from memory plans from this file alone.
 [procedures.surya-write-day]
 image_install = "~/.local/share/devlab/xiaomi-surya/tools/image-install-0.6.0"   # sum: [procedures.surya-pack-root] image_install_sha256
-# each must be there, exactly once: the two written and those that must stay as they are
+# each must be there, exactly once: the one written and those that must stay as they are
 must_be_there = "boot userdata dtbo vbmeta persist modemst1 modemst2 fsg fsc"
 vbmeta_flags = 3            # verification off, as read off 2026-12-23 (read-off vbmeta.img, offset 120)
 to_fastboot = "sync; /bin/restart2 --command bootloader"   # W's ramdisk carries restart2
