@@ -47,6 +47,7 @@ The open work in order: what is in progress first, then what is open by rank, th
 | 62 | `off-state-charging` | open |  | The phone stays off when it is told to, and charges while off |
 | 70 | `surya-audio-cleanup` | open | surya-bare-root-default | The build area ~/Projects/surya-audio read and cleaned: what the way back needs stays until the wipe |
 | 80 | `surya-sleep-on-debian` | open | deep-sleep | Deep sleep on surya's Debian: what keeps CX, AOSS and DDR up in s2idle, and the standby current beside Android's |
+| - | `cable-judging-and-fixed-address-have-no-decision` | open | surya-cable-lease | The cable's judging by link and address and its fixed address stand with no decision row |
 | - | `how-it-stands-test-asks` | open |  | The how-it-stands test asks the base and the manifest instead of reading their files |
 | - | `hung-module-built-from-a-branch` | open | surya-bare-root-default | The hung-shutdown module in device.toml is built from a branch commit, not a release |
 | - | `hung-module-lines-typed-again` | open | surya-bare-root-default | The hung-shutdown step types the test module's log lines again |
