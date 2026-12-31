@@ -747,7 +747,7 @@ field = "thing_answers.question"
 to = ["thing_questions"]
 
 # A composed page: a page for people written whole by one query - its md column, rows in order. page: where it is
-# written (docs/composed/NAME.md, docs/composed/FOLDER/NAME.md, OVERVIEW.md or README.md); query: the named query that writes
+# written (docs/composed/NAME.md, docs/composed/FOLDER/NAME.md, docs/NAME.md or docs/NAME.rst, OVERVIEW.md or README.md); query: the named query that writes
 # it; about: the subject it answers; brief: what it holds, in a line; param: the one value the query is asked with
 # (--of VALUE) when one query writes many pages of a kind. `ikb compose` writes every one, `ikb compose --check`
 # fails when a page is not what its query writes.
@@ -758,7 +758,7 @@ key = ["page"]
 name = "page"
 type = "string"
 required = true
-pattern = "^(docs/[a-z0-9]+([-_][a-z0-9]+)*\\.md|docs/composed/([a-z0-9]+(-[a-z0-9]+)*/)?[a-z0-9]+(-[a-z0-9]+)*\\.md|docs/composed/README\\.md|OVERVIEW\\.md|README\\.md)$"
+pattern = "^(docs/[a-z0-9]+([-_][a-z0-9]+)*\\.(md|rst)|docs/composed/([a-z0-9]+(-[a-z0-9]+)*/)?[a-z0-9]+(-[a-z0-9]+)*\\.md|docs/composed/README\\.md|OVERVIEW\\.md|README\\.md)$"
 
 [[tables.composed_pages.fields]]
 name = "query"
